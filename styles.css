@@ -76,3 +76,15 @@
 .payment-dashboard{margin:22px 0;padding:18px;border:1px solid #dce7e4;border-radius:16px;background:#fff}.payment-dashboard h3{margin-top:0}.payment-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.payment-summary>div{padding:13px;border-radius:12px;background:#f2f7f5;display:flex;flex-direction:column;gap:4px}.payment-summary b{font-size:1.5rem}.payment-summary span,.payment-overview-row small{color:#60716d;font-size:.85rem}.payment-overview-list{display:grid;gap:9px}.payment-overview-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;padding:12px;border:1px solid #e3ebe8;border-radius:12px}.payment-overview-row>div:first-child{display:flex;flex-direction:column;gap:4px;min-width:140px;flex:1}.payment-state{font-weight:700;padding:6px 10px;border-radius:20px;background:#f1eeee}.payment-state.paid{background:#e3f5e9;color:#17663b}.payment-state.pending{background:#fff2d9;color:#80540a}.payment-state.unpaid{background:#fce8e8;color:#9b3030}.payment-actions{display:flex;gap:8px;align-items:center}.student-payment-declaration{display:grid;gap:10px;margin-top:16px;padding:15px;border:1px solid #dce7e4;border-radius:12px;background:#f7faf9}.student-payment-declaration label{display:grid;gap:5px}.student-payment-declaration input{width:100%;padding:11px;border:1px solid #ccd9d5;border-radius:8px}.payment-declaration-status{font-weight:600}
 
 .course-alert-panel{margin:20px 0;padding:18px;border:1px solid #dce7e4;border-radius:16px;background:#f7faf9}.course-alert-panel h3{margin-top:0}.course-alert-panel p{color:#60716d;line-height:1.5}.reminder-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px;background:#f4f8f6;border-radius:12px}.reminder-row span{font-size:.9rem;color:#60716d}
+
+
+/* TAHA dashboard overview, shared timetable and student progress */
+.dashboard-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 26px}
+.dashboard-overview article{background:#f5f8f4;border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:5px}
+.dashboard-overview b{font-size:1.65rem;color:var(--green)}.dashboard-overview span{font-size:.85rem;color:var(--muted)}
+.schedule-broadcast{background:#f7f8f4;border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0 28px}
+.schedule-broadcast h3{margin-top:0}.schedule-broadcast form{margin-top:12px}
+.attendance-quick{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;border-top:1px solid var(--line)}
+.attendance-quick label{font-size:.85rem;color:var(--muted);display:flex;align-items:center;gap:8px}
+.attendance-quick select{max-width:150px;padding:8px;border:1px solid var(--line);border-radius:9px;background:white}
+@media(max-width:700px){.dashboard-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.schedule-broadcast{padding:13px}}
