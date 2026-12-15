@@ -59,3 +59,16 @@
 .taha-ai-form>div{gap:10px;flex-wrap:wrap}
 .ai-disclaimer{padding:0 16px 16px;font-size:11px}
 @media(max-width:600px){.taha-ai-window{min-height:0}.taha-ai-messages{min-height:220px;max-height:48dvh;padding:13px}.taha-ai-topics{gap:6px;padding:11px}.taha-ai-topics button{font-size:11px;padding:8px 10px}.taha-ai-form>div{display:grid;grid-template-columns:1fr}.taha-ai-form>div>*{width:100%;justify-content:center}}
+
+
+/* Comptes individuels TAHA : identifiants générés et partage sécurisé */
+.student-create-message{margin:12px 0}
+.credential-result{padding:18px;background:#f1f7f2;border:1px solid #cbded0;border-radius:16px;overflow-wrap:anywhere}
+.credential-result h4{margin:0 0 12px;color:#14533f}
+.credential-result p{margin:7px 0;font-size:13px}
+.credential-result code{font-size:12px;overflow-wrap:anywhere;color:#173e32}
+.credential-warning{color:#8b4d24;font-weight:700}
+.credential-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.credential-actions a{text-decoration:none}
+.student-row-card .student-row small b{color:#173e32}
+.student-form button:disabled{opacity:.6;cursor:wait}
