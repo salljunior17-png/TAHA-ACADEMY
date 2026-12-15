@@ -15,7 +15,7 @@
     <a class="brand" href="#" aria-label="TAHA ACADEMY accueil"><span class="brand-mark">ط</span><span>TAHA <b>ACADEMY</b><small>Apprendre avec méthode</small></span></a>
     <button class="menu-toggle" id="menuToggle" aria-label="Ouvrir le menu">☰</button>
     <nav id="mainNav">
-      <a href="#accueil">Accueil</a><a href="#cours">Mes cours</a><a href="#alphabet">Alphabet arabe</a><a href="#debutants">Débutants islamiques</a><a href="#quran">Coran complet</a><a href="#espace-eleves">Espace élèves</a>
+      <a href="#accueil">Accueil</a><a href="#cours">Mes cours</a><a href="#alphabet">Alphabet arabe</a><a href="#tajwid">Tajwīd</a><a href="#debutants">Débutants islamiques</a><a href="#emploi-temps">Emploi du temps</a><a href="#grand-groupe">Grand groupe</a><a href="#quran">Coran complet</a><a href="#espace-eleves">Tableau de bord</a>
     </nav>
     <a class="contact-link" href="https://wa.me/221786070768" target="_blank" rel="noreferrer">Contacter le professeur</a>
   </header>
@@ -41,7 +41,7 @@
     <section class="section alphabet-section" id="alphabet">
       <div class="section-heading"><div><span class="eyebrow">COURS 01 · LECTURE ARABE</span><h2>Les 28 lettres arabes</h2></div><p>Sélectionnez une lettre pour voir son nom et écouter sa prononciation si votre appareil dispose d’une voix arabe.</p></div>
       <div class="alphabet-layout"><div class="letter-grid" id="letterGrid" aria-label="Alphabet arabe"></div><div class="letter-detail" aria-live="polite"><span class="eyebrow">LETTRE SÉLECTIONNÉE</span><div class="big-letter" id="bigLetter">ا</div><h3 id="letterName">Alif</h3><p id="letterHint">La lettre Alif. Observez sa forme et répétez son nom.</p><button class="primary-btn" id="speakLetter">▶ Écouter la lettre</button></div></div>
-      <div class="tajweed-panel"><div class="forms-heading"><span class="eyebrow">COURS 01 · TAJWĪD ET VOYELLES</span><h3>Les signes et les règles de lecture</h3><p>Choisissez un signe, écoutez son exemple et entraînez-vous.</p></div><div class="tajweed-tabs" id="tajweedTabs"></div><div class="tajweed-detail" id="tajweedDetail" aria-live="polite"></div><div class="tajweed-exercise"><div><b>Exercice de lecture</b><p id="tajweedQuestion">Choisissez la bonne règle.</p></div><div id="tajweedAnswers" class="quiz-options"></div><p id="tajweedFeedback" class="quiz-feedback"></p></div></div><div class="forms-panel"><div class="forms-heading"><div><span class="eyebrow">APPRENDRE LES FORMES</span><h3>La lettre selon sa position</h3><p>Une lettre peut changer de forme au début, au milieu ou à la fin du mot.</p></div></div><div class="forms-grid" id="letterForms"></div></div>
+      <div class="tajweed-panel" id="tajwid"><div class="forms-heading"><span class="eyebrow">COURS 01 · TAJWĪD ET VOYELLES</span><h3>Les signes et les règles de lecture</h3><p>Choisissez un signe, écoutez son exemple et entraînez-vous.</p></div><div class="tajweed-tabs" id="tajweedTabs"></div><div class="tajweed-detail" id="tajweedDetail" aria-live="polite"></div><div class="tajweed-exercise"><div><b>Exercice de lecture</b><p id="tajweedQuestion">Choisissez la bonne règle.</p></div><div id="tajweedAnswers" class="quiz-options"></div><p id="tajweedFeedback" class="quiz-feedback"></p></div></div><div class="forms-panel"><div class="forms-heading"><div><span class="eyebrow">APPRENDRE LES FORMES</span><h3>La lettre selon sa position</h3><p>Une lettre peut changer de forme au début, au milieu ou à la fin du mot.</p></div></div><div class="forms-grid" id="letterForms"></div></div>
       <div class="exercise"><div><span class="eyebrow">EXERCICE 01</span><h3>Reconnaissez la lettre</h3><p id="quizPrompt">Quelle lettre correspond au nom « Bā » ?</p></div><div class="quiz-options" id="quizOptions"></div><p class="quiz-feedback" id="quizFeedback" aria-live="polite"></p></div>
       <div class="exercise shape-exercise"><div><span class="eyebrow">EXERCICE 02</span><h3>Reconnaissez la forme</h3><p id="shapePrompt">Quelle lettre est représentée par cette forme ?</p><div class="shape-question" id="shapeQuestion">ـبـ</div></div><div class="quiz-options" id="shapeOptions"></div><p class="quiz-feedback" id="shapeFeedback" aria-live="polite"></p></div>
     </section>
@@ -50,6 +50,22 @@
       <div class="language-bar"><label for="lessonLanguage">Langue de la leçon</label><select id="lessonLanguage"><option value="fr">Français</option><option value="ar">العربية</option><option value="wo">Wolof</option></select></div><div class="lesson-layout"><div class="lesson-list" id="lessonList"></div><article class="lesson-view"><span class="eyebrow" id="lessonCategory">LEÇON</span><h3 id="lessonTitle">Les piliers de l’islam</h3><p id="lessonIntro"></p><ol id="lessonSteps"></ol><div class="lesson-note" id="lessonNote"></div><div class="lesson-actions"><button class="secondary-btn" id="prevLesson">← Précédente</button><button class="primary-btn" id="nextLesson">Leçon suivante →</button></div></article></div>
     </section>
 
+
+    <section class="section timetable-section" id="emploi-temps">
+      <div class="section-heading"><div><span class="eyebrow">ORGANISATION DES COURS</span><h2>Emploi du temps</h2></div><p>Retrouvez les cours collectifs, les horaires et les séances publiées par l’administration.</p></div>
+      <div class="schedule-toolbar"><div><b>Planning de TAHA ACADEMY</b><p>Les horaires affichés sont ceux enregistrés dans l’espace de gestion.</p></div><button class="secondary-btn" id="refreshPublicSchedule">Actualiser le planning</button></div>
+      <div id="publicSchedule" class="public-schedule"><p>Connectez-vous pour consulter les horaires qui vous sont accessibles.</p></div>
+    </section>
+    <section class="section group-section" id="grand-groupe">
+      <div class="section-heading"><div><span class="eyebrow">ESPACE COLLECTIF</span><h2>Grand groupe · Cours magistraux</h2></div><p>Un espace commun pour les annonces, les cours magistraux et les ressources destinées à tous les élèves.</p></div>
+      <div class="group-banner"><div><span class="group-symbol">۞</span><div><h3>La grande classe de TAHA ACADEMY</h3><p>Un même cours pour tous les élèves : écoutez, prenez des notes, puis révisez la leçon.</p></div></div><span class="group-status">Espace collectif</span></div>
+      <div class="lecture-grid" id="lectureGrid">
+        <article class="lecture-card"><span class="tag">Cours magistral 01</span><h3>Les bases de la lecture arabe</h3><p>Reconnaître les lettres, leurs voyelles et lire des syllabes faciles.</p><a href="#alphabet">Commencer le cours →</a></article>
+        <article class="lecture-card"><span class="tag">Cours magistral 02</span><h3>Les règles essentielles du tajwīd</h3><p>Comprendre les signes, les règles et les exemples avant de pratiquer.</p><a href="#tajwid">Ouvrir les leçons →</a></article>
+        <article class="lecture-card"><span class="tag">Cours magistral 03</span><h3>Les fondements de l’islam</h3><p>Étudier les piliers de l’islam et les actes essentiels du musulman.</p><a href="#debutants">Voir les leçons →</a></article>
+      </div>
+      <div class="group-note"><b>Pour tous les élèves</b><p>Les annonces et les liens de réunion publiés par le professeur apparaîtront ici. Les dossiers personnels restent privés dans le tableau de bord.</p></div>
+    </section>
     <section class="section quran-section" id="quran">
       <div class="section-heading"><div><span class="eyebrow">COURS 03 · الْقُرْآنُ الْكَرِيمُ</span><h2>Le Coran complet</h2></div><p>Les 114 sourates, le texte arabe et la récitation audio. Choisissez une sourate pour afficher ses versets.</p></div>
       <div class="quran-toolbar"><label for="surahSelect">Choisir une sourate</label><select id="surahSelect"><option>Chargement des sourates…</option></select><button class="secondary-btn" id="loadSurah">Afficher la sourate</button></div>
@@ -62,7 +78,7 @@
       </div>
       <div class="dashboard-panel" id="dashboardPanel" hidden>
         <div class="dashboard-top"><div><span class="eyebrow" id="userRole">ESPACE PERSONNEL</span><h3 id="welcomeName">Bienvenue</h3></div><button class="secondary-btn" id="logoutBtn">Déconnexion</button></div>
-        <div class="admin-tools" id="adminTools" hidden>
+        <div class="dashboard-quicklinks"><b>Navigation du tableau de bord</b><a href="#emploi-temps">Emploi du temps</a><a href="#grand-groupe">Grand groupe</a><a href="#alphabet">Alphabet arabe</a><a href="#tajwid">Cours de tajwīd</a><a href="#quran">Coran complet</a></div><div class="admin-tools" id="adminTools" hidden>
           <h3>Créer un dossier élève</h3>
           <form id="studentForm" class="student-form">
             <label>Nom complet<input name="full_name" required></label><label>E-mail de contact (facultatif)<input name="email" type="email"></label><label>Âge<input name="age" type="number" min="3" max="100"></label><label>Téléphone du parent WhatsApp<input name="guardian_phone" placeholder="2217XXXXXXXX"></label><label>Nom du parent<input name="guardian_name"></label><label>Date de début<input name="start_date" type="date"></label><label>Langue<select name="preferred_language"><option value="fr">Français</option><option value="ar">العربية</option><option value="wo">Wolof</option></select></label><button class="primary-btn" type="submit">Enregistrer le dossier</button>
