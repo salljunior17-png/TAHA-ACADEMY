@@ -80,7 +80,7 @@ let tahaServiceWorkerRegistration=null;
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').then(r=>{tahaServiceWorkerRegistration=r}).catch(()=>{}))}
 function tahaNextClass(item){
  const now=new Date(), dayNames=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
- const parseDay=v=>{if(!v)return null;const z=String(v).toLocaleLowerCase('fr').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');return dayNames.findIndex(d=>d===z)};
+ const parseDay=v=>{if(!v)return null;const z=String(v).toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'');return dayNames.findIndex(d=>d===z)};
  let date;
  if(item.class_date){const [y,m,d]=String(item.class_date).slice(0,10).split('-').map(Number);date=new Date(y,m-1,d)}
  else {date=new Date(now.getFullYear(),now.getMonth(),now.getDate());const target=parseDay(item.lesson_day);if(target<0)return null;date.setDate(date.getDate()+((target-date.getDay()+7)%7))}
@@ -109,7 +109,7 @@ async function activateTahaNotifications(items,students,statusNode){
  if(permission!=='granted')permission=await Notification.requestPermission();
  if(permission!=='granted'){if(statusNode)statusNode.textContent='Autorisez les notifications pour recevoir les rappels.';return}
  try{if('serviceWorker'in navigator)tahaServiceWorkerRegistration=await navigator.serviceWorker.register('/service-worker.js')}catch(e){}
- if(tahaAlarmAudioContext?.state==='suspended')await tahaAlarmAudioContext.resume();
+ const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(AudioContextClass){tahaAlarmAudioContext=tahaAlarmAudioContext||new AudioContextClass();if(tahaAlarmAudioContext.state==='suspended')await tahaAlarmAudioContext.resume()}
  const count=scheduleTahaCourseAlerts(items,students);
  if(statusNode)statusNode.textContent=count?count+' rappel(s) programmé(s) sur cet appareil. Gardez TAHA ouvert pour les alertes et le son.':'Aucun cours à venir dans la période de programmation.';
 }
