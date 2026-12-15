@@ -58,6 +58,7 @@ function renderTajweed(){
  $('tajweedTabs').querySelectorAll('[data-taj]').forEach(b=>b.addEventListener('click',()=>{activeTajweed=Number(b.dataset.taj);renderTajweed()}));
  $('tajweedDetail').innerHTML='<div class="tajweed-ar" dir="rtl">'+x.ar+'<br><strong>'+x.sample+'</strong></div><div class="tajweed-languages"><article><b>Français</b><p>'+x.fr+'</p></article><article><b>العربية</b><p dir="rtl">تعرّف على العلامة واستمع إلى المثال ثم كرّر القراءة.</p></article><article><b>Wolof</b><p>'+x.wo+'</p></article></div><button class="secondary-btn" id="tajweedAudio">🔊 Écouter l’exemple</button>';
  $('tajweedAudio').addEventListener('click',()=>speak(x.say));
+ $('tajweedDetail').insertAdjacentHTML('beforeend','<p class="tajweed-caution">Les durées exactes du madd dépendent de la riwāya et de la voie de transmission. Ces explications sont une initiation : faites vérifier la récitation par votre professeur, notamment selon Warsh ʿan Nāfiʿ.</p>');
  $('tajweedQuestion').textContent=x.question;
  $('tajweedAnswers').innerHTML=x.choices.map(v=>'<button data-taj-answer="'+v+'">'+v+'</button>').join('');
  $('tajweedFeedback').textContent='';
