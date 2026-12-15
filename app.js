@@ -96,15 +96,15 @@ async function loadStudentFolder(studentId,adminView=false){
  tahaClient.from('student_schedules').select('*').eq('student_id',studentId).order('lesson_day')
  ]);
  const wa=(s.guardian_phone||s.phone||'').replace(/[^0-9]/g,'');
- $('studentFolder').innerHTML='<div class="folder-header"><div><span class="eyebrow">DOSSIER PERSONNEL</span><h3>'+escapeTaha(s.full_name)+'</h3><p>'+escapeTaha(s.class_level||'Élève TAHA ACADEMY')+' · Début : '+escapeTaha(s.start_date||'À renseigner')+'</p></div>'+(wa?'<a class="primary-btn" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent('Bonjour, concernant le suivi de '+s.full_name+' à TAHA ACADEMY.')+'">WhatsApp parent</a>':'')+'</div>'+
- '<div class="folder-grid"><article><h4>Informations</h4><p>Parent : '+escapeTaha(s.guardian_name||'—')+'</p><p>Téléphone : '+escapeTaha(s.guardian_phone||s.phone||'—')+'</p><p>E-mail : '+escapeTaha(s.email||'—')+'</p><p>Statut : '+escapeTaha(s.status)+'</p></article>'+
+ $('studentFolder').innerHTML='<div class="folder-header"><div><span class="eyebrow">DOSSIER PERSONNEL</span><h3>'+escapeTaha(s.full_name)+'</h3><p>'+escapeTaha(s.class_level||'Élève TAHA ACADEMY')+' · Début : '+escapeTaha(s.start_date||'À renseigner')+'</p><a class="folder-link" href="/?student='+encodeURIComponent(s.id)+'#espace-eleves">Lien privé du dossier · connexion requise</a></div>'+(wa?'<a class="primary-btn" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent('Bonjour, concernant le suivi de '+s.full_name+' à TAHA ACADEMY.')+'">WhatsApp parent</a>':'')+'</div>'+
+ '<div class="reminder-row"><button class="secondary-btn" id="enableClassReminders">Activer les rappels de cours</button><span id="reminderStatus">Rappel local si la page reste ouverte.</span></div><div class="folder-grid"><article><h4>Informations</h4><p>Parent : '+escapeTaha(s.guardian_name||'—')+'</p><p>Téléphone : '+escapeTaha(s.guardian_phone||s.phone||'—')+'</p><p>E-mail : '+escapeTaha(s.email||'—')+'</p><p>Statut : '+escapeTaha(s.status)+'</p></article>'+
  '<article><h4>Sourates et progression</h4>'+listTaha(progress.data,x=>(x.surah_name||'Coran')+' · '+(x.ayah_start||'')+'–'+(x.ayah_end||'')+' — '+(x.progress_status||''))+'</article>'+
  '<article><h4>Leçons et observations</h4>'+listTaha(notes.data,x=>x.title+' : '+x.body)+'</article>'+
  '<article><h4>Paiements</h4>'+listTaha(payments.data,x=>x.payment_month+' · '+x.amount+' '+x.currency+' · '+x.status)+'</article>'+
  '<article><h4>Emploi du temps</h4>'+listTaha(schedules.data,x=>x.lesson_day+' · '+x.start_at+'–'+x.end_at+' — '+x.title)+'</article>'+
  '<article><h4>Documents</h4>'+listTaha(docs.data,x=>x.title+' ('+(x.file_type||'fichier')+')')+'</article></div>'+
  (adminView?'<button class="secondary-btn" id="backStudentList">Retour à la liste des élèves</button>':'');
- $('studentFolder').querySelector('#backStudentList')?.addEventListener('click',()=>loadStudentDirectory());
+ $('studentFolder').querySelector('#backStudentList')?.addEventListener('click',()=>loadStudentDirectory());\n $('studentFolder').querySelector('#enableClassReminders')?.addEventListener('click',async()=>{const status=$('reminderStatus');if(!('Notification' in window)){status.textContent='Notifications non prises en charge par cet appareil.';return}const permission=await Notification.requestPermission();if(permission!=='granted'){status.textContent='Autorisez les notifications dans les réglages du navigateur.';return}let count=0;(schedules.data||[]).forEach(item=>{const target=nextTahaClass(item.lesson_day,item.start_at,item.reminder_minutes);if(target&&target>Date.now()){setTimeout(()=>new Notification('TAHA ACADEMY — Cours bientôt',{body:item.title+' commence dans '+(item.reminder_minutes||15)+' minutes.'}),target-Date.now()-(item.reminder_minutes||15)*60000);count++}});status.textContent=count?count+' rappel(s) activé(s). Gardez cette page ouverte.':'Aucun cours futur trouvé dans cet emploi du temps.'});
 }
 function listTaha(rows,fn){return rows?.length?'<ul>'+rows.map(x=>'<li>'+escapeTaha(fn(x))+'</li>').join('')+'</ul>':'<p class="empty-state">Aucune information enregistrée pour le moment.</p>'}
 $('studentForm')?.addEventListener('submit',async e=>{
@@ -169,3 +169,16 @@ selectLetter=function(i){oldSelectLetter(i);$('letterHint').textContent='الع�
 speak=function(text){if(!('speechSynthesis'in window)){alert('La lecture vocale n’est pas disponible sur cet appareil.');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ar-SA';u.rate=.72;const v=speechSynthesis.getVoices().find(x=>x.lang.toLowerCase().startsWith('ar'));if(v)u.voice=v;speechSynthesis.speak(u)};
 
 selectLesson(activeLesson);selectLetter(activeLetter);
+
+function nextTahaClass(day,time,minutes=15){
+ if(!day||!time)return null;
+ const days=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+ const key=String(day).toLocaleLowerCase('fr').trim();
+ let targetDay=days.indexOf(key);
+ if(targetDay<0)return null;
+ const [hh,mm]=String(time).split(':').map(Number);if(!Number.isFinite(hh)||!Number.isFinite(mm))return null;
+ const now=new Date(),target=new Date(now);let delta=(targetDay-now.getDay()+7)%7;
+ target.setDate(now.getDate()+delta);target.setHours(hh,mm,0,0);
+ if(target<=now)target.setDate(target.getDate()+7);
+ return target.getTime();
+}
