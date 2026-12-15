@@ -254,3 +254,58 @@ function nextTahaClass(day,time,minutes=15,classDate=null){
  if(target<=now)return null;
  return target.getTime();
 }
+
+
+/* Progressive Arabic lessons, shared lecture hall and timetable */
+(function(){
+  const voiceList=()=>('speechSynthesis'in window)?speechSynthesis.getVoices():[];
+  window.tahaSpeakArabic=function(text){
+    if(!('speechSynthesis'in window)){alert('La lecture audio arabe n’est pas disponible sur cet appareil.');return}
+    speechSynthesis.cancel();
+    const utterance=new SpeechSynthesisUtterance(text);
+    utterance.lang='ar';
+    utterance.rate=.88;
+    utterance.pitch=1;
+    const voice=voiceList().find(v=>/^ar([_-]|$)/i.test(v.lang));
+    if(voice)utterance.voice=voice;
+    speechSynthesis.speak(utterance);
+  };
+  const oldSelect=selectLetter;
+  selectLetter=function(i){
+    oldSelect(i);
+    const l=letters[i], name=arabicLetterNames[i];
+    const sample=l[0]==='ا'?'أَ إِ أُ':l[0]+'َ '+l[0]+'ِ '+l[0]+'ُ';
+    let panel=document.getElementById('letterPractice');
+    if(!panel){panel=document.createElement('div');panel.id='letterPractice';panel.className='letter-practice';document.querySelector('.letter-detail').appendChild(panel)}
+    panel.innerHTML='<div class="practice-step"><span>ÉTAPE 1</span><b>Écoutez le nom de la lettre</b><strong lang="ar" dir="rtl">'+name+'</strong><button class="secondary-btn" id="letterNameAudio">🔊 Écouter en arabe</button></div><div class="practice-step"><span>ÉTAPE 2</span><b>Prononcez avec les trois voyelles</b><strong lang="ar" dir="rtl">'+sample+'</strong><button class="secondary-btn" id="letterSoundAudio">🔊 Écouter les exemples</button></div><p>Répétez lentement. Regardez le point et la forme de la lettre avant de passer à la suivante.</p>';
+    document.getElementById('letterNameAudio').onclick=()=>tahaSpeakArabic(name);
+    document.getElementById('letterSoundAudio').onclick=()=>tahaSpeakArabic(sample);
+    const main=$('speakLetter');if(main)main.onclick=()=>tahaSpeakArabic(name);
+  };
+  const baseTajweedRender=renderTajweed;
+  renderTajweed=function(){
+    baseTajweedRender();
+    const x=tajweedLessons[activeTajweed];
+    const detail=$('tajweedDetail');
+    if(!detail)return;
+    const examples=x.sample.split(' · ').join('   ');
+    detail.insertAdjacentHTML('beforeend','<div class="tajweed-step-box"><div><span>LEÇON '+(activeTajweed+1)+' / '+tajweedLessons.length+'</span><h4>Étudiez dans cet ordre</h4></div><ol><li>Regardez le signe ou la règle.</li><li>Lisez lentement l’exemple arabe.</li><li>Écoutez puis répétez plusieurs fois.</li><li>Répondez au petit exercice avant de continuer.</li></ol><div class="easy-example" dir="rtl" lang="ar">'+examples+'</div><button class="secondary-btn" id="tajweedRepeatAudio">🔊 Réécouter lentement</button><div class="tajweed-sequence"><button class="secondary-btn" id="tajweedPrevious" '+(activeTajweed===0?'disabled':'')+'>← Leçon précédente</button><span>Leçon '+(activeTajweed+1)+' sur '+tajweedLessons.length+'</span><button class="primary-btn" id="tajweedNext">'+(activeTajweed===tajweedLessons.length-1?'Recommencer':'Leçon suivante →')+'</button></div></div>');
+    $('tajweedRepeatAudio').onclick=()=>tahaSpeakArabic(x.say);
+    $('tajweedPrevious').onclick=()=>{activeTajweed=Math.max(0,activeTajweed-1);renderTajweed()};
+    $('tajweedNext').onclick=()=>{activeTajweed=(activeTajweed+1)%tajweedLessons.length;renderTajweed()};
+  };
+  if($('refreshPublicSchedule'))$('refreshPublicSchedule').addEventListener('click',loadPublicSchedule);
+  async function loadPublicSchedule(){
+    const box=$('publicSchedule');if(!box)return;
+    if(!tahaClient||!currentTahaUser){box.innerHTML='<p>Connectez-vous pour consulter les horaires accessibles à votre compte.</p>';return}
+    box.innerHTML='<p>Chargement du planning…</p>';
+    const {data,error}=await tahaClient.from('schedules').select('title,class_name,subject,lesson_day,start_time,end_time,notes').order('lesson_day',{ascending:true}).order('start_time',{ascending:true});
+    if(error){box.innerHTML='<p>Le planning n’est pas accessible pour le moment. Vérifiez les autorisations de votre compte.</p>';return}
+    if(!data?.length){box.innerHTML='<p>Aucun cours collectif n’a encore été publié dans le planning.</p>';return}
+    box.innerHTML=data.map(s=>'<article class="public-schedule-card"><span>'+escapeTahaText(s.lesson_day||'Jour à préciser')+'</span><h3>'+escapeTahaText(s.title)+'</h3><b>'+escapeTahaText(s.class_name||s.subject||'Cours collectif')+'</b><p>'+(s.start_time||'')+(s.end_time?' – '+s.end_time:'')+'</p>'+(s.notes?'<small>'+escapeTahaText(s.notes)+'</small>':'')+'</article>').join('');
+  }
+  function escapeTahaText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+  const oldSessionLoader=loadTahaSession;
+  loadTahaSession=async function(){await oldSessionLoader();await loadPublicSchedule()};
+  loadPublicSchedule();
+})();
