@@ -38,7 +38,7 @@ module.exports = async function handler(req, res) {
       method: "POST",
       headers: { authorization: "Bearer " + gatewayToken, "content-type": "application/json" },
       body: JSON.stringify({
-        model: process.env.AI_GATEWAY_MODEL || "openai/gpt-6.1-terra",
+        model: process.env.AI_GATEWAY_MODEL || "openai/gpt-5.6-terra",
         store: false,
         max_output_tokens: 1200,
         instructions,
