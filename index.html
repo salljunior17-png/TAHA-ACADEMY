@@ -7,6 +7,7 @@
   <meta name="description" content="TAHA ACADEMY — apprendre le Coran et les bases de l'islam.">
   <title>TAHA ACADEMY</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -14,7 +15,7 @@
     <a class="brand" href="#" aria-label="TAHA ACADEMY accueil"><span class="brand-mark">ط</span><span>TAHA <b>ACADEMY</b><small>Apprendre avec méthode</small></span></a>
     <button class="menu-toggle" id="menuToggle" aria-label="Ouvrir le menu">☰</button>
     <nav id="mainNav">
-      <a href="#accueil">Accueil</a><a href="#cours">Mes cours</a><a href="#alphabet">Alphabet arabe</a><a href="#debutants">Débutants islamiques</a>
+      <a href="#accueil">Accueil</a><a href="#cours">Mes cours</a><a href="#alphabet">Alphabet arabe</a><a href="#debutants">Débutants islamiques</a><a href="#quran">Coran complet</a><a href="#espace-eleves">Espace élèves</a>
     </nav>
     <a class="contact-link" href="https://wa.me/221786070768" target="_blank" rel="noreferrer">Contacter le professeur</a>
   </header>
@@ -47,6 +48,28 @@
     <section class="section beginner-section" id="debutants">
       <div class="section-heading"><div><span class="eyebrow">COURS 02 · SCIENCES ISLAMIQUES</span><h2>Débutants islamiques</h2></div><p>Des leçons courtes avec explications et étapes à suivre. Les détails de fiqh sont présentés selon le madhhab mālikite.</p></div>
       <div class="lesson-layout"><div class="lesson-list" id="lessonList"></div><article class="lesson-view"><span class="eyebrow" id="lessonCategory">LEÇON</span><h3 id="lessonTitle">Les piliers de l’islam</h3><p id="lessonIntro"></p><ol id="lessonSteps"></ol><div class="lesson-note" id="lessonNote"></div><div class="lesson-actions"><button class="secondary-btn" id="prevLesson">← Précédente</button><button class="primary-btn" id="nextLesson">Leçon suivante →</button></div></article></div>
+    </section>
+
+    <section class="section quran-section" id="quran">
+      <div class="section-heading"><div><span class="eyebrow">COURS 03 · الْقُرْآنُ الْكَرِيمُ</span><h2>Le Coran complet</h2></div><p>Les 114 sourates, le texte arabe et la récitation audio. Choisissez une sourate pour afficher ses versets.</p></div>
+      <div class="quran-toolbar"><label for="surahSelect">Choisir une sourate</label><select id="surahSelect"><option>Chargement des sourates…</option></select><button class="secondary-btn" id="loadSurah">Afficher la sourate</button></div>
+      <div class="quran-reader" id="quranReader" aria-live="polite"><p>Le texte du Coran sera chargé lorsque vous sélectionnerez une sourate.</p></div>
+    </section>
+    <section class="section student-section" id="espace-eleves">
+      <div class="section-heading"><div><span class="eyebrow">ESPACE PRIVÉ · TAHA ACADEMY</span><h2>Dossiers des élèves et des familles</h2></div><p>Connexion sécurisée. Chaque élève et son parent accèdent uniquement au dossier qui leur est attribué.</p></div>
+      <div class="auth-panel" id="authPanel">
+        <form id="loginForm" class="login-card"><h3>Se connecter</h3><label>Adresse e-mail<input id="loginEmail" type="email" required autocomplete="username"></label><label>Mot de passe<input id="loginPassword" type="password" required autocomplete="current-password"></label><button class="primary-btn" type="submit">Connexion</button><p id="authMessage" role="status"></p></form>
+      </div>
+      <div class="dashboard-panel" id="dashboardPanel" hidden>
+        <div class="dashboard-top"><div><span class="eyebrow" id="userRole">ESPACE PERSONNEL</span><h3 id="welcomeName">Bienvenue</h3></div><button class="secondary-btn" id="logoutBtn">Déconnexion</button></div>
+        <div class="admin-tools" id="adminTools" hidden>
+          <h3>Ajouter un élève</h3>
+          <form id="studentForm" class="student-form">
+            <label>Nom complet<input name="full_name" required></label><label>E-mail de connexion<input name="email" type="email" required></label><label>Mot de passe provisoire<input name="password" type="password" minlength="8" required></label><label>Âge<input name="age" type="number" min="3" max="100"></label><label>Téléphone du parent WhatsApp<input name="guardian_phone" placeholder="2217XXXXXXXX"></label><label>Nom du parent<input name="guardian_name"></label><label>Date de début<input name="start_date" type="date"></label><label>Langue<select name="preferred_language"><option value="fr">Français</option><option value="ar">العربية</option><option value="wo">Wolof</option></select></label><button class="primary-btn" type="submit">Créer le dossier et le compte</button>
+          </form><p id="studentCreateMessage" role="status"></p><h3>Liste des élèves</h3><div id="studentList" class="student-list"></div>
+        </div>
+        <div id="studentFolder" class="student-folder"></div>
+      </div>
     </section>
     <section class="callout"><div><span class="eyebrow">BESOIN D’ACCOMPAGNEMENT ?</span><h2>Progressez avec votre professeur.</h2><p>Pour les cours et les renseignements, contactez TAHA ACADEMY.</p></div><a class="primary-btn" href="https://wa.me/221786070768" target="_blank" rel="noreferrer">Écrire sur WhatsApp</a></section>
   </main>
