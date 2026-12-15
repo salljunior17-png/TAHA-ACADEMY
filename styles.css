@@ -88,3 +88,6 @@
 .attendance-quick label{font-size:.85rem;color:var(--muted);display:flex;align-items:center;gap:8px}
 .attendance-quick select{max-width:150px;padding:8px;border:1px solid var(--line);border-radius:9px;background:white}
 @media(max-width:700px){.dashboard-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.schedule-broadcast{padding:13px}}
+
+/* Dual payment channels and finance dashboard */
+.orange-money-payment-box{margin:14px 0;padding:16px;border:1px solid #f0d7b5;border-radius:14px;background:#fff9f1}.orange-money-payment-box b{display:block;color:#9a4d00;margin-bottom:7px}.payment-channel-status{display:inline-block;padding:7px 10px;border-radius:20px;background:#fff0d9;color:#87500d;font-size:12px;font-weight:700}.student-payment-declaration select{width:100%;padding:11px;border:1px solid #ccd9d5;border-radius:8px;background:white;font:inherit}.payment-dashboard{scroll-margin-top:20px}
