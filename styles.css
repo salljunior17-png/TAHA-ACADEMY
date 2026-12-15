@@ -52,7 +52,7 @@
 .taha-ai-head b{font-size:16px}
 .taha-ai-head small{font-size:12px}
 .taha-ai-topics{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px;border-bottom:1px solid #e5ece7;background:#fff}
-.taha-ai-topics button{border:1px solid #d5e4da;border-radius:22px;padding:9px 13px;background:#f5f8f5;color:#174d3b;font:600 12px inherit;cursor:pointer}
+.taha-ai-topics button{border:1px solid #d5e4da;border-radius:22px;padding:9px 13px;background:#f5f8f5;color:#174d3b;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .taha-ai-topics button:hover{background:#e8f2eb;border-color:#8ab49a}
 .ai-input-label{display:block;margin:0 0 7px;color:#315b48;font-size:12px;font-weight:700}
 .taha-ai-form textarea{min-height:90px;font-size:14px}
