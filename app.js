@@ -251,5 +251,6 @@ function nextTahaClass(day,time,minutes=15,classDate=null){
  let target;
  if(classDate){target=new Date(classDate+'T'+String(time)+':00');if(Number.isNaN(target.getTime()))return null}
  else{if(targetDay<0)return null;target=new Date(now);let delta=(targetDay-now.getDay()+7)%7;target.setDate(now.getDate()+delta);target.setHours(hh,mm,0,0);if(target<=now)target.setDate(target.getDate()+7)}
+ if(target<=now)return null;
  return target.getTime();
 }
