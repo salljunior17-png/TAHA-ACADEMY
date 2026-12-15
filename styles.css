@@ -41,3 +41,21 @@
 
 /* Simple student dossier actions and short reminders */
 .folder-wa-actions,.student-card-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.folder-wa-actions a,.student-card-actions a{font-size:11px;padding:8px 10px;text-decoration:none;border-radius:9px}.folder-wa-actions{margin-top:9px}.student-card-actions{padding:0 12px 12px}.student-card-actions .student-wa{margin:0;background:#f0f6f1;color:#0c604c}.student-meet-quick{background:#0c604c;color:white;font-weight:700}.folder-meet-btn{display:inline-flex;margin:6px 0;padding:9px 13px;font-size:12px;text-decoration:none}.folder-wa-reminder{font-size:11px;color:#0c604c}.meet-missing{font-size:11px;color:#8a6a35}.inline-mic{justify-self:start;margin:2px 0 8px}.folder-admin-tools form{align-items:start}.student-row-card{overflow:hidden}.student-row-card .student-row{border-radius:10px}.student-row-card .student-row small:last-child{color:#0c604c;font-weight:700}@media(max-width:620px){.folder-wa-actions{display:grid;grid-template-columns:repeat(3,1fr)}.folder-wa-actions a{text-align:center}.student-card-actions{gap:5px}.student-card-actions a{font-size:10px;padding:7px}}
+
+/* TAHA ACADEMY — professional full-page Islamic Q&A workspace */
+.taha-ai-section{background:#f7faf7}
+.taha-ai-panel{position:static;right:auto;bottom:auto;z-index:auto;width:100%;font-family:inherit}
+.taha-ai-launch{display:block;margin:0 0 12px auto;border-radius:12px;padding:11px 16px}
+.taha-ai-window{width:100%;height:auto;min-height:520px;max-height:none;margin:0;border-radius:18px}
+.taha-ai-messages{min-height:260px;max-height:520px;padding:20px}
+.taha-ai-head{padding:20px 22px}
+.taha-ai-head b{font-size:16px}
+.taha-ai-head small{font-size:12px}
+.taha-ai-topics{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px;border-bottom:1px solid #e5ece7;background:#fff}
+.taha-ai-topics button{border:1px solid #d5e4da;border-radius:22px;padding:9px 13px;background:#f5f8f5;color:#174d3b;font:600 12px inherit;cursor:pointer}
+.taha-ai-topics button:hover{background:#e8f2eb;border-color:#8ab49a}
+.ai-input-label{display:block;margin:0 0 7px;color:#315b48;font-size:12px;font-weight:700}
+.taha-ai-form textarea{min-height:90px;font-size:14px}
+.taha-ai-form>div{gap:10px;flex-wrap:wrap}
+.ai-disclaimer{padding:0 16px 16px;font-size:11px}
+@media(max-width:600px){.taha-ai-window{min-height:0}.taha-ai-messages{min-height:220px;max-height:48dvh;padding:13px}.taha-ai-topics{gap:6px;padding:11px}.taha-ai-topics button{font-size:11px;padding:8px 10px}.taha-ai-form>div{display:grid;grid-template-columns:1fr}.taha-ai-form>div>*{width:100%;justify-content:center}}
