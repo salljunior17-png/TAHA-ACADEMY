@@ -168,7 +168,7 @@ async function loadStudentDirectory(){
   allProgress.forEach(x=>{progressByStudent.set(x.student_id,[...(progressByStudent.get(x.student_id)||[]),x]);searchByStudent.set(x.student_id,[...(searchByStudent.get(x.student_id)||[]),x.subject,x.surah_name,x.lesson_title].filter(Boolean));});
   allAttendance.forEach(x=>attendanceByStudent.set(x.student_id,[...(attendanceByStudent.get(x.student_id)||[]),x]));
   allDocs.forEach(x=>searchByStudent.set(x.student_id,[...(searchByStudent.get(x.student_id)||[]),x.title,x.file_type].filter(Boolean)));
- const nextByStudent={};(schedules.data||[]).forEach(x=>(nextByStudent[x.student_id]??=[]).push(x));Object.values(nextByStudent).forEach(list=>list.sort((a,b)=>{const da=a.class_date||'9999-12-31',db=b.class_date||'9999-12-31';return da.localeCompare(db)||String(a.start_at||'').localeCompare(String(b.start_at||''))}));
+ const nextByStudent={};(schedules.data||[]).forEach(x=>(nextByStudent[x.student_id]??=[]).push(x));Object.values(nextByStudent).forEach(list=>list.sort((a,b)=>(tahaNextClass(a)?.getTime()??Infinity)-(tahaNextClass(b)?.getTime()??Infinity)));
  box.innerHTML=(data||[]).map(s=>{
  const wa=String(s.guardian_phone||s.phone||'').replace(/[^0-9]/g,'');
  const sch=nextByStudent[s.id]?.[0];
