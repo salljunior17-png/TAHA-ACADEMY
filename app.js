@@ -117,3 +117,55 @@ $('studentForm')?.addEventListener('submit',async e=>{
 });
 tahaClient?.auth.onAuthStateChange((_event,session)=>{if(!session){$('authPanel').hidden=false;$('dashboardPanel').hidden=true}});
 loadTahaSession();
+
+const lessonTranslations = {
+fr:[
+["Les piliers de l’islam","L’islam repose sur cinq piliers fondamentaux.",["L’attestation de foi.","Accomplir les cinq prières obligatoires.","Donner la zakāt lorsque ses conditions sont réunies.","Jeûner le mois de Ramadan.","Accomplir le ḥajj si l’on en a la capacité."],"Apprenez les cinq piliers et leur sens."],
+["Les ablutions (wuḍūʾ)","Le wuḍūʾ est une purification nécessaire pour la prière.",["Avoir l’intention dans le cœur.","Laver les mains.","Rincer la bouche et le nez.","Laver le visage.","Laver les bras jusqu’aux coudes.","Essuyer la tête.","Laver les pieds jusqu’aux chevilles."],"Les obligations et les sunnas sont détaillées selon le fiqh mālikite."],
+["Comment accomplir la prière","La prière comporte des conditions, des piliers et des actes recommandés.",["Se purifier et vérifier l’entrée de l’heure.","Se tourner vers la qibla et couvrir la nudité rituelle.","Formuler l’intention dans le cœur.","Prononcer le takbīr d’entrée.","Réciter, s’incliner et se redresser.","Se prosterner et accomplir les unités de prière.","Terminer par le salām selon les règles apprises."],"Les détails sont enseignés selon l’école mālikite."],
+["Les cinq prières quotidiennes","Cinq prières obligatoires chaque jour et nuit.",["Ṣubḥ : deux rakʿāt.","Ẓuhr : quatre rakʿāt.","ʿAṣr : quatre rakʿāt.","Maghrib : trois rakʿāt.","ʿIshāʾ : quatre rakʿāt."],"Les horaires changent selon la date et la ville."],
+["Les grandes ablutions (ghusl)","Le ghusl est le lavage rituel complet dans des situations précises.",["Avoir l’intention de se purifier.","Faire parvenir l’eau à tout le corps.","Ne laisser aucune partie du corps sèche.","Apprendre les causes et modalités du ghusl."],"Étudiez les règles détaillées avec un enseignant."],
+["Le jeûne du Ramadan","Le jeûne de Ramadan est une adoration obligatoire sous certaines conditions.",["Avoir l’intention du jeûne selon les règles.","S’abstenir des actes qui rompent le jeûne de l’aube au coucher du soleil.","Préserver sa langue et son comportement.","Rompre le jeûne après le coucher du soleil."],"Les dispenses et les actes qui invalident le jeûne sont étudiés séparément."],
+["La zakāt","La zakāt est une obligation financière lorsque ses conditions sont réunies.",["Identifier les biens concernés.","Vérifier le niṣāb et les conditions requises.","Calculer le montant selon le type de bien.","Donner la zakāt aux bénéficiaires autorisés."],"Le calcul dépend des biens et de leurs règles."],
+["Le pèlerinage (ḥajj)","Le ḥajj est un pilier pour celui qui en a la capacité.",["Apprendre les conditions et les rites.","Entrer en état d’iḥrām au lieu prescrit.","Accomplir les rites à leurs temps.","Respecter les règles de l’iḥrām."],"Le ḥajj comporte des piliers, obligations et sunnas."],
+["La prière funéraire","La prière funéraire est accomplie pour le musulman décédé.",["Se tenir debout si l’on en a la capacité.","Formuler l’intention.","Prononcer les takbīr enseignés.","Faire des invocations pour le défunt.","Terminer selon la pratique enseignée."],"Les formulations sont étudiées dans le cours de fiqh."]
+],
+ar:[
+["أركان الإسلام","يقوم الإسلام على خمسة أركان عظيمة.",["شهادة أن لا إله إلا الله وأن محمدا رسول الله ﷺ.","إقامة الصلوات الخمس.","إيتاء الزكاة عند تحقق شروطها.","صوم شهر رمضان.","حج بيت الله لمن استطاع إليه سبيلا."],"تعلّم الأركان الخمسة وافهم معانيها."],
+["الوضوء","الوضوء طهارة يحتاج إليها المسلم للصلاة.",["النية بالقلب.","غسل الكفين.","المضمضة والاستنشاق.","غسل الوجه.","غسل اليدين إلى المرفقين.","مسح الرأس.","غسل الرجلين إلى الكعبين."],"تُدرس فرائض الوضوء وسننه على المذهب المالكي."],
+["كيفية الصلاة","للصلاة شروط وفرائض وسنن.",["الطهارة ودخول الوقت.","استقبال القبلة وستر العورة.","النية بالقلب.","تكبيرة الإحرام.","القراءة والركوع والاعتدال.","السجود وإتمام الركعات.","السلام على الصفة المتعلمة."],"تُشرح التفاصيل وفق المذهب المالكي."],
+["الصلوات الخمس","تجب خمس صلوات في اليوم والليلة.",["الصبح: ركعتان.","الظهر: أربع ركعات.","العصر: أربع ركعات.","المغرب: ثلاث ركعات.","العشاء: أربع ركعات."],"تختلف المواقيت باختلاف التاريخ والبلد."],
+["الغسل","الغسل تعميم البدن بالماء في أحوال مخصوصة.",["النية لرفع الحدث الأكبر.","إيصال الماء إلى جميع البدن.","عدم ترك موضع من البدن بلا ماء.","تعلم أسباب الغسل وصفته."],"تُدرس أحكام الغسل بالتفصيل مع المعلم."],
+["صيام رمضان","صيام رمضان عبادة واجبة على من توفرت فيه الشروط.",["النية وفق الأحكام.","الإمساك عن المفطرات من الفجر إلى غروب الشمس.","حفظ اللسان والجوارح.","الإفطار بعد غروب الشمس."],"تُدرس الأعذار ومفسدات الصوم في درس مستقل."],
+["الزكاة","الزكاة حق واجب في أموال مخصوصة عند تحقق الشروط.",["معرفة الأموال التي تجب فيها الزكاة.","التحقق من النصاب والشروط.","حساب المقدار بحسب نوع المال.","إعطاؤها لمستحقيها."],"يختلف الحساب باختلاف نوع المال وأحكامه."],
+["الحج","الحج ركن على من استطاع إليه سبيلا.",["تعلم الشروط والمناسك.","الإحرام من الميقات المحدد.","أداء المناسك في أوقاتها.","اجتناب محظورات الإحرام."],"للحج أركان وواجبات وسنن."],
+["صلاة الجنازة","صلاة الجنازة دعاء للميت المسلم.",["القيام مع القدرة.","نية الصلاة على الميت.","التكبيرات على الصفة المتعلمة.","الدعاء للميت.","السلام وفق الصفة المقررة."],"تُدرس صفتها وألفاظها في درس الفقه."]
+],
+wo:[
+["Juru islam","Islam am na juróom benn yu mag.",["Seede ne amul Yàlla ju dul Allaah te Muhammad ﷺ mooy Yonnentam.","Julli juróom julli yi.","Joxe asaka bu sart yi amee.","Woor weeru koor.","Dem Haj bu nit manee ko."],"Jàngal juróom benn yi ak li ñu tekki."],
+["Sang bu ndaw (Wudu)","Wudu mooy setal bu ñuy soxla ngir julli.",["Am dogal ci xol.","Raxas loxo yi.","Tàq xeeñ ak biir gémmiñ.","Raxas kanam.","Raxas loxo ba ci loket yi.","Màndu kaw bopp.","Raxas tànk ba ci toftal yi."],"Jàngal farata yi ak sunna yi ci fiqh Maliki."],
+["Naka lañuy julli","Julli am na sart, farata ak sunna.",["Setal sa bopp te waxtu julli jot.","Jublu ci Qibla te nëbb awra.","Dogal ci xol.","Tambali ak takbiiru ihram.","Jàng Al-Fatiha, ruku te taxawaat.","Sujjoot te def rakka yi.","Jeexal ak salaam ni ñu la jàngale."],"Jàngal njàng mi ci tariixa Maliki."],
+["Juróom julli yi","Am na juróom julli yu farata bés bu nekk.",["Suba: ñaari rakka.","Tisbaar: ñeenti rakka.","Takusaan: ñeenti rakka.","Timis: ñetti rakka.","Guée: ñeenti rakka."],"Waxtu julli yi soppeeku nañu ci bés ak dëkk."],
+["Ghusl (sang bu mat)","Ghusl mooy raxas yaram wépp ci xaalis yu ñu xam.",["Dogal ci xol ngir setal.","Màndal ndox mu jot yaram wépp.","Bul bàyyi benn barab mu wow.","Jàng lu tax ñu war a def ghusl."],"Jàngal sart yi ak tariixa bi ak kilifa."],
+["Woor weeru koor","Woor weeru koor mooy jaamu bu farata ci nit ku am sart yi.",["Dogal woor bi ni sart yi dëkk.","Bàyyi lekk, naan ak li yàq woor dale suba ba jant so.","Aar sa làmmiñ ak sa jëf.","Tay koor bi bu jant so."],"Jàngal ki am ndigal, ak li yàq woor."],
+["Asaka","Asaka mooy xaalis bu farata bu sart yi amee.",["Xam alal yi asaka war.","Seet niṣab ak sart yi.","Xayma xaalis bi ni alal bi deme.","Jox ko ñi ko yelloo."],"Xayma asaka dafay soppeeku ci alal bi."],
+["Hajj","Hajj mooy benn ci juróom yi, ci ku man a dem.",["Jàng sart yi ak manaasik yi.","Duggu ci ihram ci mikat bi.","Def manaasik yi ci waxtu yi.","Aar sa bopp ci tere yi ci ihram."],"Hajj am na farata, wajib ak sunna."],
+["Julli janaza","Julli janaza mooy ñaanal musulmaan mi dee.",["Taxaw bu fekkee dangay man.","Dogal ne dangay julli janaza.","Def takbiir yi ni ñu la jàngale.","Ñaanal ki dee.","Jeexal ni tariixa bi waxe."],"Jàngal ñaan yi ak tariixa bi ci darsu fiqh."]
+]
+};
+function renderLessonInLanguage(){
+ const lang=$('lessonLanguage')?.value||'fr', row=lessonTranslations[lang]?.[activeLesson]||lessonTranslations.fr[activeLesson];
+ $('lessonTitle').textContent=row[0];$('lessonIntro').textContent=row[1];
+ $('lessonSteps').innerHTML=row[2].map(x=>'<li>'+x+'</li>').join('');$('lessonNote').textContent=row[3];
+ $('lessonTitle').dir=lang==='ar'?'rtl':'ltr';$('lessonIntro').dir=lang==='ar'?'rtl':'ltr';$('lessonSteps').dir=lang==='ar'?'rtl':'ltr';$('lessonNote').dir=lang==='ar'?'rtl':'ltr';
+}
+$('lessonLanguage')?.addEventListener('change',renderLessonInLanguage);
+const oldSelectLesson=selectLesson;
+selectLesson=function(i){oldSelectLesson(i);renderLessonInLanguage()};
+const arabicLetterNames=['أَلِف','بَاء','تَاء','ثَاء','جِيم','حَاء','خَاء','دَال','ذَال','رَاء','زَاي','سِين','شِين','صَاد','ضَاد','طَاء','ظَاء','عَيْن','غَيْن','فَاء','قَاف','كَاف','لَام','مِيم','نُون','هَاء','وَاو','يَاء'];
+const wolofLetterNames=['Alif','Baa','Taa','Saa','Jiim','Haa','Khaa','Daal','Dhaal','Raa','Zaay','Siin','Shiin','Saad','Daad','Taa','Zaa','Ayn','Ghayn','Faa','Qaaf','Kaaf','Laam','Miim','Nuun','Haa','Waaw','Yaa'];
+const oldSelectLetter=selectLetter;
+selectLetter=function(i){oldSelectLetter(i);$('letterHint').textContent='العربية: '+arabicLetterNames[i]+' · Français : '+letters[i][1]+' · Wolof : '+wolofLetterNames[i]+'. Écoutez, regardez les formes et répétez.'};
+speak=function(text){if(!('speechSynthesis'in window)){alert('La lecture vocale n’est pas disponible sur cet appareil.');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ar-SA';u.rate=.72;const v=speechSynthesis.getVoices().find(x=>x.lang.toLowerCase().startsWith('ar'));if(v)u.voice=v;speechSynthesis.speak(u)};
+$('speakLetter')?.addEventListener('click',()=>speak(arabicLetterNames[activeLetter]));
+selectLesson(activeLesson);selectLetter(activeLetter);
