@@ -243,11 +243,12 @@ function nextTahaClass(day,time,minutes=15,classDate=null){
  if(!day||!time)return null;
  const days=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
  const key=String(day).toLocaleLowerCase('fr').trim();
- let targetDay=days.indexOf(key);
- if(targetDay<0)return null;
- const [hh,mm]=String(time).split(':').map(Number);if(!Number.isFinite(hh)||!Number.isFinite(mm))return null;
- const now=new Date(),target=new Date(now);let delta=(targetDay-now.getDay()+7)%7;
- target.setDate(now.getDate()+delta);target.setHours(hh,mm,0,0);
- if(target<=now)target.setDate(target.getDate()+7);
+ const targetDay=days.indexOf(key);
+ const [hh,mm]=String(time).split(':').map(Number);
+ if(!Number.isFinite(hh)||!Number.isFinite(mm))return null;
+ const now=new Date();
+ let target;
+ if(classDate){target=new Date(classDate+'T'+String(time)+':00');if(Number.isNaN(target.getTime()))return null}
+ else{if(targetDay<0)return null;target=new Date(now);let delta=(targetDay-now.getDay()+7)%7;target.setDate(now.getDate()+delta);target.setHours(hh,mm,0,0);if(target<=now)target.setDate(target.getDate()+7)}
  return target.getTime();
 }
