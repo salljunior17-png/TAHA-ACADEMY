@@ -110,10 +110,15 @@ function listTaha(rows,fn){return rows?.length?'<ul>'+rows.map(x=>'<li>'+escapeT
 $('studentForm')?.addEventListener('submit',async e=>{
  e.preventDefault();const f=new FormData(e.currentTarget),payload=Object.fromEntries(f.entries());
  payload.age=payload.age?Number(payload.age):null;
- const out=$('studentCreateMessage');out.textContent='Création du compte et du dossier…';
- try{const {data:{session}}=await tahaClient.auth.getSession();const response=await fetch(TAHA_SUPABASE_URL+'/functions/v1/admin-create-student',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':TAHA_SUPABASE_KEY},body:JSON.stringify(payload)});const result=await response.json();if(!response.ok)throw Error(result.error||'Création impossible');
- out.textContent='Dossier créé. Le compte élève est prêt.';e.currentTarget.reset();await loadStudentDirectory();
- }catch(err){out.textContent='Erreur : '+err.message}
+ payload.guardian_phone=String(payload.guardian_phone||'').replace(/[^0-9]/g,'');
+ payload.phone=payload.guardian_phone||null;
+ payload.whatsapp_link=payload.guardian_phone?'https://wa.me/'+payload.guardian_phone:null;
+ payload.status='active';
+ const out=$('studentCreateMessage');out.textContent='Enregistrement du dossier…';
+ const {data,error}=await tahaClient.from('students').insert(payload).select('id').single();
+ if(error){out.textContent='Erreur : '+error.message;return}
+ out.textContent='Dossier élève enregistré. Le compte de connexion pourra être associé dans une étape sécurisée.';
+ e.currentTarget.reset();await loadStudentDirectory();
 });
 tahaClient?.auth.onAuthStateChange((_event,session)=>{if(!session){$('authPanel').hidden=false;$('dashboardPanel').hidden=true}});
 loadTahaSession();
