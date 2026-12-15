@@ -417,7 +417,7 @@ function nextTahaClass(day,time,minutes=15,classDate=null){
 })();
 
 
-/* TAHA_AI_WIDGET_V1 — authenticated assistant UI and voice dictation */
+/* TAHA_AI_WIDGET_V2 — authenticated Islamic Q&A assistant */
 (function(){
  const launch=$('tahaAiLaunch'),win=$('tahaAiWindow'),close=$('tahaAiClose'),form=$('tahaAiForm'),input=$('tahaAiInput'),messages=$('tahaAiMessages'),send=$('tahaAiSend');
  if(!launch||!win||!form||!input||!messages)return;
@@ -425,17 +425,30 @@ function nextTahaClass(day,time,minutes=15,classDate=null){
  const add=(text,kind)=>{const p=document.createElement('p');p.className='ai-message '+(kind==='user'?'ai-user':'ai-answer');p.textContent=text;messages.appendChild(p);messages.scrollTop=messages.scrollHeight;return p};
  const toggle=open=>{win.hidden=!open;launch.setAttribute('aria-expanded',String(open));if(open)input.focus()};
  launch.addEventListener('click',()=>toggle(win.hidden));close?.addEventListener('click',()=>toggle(false));
- form.addEventListener('submit',async ev=>{ev.preventDefault();const question=input.value.trim();if(!question)return;if(!currentTahaUser){add('Connectez-vous à votre compte TAHA ACADEMY pour utiliser l’assistant.','assistant');return}if(question.length>2000)return;
-  add(question,'user');history.push({role:'user',content:question});input.value='';send.disabled=true;send.textContent='Réponse…';const pending=add('Je prépare une réponse…','assistant');
-  try{const session=await tahaClient.auth.getSession();const token=session.data?.session?.access_token;if(!token)throw new Error('Votre session a expiré. Reconnectez-vous.');
-   const res=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({messages:history.slice(-8)})});const data=await res.json();if(!res.ok)throw new Error(data.error||'Le service IA est momentanément indisponible.');
+ async function askQuestion(value){
+  const question=String(value||'').trim();if(!question||send.disabled)return;
+  if(!currentTahaUser){add('Connectez-vous à votre compte TAHA ACADEMY pour poser une question.','assistant');return}
+  if(question.length>2000)return;
+  add(question,'user');history.push({role:'user',content:question});input.value='';send.disabled=true;send.textContent='Réponse en cours…';const pending=add('Je prépare une réponse pédagogique…','assistant');
+  try{
+   const session=await tahaClient.auth.getSession();const token=session.data?.session?.access_token;if(!token)throw new Error('Votre session a expiré. Reconnectez-vous.');
+   const res=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({messages:history.slice(-10)})});
+   const data=await res.json();if(!res.ok)throw new Error(data.error||'Le service IA est momentanément indisponible.');
    pending.textContent=data.answer;history.push({role:'assistant',content:data.answer});
   }catch(err){pending.textContent=err.message||'Erreur de connexion. Réessayez.'}
-  finally{send.disabled=false;send.textContent='Envoyer'}
+  finally{send.disabled=false;send.textContent='Envoyer la question';input.focus()}
+ }
+ form.addEventListener('submit',ev=>{ev.preventDefault();askQuestion(input.value)});
+ document.querySelectorAll('[data-ai-question]').forEach(button=>button.addEventListener('click',()=>{toggle(true);askQuestion(button.dataset.aiQuestion)}));
+ const mic=$('tahaAiMic');mic?.addEventListener('click',()=>{
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){add('La dictée vocale n’est pas prise en charge par ce navigateur. Utilisez le clavier.','assistant');return}
+  const r=new SR();const lang=currentTahaProfile?.preferred_language;
+  r.lang=lang==='ar'?'ar-SA':lang==='wo'?'fr-SN':(/[\u0600-\u06FF]/.test(input.value)?'ar-SA':'fr-FR');
+  r.interimResults=false;r.onresult=e=>{input.value+=(input.value?' ':'')+e.results[0][0].transcript;input.focus()};
+  r.onerror=()=>add('Le microphone est indisponible ou son autorisation a été refusée.','assistant');r.start()
  });
- const mic=$('tahaAiMic');mic?.addEventListener('click',()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){add('La dictée vocale n’est pas prise en charge par ce navigateur. Utilisez le clavier.','assistant');return}const r=new SR();r.lang=/[\u0600-\u06FF]/.test(input.value)?'ar-SA':'fr-FR';r.interimResults=false;r.onresult=e=>{input.value+=(input.value?' ':'')+e.results[0][0].transcript;input.focus()};r.onerror=()=>add('Le microphone est indisponible ou son autorisation a été refusée.','assistant');r.start()});
 })();
-
 
 /* TAHA dossier usability: safe Meet links, multilingual WhatsApp reminders, speech-to-text */
 (function(){
