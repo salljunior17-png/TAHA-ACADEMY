@@ -168,7 +168,7 @@ async function loadStudentFolder(studentId,adminView=false){
   bindForm('documentForm',async fd=>{const file=fd.get('file');const path=studentId+'/'+Date.now()+'-'+file.name;const {error:up}=await tahaClient.storage.from('taha-student-documents').upload(path,file,{upsert:false});if(up)throw up;const {error}=await tahaClient.from('student_documents').insert({student_id:studentId,title:file.name,file_path:path,file_type:file.type,uploaded_by:currentTahaUser.id});if(error)throw error});
  }
  $('studentFolder').querySelector('#backStudentList')?.addEventListener('click',()=>loadStudentDirectory());
- $('studentFolder').querySelector('#enableClassReminders')?.addEventListener('click',async()=>{const status=$('reminderStatus');if(!('Notification' in window)){status.textContent='Notifications non prises en charge par cet appareil.';return}const permission=await Notification.requestPermission();if(permission!=='granted'){status.textContent='Autorisez les notifications dans les réglages du navigateur.';return}let count=0;(schedules.data||[]).forEach(item=>{const target=nextTahaClass(item.lesson_day,item.start_at,item.reminder_minutes);if(target&&target>Date.now()){setTimeout(()=>new Notification('TAHA ACADEMY — Cours bientôt',{body:item.title+' commence dans '+(item.reminder_minutes||15)+' minutes.'}),target-Date.now()-(item.reminder_minutes||15)*60000);count++}});status.textContent=count?count+' rappel(s) activé(s). Gardez cette page ouverte.':'Aucun cours futur trouvé dans cet emploi du temps.'});
+ $('studentFolder').querySelector('#enableClassReminders')?.addEventListener('click',async()=>{const status=$('reminderStatus');if(!('Notification' in window)){status.textContent='Notifications non prises en charge par cet appareil.';return}const permission=await Notification.requestPermission();if(permission!=='granted'){status.textContent='Autorisez les notifications dans les réglages du navigateur.';return}let count=0;(schedules.data||[]).forEach(item=>{const target=nextTahaClass(item.lesson_day,item.start_at,item.reminder_minutes,item.class_date);if(target&&target>Date.now()){setTimeout(()=>new Notification('TAHA ACADEMY — Cours bientôt',{body:item.title+' commence dans '+(item.reminder_minutes||15)+' minutes.'}),target-Date.now()-(item.reminder_minutes||15)*60000);count++}});status.textContent=count?count+' rappel(s) activé(s). Gardez cette page ouverte.':'Aucun cours futur trouvé dans cet emploi du temps.'});
 }
 function listTaha(rows,fn){return rows?.length?'<ul>'+rows.map(x=>'<li>'+escapeTaha(fn(x))+'</li>').join('')+'</ul>':'<p class="empty-state">Aucune information enregistrée pour le moment.</p>'}
 $('studentForm')?.addEventListener('submit',async e=>{
@@ -239,7 +239,7 @@ speak=function(text){if(!('speechSynthesis'in window)){alert('La lecture vocale 
 
 selectLesson(activeLesson);selectLetter(activeLetter);
 
-function nextTahaClass(day,time,minutes=15){
+function nextTahaClass(day,time,minutes=15,classDate=null){
  if(!day||!time)return null;
  const days=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
  const key=String(day).toLocaleLowerCase('fr').trim();
