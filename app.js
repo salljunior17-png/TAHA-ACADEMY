@@ -533,13 +533,23 @@ document.addEventListener('click',async ev=>{
  }
  form.addEventListener('submit',ev=>{ev.preventDefault();askQuestion(input.value)});
  document.querySelectorAll('[data-ai-question]').forEach(button=>button.addEventListener('click',()=>{toggle(true);askQuestion(button.dataset.aiQuestion)}));
- const mic=$('tahaAiMic');mic?.addEventListener('click',()=>{
+ const keyboard=$('tahaAiKeyboard');
+ keyboard?.addEventListener('click',()=>{input.focus();input.scrollIntoView({behavior:'smooth',block:'center'});input.setAttribute('inputmode','text');});
+ input.setAttribute('inputmode','text');input.setAttribute('autocapitalize','sentences');input.setAttribute('autocomplete','off');
+ const mic=$('tahaAiMic');let activeRecognition=null;
+ mic?.addEventListener('click',()=>{
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){add('La dictée vocale n’est pas prise en charge par ce navigateur. Utilisez le clavier.','assistant');return}
-  const r=new SR();const lang=currentTahaProfile?.preferred_language;
+  if(!SR){input.focus();add('La dictée directe du navigateur n’est pas disponible ici. Sur iPhone, touchez le microphone du clavier iOS pour dicter dans cette zone.','assistant');return}
+  if(activeRecognition){activeRecognition.stop();activeRecognition=null;mic.textContent='🎙️ Dicter au microphone';mic.setAttribute('aria-pressed','false');return}
+  const r=new SR();activeRecognition=r;
+  const lang=currentTahaProfile?.preferred_language;
   r.lang=lang==='ar'?'ar-SA':lang==='wo'?'fr-SN':(/[\u0600-\u06FF]/.test(input.value)?'ar-SA':'fr-FR');
-  r.interimResults=false;r.onresult=e=>{input.value+=(input.value?' ':'')+e.results[0][0].transcript;input.focus()};
-  r.onerror=()=>add('Le microphone est indisponible ou son autorisation a été refusée.','assistant');r.start()
+  r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+  mic.disabled=true;mic.textContent='🎙️ Écoute…';mic.setAttribute('aria-pressed','true');
+  r.onresult=e=>{let finalText='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)finalText+=e.results[i][0].transcript}if(finalText){const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.setRangeText((input.value&&start>0?' ':'')+finalText,start,end,'end');input.dispatchEvent(new Event('input',{bubbles:true}));}};
+  r.onerror=e=>{const msg=e.error==='not-allowed'?'Autorisez le microphone dans les réglages du navigateur.':e.error==='no-speech'?'Aucune voix détectée. Réessayez.':'Le microphone ne répond pas. Utilisez aussi le micro du clavier iPhone.';add(msg,'assistant')};
+  r.onend=()=>{activeRecognition=null;mic.disabled=false;mic.textContent='🎙️ Dicter au microphone';mic.setAttribute('aria-pressed','false');input.focus()};
+  try{r.start()}catch(e){activeRecognition=null;mic.disabled=false;mic.textContent='🎙️ Dicter au microphone';mic.setAttribute('aria-pressed','false');add('Impossible de démarrer le microphone. Vérifiez les autorisations du navigateur.','assistant')}
  });
 })();
 
