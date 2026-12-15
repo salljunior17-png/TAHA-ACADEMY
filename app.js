@@ -108,7 +108,7 @@ $('loginForm')?.addEventListener('submit',async e=>{e.preventDefault();setAuthMe
 $('logoutBtn')?.addEventListener('click',async()=>{await tahaClient.auth.signOut();currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;$('dashboardPanel').hidden=true;$('authPanel').hidden=false;setAuthMessage('Vous êtes déconnecté.')});
 async function loadStudentDirectory(){
  const box=$('studentList');box.innerHTML='<p>Chargement des dossiers…</p>';
- const {data,error}=await tahaClient.from('students').select('id,full_name,email,phone,guardian_name,guardian_phone,start_date,status,preferred_language,age').order('full_name');
+ const {data,error}=await tahaClient.from('students').select('id,full_name,email,login_email,student_code,phone,guardian_name,guardian_phone,start_date,status,preferred_language,age').order('full_name');
  if(error){box.textContent='Impossible de charger les élèves : '+error.message;return}
  const schedules=await tahaClient.from('student_schedules').select('student_id,title,lesson_day,start_at,end_at,surah_name,ayah_start,ayah_end');
  const nextByStudent={};(schedules.data||[]).forEach(x=>(nextByStudent[x.student_id]??=[]).push(x));
@@ -182,17 +182,23 @@ async function loadStudentFolder(studentId,adminView=false){
 }
 function listTaha(rows,fn){return rows?.length?'<ul>'+rows.map(x=>'<li>'+escapeTaha(fn(x))+'</li>').join('')+'</ul>':'<p class="empty-state">Aucune information enregistrée pour le moment.</p>'}
 $('studentForm')?.addEventListener('submit',async e=>{
- e.preventDefault();const f=new FormData(e.currentTarget),payload=Object.fromEntries(f.entries());
- payload.age=payload.age?Number(payload.age):null;
- payload.guardian_phone=String(payload.guardian_phone||'').replace(/[^0-9]/g,'');
- payload.phone=payload.guardian_phone||null;
- payload.whatsapp_link=payload.guardian_phone?'https://wa.me/'+payload.guardian_phone:null;
- payload.status='active';
- const out=$('studentCreateMessage');out.textContent='Enregistrement du dossier…';
- const {data,error}=await tahaClient.from('students').insert(payload).select('id').single();
- if(error){out.textContent='Erreur : '+error.message;return}
- out.textContent='Dossier élève enregistré. Le compte de connexion pourra être associé dans une étape sécurisée.';
- e.currentTarget.reset();await loadStudentDirectory();
+ e.preventDefault();
+ const f=new FormData(e.currentTarget),raw=Object.fromEntries(f.entries());
+ const payload={full_name:String(raw.full_name||'').trim(),contact_email:String(raw.email||'').trim()||null,age:raw.age?Number(raw.age):null,guardian_phone:String(raw.guardian_phone||'').replace(/[^0-9]/g,''),guardian_name:String(raw.guardian_name||'').trim()||null,start_date:raw.start_date||null,preferred_language:raw.preferred_language||'fr'};
+ const out=$('studentCreateMessage'),btn=e.currentTarget.querySelector('button[type="submit"]');
+ btn.disabled=true;out.textContent='Création du dossier et du compte sécurisé…';
+ try{
+  const {data,error}=await tahaClient.functions.invoke('create-student-account',{body:payload});
+  if(error)throw error;
+  if(!data?.success)throw new Error(data?.error||'La création du compte a échoué.');
+  const link=window.location.origin+'/#espace-eleves';
+  const message='Bienvenue dans TAHA ACADEMY, '+data.full_name+' !\n\nLien : '+link+'\nAdresse de connexion : '+data.login_email+'\nCode élève : '+data.student_code+'\nMot de passe provisoire : '+data.temporary_password+'\n\nConnectez-vous puis conservez vos identifiants en sécurité.';
+  const phone=payload.guardian_phone;
+  out.innerHTML='<div class="credential-result"><h4>Compte élève créé avec succès</h4><p><b>Nom :</b> '+escapeTaha(data.full_name)+'</p><p><b>Adresse de connexion :</b> <code>'+escapeTaha(data.login_email)+'</code></p><p><b>Code élève :</b> <code>'+escapeTaha(data.student_code)+'</code></p><p><b>Mot de passe provisoire :</b> <code>'+escapeTaha(data.temporary_password)+'</code></p><p class="credential-warning">Copiez et transmettez le mot de passe maintenant : il ne sera plus affiché après avoir quitté cet écran.</p><div class="credential-actions"><button type="button" class="secondary-btn" id="copyStudentCredentials">Copier les identifiants</button>'+(phone?'<a class="primary-btn" id="sendStudentCredentials" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+phone+'?text='+encodeURIComponent(message)+'">Envoyer par WhatsApp</a>':'')+'</div></div>';
+  $('copyStudentCredentials')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(message);$('copyStudentCredentials').textContent='Identifiants copiés';}catch(_){$('copyStudentCredentials').textContent='Copie indisponible';}});
+  e.currentTarget.reset();await loadStudentDirectory();
+ }catch(err){out.textContent='Erreur : '+(err?.message||'Impossible de créer le compte.');}
+ btn.disabled=false;
 });
 tahaClient?.auth.onAuthStateChange((_event,session)=>{if(!session){$('authPanel').hidden=false;$('dashboardPanel').hidden=true}});
 loadTahaSession();
