@@ -309,3 +309,63 @@ function nextTahaClass(day,time,minutes=15,classDate=null){
   loadTahaSession=async function(){await oldSessionLoader();await loadPublicSchedule()};
   loadPublicSchedule();
 })();
+
+
+/* Grand groupe: invitation, admin enrollment and safe student roster */
+(function(){
+ const groupUrl='https://taha-academy-sigma.vercel.app/#grand-groupe';
+ const share=$('shareGroupWhatsApp');if(share)share.href='https://wa.me/?text='+encodeURIComponent('Bienvenue dans le grand groupe TAHA ACADEMY. Ouvrez ce lien pour accéder aux cours collectifs : '+groupUrl);
+ $('copyGroupLink')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(groupUrl);$('copyGroupLink').textContent='Lien copié ✓'}catch(e){window.prompt('Copiez le lien du grand groupe :',groupUrl)}});
+ const originalSession=loadTahaSession;
+ loadTahaSession=async function(){
+   await originalSession();
+   const admin=['admin','director'].includes(currentTahaProfile?.role);
+   const panel=$('groupAdminPanel');if(panel)panel.hidden=!admin;
+   if(admin)await loadGroupRoster();
+ };
+ async function ensureGroupCourse(){
+   const title='Grand groupe TAHA ACADEMY';
+   let {data,error}=await tahaClient.from('courses').select('id').eq('title',title).limit(1).maybeSingle();
+   if(error)throw error;
+   if(data)return data.id;
+   const created=await tahaClient.from('courses').insert({title,subject:'Cours magistral collectif',level:'Tous les niveaux',description:'Cours commun destiné à tous les élèves de TAHA ACADEMY.',is_published:true,created_by:currentTahaUser.id}).select('id').single();
+   if(created.error)throw created.error;
+   return created.data.id;
+ }
+ async function loadGroupRoster(){
+   if(!tahaClient||!currentTahaUser||!['admin','director'].includes(currentTahaProfile?.role))return;
+   const choice=$('groupStudentChoices'),members=$('groupMemberList');
+   if(!choice||!members)return;
+   choice.textContent='Chargement des élèves…';
+   const [students,courses]=await Promise.all([
+     tahaClient.from('students').select('id,full_name').order('full_name'),
+     tahaClient.from('courses').select('id').eq('title','Grand groupe TAHA ACADEMY').limit(1).maybeSingle()
+   ]);
+   if(students.error){choice.textContent='Impossible de charger les élèves.';return}
+   choice.innerHTML=(students.data||[]).map(s=>'<label><input type="checkbox" value="'+s.id+'"> '+escapeTaha(s.full_name)+'</label>').join('')||'<p>Aucun élève enregistré.</p>';
+   if(!courses.error&&courses.data){
+     const enrolled=await tahaClient.from('enrollments').select('student_id').eq('course_id',courses.data.id);
+     const ids=new Set((enrolled.data||[]).map(x=>x.student_id));
+     choice.querySelectorAll('input').forEach(c=>c.checked=ids.has(c.value));
+     const names=(students.data||[]).filter(s=>ids.has(s.id));
+     members.innerHTML=names.map(s=>'<span class="group-member-chip">'+escapeTaha(s.full_name)+'</span>').join('')||'<p>Le groupe ne compte pas encore de membre.</p>';
+   }else members.innerHTML='<p>Le grand groupe sera créé lors de la première inscription.</p>';
+ }
+ $('addStudentsToGroup')?.addEventListener('click',async()=>{
+   const msg=$('groupAdminMessage'),selected=[...$('groupStudentChoices').querySelectorAll('input:checked')].map(x=>x.value);
+   if(!selected.length){msg.textContent='Sélectionnez au moins un élève.';return}
+   const btn=$('addStudentsToGroup');btn.disabled=true;msg.textContent='Enregistrement des inscriptions…';
+   try{
+     const courseId=await ensureGroupCourse();
+     const existing=await tahaClient.from('enrollments').select('student_id').eq('course_id',courseId).in('student_id',selected);
+     if(existing.error)throw existing.error;
+     const already=new Set((existing.data||[]).map(x=>x.student_id));
+     const rows=selected.filter(id=>!already.has(id)).map(student_id=>({student_id,course_id:courseId}));
+     if(rows.length){const saved=await tahaClient.from('enrollments').insert(rows);if(saved.error)throw saved.error}
+     msg.textContent='Inscription mise à jour. '+(rows.length)+' nouvel(le)(s) élève(s) ajouté(s).';
+     await loadGroupRoster();
+   }catch(e){msg.textContent='Enregistrement impossible : vérifiez les autorisations de la base de données. '+(e.message||'')}
+   finally{btn.disabled=false}
+ });
+ if(currentTahaUser&&['admin','director'].includes(currentTahaProfile?.role))loadGroupRoster();
+})();
