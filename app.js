@@ -35,3 +35,85 @@ $('prevLesson').addEventListener('click',()=>selectLesson(activeLesson-1));$('ne
 document.querySelectorAll('[data-scroll]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.scroll).scrollIntoView({behavior:'smooth'})));
 $('menuToggle').addEventListener('click',()=>$('mainNav').classList.toggle('open'));
 renderLetters();renderQuiz();renderShapeQuiz();renderLessonList();selectLesson(0);
+
+
+/* TAHA Academy: secure student workspace, Qur'an reader and multilingual learning */
+const TAHA_SUPABASE_URL='https://wtxuzsycptlhzezfdulr.supabase.co';
+const TAHA_SUPABASE_KEY='sb_publishable__H6smlWB3TYFqg1pAAxUMg_zUmTOYY0';
+const tahaClient=window.supabase?.createClient(TAHA_SUPABASE_URL,TAHA_SUPABASE_KEY);
+let currentTahaUser=null,currentTahaProfile=null,currentTahaStudent=null;
+const quranAudio=new Audio();
+const quranApi='https://api.alquran.cloud/v1';
+async function loadSurahList(){
+ const sel=$('surahSelect'); if(!sel)return;
+ try{const r=await fetch(quranApi+'/surah');const j=await r.json();if(!j.data)throw Error('Quran unavailable');
+ sel.innerHTML=j.data.map(s=>'<option value="'+s.number+'">'+s.number+'. '+s.name+' — '+s.englishName+' ('+s.numberOfAyahs+' versets)</option>').join('');
+ }catch(e){sel.innerHTML='<option value="">Chargement impossible — vérifiez la connexion</option>'}
+}
+async function showSurah(){
+ const n=$('surahSelect')?.value,box=$('quranReader');if(!n||!box)return;
+ box.innerHTML='<p>Chargement de la sourate…</p>';
+ try{const r=await fetch(quranApi+'/surah/'+n+'/quran-uthmani');const j=await r.json();if(!j.data)throw Error('API');
+ box.innerHTML='<div class="surah-heading"><span>'+j.data.numberOfAyahs+' versets</span><h3>'+j.data.name+'</h3><p>'+j.data.englishName+' · '+j.data.revelationType+'</p></div><div class="ayah-flow">'+j.data.ayahs.map(a=>'<article class="ayah" id="ayah-'+a.numberInSurah+'"><span class="ayah-number">'+a.numberInSurah+'</span><p lang="ar" dir="rtl">'+a.text+'</p><button class="audio-ayah" data-ayah="'+n+':'+a.numberInSurah+'">▶ Écouter ce verset</button></article>').join('')+'</div>';
+ box.querySelectorAll('[data-ayah]').forEach(b=>b.addEventListener('click',async()=>{b.disabled=true;b.textContent='Chargement audio…';try{const ar=await fetch(quranApi+'/ayah/'+b.dataset.ayah+'/ar.alafasy');const aj=await ar.json();quranAudio.src=aj.data.audio;quranAudio.play();b.textContent='▶ Lecture en cours';quranAudio.onended=()=>{b.disabled=false;b.textContent='▶ Écouter ce verset'}}catch(e){b.disabled=false;b.textContent='Audio indisponible'}}));
+ }catch(e){box.innerHTML='<p>Impossible de charger cette sourate pour le moment. Réessayez.</p>'}
+}
+$('loadSurah')?.addEventListener('click',showSurah);loadSurahList();
+
+function setAuthMessage(t){const el=$('authMessage');if(el)el.textContent=t}
+async function loadTahaSession(){
+ if(!tahaClient)return;
+ const {data:{session}}=await tahaClient.auth.getSession();
+ if(!session){$('authPanel').hidden=false;$('dashboardPanel').hidden=true;return}
+ currentTahaUser=session.user;
+ const {data:profile,error}=await tahaClient.from('profiles').select('user_id,email,role,student_id').eq('user_id',session.user.id).maybeSingle();
+ if(error||!profile){setAuthMessage('Profil non trouvé. Contactez l’administrateur TAHA.');return}
+ currentTahaProfile=profile;$('authPanel').hidden=true;$('dashboardPanel').hidden=false;
+ $('userRole').textContent='ESPACE '+profile.role.toUpperCase();$('welcomeName').textContent=session.user.email||'Bienvenue';
+ if(['admin','director'].includes(profile.role)){ $('adminTools').hidden=false; $('studentFolder').hidden=true; await loadStudentDirectory(); }
+ else { $('adminTools').hidden=true; $('studentFolder').hidden=false; await loadStudentFolder(profile.student_id); }
+}
+$('loginForm')?.addEventListener('submit',async e=>{e.preventDefault();setAuthMessage('Connexion…');const {error}=await tahaClient.auth.signInWithPassword({email:$('loginEmail').value,password:$('loginPassword').value});if(error){setAuthMessage('Connexion impossible : vérifiez votre e-mail et votre mot de passe.');return}await loadTahaSession()});
+$('logoutBtn')?.addEventListener('click',async()=>{await tahaClient.auth.signOut();currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;$('dashboardPanel').hidden=true;$('authPanel').hidden=false;setAuthMessage('Vous êtes déconnecté.')});
+async function loadStudentDirectory(){
+ const box=$('studentList');box.innerHTML='<p>Chargement des dossiers…</p>';
+ const {data,error}=await tahaClient.from('students').select('id,full_name,email,phone,guardian_name,guardian_phone,start_date,status,preferred_language').order('full_name');
+ if(error){box.textContent='Impossible de charger les élèves : '+error.message;return}
+ box.innerHTML=(data||[]).map(s=>'<button class="student-row" data-student="'+s.id+'"><strong>'+escapeTaha(s.full_name)+'</strong><span>'+escapeTaha(s.email||'')+'</span><small>'+escapeTaha(s.status)+'</small></button>').join('')||'<p>Aucun élève enregistré.</p>';
+ box.querySelectorAll('[data-student]').forEach(b=>b.addEventListener('click',()=>loadStudentFolder(b.dataset.student,true)));
+}
+function escapeTaha(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function loadStudentFolder(studentId,adminView=false){
+ if(!studentId){$('studentFolder').innerHTML='<p>Votre compte n’est pas encore associé à un dossier élève. Contactez le professeur.</p>';return}
+ const {data:s,error}=await tahaClient.from('students').select('*').eq('id',studentId).maybeSingle();
+ if(error||!s){$('studentFolder').textContent='Dossier non accessible.';return}
+ currentTahaStudent=s;
+ const [progress,notes,docs,payments,schedules]=await Promise.all([
+ tahaClient.from('student_progress').select('*').eq('student_id',studentId).order('updated_at',{ascending:false}),
+ tahaClient.from('student_notes').select('*').eq('student_id',studentId).order('created_at',{ascending:false}),
+ tahaClient.from('student_documents').select('*').eq('student_id',studentId).order('created_at',{ascending:false}),
+ tahaClient.from('payments').select('*').eq('student_id',studentId).order('payment_month',{ascending:false}),
+ tahaClient.from('student_schedules').select('*').eq('student_id',studentId).order('lesson_day')
+ ]);
+ const wa=(s.guardian_phone||s.phone||'').replace(/[^0-9]/g,'');
+ $('studentFolder').innerHTML='<div class="folder-header"><div><span class="eyebrow">DOSSIER PERSONNEL</span><h3>'+escapeTaha(s.full_name)+'</h3><p>'+escapeTaha(s.class_level||'Élève TAHA ACADEMY')+' · Début : '+escapeTaha(s.start_date||'À renseigner')+'</p></div>'+(wa?'<a class="primary-btn" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent('Bonjour, concernant le suivi de '+s.full_name+' à TAHA ACADEMY.')+'">WhatsApp parent</a>':'')+'</div>'+
+ '<div class="folder-grid"><article><h4>Informations</h4><p>Parent : '+escapeTaha(s.guardian_name||'—')+'</p><p>Téléphone : '+escapeTaha(s.guardian_phone||s.phone||'—')+'</p><p>E-mail : '+escapeTaha(s.email||'—')+'</p><p>Statut : '+escapeTaha(s.status)+'</p></article>'+
+ '<article><h4>Sourates et progression</h4>'+listTaha(progress.data,x=>(x.surah_name||'Coran')+' · '+(x.ayah_start||'')+'–'+(x.ayah_end||'')+' — '+(x.progress_status||''))+'</article>'+
+ '<article><h4>Leçons et observations</h4>'+listTaha(notes.data,x=>x.title+' : '+x.body)+'</article>'+
+ '<article><h4>Paiements</h4>'+listTaha(payments.data,x=>x.payment_month+' · '+x.amount+' '+x.currency+' · '+x.status)+'</article>'+
+ '<article><h4>Emploi du temps</h4>'+listTaha(schedules.data,x=>x.lesson_day+' · '+x.start_at+'–'+x.end_at+' — '+x.title)+'</article>'+
+ '<article><h4>Documents</h4>'+listTaha(docs.data,x=>x.title+' ('+(x.file_type||'fichier')+')')+'</article></div>'+
+ (adminView?'<button class="secondary-btn" id="backStudentList">Retour à la liste des élèves</button>':'');
+ $('studentFolder').querySelector('#backStudentList')?.addEventListener('click',()=>loadStudentDirectory());
+}
+function listTaha(rows,fn){return rows?.length?'<ul>'+rows.map(x=>'<li>'+escapeTaha(fn(x))+'</li>').join('')+'</ul>':'<p class="empty-state">Aucune information enregistrée pour le moment.</p>'}
+$('studentForm')?.addEventListener('submit',async e=>{
+ e.preventDefault();const f=new FormData(e.currentTarget),payload=Object.fromEntries(f.entries());
+ payload.age=payload.age?Number(payload.age):null;
+ const out=$('studentCreateMessage');out.textContent='Création du compte et du dossier…';
+ try{const {data:{session}}=await tahaClient.auth.getSession();const response=await fetch(TAHA_SUPABASE_URL+'/functions/v1/admin-create-student',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':TAHA_SUPABASE_KEY},body:JSON.stringify(payload)});const result=await response.json();if(!response.ok)throw Error(result.error||'Création impossible');
+ out.textContent='Dossier créé. Le compte élève est prêt.';e.currentTarget.reset();await loadStudentDirectory();
+ }catch(err){out.textContent='Erreur : '+err.message}
+});
+tahaClient?.auth.onAuthStateChange((_event,session)=>{if(!session){$('authPanel').hidden=false;$('dashboardPanel').hidden=true}});
+loadTahaSession();
