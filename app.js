@@ -384,7 +384,7 @@ function nextTahaClass(day,time,minutes=15,classDate=null){
   const {error}=await tahaClient.from('schedules').insert({title:fd.get('title'),class_name:fd.get('class_name')||'Grand groupe TAHA',subject:fd.get('subject')||'Cours en ligne',lesson_day:fd.get('lesson_day'),start_time:fd.get('start_time'),end_time:fd.get('end_time')||null,meeting_url:url||null,meeting_provider:'google_meet',notes:fd.get('notes')||null,created_by:currentTahaUser.id});
   if(error){msg.textContent='Impossible de publier : '+error.message;return}
   msg.textContent='Cours publié. Les élèves connectés peuvent consulter l’horaire et rejoindre la réunion.';
-  form.reset();if(typeof loadPublicSchedule==='function')await loadPublicSchedule();
+  form.reset();$('refreshPublicSchedule')?.click();
  });
  const dictationSupported=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
  function attachMic(field){
