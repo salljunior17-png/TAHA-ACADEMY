@@ -1,5 +1,5 @@
 /* TAHA ACADEMY — cache recovery and network-first navigation */
-const CACHE_NAME='taha-academy-shell-v21';
+const CACHE_NAME='taha-academy-shell-v22';
 const APP_SHELL=['/','/index.html','/styles.css','/app.js','/i18n.js','/prayer.js','/pwa.js','/site-ui.js','/manifest.webmanifest','/icons/taha-icon.svg','/icons/taha-icon-192.svg','/icons/taha-icon-512.svg'];
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
