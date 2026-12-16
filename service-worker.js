@@ -1,5 +1,5 @@
 /* TAHA ACADEMY — cache recovery and network-first navigation */
-const CACHE_NAME='taha-academy-shell-v7';
+const CACHE_NAME='taha-academy-shell-v8';
 const APP_SHELL=['/','/index.html','/styles.css','/app.js','/i18n.js','/prayer.js','/pwa.js','/site-ui.js','/manifest.webmanifest','/icons/taha-icon.svg','/icons/taha-icon-192.svg','/icons/taha-icon-512.svg'];
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
@@ -44,7 +44,7 @@ self.addEventListener('fetch',event=>{
 self.addEventListener('push',event=>{
  let payload={title:'طه أكاديمية — تذكير بالدرس',body:'اقترب موعد الدرس.',url:'/#espace-eleves'};
  try{if(event.data)payload={...payload,...event.data.json()}}catch(_){}
- event.waitUntil(self.registration.showNotification(payload.title,{body:payload.body,icon:'/icons/taha-icon-192.svg',badge:'/icons/taha-icon-192.svg',tag:payload.tag||'taha-course-reminder',requireInteraction:true,data:{url:payload.url||'/#espace-eleves'}}));
+ event.waitUntil(self.registration.showNotification(payload.title,{body:payload.body,icon:'/icons/taha-icon-192.svg',badge:'/icons/taha-icon-192.svg',tag:payload.tag||'taha-course-reminder',requireInteraction:true,silent:false,data:{url:payload.url||'/#espace-eleves'}}));
 });
 self.addEventListener('notificationclick',event=>{
  event.notification.close();
