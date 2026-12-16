@@ -234,3 +234,17 @@ footer{background:#f8faf7}
  .student-list{grid-template-columns:1fr}
  .progress-register{padding:13px}
 }
+
+/* TAHA mobile navigation and page visibility recovery */
+@media(max-width:620px){
+ .topbar{height:auto;min-height:70px;padding:9px 16px;flex-wrap:wrap;row-gap:8px;overflow:visible}
+ .topbar .brand{flex:1 1 auto;min-width:0}
+ .menu-toggle{display:block;flex:0 0 auto;min-width:42px;min-height:42px}
+ .header-controls{width:100%;order:4;display:flex;justify-content:center;align-items:center;gap:8px;padding:0 0 3px}
+ #mainNav{top:100%;max-height:70vh;overflow:auto;z-index:30;box-shadow:0 12px 25px #073c3220}
+ main{display:block;min-height:50vh}
+ main>.section{display:block;visibility:visible}
+ .section-heading{scroll-margin-top:125px}
+}
+html{scroll-padding-top:100px}
+section[id]{scroll-margin-top:100px}
