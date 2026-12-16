@@ -21,7 +21,13 @@ function initSearch(){
 }
 function initLoading(){
  const bar=$('pageLoadingBar');if(!bar)return;
- const done=()=>{bar.classList.add('is-done');bar.setAttribute('aria-valuenow','100')};
+ let finished=false;
+ const done=()=>{
+  if(finished)return;finished=true;
+  clearTimeout(fallback);
+  bar.classList.add('is-done');bar.setAttribute('aria-valuenow','100');
+ };
+ const fallback=setTimeout(done,8000);
  if(document.readyState==='complete')requestAnimationFrame(done);
  else window.addEventListener('load',done,{once:true});
 }
