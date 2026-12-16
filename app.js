@@ -393,7 +393,7 @@ wo:[
 ]
 };
 function renderLessonInLanguage(){
- const lang=$('lessonLanguage')?.value||'fr', row=lessonTranslations[lang]?.[activeLesson]||lessonTranslations.fr[activeLesson];
+ const lang=$('lessonLanguage')?.value||'fr', row=lessonTranslations[lang]?.[activeLesson]||lessonTranslations.fr[activeLesson]||[lessons[activeLesson].title,lessons[activeLesson].intro,lessons[activeLesson].steps,lessons[activeLesson].note];
  $('lessonTitle').textContent=row[0];$('lessonIntro').textContent=row[1];
  $('lessonSteps').innerHTML=row[2].map(x=>'<li>'+x+'</li>').join('');$('lessonNote').textContent=row[3];
  $('lessonTitle').dir=lang==='ar'?'rtl':'ltr';$('lessonIntro').dir=lang==='ar'?'rtl':'ltr';$('lessonSteps').dir=lang==='ar'?'rtl':'ltr';$('lessonNote').dir=lang==='ar'?'rtl':'ltr';
