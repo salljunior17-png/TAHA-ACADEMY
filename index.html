@@ -56,8 +56,16 @@
           <p class="prayer-location-note" id="prayerLocationStatus" role="status">Horaires indicatifs pour Dakar. Vous pouvez choisir votre ville.</p>
           <div class="prayer-times-grid" id="prayerTimesGrid" aria-live="polite"><p>Chargement des horaires…</p></div>
           <div class="next-prayer-panel"><span>PROCHAINE PRIÈRE</span><strong id="nextPrayerName">—</strong><b id="nextPrayerTime">--:--</b><small id="nextPrayerCountdown">Chargement…</small></div>
-          <div class="adhan-controls"><label class="toggle-line"><input type="checkbox" id="adhanReminderToggle"> Rappel avant chaque prière</label><label class="toggle-line"><input type="checkbox" id="adhanNotificationToggle"> Notification à l’heure de la prière</label><label>Avance du rappel<select id="adhanLead"><option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="15">15 minutes</option></select></label><button class="secondary-btn" id="enablePrayerNotifications" type="button">Autoriser les notifications</button></div>
-          <p class="prayer-disclaimer">Les horaires sont calculés par un service externe et peuvent différer de quelques minutes du calendrier de votre mosquée. Vérifiez les horaires officiels locaux. Le rappel sonore est un signal bref, pas un enregistrement complet de l’adhan.</p>
+          <div class="adhan-controls">
+            <label class="toggle-line"><input type="checkbox" id="adhanReminderToggle"> Rappel avant chaque prière</label>
+            <label class="toggle-line"><input type="checkbox" id="adhanNotificationToggle"> Notification à l’heure de la prière</label>
+            <label class="toggle-line"><input type="checkbox" id="adhanSoundToggle" checked> Faire retentir l’adhan à l’heure de la prière</label>
+            <label>Avance du rappel<select id="adhanLead"><option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="15">15 minutes</option></select></label>
+            <button class="secondary-btn" id="testAdhanButton" type="button">▶ Tester le son de l’adhan</button>
+            <button class="secondary-btn" id="enablePrayerNotifications" type="button">Autoriser les notifications</button>
+          </div>
+          <audio id="adhanAudio" preload="none" src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Adhan.ogg"></audio>
+          <p class="prayer-disclaimer">Enregistrement de l’adhan publié sous licence CC0. Le son automatique fonctionne lorsque le navigateur autorise la lecture et que l’application est active. Les notifications hors application nécessitent un service push configuré.</p>
         </article>
         <article class="spiritual-card qibla-card">
           <div class="spiritual-card-head"><div><span class="eyebrow">اتِّجَاهُ الْقِبْلَةِ</span><h3>Direction de la Qibla</h3></div></div>
@@ -69,6 +77,11 @@
       <article class="spiritual-card adhkar-card">
         <div class="spiritual-card-head"><div><span class="eyebrow">أَذْكَارُ الْيَوْمِ وَاللَّيْلَةِ</span><h3>Adhkār du matin et du soir</h3></div><div class="adhkar-switch"><button class="adhkar-tab active" data-adhkar="morning" type="button">Matin</button><button class="adhkar-tab" data-adhkar="evening" type="button">Soir</button></div></div>
         <p class="adhkar-intro">Lisez chaque invocation avec attention et utilisez le compteur pour suivre les répétitions.</p>
+        <div class="adhan-controls adhkar-reminder-controls">
+          <label class="toggle-line"><input type="checkbox" id="adhkarReminderToggle" checked> Rappel quotidien des adhkār</label>
+          <label>Rappel du matin <input id="adhkarMorningTime" type="time" value="07:00"></label>
+          <label>Rappel du soir <input id="adhkarEveningTime" type="time" value="17:00"></label>
+        </div>
         <div id="adhkarList" class="adhkar-list" aria-live="polite"></div>
         <p class="adhkar-reference">Les invocations sont présentées en arabe avec leur sens en français. Les nombres indiqués suivent les formulations couramment rapportées dans les recueils d’adhkār.</p>
       </article>
