@@ -128,7 +128,7 @@ async function activateTahaNotifications(items,students,statusNode){
  let permission=Notification.permission;
  if(permission!=='granted')permission=await Notification.requestPermission();
  if(permission!=='granted'){if(statusNode)statusNode.textContent='Autorisez les notifications pour recevoir les rappels.';return}
- try{if('serviceWorker'in navigator)tahaServiceWorkerRegistration=await navigator.serviceWorker.register('/service-worker.js?v=21',{updateViaCache:'none'})}catch(e){}
+ try{if('serviceWorker'in navigator)tahaServiceWorkerRegistration=await navigator.serviceWorker.register('/service-worker.js?v=22',{updateViaCache:'none'})}catch(e){}
  const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(AudioContextClass){tahaAlarmAudioContext=tahaAlarmAudioContext||new AudioContextClass();if(tahaAlarmAudioContext.state==='suspended')await tahaAlarmAudioContext.resume()}
  const count=scheduleTahaCourseAlerts(items,students);
  if(statusNode)statusNode.textContent=count?count+' rappel(s) programmé(s) sur cet appareil. Gardez TAHA ouvert pour les alertes et le son.':'Aucun cours à venir dans la période de programmation.';
@@ -185,9 +185,21 @@ async function loadTahaSession(){
   }
  }catch(err){
   console.error('TAHA session error:',err);
-  setAuthMessage('Impossible de charger votre espace : '+(err?.message||'erreur de connexion')+'. Vérifiez Internet puis réessayez.');
-  if(authPanel)authPanel.hidden=false;
-  if(dashboard)dashboard.hidden=true;
+  const message='Une partie des données n’a pas pu être chargée : '+(err?.message||'erreur de connexion')+'. Le tableau de bord reste ouvert ; vérifiez la connexion puis actualisez les données.';
+  if(currentTahaProfile){
+   if(authPanel)authPanel.hidden=true;
+   if(dashboard)dashboard.hidden=false;
+   const isAdmin=['admin','director'].includes(currentTahaProfile.role);
+   if($('adminTools'))$('adminTools').hidden=!isAdmin;
+   if($('studentFolder'))$('studentFolder').hidden=isAdmin;
+   const statusBox=$('adminDataStatus');
+   if(statusBox){statusBox.textContent=message;statusBox.classList.add('has-errors')}
+   else setAuthMessage(message);
+  }else{
+   setAuthMessage('Impossible de vérifier votre connexion : '+(err?.message||'erreur de connexion')+'. Connectez-vous de nouveau.');
+   if(authPanel)authPanel.hidden=false;
+   if(dashboard)dashboard.hidden=true;
+  }
  }
 }
 $('loginForm')?.addEventListener('submit',async e=>{e.preventDefault();const btn=e.currentTarget.querySelector('button[type="submit"]');if(btn)btn.disabled=true;setAuthMessage('Connexion sécurisée…');try{if(!tahaClient)throw new Error('Service de connexion indisponible');const {error}=await tahaClient.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});if(error)throw error;await loadTahaSession()}catch(err){setAuthMessage('Connexion impossible : '+(err?.message||'vérifiez votre adresse et votre mot de passe.'))}finally{if(btn)btn.disabled=false}});
