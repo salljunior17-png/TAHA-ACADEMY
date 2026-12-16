@@ -1,5 +1,5 @@
 /* TAHA ACADEMY — bounded network-first cache recovery */
-const CACHE_NAME='taha-academy-shell-v26';
+const CACHE_NAME='taha-academy-shell-v27';
 const CACHE_PREFIX='taha-academy-shell-';
 const APP_SHELL=['/','/index.html','/styles.css','/app.js','/i18n.js','/prayer.js','/pwa.js','/site-ui.js','/manifest.webmanifest','/icons/taha-icon.svg','/icons/taha-icon-192.svg','/icons/taha-icon-512.svg'];
 
@@ -28,7 +28,7 @@ self.addEventListener('install',event=>{
   // Network refreshes are bounded; a slow or unavailable asset cannot stall installation.
   await Promise.allSettled(APP_SHELL.map(async path=>{
    try{
-    const response=await fetchWithTimeout(path,7000);
+    const response=await fetchWithTimeout(path,2500);
     if(response.ok)await cache.put(path,response);
    }catch(_){}
   }));
@@ -51,7 +51,7 @@ self.addEventListener('fetch',event=>{
   event.respondWith((async()=>{
    const cache=await caches.open(CACHE_NAME);
    try{
-    const fresh=await fetchWithTimeout(req,7000);
+    const fresh=await fetchWithTimeout(req,2500);
     if(fresh.ok){await cache.put('/',fresh.clone());await cache.put('/index.html',fresh.clone())}
     if(fresh.ok||fresh.status<500)return fresh;
    }catch(_){}
