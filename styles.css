@@ -91,3 +91,23 @@
 
 /* Dual payment channels and finance dashboard */
 .orange-money-payment-box{margin:14px 0;padding:16px;border:1px solid #f0d7b5;border-radius:14px;background:#fff9f1}.orange-money-payment-box b{display:block;color:#9a4d00;margin-bottom:7px}.payment-channel-status{display:inline-block;padding:7px 10px;border-radius:20px;background:#fff0d9;color:#87500d;font-size:12px;font-weight:700}.student-payment-declaration select{width:100%;padding:11px;border:1px solid #ccd9d5;border-radius:8px;background:white;font:inherit}.payment-dashboard{scroll-margin-top:20px}
+
+/* TAHA admin control centre and printable Quran progress register */
+.dashboard-quicklinks{position:sticky;top:70px;z-index:5;background:#fff;padding:14px;border:1px solid var(--line);border-radius:14px;box-shadow:0 5px 18px #173d3010}
+.dashboard-quicklinks a{white-space:nowrap}
+.admin-tools>h3,.admin-tools>p{scroll-margin-top:100px}
+.progress-register{margin:22px 0;padding:20px;border:1px solid var(--line);border-radius:18px;background:#fff;scroll-margin-top:100px}
+.register-heading{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.register-heading h3{margin:0;color:var(--deep)}
+.register-heading p,.register-footnote{font-size:12px;color:var(--muted);line-height:1.7}
+.register-actions{display:flex;gap:8px;flex-wrap:wrap}
+.register-table-wrap{overflow-x:auto;margin-top:14px}
+.progress-register-table{width:100%;min-width:690px;border-collapse:collapse;font-size:12px}
+.progress-register-table th,.progress-register-table td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.progress-register-table th{background:#f3f7f3;color:var(--deep);font-size:11px}
+.progress-cell{display:flex;align-items:center;gap:8px;min-width:100px}
+.progress-cell>span{font-weight:800;color:var(--green);min-width:34px}
+.progress-track{height:7px;min-width:55px;flex:1;background:#e8eee9;border-radius:20px;overflow:hidden}
+.progress-track i{display:block;height:100%;background:var(--green);border-radius:20px}
+.register-footnote{margin:12px 0 0}
+@media(max-width:620px){.dashboard-quicklinks{position:static}.register-heading{align-items:flex-start}.register-actions{width:100%}.register-actions button{flex:1}.progress-register{padding:14px}}
