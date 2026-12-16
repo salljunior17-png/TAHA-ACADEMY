@@ -13,7 +13,8 @@
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js" defer></script>
-  <script src="i18n.js" defer></script>\n  <script src="prayer.js" defer></script>
+  <script src="i18n.js" defer></script>
+  <script src="prayer.js" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -47,7 +48,7 @@
           <div class="prayer-times-grid" id="prayerTimesGrid" aria-live="polite"><p>Chargement des horaires…</p></div>
           <div class="next-prayer-panel"><span>PROCHAINE PRIÈRE</span><strong id="nextPrayerName">—</strong><b id="nextPrayerTime">--:--</b><small id="nextPrayerCountdown">Chargement…</small></div>
           <div class="adhan-controls"><label class="toggle-line"><input type="checkbox" id="adhanReminderToggle"> Rappel avant chaque prière</label><label class="toggle-line"><input type="checkbox" id="adhanNotificationToggle"> Notification à l’heure de la prière</label><label>Avance du rappel<select id="adhanLead"><option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="15">15 minutes</option></select></label><button class="secondary-btn" id="enablePrayerNotifications" type="button">Autoriser les notifications</button></div>
-          <p class="prayer-disclaimer">Les horaires sont calculés par un service externe et peuvent différer de quelques minutes du calendrier de votre mosquée. Vérifiez les horaires officiels locaux.</p>
+          <p class="prayer-disclaimer">Les horaires sont calculés par un service externe et peuvent différer de quelques minutes du calendrier de votre mosquée. Vérifiez les horaires officiels locaux. Le rappel sonore est un signal bref, pas un enregistrement complet de l’adhan.</p>
         </article>
         <article class="spiritual-card qibla-card">
           <div class="spiritual-card-head"><div><span class="eyebrow">اتِّجَاهُ الْقِبْلَةِ</span><h3>Direction de la Qibla</h3></div></div>
