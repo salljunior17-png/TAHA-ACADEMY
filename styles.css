@@ -256,3 +256,26 @@ section[id]{scroll-margin-top:100px}
 
 /* TAHA admin course manager and safe student archiving */
 .course-admin-manager{margin:26px 0;padding:20px;border:1px solid var(--line);border-radius:18px;background:#fff}.course-admin-manager>h3{margin-top:0;color:var(--deep)}.course-admin-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin:16px 0}.course-admin-columns>div{min-width:0}.course-admin-columns h4{margin:4px 0 12px;color:var(--green)}.course-form-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.course-admin-row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}.course-admin-row>div:first-child{min-width:0}.course-admin-row b,.course-admin-row small{display:block;overflow-wrap:anywhere}.course-admin-row small{color:var(--muted);margin-top:4px}.course-admin-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}.student-directory-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.student-directory-tools input{min-width:min(100%,260px);flex:1;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit}.student-card-actions .archive-student-btn{background:#f7f4ec;color:#735a2a}.student-card-actions .restore-student-btn{background:#edf5ef;color:var(--green)}@media(max-width:760px){.course-admin-columns{grid-template-columns:1fr}.course-admin-manager{padding:14px}.course-admin-row{flex-direction:column}.course-admin-actions{justify-content:flex-start}}
+
+
+/* Admin dashboard: complete, searchable document library */
+.dashboard-quicklinks{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px;background:#f6f8f4;border:1px solid var(--line);border-radius:14px;margin:14px 0 22px}
+.dashboard-quicklinks b{width:100%;color:var(--deep);font-size:13px}
+.dashboard-quicklinks a{display:inline-flex;align-items:center;padding:9px 12px;border:1px solid #dce6df;border-radius:22px;background:#fff;color:var(--green);font-size:12px;font-weight:700}
+.dashboard-quicklinks a:hover{background:#edf5ef}
+.all-student-documents{margin:26px 0;padding:22px;background:#fff;border:1px solid var(--line);border-radius:18px;scroll-margin-top:100px}
+.documents-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.documents-heading h3{margin:0;color:var(--deep)}
+.documents-heading p{font-size:12px;color:var(--muted);line-height:1.6}
+.documents-heading input{min-width:min(100%,280px);padding:11px 13px;border:1px solid var(--line);border-radius:10px;font:inherit}
+.document-filter-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0;color:var(--muted);font-size:12px}
+.document-filter-row label{display:flex;align-items:center;gap:8px}
+.document-filter-row select{padding:9px;border:1px solid var(--line);border-radius:9px;background:white;font:inherit}
+.admin-document-list{display:grid;gap:9px}
+.admin-document-row{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;min-width:0}
+.admin-document-icon{font-size:24px}
+.admin-document-info{display:grid;gap:4px;flex:1;min-width:0;overflow-wrap:anywhere}
+.admin-document-info b{font-size:13px;color:var(--deep)}
+.admin-document-info small{font-size:11px;color:var(--muted)}
+.admin-document-row .secondary-btn,.admin-document-row .text-btn{white-space:nowrap}
+@media(max-width:620px){.all-student-documents{padding:14px}.admin-document-row{flex-wrap:wrap}.admin-document-info{flex-basis:calc(100% - 45px)}.admin-document-row button{flex:1}.documents-heading input{width:100%}.dashboard-quicklinks a{font-size:11px;padding:8px 10px}}
