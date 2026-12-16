@@ -292,7 +292,7 @@ function listTaha(rows,fn){return rows?.length?'<ul>'+rows.map(x=>'<li>'+escapeT
 $('studentForm')?.addEventListener('submit',async e=>{
  e.preventDefault();
  const f=new FormData(e.currentTarget),raw=Object.fromEntries(f.entries());
- const payload={full_name:String(raw.full_name||'').trim(),contact_email:String(raw.email||'').trim()||null,age:raw.age?Number(raw.age):null,guardian_phone:String(raw.guardian_phone||'').replace(/[^0-9]/g,''),guardian_name:String(raw.guardian_name||'').trim()||null,start_date:raw.start_date||null,preferred_language:raw.preferred_language||'fr'};
+ const firstName=String(raw.first_name||'').trim(),lastName=String(raw.last_name||'').trim();const payload={first_name:firstName,last_name:lastName,full_name:[firstName,lastName].filter(Boolean).join(' '),contact_email:String(raw.email||'').trim()||null,student_phone:String(raw.student_phone||'').replace(/[^0-9]/g,''),age:raw.age?Number(raw.age):null,address:String(raw.address||'').trim()||null,city:String(raw.city||'').trim()||null,region:String(raw.region||'').trim()||null,country:String(raw.country||'Sénégal').trim(),emergency_contact_name:String(raw.emergency_contact_name||'').trim()||null,emergency_contact_phone:String(raw.emergency_contact_phone||'').replace(/[^0-9]/g,'')||null,registration_fee:raw.registration_fee?Number(raw.registration_fee):0,guardian_phone:String(raw.guardian_phone||'').replace(/[^0-9]/g,''),guardian_name:String(raw.guardian_name||'').trim()||null,start_date:raw.start_date||null,preferred_language:raw.preferred_language||'fr'};
  const out=$('studentCreateMessage'),btn=e.currentTarget.querySelector('button[type="submit"]');
  btn.disabled=true;out.textContent='Création du dossier et du compte sécurisé…';
  try{
