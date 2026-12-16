@@ -279,3 +279,5 @@ section[id]{scroll-margin-top:100px}
 .admin-document-info small{font-size:11px;color:var(--muted)}
 .admin-document-row .secondary-btn,.admin-document-row .text-btn{white-space:nowrap}
 @media(max-width:620px){.all-student-documents{padding:14px}.admin-document-row{flex-wrap:wrap}.admin-document-info{flex-basis:calc(100% - 45px)}.admin-document-row button{flex:1}.documents-heading input{width:100%}.dashboard-quicklinks a{font-size:11px;padding:8px 10px}}
+
+.admin-data-status{margin:14px 0;padding:13px 16px;border:1px solid #dce8df;border-radius:12px;background:#f5f9f5;color:#315344;font-size:12px;line-height:1.65}.admin-data-status.has-errors{border-color:#e5b8a8;background:#fff7f3;color:#8a3828}.admin-data-status ul{margin:6px 0 0;padding-left:20px}.admin-doc-empty{padding:20px;border:1px dashed #cbd9cf;border-radius:14px;background:#f8faf7;color:#53645a}.admin-doc-empty b{color:#1d4738}.admin-doc-empty p{font-size:12px;line-height:1.7;margin:8px 0 0}.dashboard-overview{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
