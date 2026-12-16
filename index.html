@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c604c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/taha-icon.svg">
+  <meta name="description" content="TAHA ACADEMY — apprendre le Coran et les bases de l'islam.">
+  <title>TAHA ACADEMY</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js" defer></script>
+  <script src="i18n.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="TAHA ACADEMY accueil"><span class="brand-mark">ط</span><span>TAHA <b>ACADEMY</b><small>Apprendre avec méthode</small></span></a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Ouvrir le menu">☰</button>
+    <nav id="mainNav">
+      <a href="#accueil">Accueil</a><a href="#cours">Parcours de cours</a><a href="#alphabet">Alphabet arabe</a><a href="#tajwid">Tajwīd</a><a href="#debutants">Bases islamiques</a><a href="#quran">Coran complet</a><a href="#emploi-temps">Emploi du temps</a><a href="#grand-groupe">Cours collectifs</a><a href="#assistant-ia">Assistant IA</a><a href="#espace-eleves">Espace élèves</a>
+    </nav>
+    <div class="header-controls"><label class="language-control"><span class="sr-only">Langue</span><select id="tahaLanguageSelect" aria-label="Choisir la langue"><option value="fr">🇫🇷 Français</option><option value="ar">🇸🇦 العربية</option><option value="en">🇬🇧 English</option><option value="wo">🇸🇳 Wolof</option></select></label><button class="header-auth-btn" id="headerAuthBtn" type="button">Se connecter</button><a class="contact-link" href="https://wa.me/221786070768" target="_blank" rel="noreferrer">Contacter le professeur</a></div>
+  </header>
+  <main>
+    <section class="hero" id="accueil">
+      <div class="hero-copy">
+        <span class="eyebrow">PLATEFORME D’APPRENTISSAGE</span>
+        <h1>Apprenez le Coran.<br><em>Comprenez votre religion.</em></h1>
+        <p>Un espace simple pour progresser pas à pas dans la lecture du Coran et les connaissances islamiques essentielles.</p>
+        <div class="hero-actions"><a class="primary-btn" href="#cours">Découvrir les cours</a><a class="secondary-btn" href="#alphabet">Commencer l’alphabet</a></div>
+      </div>
+      <div class="hero-art" aria-label="Décoration islamique"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="book">الْقُرْآنُ<br><small>الكَرِيمُ</small></div><span class="star star-one">✦</span><span class="star star-two">✧</span></div>
+    </section>
+    <section class="stats" aria-label="Présentation"><div><strong>28</strong><span>lettres arabes</span></div><div><strong>09</strong><span>leçons islamiques</span></div><div><strong>4</strong><span>langues disponibles</span></div><div><strong>100%</strong><span>progression pas à pas</span></div></section>
+    <section class="section" id="cours">
+      <div class="section-heading"><div><span class="eyebrow">VOTRE PARCOURS</span><h2>Choisissez votre apprentissage</h2></div><p>Des cours organisés pour les débutants et les apprenants du Coran.</p></div>
+      <div class="course-grid">
+        <article class="course-card featured"><div class="course-icon">ا ب ت</div><span class="tag">Lecture arabe</span><h3>Alphabet arabe</h3><p>Reconnaître les 28 lettres, leurs formes et leurs sons.</p><button class="text-btn" data-scroll="alphabet">Ouvrir le cours →</button></article>
+        <article class="course-card"><div class="course-icon">◉</div><span class="tag">Sciences islamiques</span><h3>Débutants islamiques</h3><p>Apprendre les bases de la purification, de la prière et de l’adoration.</p><button class="text-btn" data-scroll="debutants">Ouvrir le cours →</button></article>
+        <article class="course-card"><div class="course-icon">۞</div><span class="tag">Coran</span><h3>Lecture du Coran</h3><p>Un parcours progressif pour améliorer la lecture et la récitation.</p><button class="text-btn" data-scroll="alphabet">Voir le parcours →</button></article>
+      </div>
+    </section>
+    <section class="section alphabet-section" id="alphabet">
+      <div class="section-heading"><div><span class="eyebrow">COURS 01 · LECTURE ARABE</span><h2>Les 28 lettres arabes</h2></div><p>Sélectionnez une lettre pour voir son nom et écouter sa prononciation si votre appareil dispose d’une voix arabe.</p></div>
+      <div class="alphabet-layout"><div class="letter-grid" id="letterGrid" aria-label="Alphabet arabe"></div><div class="letter-detail" aria-live="polite"><span class="eyebrow">LETTRE SÉLECTIONNÉE</span><div class="big-letter" id="bigLetter">ا</div><h3 id="letterName">Alif</h3><p id="letterHint">La lettre Alif. Observez sa forme et répétez son nom.</p><button class="primary-btn" id="speakLetter">▶ Écouter la lettre</button></div></div>
+      <div class="tajweed-panel" id="tajwid"><div class="forms-heading"><span class="eyebrow">COURS 01 · TAJWĪD ET VOYELLES</span><h3>Les signes et les règles de lecture</h3><p>Choisissez un signe, écoutez son exemple et entraînez-vous.</p></div><div class="tajweed-tabs" id="tajweedTabs"></div><div class="tajweed-detail" id="tajweedDetail" aria-live="polite"></div><div class="tajweed-exercise"><div><b>Exercice de lecture</b><p id="tajweedQuestion">Choisissez la bonne règle.</p></div><div id="tajweedAnswers" class="quiz-options"></div><p id="tajweedFeedback" class="quiz-feedback"></p></div></div><div class="forms-panel"><div class="forms-heading"><div><span class="eyebrow">APPRENDRE LES FORMES</span><h3>La lettre selon sa position</h3><p>Une lettre peut changer de forme au début, au milieu ou à la fin du mot.</p></div></div><div class="forms-grid" id="letterForms"></div></div>
+      <div class="exercise"><div><span class="eyebrow">EXERCICE 01</span><h3>Reconnaissez la lettre</h3><p id="quizPrompt">Quelle lettre correspond au nom « Bā » ?</p></div><div class="quiz-options" id="quizOptions"></div><p class="quiz-feedback" id="quizFeedback" aria-live="polite"></p></div>
+      <div class="exercise shape-exercise"><div><span class="eyebrow">EXERCICE 02</span><h3>Reconnaissez la forme</h3><p id="shapePrompt">Quelle lettre est représentée par cette forme ?</p><div class="shape-question" id="shapeQuestion">ـبـ</div></div><div class="quiz-options" id="shapeOptions"></div><p class="quiz-feedback" id="shapeFeedback" aria-live="polite"></p></div>
+    </section>
+    <section class="section beginner-section" id="debutants">
+      <div class="section-heading"><div><span class="eyebrow">COURS 02 · SCIENCES ISLAMIQUES</span><h2>Débutants islamiques</h2></div><p>Des leçons courtes avec explications et étapes à suivre. Les détails de fiqh sont présentés selon le madhhab mālikite.</p></div>
+      <div class="language-bar"><label for="lessonLanguage">Langue de la leçon</label><select id="lessonLanguage"><option value="fr">Français</option><option value="ar">العربية</option><option value="en">English</option><option value="wo">Wolof</option></select></div><div class="lesson-layout"><div class="lesson-list" id="lessonList"></div><article class="lesson-view"><span class="eyebrow" id="lessonCategory">LEÇON</span><h3 id="lessonTitle">Les piliers de l’islam</h3><p id="lessonIntro"></p><ol id="lessonSteps"></ol><div class="lesson-note" id="lessonNote"></div><div class="lesson-actions"><button class="secondary-btn" id="prevLesson">← Précédente</button><button class="primary-btn" id="nextLesson">Leçon suivante →</button></div></article></div>
+    </section>
+
+
+    <section class="section quran-section" id="quran">
+      <div class="section-heading"><div><span class="eyebrow">COURS 03 · الْقُرْآنُ الْكَرِيمُ</span><h2>Le Coran complet</h2></div><p>Les 114 sourates, le texte arabe et la récitation audio. Choisissez une sourate pour afficher ses versets.</p></div>
+      <div class="quran-toolbar"><label for="surahSelect">Choisir une sourate</label><select id="surahSelect"><option>Chargement des sourates…</option></select><button class="secondary-btn" id="loadSurah">Afficher la sourate</button></div>
+      <div class="quran-reader" id="quranReader" aria-live="polite"><p>Le texte du Coran sera chargé lorsque vous sélectionnerez une sourate.</p></div>
+    </section>
+    <section class="section timetable-section" id="emploi-temps">
+      <div class="section-heading"><div><span class="eyebrow">ORGANISATION DES COURS</span><h2>Emploi du temps</h2></div><p>Retrouvez les cours collectifs, les horaires et les séances publiées par l’administration.</p></div>
+      <div class="schedule-toolbar"><div><b>Planning de TAHA ACADEMY</b><p>Les horaires affichés sont ceux enregistrés dans l’espace de gestion.</p></div><button class="secondary-btn" id="refreshPublicSchedule">Actualiser le planning</button></div>
+      <div id="publicSchedule" class="public-schedule"><p>Connectez-vous pour consulter les horaires qui vous sont accessibles.</p></div><div class="live-class-actions"><a class="primary-btn" id="openMeetNow" href="https://meet.google.com/new" target="_blank" rel="noopener noreferrer">🎥 Démarrer un cours audio / vidéo</a><p>Créez la réunion dans Google Meet, puis copiez son lien dans le formulaire pour inviter les élèves.</p></div><div class="online-admin-card" id="onlineClassAdmin" hidden><h3>Programmer un cours en ligne</h3><form id="onlineClassForm" class="student-form"><label>Titre du cours<input name="title" required placeholder="Lecture du Coran — groupe débutant"></label><label>Classe / groupe<input name="class_name" placeholder="Grand groupe TAHA"></label><label>Matière<input name="subject" placeholder="Coran, tajwīd, fiqh…"></label><label>Jour<select name="lesson_day"><option>Lundi</option><option>Mardi</option><option>Mercredi</option><option>Jeudi</option><option>Vendredi</option><option>Samedi</option><option>Dimanche</option></select></label><label>Heure de début<input name="start_time" type="time" required></label><label>Heure de fin<input name="end_time" type="time"></label><label>Lien Google Meet (facultatif)<input name="meeting_url" type="url" placeholder="https://meet.google.com/..."></label><label>Notes<textarea name="notes" placeholder="Sourate, versets, consignes…"></textarea></label><button class="primary-btn" type="submit">Publier le cours</button><a class="secondary-btn" href="https://meet.google.com/new" target="_blank" rel="noreferrer">Créer une réunion Google Meet</a></form><p id="onlineClassMessage" role="status"></p></div>
+    </section>
+    <section class="section group-section" id="grand-groupe">
+      <div class="section-heading"><div><span class="eyebrow">ESPACE COLLECTIF</span><h2>Grand groupe · Cours magistraux</h2></div><p>Un espace commun pour les annonces, les cours magistraux et les ressources destinées à tous les élèves.</p></div>
+      <div class="group-banner"><div><span class="group-symbol">۞</span><div><h3>La grande classe de TAHA ACADEMY</h3><p>Un même cours pour tous les élèves : écoutez, prenez des notes, puis révisez la leçon.</p></div></div><span class="group-status">Espace collectif</span></div>
+      <div class="lecture-grid" id="lectureGrid">
+        <article class="lecture-card"><span class="tag">Cours magistral 01</span><h3>Les bases de la lecture arabe</h3><p>Reconnaître les lettres, leurs voyelles et lire des syllabes faciles.</p><a href="#alphabet">Commencer le cours →</a></article>
+        <article class="lecture-card"><span class="tag">Cours magistral 02</span><h3>Les règles essentielles du tajwīd</h3><p>Comprendre les signes, les règles et les exemples avant de pratiquer.</p><a href="#tajwid">Ouvrir les leçons →</a></article>
+        <article class="lecture-card"><span class="tag">Cours magistral 03</span><h3>Les fondements de l’islam</h3><p>Étudier les piliers de l’islam et les actes essentiels du musulman.</p><a href="#debutants">Voir les leçons →</a></article>
+      </div>
+      <div class="group-share-card"><div><span class="eyebrow">INVITATION DE LA CLASSE</span><h3>Inviter tous les élèves au grand groupe</h3><p>Partagez le lien officiel de TAHA ACADEMY avec les élèves et les parents.</p></div><div class="group-share-actions"><a class="primary-btn" id="studentGroupLink" href="#espace-eleves">Accéder à l’espace élèves</a><a class="secondary-btn" id="shareGroupWhatsApp" href="https://wa.me/?text=Bienvenue%20dans%20le%20grand%20groupe%20TAHA%20ACADEMY%20:%20https%3A%2F%2Ftaha-academy-sigma.vercel.app" target="_blank" rel="noreferrer">Partager sur WhatsApp</a><button class="secondary-btn" id="copyGroupLink" type="button">Copier le lien</button></div></div>
+      <div class="group-admin-panel" id="groupAdminPanel" hidden><span class="eyebrow">ADMINISTRATION DU GRAND GROUPE</span><h3>Ajouter des élèves au grand groupe</h3><p>Sélectionnez les élèves déjà inscrits dans TAHA ACADEMY, puis ajoutez-les au cours collectif.</p><div id="groupStudentChoices" class="group-student-choices">Chargement des élèves…</div><button class="primary-btn" id="addStudentsToGroup" type="button">Ajouter les élèves sélectionnés</button><p id="groupAdminMessage" role="status"></p><h4>Élèves inscrits au grand groupe</h4><div id="groupMemberList"></div></div>
+      <div class="group-note"><b>Pour tous les élèves</b><p>Les cours magistraux sont communs. Les dossiers personnels, les paiements et les progrès restent privés dans le tableau de bord.</p></div>
+    </section>
+
+    <section class="section taha-ai-section" id="assistant-ia" aria-label="Assistant intelligent TAHA">
+      <div class="section-heading"><div><span class="eyebrow">ASSISTANT PÉDAGOGIQUE · 24H/24</span><h2>Posez vos questions sur le dîn</h2></div><p>Assistant généraliste pour les questions courantes, les études, les sciences, les langues, la rédaction et les questions islamiques. Français, arabe et wolof.</p></div>
+      <div class="taha-ai-panel" id="tahaAiPanel">
+        <button class="taha-ai-launch" id="tahaAiLaunch" type="button" aria-expanded="true" aria-controls="tahaAiWindow">✦ Assistant IA TAHA · Ouvrir / fermer</button>
+        <div class="taha-ai-window" id="tahaAiWindow">
+          <div class="taha-ai-head"><div><b>Assistant IA généraliste TAHA ACADEMY</b><small>Posez une question. Recevez une réponse pédagogique.</small></div><button type="button" id="tahaAiClose" aria-label="Fermer">×</button></div>
+          <div class="taha-ai-topics" aria-label="Questions fréquentes">
+            <button type="button" data-ai-question="Quels sont les cinq piliers de l’islam ?">Les piliers de l’islam</button>
+            <button type="button" data-ai-question="Comment faire correctement les ablutions selon l’école malikite ?">Les ablutions</button>
+            <button type="button" data-ai-question="Explique-moi les conditions et les piliers de la prière selon le madhhab malikite.">La prière</button>
+            <button type="button" data-ai-question="Explique un verset du Coran avec sa référence et son contexte, sans inventer de citation.">Comprendre le Coran</button>
+            <button type="button" data-ai-question="Comment reconnaître un hadith authentique et vérifier sa référence ?">Les hadiths</button>
+            <button type="button" data-ai-question="Explique-moi une question de fiqh malikite avec les preuves et les nuances utiles.">Fiqh mālikite</button>
+          </div>
+          <div class="taha-ai-messages" id="tahaAiMessages" aria-live="polite" aria-relevant="additions text"><p class="ai-message ai-answer">السلام عليكم ورحمة الله وبركاته. Bienvenue dans l’assistant de TAHA ACADEMY. Posez vos questions sur votre religion en français, en arabe ou en wolof. Je répondrai avec méthode et prudence, en distinguant les textes établis des points de divergence.</p></div>
+          <form id="tahaAiForm" class="taha-ai-form"><label class="ai-input-label" for="tahaAiInput">Votre question</label><textarea id="tahaAiInput" rows="3" maxlength="2000" required placeholder="Écrivez votre question sur le dîn…"></textarea><div><button type="button" class="voice-dictation-btn" id="tahaAiMic" aria-pressed="false">🎙️ Dicter au microphone</button><button type="button" class="voice-dictation-btn" id="tahaAiKeyboard" aria-label="Ouvrir le clavier pour écrire">⌨️ Clavier</button><button type="submit" class="primary-btn" id="tahaAiSend">Envoyer la question</button></div></form>
+          <small class="ai-disclaimer">Réponses pédagogiques, non fatwas. Les questions personnelles ou délicates doivent être vérifiées auprès du professeur. Ne partagez aucune donnée privée.</small>
+        </div>
+      </div>
+    </section>
+    <section class="section student-section" id="espace-eleves">
+      <div class="section-heading"><div><span class="eyebrow">ESPACE PRIVÉ · TAHA ACADEMY</span><h2>Dossiers des élèves et des familles</h2></div><p>Connexion sécurisée. Chaque élève et son parent accèdent uniquement au dossier qui leur est attribué.</p></div>
+      <div class="auth-panel" id="authPanel">
+        <form id="loginForm" class="login-card"><h3>Se connecter</h3><label>Adresse e-mail<input id="loginEmail" type="email" required autocomplete="username"></label><label>Mot de passe<input id="loginPassword" type="password" required autocomplete="current-password"></label><button class="primary-btn" type="submit">Connexion</button><p id="authMessage" role="status"></p></form>
+      </div>
+      <div class="dashboard-panel" id="dashboardPanel" hidden>
+        <div class="dashboard-top"><div><span class="eyebrow" id="userRole">ESPACE PERSONNEL</span><h3 id="welcomeName">Bienvenue</h3></div><button class="secondary-btn" id="logoutBtn">Déconnexion</button></div>
+        <div class="dashboard-quicklinks"><b>Navigation du tableau de bord</b><a href="#dashboardOverview">Vue générale</a><a href="#scheduleBroadcast">Planning des cours</a><a href="#studentCreate">Créer un élève</a><a href="#studentDirectory">Dossiers des élèves</a><a href="#progressRegister">Registre des sourates et pourcentages</a><a href="#paymentDashboard">Paiements</a><a href="#courseAlerts">Rappels</a><a href="#allSchedules">Tous les horaires</a><a href="#assistant-ia">Assistant IA</a><a href="#emploi-temps">Planning public</a><a href="#grand-groupe">Grand groupe</a><a href="#alphabet">Alphabet arabe</a><a href="#tajwid">Tajwīd</a><a href="#quran">Coran complet</a></div><div class="admin-tools" id="adminTools" hidden>
+          <section class="dashboard-overview" id="dashboardOverview" aria-label="Résumé de TAHA ACADEMY"><article><b id="statStudents">0</b><span>Élèves inscrits</span></article><article><b id="statActive">0</b><span>Élèves actifs</span></article><article><b id="statProgress">0%</b><span>Leçons terminées</span></article><article><b id="statAttendance">0%</b><span>Présence moyenne</span></article></section>
+          <section class="schedule-broadcast" id="scheduleBroadcast"><h3>Programmer un cours dans le planning</h3><p>Le cours sera ajouté au planning général et au dossier du ou des élèves choisis.</p><form id="scheduleBroadcastForm" class="student-form">
+            <label>Titre du cours<input name="title" required placeholder="Cours de Coran"></label><label>Élève concerné<select name="student_id" id="scheduleStudentTarget" required><option value="all">Tous les élèves actifs</option></select></label><label>Date du cours<input name="class_date" type="date"></label><label>Jour habituel<select name="lesson_day"><option>Lundi</option><option>Mardi</option><option>Mercredi</option><option>Jeudi</option><option>Vendredi</option><option>Samedi</option><option>Dimanche</option></select></label><div class="form-pair"><label>Début<input name="start_at" type="time" required></label><label>Fin<input name="end_at" type="time"></label></div>
+            <label>Sourate / matière<input name="surah_name" placeholder="Al-Fātiḥa, tajwīd, fiqh…"></label><div class="form-pair"><label>Verset début<input name="ayah_start" type="number" min="1"></label><label>Verset fin<input name="ayah_end" type="number" min="1"></label></div>
+            <label>Lien du cours (Google Meet)<input name="meeting_url" type="url" placeholder="https://meet.google.com/..."></label><label>Rappel avant le cours<select name="reminder_minutes"><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 heure</option></select></label><label>Consignes<textarea name="notes" placeholder="Pages, sourates, préparation…"></textarea></label><button class="primary-btn" type="submit">Enregistrer dans le planning</button><p id="scheduleBroadcastStatus" role="status"></p></form></section>
+          <h3 id="studentCreate">Créer un compte et un dossier élève</h3><p>Chaque élève reçoit automatiquement une adresse de connexion, un code TAHA unique et un mot de passe provisoire.</p>
+          <form id="studentForm" class="student-form">
+            <label>Prénom<input name="first_name" required></label><label>Nom de famille<input name="last_name" required></label><label>Adresse complète<input name="address" placeholder="Rue, quartier, numéro"></label><div class="form-pair"><label>Ville<input name="city" value="Rufisque"></label><label>Région<input name="region" value="Dakar"></label></div><label>Pays<input name="country" value="Sénégal"></label><label>E-mail de contact du parent (facultatif)<input name="email" type="email"></label><label>Âge<input name="age" type="number" min="3" max="100"></label><label>Téléphone de l’élève<input name="student_phone" placeholder="2217XXXXXXXX"></label><label>Téléphone du parent WhatsApp<input name="guardian_phone" placeholder="2217XXXXXXXX"></label><label>Nom du parent<input name="guardian_name"></label><label>Contact d’urgence<input name="emergency_contact_name"></label><label>Téléphone d’urgence<input name="emergency_contact_phone"></label><label>Frais d’inscription (FCFA)<input name="registration_fee" type="number" min="0" step="1" value="0"></label><label>Date de début / inscription<input name="start_date" type="date"></label><label>Langue<select name="preferred_language"><option value="fr">Français</option><option value="ar">العربية</option><option value="wo">Wolof</option></select></label><button class="primary-btn" type="submit">Créer le compte et le dossier</button>
+          </form><div id="studentCreateMessage" class="student-create-message" role="status" aria-live="polite"></div><section class="progress-register" id="progressRegister"><div class="register-heading"><div><h3>Registre général de progression du Coran</h3><p>Une ligne par élève et par sourate : numéro de sourate, versets étudiés et pourcentage atteint dans la sourate.</p></div><div class="register-actions"><button type="button" class="secondary-btn" id="exportProgressCsv">Exporter le registre CSV</button><button type="button" class="secondary-btn" id="printProgressRegister">Imprimer le document</button></div></div><div class="register-table-wrap"><table class="progress-register-table"><thead><tr><th>Élève</th><th>N° sourate</th><th>Sourate</th><th>Verset début</th><th>Verset fin</th><th>Progression</th><th>État</th></tr></thead><tbody id="progressRegisterRows"><tr><td colspan="7">Chargement du registre…</td></tr></tbody></table></div><p class="register-footnote">Le pourcentage indique le verset atteint par rapport au nombre total de versets de la sourate sélectionnée. Il ne remplace pas l’évaluation pédagogique du professeur.</p></section><div class="student-list-heading" id="studentDirectory"><h3>Liste des élèves</h3><input id="studentSearch" type="search" placeholder="Rechercher un élève, parent, sourate, cours ou document…" aria-label="Rechercher dans les dossiers élèves"></div><div id="studentList" class="student-list"></div><section class="payment-dashboard" id="paymentDashboard"><h3>Suivi des paiements des élèves</h3><p>Les déclarations Wave apparaissent ici en attente. Confirme uniquement après vérification du transfert reçu.</p><div id="paymentOverview"></div></section><section class="course-alert-panel" id="courseAlerts"><h3>🔔 Rappels de cours sur mon téléphone</h3><p>Active les alertes pour recevoir un rappel avant les cours de tous les élèves. Le navigateur doit rester ouvert pour que l’alarme locale sonne.</p><button class="primary-btn" id="enableAdminCourseAlerts">Activer les notifications et l’alarme</button><p id="adminReminderStatus" role="status">Notifications non activées sur cet appareil.</p></section><div class="dashboard-schedule"><h3>Emploi du temps des élèves</h3><p>Les horaires, sourates et versets prévus sont visibles dans chaque dossier.</p><div id="allSchedules"></div></div>
+        </div>
+        <div id="studentFolder" class="student-folder"></div>
+      </div>
+    </section>
+    <section class="callout"><div><span class="eyebrow">BESOIN D’ACCOMPAGNEMENT ?</span><h2>Progressez avec votre professeur.</h2><p>Pour les cours et les renseignements, contactez TAHA ACADEMY.</p></div><a class="primary-btn" href="https://wa.me/221786070768" target="_blank" rel="noreferrer">Écrire sur WhatsApp</a></section>
+
+
+  </main>
+  <footer><a class="brand footer-brand" href="#"><span class="brand-mark">ط</span><span>TAHA <b>ACADEMY</b><small>Apprendre avec méthode</small></span></a><p>© 2026 TAHA ACADEMY · Dakar, Sénégal</p><a href="https://wa.me/221786070768">Contact</a></footer>
+</body>
+</html>
