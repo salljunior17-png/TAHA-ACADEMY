@@ -11,12 +11,12 @@
   <meta name="description" content="TAHA ACADEMY — apprendre le Coran et les bases de l'islam.">
   <title>طه أكاديمية | TAHA ACADEMY</title>
   <meta name="application-name" content="طه أكاديمية">
-  <link rel="stylesheet" href="styles.css?v=15">
+  <link rel="stylesheet" href="styles.css?v=16">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-  <script src="app.js?v=22" defer></script>
+  <script src="app.js?v=23" defer></script>
   <script src="i18n.js?v=10" defer></script>
   <script src="prayer.js?v=13" defer></script>
-  <script src="pwa.js?v=20" defer></script>
+  <script src="pwa.js?v=21" defer></script>
   <script src="site-ui.js?v=7" defer></script>
 </head>
 <body>
@@ -121,9 +121,27 @@
 
 
     <section class="section quran-section" id="quran">
-      <div class="section-heading"><div><span class="eyebrow">COURS 03 · الْقُرْآنُ الْكَرِيمُ</span><h2>Le Coran complet</h2></div><p>Les 114 sourates, le texte arabe et la récitation audio. Choisissez une sourate pour afficher ses versets.</p></div>
-      <div class="quran-toolbar"><label for="surahSelect">Choisir une sourate</label><select id="surahSelect"><option>Chargement des sourates…</option></select><button class="secondary-btn" id="loadSurah">Afficher la sourate</button></div>
-      <div class="quran-reader" id="quranReader" aria-live="polite"><p>Le texte du Coran sera chargé lorsque vous sélectionnerez une sourate.</p></div>
+      <div class="section-heading"><div><span class="eyebrow">كِتَابُ اللهِ الْكَرِيمُ · ١١٤ سُورَةً</span><h2>Le Coran complet — lecture, écoute et écriture</h2></div><p>Accédez aux 114 sourates et à leurs 6 236 versets en écriture arabe uthmānī. Écoutez chaque verset ou la sourate entière, puis entraînez-vous à recopier le texte.</p></div>
+      <div class="quran-toolbar quran-tools-expanded">
+        <label for="surahSelect">Choisir une sourate</label><select id="surahSelect"><option>Chargement des sourates…</option></select>
+        <button class="primary-btn" id="loadSurah" type="button">Afficher la sourate</button>
+        <label for="quranAyahSearch">Aller au verset</label><input id="quranAyahSearch" type="number" min="1" placeholder="N° verset">
+        <button class="secondary-btn" id="goQuranAyah" type="button">Aller</button>
+      </div>
+      <div class="quran-audio-panel">
+        <div><strong>رِوَايَةُ حَفْصٍ · رécitation de Mishary Alafasy</strong><p>Écoutez la sourate complète ou le verset choisi.</p></div>
+        <div class="quran-audio-actions"><button class="primary-btn" id="playFullSurah" type="button">▶ Écouter toute la sourate</button><button class="secondary-btn" id="stopQuranAudio" type="button">■ Arrêter</button></div>
+        <audio id="quranFullAudio" controls preload="none" aria-label="Récitation audio de la sourate complète"></audio>
+        <p id="quranAudioStatus" class="quran-status" role="status">Choisissez une sourate pour commencer.</p>
+      </div>
+      <div class="quran-reader" id="quranReader" aria-live="polite"><p>Chargement du Coran complet…</p></div>
+      <section class="quran-writing-panel" id="quranWritingPanel">
+        <div class="forms-heading"><span class="eyebrow">تَدْرِيبُ الْكِتَابَةِ · ATELIER D’ÉCRITURE</span><h3>Écrire et recopier un verset</h3><p>Sélectionnez un verset dans la lecture. Observez le modèle puis recopiez-le avec votre doigt ou votre souris.</p></div>
+        <div class="quran-writing-model" id="quranWritingModel" lang="ar" dir="rtl">اختر آية من القرآن الكريم</div>
+        <div class="quran-writing-controls"><button class="secondary-btn" id="listenWritingAyah" type="button">▶ Écouter le verset choisi</button><button class="secondary-btn" id="clearQuranWriting" type="button">Effacer l’écriture</button></div>
+        <canvas id="quranWritingCanvas" width="1200" height="300" aria-label="Zone pour écrire le verset avec le doigt ou la souris"></canvas>
+        <p class="quran-status">Zone d’entraînement libre : le site ne note pas automatiquement l’écriture manuscrite.</p>
+      </section>
     </section>
     <section class="section timetable-section" id="emploi-temps">
       <div class="section-heading"><div><span class="eyebrow">ORGANISATION DES COURS</span><h2>Emploi du temps</h2></div><p>Retrouvez les cours collectifs, les horaires et les séances publiées par l’administration.</p></div>
