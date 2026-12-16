@@ -16,6 +16,8 @@
    else setStatus('Ouvrez le menu de votre navigateur et choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».');
   });
   updateButton();
-  if('serviceWorker'in navigator)navigator.serviceWorker.register('/service-worker.js').catch(()=>setStatus('Installation disponible, mais le mode hors connexion n’a pas pu être activé.'));
+  if('serviceWorker'in navigator){
+   navigator.serviceWorker.register('/service-worker.js?v=4',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>setStatus('Le site reste accessible en ligne ; la mise à jour du mode application sera réessayée.'));
+  }
  });
 })();
