@@ -128,7 +128,7 @@ async function activateTahaNotifications(items,students,statusNode){
  let permission=Notification.permission;
  if(permission!=='granted')permission=await Notification.requestPermission();
  if(permission!=='granted'){if(statusNode)statusNode.textContent='Autorisez les notifications pour recevoir les rappels.';return}
- try{if('serviceWorker'in navigator)tahaServiceWorkerRegistration=await navigator.serviceWorker.register('/service-worker.js?v=20',{updateViaCache:'none'})}catch(e){}
+ try{if('serviceWorker'in navigator)tahaServiceWorkerRegistration=await navigator.serviceWorker.register('/service-worker.js?v=21',{updateViaCache:'none'})}catch(e){}
  const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(AudioContextClass){tahaAlarmAudioContext=tahaAlarmAudioContext||new AudioContextClass();if(tahaAlarmAudioContext.state==='suspended')await tahaAlarmAudioContext.resume()}
  const count=scheduleTahaCourseAlerts(items,students);
  if(statusNode)statusNode.textContent=count?count+' rappel(s) programmé(s) sur cet appareil. Gardez TAHA ouvert pour les alertes et le son.':'Aucun cours à venir dans la période de programmation.';
