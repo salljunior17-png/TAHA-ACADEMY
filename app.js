@@ -128,7 +128,7 @@ async function activateTahaNotifications(items,students,statusNode){
  let permission=Notification.permission;
  if(permission!=='granted')permission=await Notification.requestPermission();
  if(permission!=='granted'){if(statusNode)statusNode.textContent='Autorisez les notifications pour recevoir les rappels.';return}
- try{if('serviceWorker'in navigator)tahaServiceWorkerRegistration=await navigator.serviceWorker.register('/service-worker.js?v=23',{updateViaCache:'none'})}catch(e){}
+ try{if('serviceWorker'in navigator)tahaServiceWorkerRegistration=await navigator.serviceWorker.register('/service-worker.js?v=24',{updateViaCache:'none'})}catch(e){}
  const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(AudioContextClass){tahaAlarmAudioContext=tahaAlarmAudioContext||new AudioContextClass();if(tahaAlarmAudioContext.state==='suspended')await tahaAlarmAudioContext.resume()}
  const count=scheduleTahaCourseAlerts(items,students);
  if(statusNode)statusNode.textContent=count?count+' rappel(s) programmé(s) sur cet appareil. Gardez TAHA ouvert pour les alertes et le son.':'Aucun cours à venir dans la période de programmation.';
@@ -957,4 +957,44 @@ document.addEventListener('click',async ev=>{
  const style=document.createElement('style');
  style.textContent='.alphabet-order-controls{margin:12px 0 16px;padding:14px;background:#f5f8f4;border:1px solid #e1e9e1;border-radius:14px}.alphabet-order-controls p{margin:0 0 8px}.alphabet-order-controls button{margin:3px 6px 3px 0}.alphabet-order-controls span{display:block;font-size:12px;color:#66756f;margin-top:7px}.quran-player-controls{position:sticky;top:8px;z-index:2;background:#f5f8f4;border:1px solid #dce6dc;border-radius:14px;padding:12px;margin:12px 0}.quran-player-controls button{margin:3px}.quran-player-controls p{font-size:13px;color:#53665a;margin:6px 0 0}.ayah-translation{font-size:15px;line-height:1.8;color:#52635a;text-align:left;direction:ltr;padding:8px 12px}.audio-ayah{margin:6px 0}';
  document.head.appendChild(style);
+})();
+
+
+/* TAHA ACADEMY — Coran Teacher: guided Arabic reading and writing workshop */
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const letters=[
+  ['ا','Alif','ألف','ا','ـا','ا'],['ب','Bā','باء','بـ','ـبـ','ـب'],['ت','Tā','تاء','تـ','ـتـ','ـت'],['ث','Thā','ثاء','ثـ','ـثـ','ـث'],
+  ['ج','Jīm','جيم','جـ','ـجـ','ـج'],['ح','Ḥā','حاء','حـ','ـحـ','ـح'],['خ','Khā','خاء','خـ','ـخـ','ـخ'],
+  ['د','Dāl','دال','د','ـد','ـد'],['ذ','Dhāl','ذال','ذ','ـذ','ـذ'],['ر','Rā','راء','ر','ـر','ـر'],['ز','Zāy','زاي','ز','ـز','ـز'],
+  ['س','Sīn','سين','سـ','ـسـ','ـس'],['ش','Shīn','شين','شـ','ـشـ','ـش'],['ص','Ṣād','صاد','صـ','ـصـ','ـص'],['ض','Ḍād','ضاد','ضـ','ـضـ','ـض'],
+  ['ط','Ṭā','طاء','طـ','ـطـ','ـط'],['ظ','Ẓā','ظاء','ظـ','ـظـ','ـظ'],['ع','ʿAyn','عين','عـ','ـعـ','ـع'],['غ','Ghayn','غين','غـ','ـغـ','ـغ'],
+  ['ف','Fā','فاء','فـ','ـفـ','ـف'],['ق','Qāf','قاف','قـ','ـقـ','ـق'],['ك','Kāf','كاف','كـ','ـكـ','ـك'],['ل','Lām','لام','لـ','ـلـ','ـل'],
+  ['م','Mīm','ميم','مـ','ـمـ','ـم'],['ن','Nūn','نون','نـ','ـنـ','ـن'],['ه','Hā','هاء','هـ','ـهـ','ـه'],['و','Wāw','واو','و','ـو','ـو'],['ي','Yā','ياء','يـ','ـيـ','ـي']
+ ];
+ const lessons=['Reconnaître les lettres isolées','Écouter et prononcer les lettres','Écrire les lettres','Les formes dans le mot','Les voyelles courtes','Lire des syllabes simples','Révision et test final'];
+ const key='taha_coran_teacher_progress_v1';
+ let progress={known:[],completed:[],order:'ordered',lesson:0,score:0};
+ try{progress=Object.assign(progress,JSON.parse(localStorage.getItem(key)||'{}'))}catch(e){}
+ let order=letters.map((_,i)=>i),index=0,quiz=0,answered=false;
+ const save=()=>{try{localStorage.setItem(key,JSON.stringify(progress))}catch(e){};renderProgress()};
+ const shuffle=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+ function speak(text){if(!('speechSynthesis'in window)){ $('ctWritingFeedback').textContent='La lecture vocale n’est pas disponible sur cet appareil.';return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ar-SA';u.rate=.78;const voices=speechSynthesis.getVoices();const v=voices.find(x=>/^ar([-_]|$)/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u)}
+ function renderProgress(){const n=progress.known.length,p=Math.round(n/28*100);$('ctProgressPercent').textContent=p+'%';$('ctProgressBar').style.width=p+'%';$('ctLetterProgress').textContent=n+' / 28 maîtrisées';$('ctProgressLabel').textContent=progress.completed.length+' leçon(s) validée(s)';}
+ function current(){return letters[order[index]]}
+ function renderLetter(){const l=current();$('ctStepLabel').textContent='LETTRE '+(index+1)+' SUR 28';$('ctLetterDisplay').textContent=l[0];$('ctWritingModel').textContent=l[0];$('ctLetterName').textContent=l[1]+' · '+l[2];$('ctLetterTip').textContent='Regarde la lettre '+l[1]+', écoute son nom, puis entraîne-toi à l’écrire.';$('ctFormsMini').innerHTML=[['Isolée',l[0]],['Début',l[3]],['Milieu',l[4]],['Fin',l[5]]].map(x=>'<div><small>'+x[0]+'</small><b lang="ar" dir="rtl">'+x[1]+'</b></div>').join('');$('ctMarkKnown').textContent=progress.known.includes(l[0])?'Lettre maîtrisée ✓':'J’ai appris cette lettre ✓';$('ctPrevious').disabled=index===0;$('ctNext').disabled=index===27;renderProgress();clearCanvas();renderQuiz()}
+ function clearCanvas(){const c=$('ctWritingCanvas'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height)}
+ function sizeCanvas(){const c=$('ctWritingCanvas');if(!c)return;const r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;c.width=Math.max(300,Math.round(r.width*d));c.height=Math.max(180,Math.round(r.height*d));const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.lineWidth=4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#174b3b'}
+ function setupCanvas(){const c=$('ctWritingCanvas');if(!c)return;sizeCanvas();let drawing=false;const pos=e=>{const r=c.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};c.addEventListener('pointerdown',e=>{drawing=true;c.setPointerCapture(e.pointerId);const p=pos(e),x=c.getContext('2d');x.beginPath();x.moveTo(p.x,p.y)});c.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e),x=c.getContext('2d');x.lineTo(p.x,p.y);x.stroke()});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>c.addEventListener(ev,()=>drawing=false));window.addEventListener('resize',()=>{const old=c.toDataURL();sizeCanvas();const im=new Image();im.onload=()=>c.getContext('2d').drawImage(im,0,0,c.width,c.height);im.src=old})}
+ function renderQuiz(){quiz=Math.floor(Math.random()*28);answered=false;$('ctQuizLetter').textContent=letters[quiz][0];$('ctQuizCounter').textContent='Question aléatoire';$('ctQuizFeedback').textContent='Choisis la bonne réponse.';const opts=shuffle([quiz,...shuffle(letters.map((_,i)=>i).filter(i=>i!==quiz)).slice(0,3)]);$('ctQuizOptions').innerHTML=opts.map(i=>'<button type="button" data-answer="'+i+'" lang="ar">'+letters[i][0]+'</button>').join('');$('ctQuizOptions').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{if(answered)return;answered=true;const ok=Number(b.dataset.answer)===quiz;if(ok){progress.score=(progress.score||0)+1;$('ctQuizFeedback').textContent='Bonne réponse ! '+letters[quiz][1]+'.';b.classList.add('correct')}else{$('ctQuizFeedback').textContent='Pas encore. La bonne réponse est '+letters[quiz][1]+'.';b.classList.add('wrong');$('ctQuizOptions').querySelector('[data-answer="'+quiz+'"]')?.classList.add('correct')}save()}))}
+ function move(n){index=Math.max(0,Math.min(27,n));renderLetter()}
+ $('ctLessonSelect').addEventListener('change',e=>{progress.lesson=Number(e.target.value);save();$('ctWritingFeedback').textContent='Leçon : '+lessons[progress.lesson]+'. Suis les étapes et entraîne-toi.'});
+ $('ctOrdered').addEventListener('click',()=>{order=letters.map((_,i)=>i);progress.order='ordered';index=0;$('ctOrdered').classList.add('active');$('ctRandom').classList.remove('active');save();renderLetter()});
+ $('ctRandom').addEventListener('click',()=>{order=shuffle(letters.map((_,i)=>i));progress.order='random';index=0;$('ctRandom').classList.add('active');$('ctOrdered').classList.remove('active');save();renderLetter()});
+ $('ctPrevious').addEventListener('click',()=>move(index-1));$('ctNext').addEventListener('click',()=>move(index+1));
+ $('ctListen').addEventListener('click',()=>speak(current()[2]));$('ctMarkKnown').addEventListener('click',()=>{const l=current()[0];if(!progress.known.includes(l))progress.known.push(l);save();renderLetter()});
+ $('ctClearCanvas').addEventListener('click',clearCanvas);$('ctWritingDone').addEventListener('click',()=>{$('ctWritingFeedback').textContent='Bravo ! Tu peux comparer ton tracé au modèle et passer à la lettre suivante.';if(!progress.known.includes(current()[0])){progress.known.push(current()[0]);save();$('ctMarkKnown').textContent='Lettre maîtrisée ✓'}});
+ $('ctNewQuestion').addEventListener('click',renderQuiz);$('ctFinishLesson').addEventListener('click',()=>{const n=Number($('ctLessonSelect').value);if(!progress.completed.includes(n))progress.completed.push(n);save();$('ctQuizFeedback').textContent='Leçon validée sur cet appareil. Continue avec : '+(lessons[n+1]||'Révision générale')+'.'});
+ $('ctLessonSelect').value=String(progress.lesson||0);if(progress.order==='random'){$('ctRandom').click()}else{$('ctOrdered').classList.add('active');renderLetter()}setupCanvas();renderProgress();
 })();
