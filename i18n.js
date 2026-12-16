@@ -94,6 +94,38 @@ if(typeof renderLessonInLanguage==='function')renderLessonInLanguage();
 if(typeof renderTajweed==='function')renderTajweed();
 if(typeof selectLetter==='function')selectLetter(activeLetter);
 translateDOM();
+
+function renderLetterQuizzes(){
+ const correct=letters[quizIndex];
+ const names=lang==='ar'?arabicLetterNames:lang==='wo'?wolofLetterNames:letters.map(x=>x[1]);
+ const prompt=lang==='en'?'Which letter matches the name “'+names[quizIndex]+'”?':lang==='ar'?'أي حرف يوافق اسم «'+names[quizIndex]+'»؟':lang==='wo'?'Ban araf moo méngoo ak tur «'+names[quizIndex]+'»؟':'Quelle lettre correspond au nom « '+names[quizIndex]+' » ?';
+ $('quizPrompt').textContent=prompt;
+ const choices=[correct,letters[(quizIndex+4)%28],letters[(quizIndex+11)%28]].sort(()=>Math.random()-.5);
+ $('quizOptions').innerHTML=choices.map(x=>'<button data-answer="'+x[0]+'">'+x[0]+'</button>').join('');
+ $('quizFeedback').textContent='';
+ $('quizOptions').querySelectorAll('[data-answer]').forEach(b=>b.addEventListener('click',()=>{
+  const ok=b.dataset.answer===correct[0];
+  $('quizFeedback').textContent=ok?(lang==='en'?'Correct! Well done.':lang==='ar'?'أحسنت! إجابة صحيحة.':lang==='wo'?'Baax na! Tontu bi dëgg la.':'Très bien ! Bonne réponse.'):(lang==='en'?'Not quite. Read the letter name and try again.':lang==='ar'?'ليست هذه الإجابة. اقرأ اسم الحرف وحاول مرة أخرى.':lang==='wo'?'Déedéet. Jàngaat turu araf bi te jéemaat.':'Essayez encore : relisez le nom de la lettre.');
+  $('quizFeedback').style.color=ok?'#0c604c':'#9b573b';
+ }));
+ const correctShape=letters[shapeIndex],form=letterForms[shapeIndex][2];
+ $('shapeQuestion').textContent=form;
+ $('shapePrompt').textContent=lang==='en'?'Which letter uses this middle form?':lang==='ar'?'إلى أي حرف ينتمي هذا الشكل الأوسط؟':lang==='wo'?'Ban araf moo am bii melokaanu diggante?':'À quelle lettre appartient cette forme du milieu ?';
+ const opts=[correctShape,letters[(shapeIndex+3)%28],letters[(shapeIndex+9)%28]].sort(()=>Math.random()-.5);
+ $('shapeOptions').innerHTML=opts.map(x=>'<button data-shape="'+x[0]+'">'+x[0]+'</button>').join('');
+ $('shapeFeedback').textContent='';
+ $('shapeOptions').querySelectorAll('[data-shape]').forEach(b=>b.addEventListener('click',()=>{
+  const ok=b.dataset.shape===correctShape[0];
+  $('shapeFeedback').textContent=ok?(lang==='en'?'Excellent! You recognised the form.':lang==='ar'?'ممتاز! لقد تعرّفت على الشكل.':lang==='wo'?'Baax na! Xam nga melokaan bi.':'Excellent ! Vous avez reconnu la forme.'):(lang==='en'?'Look at the letter and try again.':lang==='ar'?'انظر إلى الحرف وحاول مرة أخرى.':lang==='wo'?'Xoolaatal araf bi te jéemaat.':'Pas encore. Regardez la lettre et réessayez.');
+  $('shapeFeedback').style.color=ok?'#0c604c':'#9b573b';
+ }));
+}
+const originalSetLang=setLang;
+setLang=function(value){originalSetLang(value);renderLetterQuizzes()};
+const originalRenderTajweed=renderTajweed;
+if(typeof originalRenderTajweed==='function')renderTajweed=function(){originalRenderTajweed();};
+renderLetterQuizzes();
+
 const observer=new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===Node.TEXT_NODE){const d=ui[lang]||ui.fr,raw=n.nodeValue.trim(),v=d[raw];if(v)n.nodeValue=n.nodeValue.replace(raw,v)}else if(n.nodeType===Node.ELEMENT_NODE)translateDOM(n)})));
 observer.observe(document.body,{childList:true,subtree:true});
 window.addEventListener('storage',e=>{if(e.key==='tahaLanguage'&&ui[e.newValue])setLang(e.newValue)});
