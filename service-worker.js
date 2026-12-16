@@ -1,11 +1,45 @@
-const CACHE_NAME='taha-academy-shell-v3';
+/* TAHA ACADEMY — cache recovery and network-first navigation */
+const CACHE_NAME='taha-academy-shell-v4';
 const APP_SHELL=['/','/index.html','/styles.css','/app.js','/i18n.js','/prayer.js','/pwa.js','/manifest.webmanifest','/icons/taha-icon.svg'];
-self.addEventListener('install',event=>{event.waitUntil((async()=>{const cache=await caches.open(CACHE_NAME);await Promise.allSettled(APP_SHELL.map(url=>cache.add(url)));await self.skipWaiting()})())});
-self.addEventListener('activate',event=>{event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key.startsWith('taha-academy-shell-')&&key!==CACHE_NAME).map(key=>caches.delete(key)));await self.clients.claim()})())});
+self.addEventListener('install',event=>{
+ event.waitUntil((async()=>{
+  const cache=await caches.open(CACHE_NAME);
+  await Promise.allSettled(APP_SHELL.map(async url=>{const response=await fetch(url,{cache:'no-store'});if(response.ok)await cache.put(url,response)}));
+  await self.skipWaiting();
+ })());
+});
+self.addEventListener('activate',event=>{
+ event.waitUntil((async()=>{
+  const keys=await caches.keys();
+  await Promise.all(keys.filter(key=>key.startsWith('taha-academy-shell-')&&key!==CACHE_NAME).map(key=>caches.delete(key)));
+  await self.clients.claim();
+ })());
+});
 self.addEventListener('fetch',event=>{
  const req=event.request,url=new URL(req.url);
- if(req.method!=='GET'||url.origin!==self.location.origin||!APP_SHELL.includes(url.pathname))return;
- event.respondWith((async()=>{const cache=await caches.open(CACHE_NAME);try{const fresh=await fetch(req);if(fresh.ok)cache.put(req,fresh.clone());return fresh}catch(_){return (await cache.match(req))||(req.mode==='navigate'?await cache.match('/'):Response.error())}})());
+ if(req.method!=='GET'||url.origin!==self.location.origin)return;
+ if(req.mode==='navigate'){
+  event.respondWith((async()=>{
+   const cache=await caches.open(CACHE_NAME);
+   try{
+    const fresh=await fetch(new Request(req,{cache:'no-store'}));
+    if(fresh.ok)await cache.put('/',fresh.clone());
+    return fresh;
+   }catch(_){
+    return (await cache.match('/'))||(await cache.match('/index.html'))||new Response('Connexion indisponible. Vérifiez Internet puis rechargez TAHA ACADEMY.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
+   }
+  })());
+  return;
+ }
+ if(!APP_SHELL.includes(url.pathname))return;
+ event.respondWith((async()=>{
+  const cache=await caches.open(CACHE_NAME);
+  try{
+   const fresh=await fetch(new Request(req,{cache:'no-store'}));
+   if(fresh.ok)await cache.put(req,fresh.clone());
+   return fresh;
+  }catch(_){return (await cache.match(req))||Response.error()}
+ })());
 });
 self.addEventListener('push',event=>{
  let payload={title:'طه أكاديمية — تذكير بالدرس',body:'اقترب موعد الدرس.',url:'/#espace-eleves'};
