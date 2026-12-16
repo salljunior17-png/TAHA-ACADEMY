@@ -17,8 +17,10 @@
   <script src="i18n.js" defer></script>
   <script src="prayer.js" defer></script>
   <script src="pwa.js?v=4" defer></script>
+  <script src="site-ui.js?v=1" defer></script>
 </head>
 <body>
+  <div id="pageLoadingBar" class="page-loading-bar" role="progressbar" aria-label="Chargement de TAHA ACADEMY"><span></span></div>
   <header class="topbar">
     <a class="brand" href="#" aria-label="TAHA ACADEMY accueil"><span class="brand-mark">طه</span><span>TAHA <b>ACADEMY</b><small>Apprendre avec méthode</small></span></a>
     <button class="menu-toggle" id="menuToggle" aria-label="Ouvrir le menu">☰</button>
@@ -27,6 +29,10 @@
     </nav>
     <div class="header-controls"><label class="language-control"><span class="sr-only">Langue</span><select id="tahaLanguageSelect" aria-label="Choisir la langue"><option value="fr">🇫🇷 Français</option><option value="ar">🇸🇦 العربية</option><option value="en">🇬🇧 English</option><option value="wo">🇸🇳 Wolof</option></select></label><button class="header-auth-btn" id="headerAuthBtn" type="button">Se connecter</button><a class="contact-link" href="https://wa.me/221786070768" target="_blank" rel="noreferrer">Contacter le professeur</a></div>
   </header>
+  <section class="site-search-wrap" aria-label="Recherche sur le site">
+    <div class="site-search-box"><span aria-hidden="true">⌕</span><input id="siteSearchInput" type="search" placeholder="Rechercher un cours, une sourate, un thème…" autocomplete="off" aria-label="Rechercher dans TAHA ACADEMY"><button id="siteSearchClear" type="button" aria-label="Effacer la recherche">Effacer</button></div>
+    <div id="siteSearchResults" class="site-search-results" role="region" aria-live="polite" hidden></div>
+  </section>
   <main>
     <section class="hero" id="accueil">
       <div class="hero-copy">
