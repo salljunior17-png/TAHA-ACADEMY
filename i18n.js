@@ -40,7 +40,7 @@ function translateDOM(root=document.body){
  const dict=ui[lang]||ui.fr;
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
- nodes.forEach(n=>{const raw=originals.get(n)??n.nodeValue.trim();if(!raw)return;if(!originals.has(n))originals.set(n,raw);const value=dict[raw];if(value)n.nodeValue=n.nodeValue.replace(n.nodeValue.trim(),value)});
+ nodes.forEach(n=>{const raw=originals.get(n)??n.nodeValue.trim();if(!raw)return;if(!originals.has(n))originals.set(n,raw);const value=dict[raw]||raw;n.nodeValue=n.nodeValue.replace(n.nodeValue.trim(),value)});
  root.querySelectorAll?.('[placeholder],[aria-label],[title]').forEach(el=>['placeholder','aria-label','title'].forEach(a=>{const key='data-taha-i18n-'+a;if(!el.hasAttribute(key))el.setAttribute(key,el.getAttribute(a));const v=dict[el.getAttribute(key)];if(v)el.setAttribute(a,v)}));
  document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
 }
@@ -81,7 +81,7 @@ const oldSelectLetter=selectLetter;
 selectLetter=function(i){
  oldSelectLetter(i);
  const f=letterForms[i],names=arabicLetterNames[i],wo=wolofLetterNames[i];
- const forms=$('letterForms');if(forms)forms.innerHTML=[['Isolée','Début','Milieu','Fin'],f].reduce((a,b)=>a,[]);
+ const forms=$('letterForms');
  const labels=lang==='en'?['Isolated','Beginning','Middle','End']:lang==='ar'?['منفصل','أول الكلمة','وسط الكلمة','آخر الكلمة']:lang==='wo'?['Boppam','Tàmbali','Diggante','Mujje']:['Isolée','Début','Milieu','Fin'];
  if(forms)forms.innerHTML=f.map((v,n)=>'<div class="form-card"><span>'+labels[n]+'</span><strong>'+v+'</strong><button data-say="'+v+'">'+(lang==='en'?'🔊 Listen':lang==='ar'?'🔊 استمع':lang==='wo'?'🔊 Déglu':'🔊 Écouter')+'</button></div>').join('');
  forms?.querySelectorAll('[data-say]').forEach(b=>b.addEventListener('click',()=>tahaSpeakArabic(b.dataset.say)));
