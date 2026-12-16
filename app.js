@@ -780,3 +780,115 @@ document.addEventListener('click',async ev=>{
   renderLetters=function(){previousRenderLetters();renderGuidedLesson(activeLetter);};
   if(document.getElementById('letterGrid'))renderGuidedLesson(activeLetter);
 })();
+
+
+/* TAHA learning upgrade: shuffled alphabet drills, lesson audio, complete surah playback */
+(function(){
+ const shuffle=list=>{const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+ const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ let shuffled=false,quizDeck=[],shapeDeck=[],qPos=0,sPos=0;
+ function makeDeck(){quizDeck=shuffle([...Array(28).keys()]);shapeDeck=shuffle([...Array(28).keys()]);qPos=0;sPos=0;}
+ function renderGrid(){
+  const grid=$('letterGrid');if(!grid)return;
+  const order=shuffled?shuffle([...Array(28).keys()]):[...Array(28).keys()];
+  grid.innerHTML=order.map(i=>'<button type="button" class="letter '+(i===activeLetter?'active':'')+'" data-letter="'+i+'" aria-label="'+safe(letters[i][1])+'">'+letters[i][0]+'</button>').join('');
+  grid.querySelectorAll('[data-letter]').forEach(b=>b.addEventListener('click',()=>selectLetter(Number(b.dataset.letter))));
+ }
+ const gridHost=$('letterGrid')?.parentElement;
+ if(gridHost&&!$('alphabetOrderControls')){
+  const controls=document.createElement('div');controls.id='alphabetOrderControls';controls.className='alphabet-order-controls';
+  controls.innerHTML='<p><b>Apprendre dans l’ordre ou s’entraîner au hasard</b></p><button type="button" class="secondary-btn" id="alphabetOrdered">Ordre des 28 lettres</button> <button type="button" class="secondary-btn" id="alphabetShuffled">Ordre mélangé</button><span id="alphabetModeStatus" role="status">Ordre classique : Alif à Yā.</span>';
+  gridHost.parentElement.insertBefore(controls,gridHost);
+  $('alphabetOrdered').onclick=()=>{shuffled=false;renderGrid();$('alphabetModeStatus').textContent='Ordre classique : Alif à Yā.';};
+  $('alphabetShuffled').onclick=()=>{shuffled=true;renderGrid();$('alphabetModeStatus').textContent='Mode mélangé : les 28 lettres sont présentées dans un ordre différent.';};
+ }
+ const originalRenderQuiz=renderQuiz;
+ renderQuiz=function(){
+  if(qPos>=quizDeck.length)makeDeck();
+  quizIndex=quizDeck[qPos++];
+  const correct=letters[quizIndex],choices=shuffle([quizIndex,...shuffle([...Array(28).keys()].filter(i=>i!==quizIndex)).slice(0,3)]);
+  $('quizPrompt').textContent='Question '+qPos+'/28 — Quelle lettre correspond au nom « '+correct[1]+' » ?';
+  $('quizOptions').innerHTML=choices.map(i=>'<button type="button" data-answer="'+safe(letters[i][0])+'" aria-label="'+safe(letters[i][1])+'">'+letters[i][0]+'</button>').join('');
+  $('quizFeedback').textContent='';
+  $('quizOptions').querySelectorAll('[data-answer]').forEach(b=>b.addEventListener('click',()=>{
+   const ok=b.dataset.answer===correct[0];$('quizFeedback').textContent=ok?'Bonne réponse ! Question suivante…':'Ce n’est pas la bonne réponse. Réessayez.';
+   $('quizFeedback').style.color=ok?'#0c604c':'#9b573b';
+   if(ok){$('quizOptions').querySelectorAll('button').forEach(x=>x.disabled=true);setTimeout(renderQuiz,850);}
+  }));
+ };
+ const originalRenderShape=renderShapeQuiz;
+ renderShapeQuiz=function(){
+  if(sPos>=shapeDeck.length)makeDeck();
+  shapeIndex=shapeDeck[sPos++];
+  const correct=letters[shapeIndex],place=sPos%3,form=letterForms[shapeIndex][place===0?1:place===1?2:3];
+  const labels=['début','milieu','fin'];
+  $('shapeQuestion').textContent=form;
+  $('shapePrompt').textContent='Question '+sPos+'/28 — À quelle lettre appartient cette forme ('+labels[place]+') ?';
+  const choices=shuffle([shapeIndex,...shuffle([...Array(28).keys()].filter(i=>i!==shapeIndex)).slice(0,3)]);
+  $('shapeOptions').innerHTML=choices.map(i=>'<button type="button" data-shape="'+safe(letters[i][0])+'" aria-label="'+safe(letters[i][1])+'">'+letters[i][0]+'</button>').join('');
+  $('shapeFeedback').textContent='';
+  $('shapeOptions').querySelectorAll('[data-shape]').forEach(b=>b.addEventListener('click',()=>{
+   const ok=b.dataset.shape===correct[0];$('shapeFeedback').textContent=ok?'Bravo ! Bonne forme reconnue.':'Réessayez : observez les points et la forme.';
+   $('shapeFeedback').style.color=ok?'#0c604c':'#9b573b';
+   if(ok){$('shapeOptions').querySelectorAll('button').forEach(x=>x.disabled=true);setTimeout(renderShapeQuiz,850);}
+  }));
+ };
+ makeDeck();renderGrid();renderQuiz();renderShapeQuiz();
+ const lessonView=document.querySelector('.lesson-view');
+ if(lessonView&&!$('readCurrentLesson')){
+  const btn=document.createElement('button');btn.type='button';btn.id='readCurrentLesson';btn.className='secondary-btn';btn.textContent='🔊 Écouter cette leçon';
+  $('lessonNote')?.insertAdjacentElement('afterend',btn);
+  const stop=document.createElement('button');stop.type='button';stop.className='secondary-btn';stop.id='stopLessonAudio';stop.textContent='■ Arrêter';btn.insertAdjacentElement('afterend',stop);
+  btn.addEventListener('click',()=>{
+   if(!('speechSynthesis'in window)){alert('La lecture vocale n’est pas disponible sur cet appareil.');return;}
+   speechSynthesis.cancel();
+   const lang=$('lessonLanguage')?.value||'fr',voiceLang={fr:'fr-FR',ar:'ar-SA',en:'en-US',wo:'fr-SN'}[lang];
+   const textToRead=[$('lessonTitle')?.textContent,$('lessonIntro')?.textContent,...Array.from($('lessonSteps')?.querySelectorAll('li')||[]).map(x=>x.textContent),$('lessonNote')?.textContent].filter(Boolean).join('. ');
+   const u=new SpeechSynthesisUtterance(textToRead);u.lang=voiceLang;u.rate=.88;
+   const voices=speechSynthesis.getVoices();const v=voices.find(x=>x.lang.toLowerCase()===voiceLang.toLowerCase())||voices.find(x=>x.lang.toLowerCase().startsWith(lang));if(v)u.voice=v;
+   speechSynthesis.speak(u);
+  });
+  stop.addEventListener('click',()=>speechSynthesis?.cancel());
+ }
+ // Quran: preserve the existing surah list and reader, while adding translation and continuous verse-by-verse recitation.
+ let recitation=[],currentRecitation=0,activeSurah=0,translationByAyah=[];
+ const player=new Audio();player.preload='none';
+ async function loadCompleteSurah(){
+  const n=Number($('surahSelect')?.value),box=$('quranReader');if(!n||!box)return;
+  activeSurah=n;player.pause();recitation=[];currentRecitation=0;
+  box.innerHTML='<p>Chargement du texte, de la traduction et de la récitation…</p>';
+  try{
+   const results=await Promise.all([
+    fetch(quranApi+'/surah/'+n+'/quran-uthmani').then(x=>{if(!x.ok)throw Error('Texte indisponible');return x.json();}),
+    fetch(quranApi+'/surah/'+n+'/fr.hamidullah').then(x=>x.ok?x.json():null).catch(()=>null),
+    fetch(quranApi+'/surah/'+n+'/ar.alafasy').then(x=>{if(!x.ok)throw Error('Récitation indisponible');return x.json();})
+   ]);
+   const data=results[0]?.data,audioData=results[2]?.data;
+   if(!data?.ayahs?.length||!audioData?.ayahs?.length)throw Error('Données de sourate incomplètes');
+   recitation=audioData.ayahs.map(a=>a.audio).filter(Boolean);
+   const translations=results[1]?.data?.ayahs||[];
+   translationByAyah=translations.map(a=>a.text||'');
+   if(!recitation.length)throw Error('Aucun fichier audio disponible');
+   box.innerHTML='<div class="surah-heading"><span>'+data.numberOfAyahs+' versets</span><h3>'+safe(data.name)+'</h3><p>'+safe(data.englishName)+' · '+safe(data.revelationType)+'</p></div>'+
+    '<div class="quran-player-controls"><button type="button" class="primary-btn" id="playWholeSurah">▶ Écouter toute la sourate</button><button type="button" class="secondary-btn" id="pauseWholeSurah">Ⅱ Pause</button><button type="button" class="secondary-btn" id="stopWholeSurah">■ Arrêter</button><p id="quranAudioStatus" role="status">Récitation de Mishary Rashid Alafasy · '+recitation.length+' versets audio.</p></div>'+
+    '<div class="ayah-flow">'+data.ayahs.map((a,i)=>'<article class="ayah" id="ayah-'+a.numberInSurah+'"><span class="ayah-number">'+a.numberInSurah+'</span><p lang="ar" dir="rtl">'+safe(a.text)+'</p>'+(translationByAyah[i]?'<p class="ayah-translation">'+safe(translationByAyah[i])+'</p>':'')+'<button type="button" class="audio-ayah" data-play-ayah="'+i+'">▶ Écouter ce verset</button></article>').join('')+'</div>';
+   function status(t){const el=$('quranAudioStatus');if(el)el.textContent=t;}
+   function playIndex(i){
+    if(i<0||i>=recitation.length){status('Fin de la sourate. Qu’Allah vous facilite la lecture.');return;}
+    currentRecitation=i;player.src=recitation[i];
+    player.play().then(()=>{status('Lecture du verset '+(i+1)+' / '+recitation.length);box.querySelectorAll('[data-play-ayah]').forEach(b=>b.textContent='▶ Écouter ce verset');const active=box.querySelector('[data-play-ayah="'+i+'"]');if(active)active.textContent='♫ En cours';}).catch(()=>status('Lecture bloquée par le navigateur. Appuyez de nouveau sur Écouter.'));
+   }
+   player.onended=()=>{if(currentRecitation+1<recitation.length)playIndex(currentRecitation+1);else status('Sourate terminée.');};
+   $('playWholeSurah').onclick=()=>playIndex(0);
+   $('pauseWholeSurah').onclick=()=>{if(!player.paused){player.pause();status('Lecture en pause.');}else if(player.src){player.play().then(()=>status('Lecture reprise.')).catch(()=>status('Appuyez sur Écouter pour reprendre.'));}};
+   $('stopWholeSurah').onclick=()=>{player.pause();player.currentTime=0;status('Lecture arrêtée.');};
+   box.querySelectorAll('[data-play-ayah]').forEach(b=>b.addEventListener('click',()=>playIndex(Number(b.dataset.playAyah))));
+  }catch(err){box.innerHTML='<p role="alert">Impossible de charger la sourate complète : '+safe(err.message||'connexion indisponible')+'. Vérifiez votre connexion puis réessayez.</p><button type="button" class="secondary-btn" id="retrySurah">Réessayer</button>';$('retrySurah')?.addEventListener('click',loadCompleteSurah);}
+ }
+ $('loadSurah')?.removeEventListener('click',showSurah);
+ $('loadSurah')?.addEventListener('click',loadCompleteSurah);
+ $('surahSelect')?.addEventListener('change',loadCompleteSurah);
+ const style=document.createElement('style');
+ style.textContent='.alphabet-order-controls{margin:12px 0 16px;padding:14px;background:#f5f8f4;border:1px solid #e1e9e1;border-radius:14px}.alphabet-order-controls p{margin:0 0 8px}.alphabet-order-controls button{margin:3px 6px 3px 0}.alphabet-order-controls span{display:block;font-size:12px;color:#66756f;margin-top:7px}.quran-player-controls{position:sticky;top:8px;z-index:2;background:#f5f8f4;border:1px solid #dce6dc;border-radius:14px;padding:12px;margin:12px 0}.quran-player-controls button{margin:3px}.quran-player-controls p{font-size:13px;color:#53665a;margin:6px 0 0}.ayah-translation{font-size:15px;line-height:1.8;color:#52635a;text-align:left;direction:ltr;padding:8px 12px}.audio-ayah{margin:6px 0}';
+ document.head.appendChild(style);
+})();
