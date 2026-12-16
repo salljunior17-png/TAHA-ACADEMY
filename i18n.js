@@ -63,7 +63,7 @@ function setLang(value){
 if(typeof lessonTranslations!=='undefined')lessonTranslations.en=lessonsEN;
 if(typeof renderLessonInLanguage==='function'){
  renderLessonInLanguage=function(){
-  const row=(lessonTranslations[lang]||lessonTranslations.fr)[activeLesson]||lessonTranslations.fr[activeLesson];
+  const row=(lessonTranslations[lang]||lessonTranslations.fr)[activeLesson]||lessonTranslations.fr[activeLesson]||[lessons[activeLesson].title,lessons[activeLesson].intro,lessons[activeLesson].steps,lessons[activeLesson].note];
   $('lessonTitle').textContent=row[0];$('lessonIntro').textContent=row[1];$('lessonSteps').innerHTML=row[2].map(s=>'<li>'+s+'</li>').join('');$('lessonNote').textContent=row[3];
   ['lessonTitle','lessonIntro','lessonSteps','lessonNote'].forEach(id=>$(id).dir=lang==='ar'?'rtl':'ltr');
   $('lessonCategory').textContent=(lang==='en'?'LESSON · ':lang==='ar'?'الدرس · ':lang==='wo'?'NJÀNG · ':'LEÇON · ')+String(lessons[activeLesson].category).toUpperCase();
