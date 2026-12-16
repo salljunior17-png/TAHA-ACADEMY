@@ -9,7 +9,7 @@ const today=()=>{const d=new Date();return pad(d.getDate())+'-'+pad(d.getMonth()
 const PREF_KEY='taha-spiritual-preferences-v1';
 function readPrefs(){try{const p=JSON.parse(localStorage.getItem(PREF_KEY)||'{}');return p&&typeof p==='object'?p:{}}catch(e){return {}}}
 let prefs=readPrefs();
-const spiritualClient=window.supabase?.createClient('https://wtxuzsycptlhzezfdulr.supabase.co','sb_publishable__H6smlWB3TYFqg1pAAxUMg_zUmTOYY0');
+const spiritualClient=window.tahaClient||window.supabase?.createClient('https://wtxuzsycptlhzezfdulr.supabase.co','sb_publishable__H6smlWB3TYFqg1pAAxUMg_zUmTOYY0');
 let spiritualUserId=null;
 const clean=t=>String(t||'').split(' ')[0].slice(0,5);
 function timeDate(t){const [h,m]=clean(t).split(':').map(Number);const d=new Date();d.setHours(h||0,m||0,0,0);return d}
