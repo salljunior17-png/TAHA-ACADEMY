@@ -168,3 +168,69 @@ html[dir="rtl"] input,html[dir="rtl"] textarea,html[dir="rtl"] select{text-align
 .site-search-result small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
 .site-search-empty{padding:13px;color:var(--muted);font-size:12px}
 @media(max-width:620px){.site-search-wrap{margin:12px auto 0}.site-search-box{border-radius:13px}.site-search-box input{font-size:13px}.site-search-results{left:20px;right:20px}}
+
+
+/* TAHA ACADEMY — premium, responsive dashboard refresh */
+:root{--green:#0b7058;--deep:#07382f;--gold:#c6a15b;--cream:#f6f7f1;--line:#e2e9e2}
+body{background:#fbfcfa;color:#18332b}
+.topbar{min-height:76px;height:auto;gap:16px;padding-top:10px;padding-bottom:10px;box-shadow:0 5px 24px #092f2410}
+.brand-mark{box-shadow:0 7px 18px #0b70582b}
+.topbar nav a{font-weight:650;white-space:nowrap}
+.hero{background:radial-gradient(circle at 78% 42%,#e8efdf 0,#f7f6ee 36%,#f4f6ef 100%)}
+.primary-btn,.header-auth-btn{background:linear-gradient(135deg,#0b7058,#084536);box-shadow:0 5px 14px #0b70581c;transition:transform .18s ease,box-shadow .18s ease}
+.primary-btn:hover,.header-auth-btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px #0b70582b}
+.section-heading h2{letter-spacing:-.035em}
+.install-app-section{box-shadow:0 12px 30px #163b2809}
+.course-card,.letter-detail,.lesson-view,.quran-reader,.spiritual-card,.dashboard-panel,.login-card{box-shadow:0 12px 34px #173d3009}
+.course-card,.lecture-card,.public-schedule-card,.student-row-card,.folder-grid article{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.course-card:hover,.lecture-card:hover,.public-schedule-card:hover,.student-row-card:hover,.folder-grid article:hover{transform:translateY(-2px);border-color:#c7d9ca;box-shadow:0 10px 24px #173d3010}
+.dashboard-panel{border:1px solid #dce8de;border-radius:24px;padding:clamp(16px,3vw,30px);background:linear-gradient(180deg,#fff 0%,#fcfdfb 100%)}
+.dashboard-top{padding:20px 22px;border-radius:18px;background:linear-gradient(115deg,#07382f,#0b7058);color:#fff}
+.dashboard-top .eyebrow{color:#e5ca8b}
+.dashboard-top h3{color:#fff;margin-bottom:0}
+.dashboard-top .secondary-btn{background:#ffffff;color:#07513e;border:0}
+.dashboard-quicklinks{position:static;display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:16px 0 22px;padding:16px;background:#f7faf6;border:1px solid #e1eae1;border-radius:18px;box-shadow:none}
+.dashboard-quicklinks b{grid-column:1/-1;font-size:13px;letter-spacing:.02em}
+.dashboard-quicklinks a{display:flex;align-items:center;min-height:48px;padding:11px 14px;border:1px solid #e2eae2;border-radius:12px;background:#fff;color:#155b46;font-size:12px;font-weight:750;white-space:normal;line-height:1.4;transition:background .18s,border-color .18s,transform .18s}
+.dashboard-quicklinks a:hover{background:#edf6ef;border-color:#b9d1bf;transform:translateY(-1px)}
+.dashboard-overview{gap:13px;margin:18px 0 26px}
+.dashboard-overview article{min-height:112px;justify-content:center;padding:19px;border-radius:17px;background:linear-gradient(145deg,#f7faf6,#edf5ee);border-color:#e0e9df}
+.dashboard-overview b{font-size:1.9rem;color:#0b7058}
+.admin-tools>h3,.progress-register h3,.payment-dashboard h3,.course-alert-panel h3,.dashboard-schedule h3{color:#0a493a}
+.schedule-broadcast,.progress-register,.payment-dashboard,.course-alert-panel,.dashboard-schedule{border:1px solid #e0e9e1;border-radius:18px;box-shadow:0 8px 22px #173d3007}
+.schedule-broadcast{background:#f7faf6}
+.student-form{background:#f7faf6;border:1px solid #e7eee7;border-radius:16px}
+.student-form input,.student-form select,.student-form textarea,.login-card input{border:1px solid #dce7dd;border-radius:11px;min-height:44px}
+.student-list{gap:13px}
+.student-row-card{border:1px solid #e1e9e1;border-radius:16px;padding:12px;background:#fff}
+.student-row{border-radius:12px}
+.register-table-wrap{border:1px solid #e6ece5;border-radius:12px}
+.progress-register-table th{background:#edf5ee}
+.login-card{border-color:#dce8de;border-radius:20px}
+.auth-panel{padding:8px 0 18px}
+.student-folder{margin-top:20px}
+.folder-grid article{background:#fff;border-color:#e3ebe3}
+footer{background:#f8faf7}
+@media(max-width:900px){.topbar{flex-wrap:wrap}.topbar nav{flex-wrap:wrap}}
+@media(max-width:620px){
+ .topbar{min-height:70px;height:auto;display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px}
+ .brand{flex:1;min-width:150px}
+ .menu-toggle{order:2}
+ #mainNav{top:100%;max-height:70vh;overflow:auto}
+ .header-controls{order:3;width:100%;justify-content:flex-start;padding:3px 0 0}
+ .language-control select{max-width:145px}
+ .hero{padding-top:36px}
+ .dashboard-panel{padding:12px;border-radius:17px}
+ .dashboard-top{padding:17px;border-radius:14px}
+ .dashboard-top h3{font-size:21px}
+ .dashboard-quicklinks{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:11px}
+ .dashboard-quicklinks a{font-size:11px;min-height:52px;padding:10px}
+ .dashboard-overview{gap:8px}
+ .dashboard-overview article{min-height:96px;padding:13px}
+ .dashboard-overview b{font-size:1.55rem}
+ .dashboard-overview span{font-size:.75rem;line-height:1.35}
+ .admin-tools>h3{font-size:19px}
+ .student-form{padding:13px;gap:12px}
+ .student-list{grid-template-columns:1fr}
+ .progress-register{padding:13px}
+}
