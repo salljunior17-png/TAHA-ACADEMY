@@ -9,16 +9,18 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/icons/taha-icon.svg">
   <meta name="description" content="TAHA ACADEMY — apprendre le Coran et les bases de l'islam.">
-  <title>TAHA ACADEMY</title>
+  <title>طه أكاديمية | TAHA ACADEMY</title>
+  <meta name="application-name" content="طه أكاديمية">
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js" defer></script>
   <script src="i18n.js" defer></script>
   <script src="prayer.js" defer></script>
+  <script src="pwa.js" defer></script>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#" aria-label="TAHA ACADEMY accueil"><span class="brand-mark">ط</span><span>TAHA <b>ACADEMY</b><small>Apprendre avec méthode</small></span></a>
+    <a class="brand" href="#" aria-label="TAHA ACADEMY accueil"><span class="brand-mark">طه</span><span>TAHA <b>ACADEMY</b><small>Apprendre avec méthode</small></span></a>
     <button class="menu-toggle" id="menuToggle" aria-label="Ouvrir le menu">☰</button>
     <nav id="mainNav">
       <a href="#accueil">Accueil</a><a href="#vie-spirituelle">Vie spirituelle</a><a href="#cours">Parcours de cours</a><a href="#alphabet">Alphabet arabe</a><a href="#tajwid">Tajwīd</a><a href="#debutants">Bases islamiques</a><a href="#quran">Coran complet</a><a href="#emploi-temps">Emploi du temps</a><a href="#grand-groupe">Cours collectifs</a><a href="#assistant-ia">Assistant IA</a><a href="#espace-eleves">Espace élèves</a>
@@ -35,6 +37,7 @@
       </div>
       <div class="hero-art" aria-label="Décoration islamique"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="book">الْقُرْآنُ<br><small>الكَرِيمُ</small></div><span class="star star-one">✦</span><span class="star star-two">✧</span></div>
     </section>
+    <section class="install-app-section" id="installer-application" aria-labelledby="installAppTitle"><div class="install-app-copy"><span class="eyebrow">تَطْبِيقُ طَهَ</span><h2 id="installAppTitle">Installez طه أكاديمية sur vos appareils</h2><p>Ajoutez TAHA ACADEMY à l’écran d’accueil de votre téléphone ou à votre ordinateur pour l’ouvrir comme une application.</p></div><div class="install-app-actions"><button class="primary-btn" id="installAppBtn" type="button">Installer l’application</button><p id="installAppStatus" role="status">Disponible sur iPhone, Android, Windows et Mac.</p><details class="install-help"><summary>Comment l’installer manuellement ?</summary><p><b>iPhone / iPad :</b> ouvrez le site dans Safari, touchez Partager, puis « Sur l’écran d’accueil » et activez « Ouvrir comme app web » si proposé.</p><p><b>Android :</b> ouvrez le site dans Chrome, touchez le menu ⋮ puis « Installer l’application » ou « Ajouter à l’écran d’accueil ».</p><p><b>Ordinateur :</b> ouvrez le site dans Chrome ou Edge, puis choisissez l’icône Installer dans la barre d’adresse ou le menu du navigateur.</p></details></div></section>
     <section class="stats" aria-label="Présentation"><div><strong>28</strong><span>lettres arabes</span></div><div><strong>09</strong><span>leçons islamiques</span></div><div><strong>4</strong><span>langues disponibles</span></div><div><strong>100%</strong><span>progression pas à pas</span></div></section>
 
     <section class="section spiritual-section" id="vie-spirituelle">
