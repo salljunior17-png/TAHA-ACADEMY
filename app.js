@@ -706,3 +706,77 @@ document.addEventListener('click',async ev=>{
  const translationObserver=new MutationObserver(()=>translate());
  translationObserver.observe(document.body,{childList:true,subtree:true});
 })();
+
+
+/* TAHA 28-letter guided alphabet course */
+(function(){
+  const lessonWords=[
+    ['أَسَدٌ','un lion'],['بَابٌ','une porte'],['تُفَّاحَةٌ','une pomme'],['ثَوْبٌ','un vêtement'],
+    ['جَمَلٌ','un chameau'],['حِصَانٌ','un cheval'],['خُبْزٌ','du pain'],['دَارٌ','une maison'],
+    ['ذَهَبٌ','de l’or'],['رُمَّانٌ','une grenade'],['زَيْتُونٌ','des olives'],['سَمَكٌ','un poisson'],
+    ['شَمْسٌ','le soleil'],['صَبْرٌ','la patience'],['ضَوْءٌ','la lumière'],['طَائِرٌ','un oiseau'],
+    ['ظَرْفٌ','une enveloppe'],['عَيْنٌ','un œil'],['غُرَابٌ','un corbeau'],['فِيلٌ','un éléphant'],
+    ['قَمَرٌ','la lune'],['كِتَابٌ','un livre'],['لَبَنٌ','du lait'],['مَوْزٌ','une banane'],
+    ['نَجْمٌ','une étoile'],['هِلالٌ','un croissant'],['وَرْدَةٌ','une rose'],['يَدٌ','une main']
+  ];
+  const harakat=['َ','ِ','ُ'];
+  const harakatNames=['Fatḥa (a)','Kasra (i)','Ḍamma (ou)'];
+  const nonJoining=new Set([0,7,8,9,10,26]);
+  let testIndex=0, score=0, answered=false;
+  const escapeHTML=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const audio=text=>{
+    if(!('speechSynthesis' in window)){const status=document.getElementById('guidedAudioStatus');if(status)status.textContent='La synthèse vocale arabe n’est pas disponible sur cet appareil.';return;}
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);u.lang='ar-SA';u.rate=.78;u.pitch=1;
+    const v=speechSynthesis.getVoices().find(x=>/^ar([_-]|$)/i.test(x.lang));if(v)u.voice=v;
+    u.onerror=()=>{const status=document.getElementById('guidedAudioStatus');if(status)status.textContent='La voix arabe n’est pas disponible. Essayez avec une autre voix arabe dans les réglages.';};
+    speechSynthesis.speak(u);
+  };
+  function ensurePanel(){
+    const host=document.querySelector('.letter-detail');if(!host)return null;
+    let panel=document.getElementById('guidedAlphabetLesson');
+    if(!panel){panel=document.createElement('div');panel.id='guidedAlphabetLesson';panel.className='guided-alphabet-lesson';host.appendChild(panel);}
+    return panel;
+  }
+  function renderGuidedLesson(i){
+    const panel=ensurePanel();if(!panel)return;
+    i=Math.max(0,Math.min(27,i));activeLetter=i;
+    const l=letters[i],name=(typeof arabicLetterNames!=='undefined'&&arabicLetterNames[i])||l[1];
+    const word=lessonWords[i], vowelForms=i===0?['أَ','إِ','أُ']:harakat.map(mark=>l[0]+mark);
+    const forms=letterForms[i];
+    const joining=nonJoining.has(i);
+    panel.innerHTML=
+      '<div class="guided-lesson-head"><span>PARCOURS COMPLET · LEÇON '+(i+1)+' / 28</span><h4>La lettre '+escapeHTML(l[1])+' · '+escapeHTML(name)+'</h4><p>Étudiez cette lettre, écoutez-la, lisez les exemples puis faites le petit test.</p></div>'+
+      '<div class="guided-lesson-block"><b>1. Reconnaître la lettre</b><div class="guided-big-letter" lang="ar" dir="rtl">'+escapeHTML(l[0])+'</div><button type="button" class="secondary-btn" data-guided-audio="name">🔊 Écouter le nom</button></div>'+
+      '<div class="guided-lesson-block"><b>2. Les trois voyelles courtes</b><div class="guided-vowels">'+vowelForms.map((v,n)=>'<div><strong lang="ar" dir="rtl">'+escapeHTML(v)+'</strong><span>'+harakatNames[n]+'</span><button type="button" class="secondary-btn" data-guided-audio="vowel" data-vowel="'+n+'">🔊</button></div>').join('')+'</div></div>'+
+      '<div class="guided-lesson-block"><b>3. Les formes dans le mot</b><div class="guided-forms">'+[['Isolée',forms[0]],['Début',forms[1]],['Milieu',forms[2]],['Fin',forms[3]]].map(x=>'<div><span>'+x[0]+'</span><strong lang="ar" dir="rtl">'+escapeHTML(x[1])+'</strong></div>').join('')+'</div><p class="guided-note">'+(joining?'Cette lettre ne s’attache pas à la lettre qui vient après elle. Elle peut toutefois être attachée à celle qui la précède.':'Observez comment la lettre s’attache à la lettre voisine selon sa place dans le mot.')+'</p></div>'+
+      '<div class="guided-lesson-block"><b>4. Lire un mot</b><div class="guided-word" lang="ar" dir="rtl">'+escapeHTML(word[0])+'</div><p>'+escapeHTML(word[1])+'</p><button type="button" class="secondary-btn" data-guided-audio="word">🔊 Écouter le mot</button></div>'+
+      '<div class="guided-lesson-block"><b>5. Vérifier ce que vous avez appris</b><p id="guidedQuestion">Quelle est la lettre étudiée ?</p><div class="guided-choices" id="guidedChoices"></div><p id="guidedFeedback" role="status"></p></div>'+
+      '<div class="guided-lesson-nav"><button type="button" class="secondary-btn" id="guidedPrevious" '+(i===0?'disabled':'')+'>← Précédente</button><span>Leçon '+(i+1)+' / 28</span><button type="button" class="primary-btn" id="guidedNext">'+(i===27?'Revoir la première':'Leçon suivante →')+'</button></div><p id="guidedAudioStatus" class="guided-status" role="status"></p>';
+    const choices=[i,(i+5)%28,(i+13)%28].sort(()=>Math.random()-.5);
+    const choiceBox=document.getElementById('guidedChoices');
+    choiceBox.innerHTML=choices.map(n=>'<button type="button" data-guided-answer="'+n+'" lang="ar">'+escapeHTML(letters[n][0])+'</button>').join('');
+    choiceBox.querySelectorAll('[data-guided-answer]').forEach(btn=>btn.addEventListener('click',()=>{
+      const ok=Number(btn.dataset.guidedAnswer)===i;
+      const feedback=document.getElementById('guidedFeedback');
+      feedback.textContent=ok?'Bravo ! Bonne réponse. Vous pouvez passer à la leçon suivante.':'Ce n’est pas encore la bonne lettre. Regardez le modèle puis réessayez.';
+      feedback.style.color=ok?'#0c604c':'#9b573b';
+    }));
+    panel.querySelectorAll('[data-guided-audio]').forEach(btn=>btn.addEventListener('click',()=>{
+      const kind=btn.dataset.guidedAudio;
+      if(kind==='name')audio(name);
+      else if(kind==='word')audio(word[0]);
+      else audio(vowelForms[Number(btn.dataset.vowel)]);
+    }));
+    document.getElementById('guidedPrevious').onclick=()=>renderGuidedLesson(i-1);
+    document.getElementById('guidedNext').onclick=()=>renderGuidedLesson(i===27?0:i+1);
+  }
+  const style=document.createElement('style');
+  style.textContent='#guidedAlphabetLesson{margin-top:22px;text-align:left}.guided-lesson-head,.guided-lesson-block{background:#f7f8f4;border:1px solid #e4e9e1;border-radius:16px;padding:16px;margin:12px 0}.guided-lesson-head>span{font-size:11px;letter-spacing:.08em;color:#0c604c;font-weight:800}.guided-lesson-head h4{font-size:20px;margin:7px 0}.guided-big-letter,.guided-word{font-family:Amiri,serif;font-size:58px;text-align:center;color:#0c604c;padding:8px}.guided-vowels,.guided-forms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.guided-vowels>div,.guided-forms>div{background:white;border-radius:12px;padding:10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:7px}.guided-vowels strong,.guided-forms strong{font:36px Amiri,serif}.guided-vowels span,.guided-forms span{font-size:12px;color:#66756f}.guided-vowels button{padding:6px 10px}.guided-note,.guided-status{font-size:13px;color:#66756f}.guided-choices{display:flex;gap:10px;flex-wrap:wrap}.guided-choices button{min-width:64px;min-height:56px;border:1px solid #dce4dc;border-radius:12px;background:#fff;font:30px Amiri,serif}.guided-lesson-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}.guided-lesson-nav span{font-size:12px;color:#66756f}@media(max-width:480px){.guided-vowels,.guided-forms{grid-template-columns:repeat(2,minmax(0,1fr))}.guided-lesson-nav button{font-size:12px;padding:10px 8px}}';
+  document.head.appendChild(style);
+  const previousSelectLetter=selectLetter;
+  selectLetter=function(i){previousSelectLetter(i);renderGuidedLesson(i);};
+  const previousRenderLetters=renderLetters;
+  renderLetters=function(){previousRenderLetters();renderGuidedLesson(activeLetter);};
+  if(document.getElementById('letterGrid'))renderGuidedLesson(activeLetter);
+})();
