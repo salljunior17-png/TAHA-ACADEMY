@@ -4,7 +4,7 @@ function initSearch(){
  const input=$('siteSearchInput'),results=$('siteSearchResults'),clear=$('siteSearchClear');
  if(!input||!results)return;
  const sections=[...document.querySelectorAll('main section[id]')].map(section=>({section,title:section.querySelector('h1,h2,h3')?.textContent?.trim()||section.id,body:(section.innerText||'').replace(/\s+/g,' ').slice(0,5000)}));
- const norm=s=>String(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('fr');
+ const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr');
  function search(){
   const q=norm(input.value.trim());results.innerHTML='';
   if(!q){results.hidden=true;return}
