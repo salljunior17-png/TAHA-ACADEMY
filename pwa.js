@@ -17,7 +17,7 @@
   });
   updateButton();
   if('serviceWorker'in navigator){
-   navigator.serviceWorker.register('/service-worker.js?v=4',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>setStatus('Le site reste accessible en ligne ; la mise à jour du mode application sera réessayée.'));
+   navigator.serviceWorker.register('/service-worker.js?v=5',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>setStatus('Le site reste accessible en ligne ; la mise à jour du mode application sera réessayée.'));
   }
  });
 })();
