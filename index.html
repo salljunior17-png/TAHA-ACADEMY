@@ -13,14 +13,14 @@
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js" defer></script>
-  <script src="i18n.js" defer></script>
+  <script src="i18n.js" defer></script>\n  <script src="prayer.js" defer></script>
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="#" aria-label="TAHA ACADEMY accueil"><span class="brand-mark">ط</span><span>TAHA <b>ACADEMY</b><small>Apprendre avec méthode</small></span></a>
     <button class="menu-toggle" id="menuToggle" aria-label="Ouvrir le menu">☰</button>
     <nav id="mainNav">
-      <a href="#accueil">Accueil</a><a href="#cours">Parcours de cours</a><a href="#alphabet">Alphabet arabe</a><a href="#tajwid">Tajwīd</a><a href="#debutants">Bases islamiques</a><a href="#quran">Coran complet</a><a href="#emploi-temps">Emploi du temps</a><a href="#grand-groupe">Cours collectifs</a><a href="#assistant-ia">Assistant IA</a><a href="#espace-eleves">Espace élèves</a>
+      <a href="#accueil">Accueil</a><a href="#vie-spirituelle">Vie spirituelle</a><a href="#cours">Parcours de cours</a><a href="#alphabet">Alphabet arabe</a><a href="#tajwid">Tajwīd</a><a href="#debutants">Bases islamiques</a><a href="#quran">Coran complet</a><a href="#emploi-temps">Emploi du temps</a><a href="#grand-groupe">Cours collectifs</a><a href="#assistant-ia">Assistant IA</a><a href="#espace-eleves">Espace élèves</a>
     </nav>
     <div class="header-controls"><label class="language-control"><span class="sr-only">Langue</span><select id="tahaLanguageSelect" aria-label="Choisir la langue"><option value="fr">🇫🇷 Français</option><option value="ar">🇸🇦 العربية</option><option value="en">🇬🇧 English</option><option value="wo">🇸🇳 Wolof</option></select></label><button class="header-auth-btn" id="headerAuthBtn" type="button">Se connecter</button><a class="contact-link" href="https://wa.me/221786070768" target="_blank" rel="noreferrer">Contacter le professeur</a></div>
   </header>
@@ -35,6 +35,34 @@
       <div class="hero-art" aria-label="Décoration islamique"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="book">الْقُرْآنُ<br><small>الكَرِيمُ</small></div><span class="star star-one">✦</span><span class="star star-two">✧</span></div>
     </section>
     <section class="stats" aria-label="Présentation"><div><strong>28</strong><span>lettres arabes</span></div><div><strong>09</strong><span>leçons islamiques</span></div><div><strong>4</strong><span>langues disponibles</span></div><div><strong>100%</strong><span>progression pas à pas</span></div></section>
+
+    <section class="section spiritual-section" id="vie-spirituelle">
+      <div class="section-heading"><div><span class="eyebrow">عِبَادَةٌ وَذِكْرٌ</span><h2>Vie spirituelle</h2></div><p>Un espace quotidien pour connaître les horaires, vous orienter vers la Qibla et vous rappeler les adhkār.</p></div>
+      <div class="spiritual-intro"><span class="spiritual-ornament">۞</span><div><strong>بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيمِ</strong><p>« وَأَقِمِ الصَّلَاةَ لِذِكْرِي » — Sourate Ṭā-Hā, 14</p></div></div>
+      <div class="prayer-dashboard">
+        <article class="spiritual-card prayer-card">
+          <div class="spiritual-card-head"><div><span class="eyebrow">مَوَاقِيتُ الصَّلَاةِ</span><h3>Horaires de prière</h3></div><span class="live-dot">Actualisation quotidienne</span></div>
+          <form id="prayerLocationForm" class="prayer-location-form"><label>Ville<input id="prayerCity" value="Dakar" required></label><label>Pays<input id="prayerCountry" value="Senegal" required></label><button class="primary-btn" type="submit">Afficher les horaires</button><button class="secondary-btn" id="usePrayerLocation" type="button">Ma position</button></form>
+          <p class="prayer-location-note" id="prayerLocationStatus" role="status">Horaires indicatifs pour Dakar. Vous pouvez choisir votre ville.</p>
+          <div class="prayer-times-grid" id="prayerTimesGrid" aria-live="polite"><p>Chargement des horaires…</p></div>
+          <div class="next-prayer-panel"><span>PROCHAINE PRIÈRE</span><strong id="nextPrayerName">—</strong><b id="nextPrayerTime">--:--</b><small id="nextPrayerCountdown">Chargement…</small></div>
+          <div class="adhan-controls"><label class="toggle-line"><input type="checkbox" id="adhanReminderToggle"> Rappel avant chaque prière</label><label class="toggle-line"><input type="checkbox" id="adhanNotificationToggle"> Notification à l’heure de la prière</label><label>Avance du rappel<select id="adhanLead"><option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="15">15 minutes</option></select></label><button class="secondary-btn" id="enablePrayerNotifications" type="button">Autoriser les notifications</button></div>
+          <p class="prayer-disclaimer">Les horaires sont calculés par un service externe et peuvent différer de quelques minutes du calendrier de votre mosquée. Vérifiez les horaires officiels locaux.</p>
+        </article>
+        <article class="spiritual-card qibla-card">
+          <div class="spiritual-card-head"><div><span class="eyebrow">اتِّجَاهُ الْقِبْلَةِ</span><h3>Direction de la Qibla</h3></div></div>
+          <div class="qibla-compass" id="qiblaCompass" role="img" aria-label="Boussole indiquant la direction de la Qibla"><span class="compass-north">N</span><span class="compass-east">E</span><span class="compass-south">S</span><span class="compass-west">O</span><span class="compass-needle" id="qiblaNeedle">▲</span><span class="compass-center">🕋</span></div>
+          <strong class="qibla-degree" id="qiblaDegree">—°</strong><p id="qiblaStatus">Autorisez la localisation pour obtenir la direction depuis votre position.</p><button class="primary-btn" id="activateCompass" type="button">Activer la boussole</button>
+          <p class="prayer-disclaimer">La boussole du téléphone doit être calibrée. Éloignez l’appareil des objets métalliques et des aimants.</p>
+        </article>
+      </div>
+      <article class="spiritual-card adhkar-card">
+        <div class="spiritual-card-head"><div><span class="eyebrow">أَذْكَارُ الْيَوْمِ وَاللَّيْلَةِ</span><h3>Adhkār du matin et du soir</h3></div><div class="adhkar-switch"><button class="adhkar-tab active" data-adhkar="morning" type="button">Matin</button><button class="adhkar-tab" data-adhkar="evening" type="button">Soir</button></div></div>
+        <p class="adhkar-intro">Lisez chaque invocation avec attention et utilisez le compteur pour suivre les répétitions.</p>
+        <div id="adhkarList" class="adhkar-list" aria-live="polite"></div>
+        <p class="adhkar-reference">Les invocations sont présentées en arabe avec leur sens en français. Les nombres indiqués suivent les formulations couramment rapportées dans les recueils d’adhkār.</p>
+      </article>
+    </section>
     <section class="section" id="cours">
       <div class="section-heading"><div><span class="eyebrow">VOTRE PARCOURS</span><h2>Choisissez votre apprentissage</h2></div><p>Des cours organisés pour les débutants et les apprenants du Coran.</p></div>
       <div class="course-grid">
