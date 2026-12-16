@@ -202,12 +202,13 @@ async function loadStudentDirectory(showArchived=false){
  const box=$('studentList');box.innerHTML='<p>Chargement des dossiers…</p>';
  let studentQuery=tahaClient.from('students').select('id,auth_user_id,full_name,first_name,last_name,address,city,region,country,email,login_email,student_code,phone,guardian_name,guardian_phone,start_date,status,registration_fee,registration_status,preferred_language,age,class_level,date_of_birth,monthly_fee,fee_currency,archived_at').order('full_name');studentQuery=showArchived?studentQuery.not('archived_at','is',null):studentQuery.is('archived_at',null);const {data,error}=await studentQuery;
  if(error){box.textContent='Impossible de charger les élèves : '+error.message;return}
- const [schedules,attendanceResult,progressResult,docsResult]=await Promise.all([tahaClient.from('student_schedules').select('id,student_id,title,lesson_day,class_date,start_at,end_at,reminder_minutes,surah_name,ayah_start,ayah_end,meeting_url').order('class_date',{ascending:true}).order('start_at',{ascending:true}),tahaClient.from('attendance').select('student_id,status,lesson_date'),tahaClient.from('student_progress').select('student_id,subject,surah_number,surah_name,ayah_start,ayah_end,lesson_title,progress_status,updated_at'),tahaClient.from('student_documents').select('student_id,title,file_type')]);
+ const [schedules,attendanceResult,progressResult,docsResult]=await Promise.all([tahaClient.from('student_schedules').select('id,student_id,title,lesson_day,class_date,start_at,end_at,reminder_minutes,surah_name,ayah_start,ayah_end,meeting_url').order('class_date',{ascending:true}).order('start_at',{ascending:true}),tahaClient.from('attendance').select('student_id,status,lesson_date'),tahaClient.from('student_progress').select('student_id,subject,surah_number,surah_name,ayah_start,ayah_end,lesson_title,progress_status,updated_at'),tahaClient.from('student_documents').select('id,student_id,title,file_type,category,description,file_path,created_at')]);
  window.tahaAdminSchedules=schedules.data||[];window.tahaAdminStudents=(data||[]).filter(x=>!x.archived_at);
  if(localStorage.getItem('tahaAdminRemindersEnabled')==='yes'&&typeof Notification!=='undefined'&&Notification.permission==='granted')scheduleTahaCourseAlerts(window.tahaAdminSchedules,data||[]);
  const paymentsResult=await tahaClient.from('payments').select('*').order('created_at',{ascending:false});
  renderPaymentOverview(data||[],paymentsResult.data||[],paymentsResult.error);
   const allProgress=progressResult.data||[],allAttendance=attendanceResult.data||[],allDocs=docsResult.data||[];
+  renderAdminDocumentLibrary(allDocs,data||[]);
   const completed=allProgress.filter(x=>x.progress_status==='completed').length;
   const attendanceTotal=allAttendance.length,attendanceGood=allAttendance.filter(x=>['present','late'].includes(x.status)).length;
   $('statStudents').textContent=(data||[]).length;$('statActive').textContent=(data||[]).filter(x=>x.status==='active').length;
@@ -284,6 +285,23 @@ async function loadCourseManager(){
  courseList.querySelectorAll('[data-course-archive]').forEach(btn=>btn.addEventListener('click',async()=>{const c=courses.find(x=>x.id===btn.dataset.courseArchive);if(!c)return;const restore=!!c.archived_at;if(!confirm(restore?'Restaurer ce cours ?':'Archiver ce cours sans effacer ses leçons ?'))return;btn.disabled=true;const {error}=await tahaClient.from('courses').update({archived_at:restore?null:new Date().toISOString(),archived_by:restore?null:currentTahaUser.id}).eq('id',c.id);if(error){alert('Impossible de modifier le cours : '+error.message);btn.disabled=false;return}await loadCourseManager()}));
  lessonList.querySelectorAll('[data-edit-lesson]').forEach(btn=>btn.addEventListener('click',()=>{const l=lessons.find(x=>x.id===btn.dataset.editLesson);if(!l)return;for(const k of ['lesson_id','course_id','title','content','sort_order','language'])lessonForm.elements[k].value=l[k]??'';lessonForm.elements.is_published.checked=!!l.is_published;$('lessonAdminStatus').textContent='Modification de la leçon : '+l.title;lessonForm.scrollIntoView({behavior:'smooth',block:'center'})}));
  lessonList.querySelectorAll('[data-lesson-archive]').forEach(btn=>btn.addEventListener('click',async()=>{const l=lessons.find(x=>x.id===btn.dataset.lessonArchive);if(!l)return;const restore=!!l.archived_at;if(!confirm(restore?'Restaurer cette leçon ?':'Archiver cette leçon sans effacer son contenu ?'))return;btn.disabled=true;const {error}=await tahaClient.from('lessons').update({archived_at:restore?null:new Date().toISOString(),archived_by:restore?null:currentTahaUser.id}).eq('id',l.id);if(error){alert('Impossible de modifier la leçon : '+error.message);btn.disabled=false;return}await loadCourseManager()}));
+}
+function renderAdminDocumentLibrary(documents,students){
+ const box=$('adminDocumentList'),search=$('adminDocumentSearch'),category=$('adminDocumentCategory'),count=$('adminDocumentCount');
+ if(!box)return;
+ const studentNames=new Map((students||[]).map(s=>[s.id,s.full_name]));
+ const labels={pedagogique:'Pédagogie',evaluation:'Évaluation',administratif:'Administratif',autre:'Autre'};
+ const render=()=>{
+  const q=(search?.value||'').trim().toLocaleLowerCase('fr'),cat=category?.value||'all';
+  const rows=(documents||[]).filter(d=>(cat==='all'||(d.category||'administratif')===cat)&&[d.title,d.description,d.file_type,studentNames.get(d.student_id)||''].join(' ').toLocaleLowerCase('fr').includes(q));
+  count.textContent=rows.length+' document(s) affiché(s) sur '+(documents||[]).length;
+  box.innerHTML=rows.map(d=>'<article class="admin-document-row"><div class="admin-document-icon">📄</div><div class="admin-document-info"><b>'+escapeTaha(d.title||'Document sans titre')+'</b><small>'+escapeTaha(studentNames.get(d.student_id)||'Élève')+' · '+escapeTaha(labels[d.category]||'Administratif')+' · '+escapeTaha(d.created_at?new Date(d.created_at).toLocaleDateString('fr-FR'):'Date non précisée')+'</small>'+(d.description?'<small>'+escapeTaha(d.description)+'</small>':'')+'</div><button type="button" class="secondary-btn" data-admin-doc="'+escapeTaha(d.id)+'">Ouvrir</button><button type="button" class="text-btn" data-admin-doc-student="'+escapeTaha(d.student_id)+'">Dossier élève</button></article>').join('')||'<p class="empty-state">Aucun document ne correspond à cette recherche.</p>';
+  box.querySelectorAll('[data-admin-doc]').forEach(btn=>btn.addEventListener('click',async()=>{const doc=(documents||[]).find(x=>x.id===btn.dataset.adminDoc);if(!doc)return;btn.disabled=true;const {data,error}=await tahaClient.storage.from('taha-student-documents').createSignedUrl(doc.file_path,300);btn.disabled=false;if(error){alert('Document non accessible : '+error.message);return}window.open(data.signedUrl,'_blank','noopener')}));
+  box.querySelectorAll('[data-admin-doc-student]').forEach(btn=>btn.addEventListener('click',()=>loadStudentFolder(btn.dataset.adminDocStudent,true)));
+ };
+ if(search&&!search.dataset.bound){search.dataset.bound='yes';search.addEventListener('input',render)}
+ if(category&&!category.dataset.bound){category.dataset.bound='yes';category.addEventListener('change',render)}
+ render();
 }
 function renderProgressRegister(students,progressRows){
  const body=$('progressRegisterRows');if(!body)return;
