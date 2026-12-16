@@ -134,24 +134,98 @@ async function activateTahaNotifications(items,students,statusNode){
  if(statusNode)statusNode.textContent=count?count+' rappel(s) programmé(s) sur cet appareil. Gardez TAHA ouvert pour les alertes et le son.':'Aucun cours à venir dans la période de programmation.';
 }
 const quranAudio=new Audio();
+const quranFullAudio=$('quranFullAudio');
 const quranApi='https://api.alquran.cloud/v1';
 window.tahaSurahMeta=window.tahaSurahMeta||[];
+let currentQuranSurah=null,currentQuranAyah=null;
 async function loadSurahList(){
  const sel=$('surahSelect'); if(!sel)return;
- try{const r=await fetch(quranApi+'/surah');const j=await r.json();if(!j.data)throw Error('Quran unavailable');
- window.tahaSurahMeta=j.data.map(s=>({number:s.number,name:s.name,englishName:s.englishName,numberOfAyahs:s.numberOfAyahs}));
- sel.innerHTML=j.data.map(s=>'<option value="'+s.number+'">'+s.number+'. '+s.name+' — '+s.englishName+' ('+s.numberOfAyahs+' versets)</option>').join('');
- }catch(e){sel.innerHTML='<option value="">Chargement impossible — vérifiez la connexion</option>'}
+ try{
+  const r=await fetch(quranApi+'/surah');if(!r.ok)throw Error('HTTP '+r.status);
+  const j=await r.json();if(j.code!==200||!Array.isArray(j.data)||j.data.length!==114)throw Error('Quran list incomplete');
+  window.tahaSurahMeta=j.data.map(s=>({number:s.number,name:s.name,englishName:s.englishName,numberOfAyahs:s.numberOfAyahs}));
+  sel.innerHTML=j.data.map(s=>'<option value="'+s.number+'">'+s.number+'. '+s.name+' — '+s.englishName+' ('+s.numberOfAyahs+' versets)</option>').join('');
+  const last=Number(localStorage.getItem('taha-quran-last-surah')||1);sel.value=String(last>=1&&last<=114?last:1);
+  await showSurah();
+ }catch(e){sel.innerHTML='<option value="">Chargement impossible — vérifiez Internet puis réessayez</option>';$('quranReader').textContent='Le texte intégral sera disponible dès que la connexion à la bibliothèque coranique sera rétablie.'}
 }
 async function showSurah(){
- const n=$('surahSelect')?.value,box=$('quranReader');if(!n||!box)return;
- box.innerHTML='<p>Chargement de la sourate…</p>';
- try{const r=await fetch(quranApi+'/surah/'+n+'/quran-uthmani');const j=await r.json();if(!j.data)throw Error('API');
- box.innerHTML='<div class="surah-heading"><span>'+j.data.numberOfAyahs+' versets</span><h3>'+j.data.name+'</h3><p>'+j.data.englishName+' · '+j.data.revelationType+'</p></div><div class="ayah-flow">'+j.data.ayahs.map(a=>'<article class="ayah" id="ayah-'+a.numberInSurah+'"><span class="ayah-number">'+a.numberInSurah+'</span><p lang="ar" dir="rtl">'+a.text+'</p><button class="audio-ayah" data-ayah="'+n+':'+a.numberInSurah+'">▶ Écouter ce verset</button></article>').join('')+'</div>';
- box.querySelectorAll('[data-ayah]').forEach(b=>b.addEventListener('click',async()=>{b.disabled=true;b.textContent='Chargement audio…';try{const ar=await fetch(quranApi+'/ayah/'+b.dataset.ayah+'/ar.alafasy');const aj=await ar.json();quranAudio.src=aj.data.audio;quranAudio.play();b.textContent='▶ Lecture en cours';quranAudio.onended=()=>{b.disabled=false;b.textContent='▶ Écouter ce verset'}}catch(e){b.disabled=false;b.textContent='Audio indisponible'}}));
- }catch(e){box.innerHTML='<p>Impossible de charger cette sourate pour le moment. Réessayez.</p>'}
+ const n=Number($('surahSelect')?.value),box=$('quranReader');if(!n||!box)return;
+ box.innerHTML='<p>Chargement de la sourate et de tous ses versets…</p>';
+ try{
+  const r=await fetch(quranApi+'/surah/'+n+'/quran-uthmani');if(!r.ok)throw Error('HTTP '+r.status);
+  const j=await r.json();if(j.code!==200||!j.data||!Array.isArray(j.data.ayahs)||j.data.ayahs.length!==j.data.numberOfAyahs)throw Error('Réponse incomplète');
+  currentQuranSurah=j.data;localStorage.setItem('taha-quran-last-surah',String(n));
+  const head=document.createElement('div');head.className='surah-heading';
+  const count=document.createElement('span');count.textContent=j.data.numberOfAyahs+' versets · '+j.data.number+' / 114';
+  const title=document.createElement('h3');title.textContent=j.data.name;
+  const sub=document.createElement('p');sub.textContent=j.data.englishName+' · '+(j.data.revelationType==='Meccan'?'مَكِّيَّة':'مَدَنِيَّة');
+  head.append(count,title,sub);box.replaceChildren(head);
+  const flow=document.createElement('div');flow.className='ayah-flow';
+  j.data.ayahs.forEach(a=>{
+   const article=document.createElement('article');article.className='ayah';article.id='ayah-'+a.numberInSurah;
+   article.tabIndex=0;article.setAttribute('role','button');article.setAttribute('aria-label','Sélectionner le verset '+a.numberInSurah);
+   const num=document.createElement('span');num.className='ayah-number';num.textContent=String(a.numberInSurah);
+   const textNode=document.createElement('p');textNode.lang='ar';textNode.dir='rtl';textNode.textContent=a.text;
+   const listen=document.createElement('button');listen.type='button';listen.className='audio-ayah';listen.textContent='▶ Écouter ce verset';
+   listen.addEventListener('click',async ev=>{ev.stopPropagation();await playAyah(n,a.numberInSurah,listen)});
+   article.addEventListener('click',()=>selectQuranAyah(a));
+   article.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();selectQuranAyah(a)}});
+   article.append(num,textNode,listen);flow.append(article);
+  });
+  box.append(flow);
+  selectQuranAyah(j.data.ayahs[0],false);
+  const saved=Number(localStorage.getItem('taha-quran-last-ayah')||1);
+  if(saved>1&&saved<=j.data.numberOfAyahs){const target=j.data.ayahs[saved-1];if(target)selectQuranAyah(target,false)}
+ }catch(e){box.textContent='Impossible de charger tous les versets de cette sourate. Vérifiez la connexion puis réessayez.'}
 }
-$('loadSurah')?.addEventListener('click',showSurah);loadSurahList();
+function selectQuranAyah(a,scroll=true){
+ if(!a)return;currentQuranAyah=a;
+ document.querySelectorAll('#quranReader .ayah.selected').forEach(el=>el.classList.remove('selected'));
+ const row=$('ayah-'+a.numberInSurah);row?.classList.add('selected');
+ const model=$('quranWritingModel');if(model){model.textContent=a.text;model.dataset.ayah=String(a.numberInSurah)}
+ localStorage.setItem('taha-quran-last-ayah',String(a.numberInSurah));
+ if(scroll&&row)row.scrollIntoView({behavior:'smooth',block:'center'});
+}
+async function playAyah(surah,ayah,button){
+ try{
+  if(button){button.disabled=true;button.textContent='Chargement…'}
+  const r=await fetch(quranApi+'/ayah/'+surah+':'+ayah+'/ar.alafasy');if(!r.ok)throw Error('Audio');
+  const j=await r.json();if(!j.data?.audio)throw Error('Audio indisponible');
+  quranAudio.src=j.data.audio;await quranAudio.play();
+  if(button){button.textContent='▶ Lecture en cours';quranAudio.onended=()=>{button.disabled=false;button.textContent='▶ Écouter ce verset'}}
+  $('quranAudioStatus').textContent='Lecture du verset '+ayah+' de la sourate '+surah+'.';
+ }catch(e){if(button){button.disabled=false;button.textContent='Audio indisponible'}$('quranAudioStatus').textContent='Audio momentanément indisponible. Réessayez.'}
+}
+$('loadSurah')?.addEventListener('click',showSurah);
+$('surahSelect')?.addEventListener('change',()=>{if(quranFullAudio){quranFullAudio.pause();quranFullAudio.removeAttribute('src')}});
+$('playFullSurah')?.addEventListener('click',async()=>{
+ const n=Number($('surahSelect')?.value);if(!n)return;
+ const status=$('quranAudioStatus');status.textContent='Préparation de la récitation complète…';
+ try{
+  quranAudio.pause();
+  quranFullAudio.src='https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/'+n+'.mp3';
+  quranFullAudio.load();await quranFullAudio.play();
+  status.textContent='Récitation complète en cours — Mishary Alafasy.';
+ }catch(e){status.textContent='La récitation complète n’a pas pu démarrer. Vérifiez Internet et touchez Lecture sur le lecteur audio.'}
+});
+$('stopQuranAudio')?.addEventListener('click',()=>{quranAudio.pause();quranFullAudio?.pause();$('quranAudioStatus').textContent='Lecture arrêtée.'});
+$('goQuranAyah')?.addEventListener('click',()=>{
+ const n=Number($('quranAyahSearch')?.value),a=currentQuranSurah?.ayahs?.[n-1];
+ if(!a){$('quranAudioStatus').textContent='Entrez un numéro de verset valide pour cette sourate.';return}
+ selectQuranAyah(a,true);
+});
+$('listenWritingAyah')?.addEventListener('click',()=>{if(currentQuranSurah&&currentQuranAyah)playAyah(currentQuranSurah.number,currentQuranAyah.numberInSurah)});
+function setupQuranWriting(){
+ const canvas=$('quranWritingCanvas');if(!canvas)return;const ctx=canvas.getContext('2d');let drawing=false;
+ const point=ev=>{const rect=canvas.getBoundingClientRect();return{x:(ev.clientX-rect.left)*canvas.width/rect.width,y:(ev.clientY-rect.top)*canvas.height/rect.height}};
+ const start=ev=>{drawing=true;canvas.setPointerCapture?.(ev.pointerId);const p=point(ev);ctx.beginPath();ctx.moveTo(p.x,p.y)};
+ const move=ev=>{if(!drawing)return;const p=point(ev);ctx.lineWidth=7;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#0c604c';ctx.lineTo(p.x,p.y);ctx.stroke()};
+ const stop=()=>{drawing=false;ctx.closePath()};
+ canvas.addEventListener('pointerdown',start);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);
+ $('clearQuranWriting')?.addEventListener('click',()=>ctx.clearRect(0,0,canvas.width,canvas.height));
+}
+setupQuranWriting();loadSurahList();
 
 function setAuthMessage(t){const el=$('authMessage');if(el)el.textContent=t}
 async function loadTahaSession(){
