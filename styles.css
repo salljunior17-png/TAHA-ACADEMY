@@ -293,3 +293,24 @@ section[id]{scroll-margin-top:100px}
 
 /* Complete Quran reader, audio and handwriting practice */
 .quran-tools-expanded{align-items:end;gap:10px}.quran-tools-expanded label{display:grid;gap:6px;font-size:12px;color:var(--muted)}.quran-tools-expanded select,.quran-tools-expanded input{min-height:43px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;color:var(--ink)}.quran-audio-panel,.quran-writing-panel{margin:18px 0;padding:22px;background:#fff;border:1px solid var(--line);border-radius:18px}.quran-audio-panel strong{color:var(--deep)}.quran-audio-panel p,.quran-status{font-size:12px;color:var(--muted);line-height:1.7}.quran-audio-actions,.quran-writing-controls{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.quran-audio-panel audio{width:100%;margin-top:8px}.quran-reader .ayah{cursor:pointer;transition:background .15s}.quran-reader .ayah.selected{background:#f1f7f2;border-radius:12px;outline:1px solid #c8d9d0}.quran-reader .ayah:focus-visible{outline:2px solid var(--gold)}.quran-writing-model{font:36px/2 Amiri,serif;text-align:center;color:var(--green);padding:14px;min-height:90px;background:#f8faf7;border:1px dashed #c8d9d0;border-radius:14px;margin:14px 0}.quran-writing-panel canvas{display:block;width:100%;height:180px;touch-action:none;background:repeating-linear-gradient(to bottom,#fff 0,#fff 43px,#e9eee9 44px,#fff 45px);border:1px solid var(--line);border-radius:12px}.quran-writing-panel .forms-heading h3{margin:8px 0}.quran-writing-panel .forms-heading p{font-size:12px;color:var(--muted)}@media(max-width:620px){.quran-tools-expanded{display:grid;grid-template-columns:1fr 1fr}.quran-tools-expanded label:first-child{grid-column:1/-1}.quran-tools-expanded select{width:100%}.quran-audio-panel,.quran-writing-panel{padding:15px}.quran-writing-model{font-size:30px}.quran-writing-panel canvas{height:150px}}
+
+/* Guide pédagogique complet des prières obligatoires */
+.prayer-guide-section{background:#fbfcfa}
+.prayer-guide-alert{padding:18px 20px;background:#f3f7f1;border:1px solid #dce8dc;border-left:4px solid var(--green);border-radius:14px;margin:20px 0}
+.prayer-guide-alert strong{color:var(--deep)}
+.prayer-guide-alert p,.prayer-guide-note{font-size:13px;line-height:1.8;color:var(--muted);margin:7px 0 0}
+.prayer-guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.prayer-guide-card{padding:22px;background:#fff;border:1px solid var(--line);border-radius:17px;min-width:0}
+.prayer-guide-card h3{color:var(--deep);font-size:19px;margin:9px 0 14px}
+.prayer-guide-card ol{padding-left:20px;margin:0;color:var(--muted);font-size:13px;line-height:1.85}
+.prayer-guide-card li{padding:4px 0}
+.prayer-guide-card li span[lang="ar"]{font:20px Amiri;color:var(--green)}
+.prayer-rakat-row{display:grid;grid-template-columns:1fr 42px 1fr;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.prayer-rakat-row:last-child{border-bottom:0}
+.prayer-rakat-row b{font:17px Amiri;color:var(--deep)}
+.prayer-rakat-row strong{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#edf5ef;color:var(--green);font-size:17px}
+.prayer-rakat-row span{font-size:11px;color:var(--muted);text-align:right}
+.prayer-aftercare{margin-top:15px}
+.prayer-aftercare p{font-size:13px;line-height:1.8;color:var(--muted)}
+.prayer-arabic{font:25px/2 Amiri;text-align:center;color:var(--green);direction:rtl}
+@media(max-width:650px){.prayer-guide-grid{grid-template-columns:1fr}.prayer-guide-card{padding:18px}.prayer-rakat-row{grid-template-columns:1fr 38px .9fr}}
