@@ -79,7 +79,7 @@ let currentTahaUser=null,currentTahaProfile=null,currentTahaStudent=null;
 let tahaReminderTimers=[];
 let tahaAlarmAudioContext=null;
 let tahaServiceWorkerRegistration=null;
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').then(r=>{tahaServiceWorkerRegistration=r}).catch(()=>{}))}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js?v=4').then(r=>{tahaServiceWorkerRegistration=r}).catch(()=>{}))}
 function tahaNextClass(item){
  const now=new Date(), dayNames=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
  const parseDay=v=>{if(!v)return null;const z=String(v).toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'');return dayNames.findIndex(d=>d===z)};
