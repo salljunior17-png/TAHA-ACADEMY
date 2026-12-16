@@ -73,6 +73,7 @@ renderLetters();renderQuiz();renderShapeQuiz();renderLessonList();selectLesson(0
 const TAHA_SUPABASE_URL='https://wtxuzsycptlhzezfdulr.supabase.co';
 const TAHA_SUPABASE_KEY='sb_publishable__H6smlWB3TYFqg1pAAxUMg_zUmTOYY0';
 const tahaClient=window.supabase?.createClient(TAHA_SUPABASE_URL,TAHA_SUPABASE_KEY);
+window.tahaClient=tahaClient;
 let currentTahaUser=null,currentTahaProfile=null,currentTahaStudent=null;
 
 let tahaReminderTimers=[];
