@@ -379,13 +379,14 @@ async function loadCourseManager(){
  const courseList=$('courseAdminList'),lessonList=$('lessonAdminList'),courseSelect=$('lessonCourseSelect');
  if(!courseList||!lessonList||!courseSelect)return;
  courseList.textContent='Chargement des cours…';lessonList.textContent='Chargement des leçons…';
- const [courseResult,lessonResult]=await Promise.all([
+ const courseLoads=await Promise.allSettled([
   tahaClient.from('courses').select('id,title,description,subject,level,language,is_published,archived_at').order('created_at',{ascending:false}),
   tahaClient.from('lessons').select('id,course_id,title,content,sort_order,language,is_published,archived_at').order('sort_order')
  ]);
- if(courseResult.error){courseList.textContent='Impossible de charger les cours : '+courseResult.error.message;return}
- if(lessonResult.error){lessonList.textContent='Impossible de charger les leçons : '+lessonResult.error.message;return}
+ const [courseResult,lessonResult]=courseLoads.map(x=>x.status==='fulfilled'?x.value:{data:null,error:x.reason||new Error('Chargement temporairement indisponible')});
  const courses=courseResult.data||[],lessons=lessonResult.data||[];
+ if(courseResult.error)courseList.textContent='Impossible de charger les cours : '+courseResult.error.message;
+ if(lessonResult.error)lessonList.textContent='Impossible de charger les leçons : '+lessonResult.error.message;
  courseSelect.innerHTML='<option value="">Choisir un cours</option>'+courses.filter(c=>!c.archived_at).map(c=>'<option value="'+c.id+'">'+escapeTaha(c.title)+'</option>').join('');
  courseList.innerHTML=courses.map(c=>'<article class="course-admin-row"><div><b>'+escapeTaha(c.title)+'</b><small>'+escapeTaha(c.subject||'Matière non précisée')+' · '+escapeTaha(c.level||'Tous niveaux')+' · '+(c.is_published?'Publié':'Brouillon')+(c.archived_at?' · Archivé':'')+'</small></div><div class="course-admin-actions"><button type="button" class="text-btn" data-edit-course="'+c.id+'">Modifier</button><button type="button" class="text-btn" data-course-archive="'+c.id+'">'+(c.archived_at?'Restaurer':'Archiver')+'</button></div></article>').join('')||'<p class="empty-state">Aucun cours créé.</p>';
  const courseNames=new Map(courses.map(c=>[c.id,c.title]));
@@ -493,15 +494,16 @@ async function loadStudentFolder(studentId,adminView=false){
  const {data:s,error}=await tahaClient.from('students').select('*').eq('id',studentId).maybeSingle();
  if(error||!s){$('studentFolder').textContent='Dossier non accessible.';return}
  currentTahaStudent=s;
- const [progress,notes,docs,payments,schedules,attendance,monthlyRecords]=await Promise.all([
- tahaClient.from('student_progress').select('*').eq('student_id',studentId).order('updated_at',{ascending:false}),
- tahaClient.from('student_notes').select('*').eq('student_id',studentId).order('created_at',{ascending:false}),
- tahaClient.from('student_documents').select('*').eq('student_id',studentId).order('created_at',{ascending:false}),
- tahaClient.from('payments').select('*').eq('student_id',studentId).order('payment_month',{ascending:false}),
- tahaClient.from('student_schedules').select('*').eq('student_id',studentId).order('lesson_day'),
- tahaClient.from('attendance').select('*').eq('student_id',studentId).order('lesson_date',{ascending:false}),
- tahaClient.from('student_monthly_records').select('*').eq('student_id',studentId).order('record_month',{ascending:false})
+ const folderLoads=await Promise.allSettled([
+  tahaClient.from('student_progress').select('*').eq('student_id',studentId).order('updated_at',{ascending:false}),
+  tahaClient.from('student_notes').select('*').eq('student_id',studentId).order('created_at',{ascending:false}),
+  tahaClient.from('student_documents').select('*').eq('student_id',studentId).order('created_at',{ascending:false}),
+  tahaClient.from('payments').select('*').eq('student_id',studentId).order('payment_month',{ascending:false}),
+  tahaClient.from('student_schedules').select('*').eq('student_id',studentId).order('lesson_day'),
+  tahaClient.from('attendance').select('*').eq('student_id',studentId).order('lesson_date',{ascending:false}),
+  tahaClient.from('student_monthly_records').select('*').eq('student_id',studentId).order('record_month',{ascending:false})
  ]);
+ const [progress,notes,docs,payments,schedules,attendance,monthlyRecords]=folderLoads.map(x=>x.status==='fulfilled'?x.value:{data:null,error:x.reason||new Error('Chargement temporairement indisponible')});
  const wa=(s.guardian_phone||s.phone||'').replace(/[^0-9]/g,'');
  const nextSchedule=schedules.data?.[0];
  const courseLink=nextSchedule?.meeting_url&&/^https:\/\/meet\.google\.com\//i.test(nextSchedule.meeting_url)?nextSchedule.meeting_url:'';
