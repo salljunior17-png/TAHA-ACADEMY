@@ -1130,3 +1130,36 @@ document.addEventListener('click',async ev=>{
  $('ctNewQuestion').addEventListener('click',renderQuiz);$('ctFinishLesson').addEventListener('click',()=>{const n=Number($('ctLessonSelect').value);if(!progress.completed.includes(n))progress.completed.push(n);save();$('ctQuizFeedback').textContent='Leçon validée sur cet appareil. Continue avec : '+(lessons[n+1]||'Révision générale')+'.'});
  $('ctLessonSelect').value=String(progress.lesson||0);if(progress.order==='random'){$('ctRandom').click()}else{$('ctOrdered').classList.add('active');renderLetter()}setupCanvas();renderProgress();
 })();
+
+/* TAHA ACADEMY — authenticated published course catalogue.
+   Supabase RLS remains authoritative: admins see published courses; students see only courses they are enrolled in. */
+async function loadPublishedCourseCatalog(){
+ const box=$('publishedCourseCatalog');if(!box)return;
+ if(!tahaClient)await tahaClientReady;
+ if(!tahaClient){box.innerHTML='<p class="catalog-empty">Le service de connexion est temporairement indisponible. Réessayez dans un instant.</p>';return}
+ const {data:{session},error:sessionError}=await tahaClient.auth.getSession();
+ if(sessionError||!session){box.innerHTML='<p class="catalog-empty">Connectez-vous pour consulter les cours publiés autorisés pour votre compte. Les dossiers des élèves et les paiements restent privés.</p><a class="secondary-btn" href="#espace-eleves">Ouvrir la connexion</a>';return}
+ box.innerHTML='<p class="catalog-empty">Chargement de vos cours et leçons…</p>';
+ const results=await Promise.allSettled([
+  tahaClient.from('courses').select('id,title,description,subject,level,language').eq('is_published',true).is('archived_at',null).order('created_at',{ascending:false}),
+  tahaClient.from('lessons').select('id,course_id,title,content,sort_order,language').eq('is_published',true).is('archived_at',null).order('sort_order')
+ ]);
+ const courseResult=results[0].status==='fulfilled'?results[0].value:{data:null,error:results[0].reason};
+ const lessonResult=results[1].status==='fulfilled'?results[1].value:{data:null,error:results[1].reason};
+ if(courseResult.error||lessonResult.error){
+  const issue=courseResult.error||lessonResult.error;
+  box.innerHTML='<p class="catalog-empty">Impossible de charger les cours pour le moment : '+escapeTaha(issue.message||'erreur de connexion')+'. Vérifiez votre connexion puis réessayez.</p><button type="button" class="secondary-btn" id="retryPublishedCourses">Réessayer</button>';
+  $('retryPublishedCourses')?.addEventListener('click',loadPublishedCourseCatalog);return;
+ }
+ const courses=courseResult.data||[],lessons=lessonResult.data||[];
+ if(!courses.length){box.innerHTML='<p class="catalog-empty">Aucun cours publié n’est encore accessible à ce compte. Pour un élève, demandez à l’administration de vérifier son inscription au cours.</p>';return}
+ const byCourse=new Map();lessons.forEach(lesson=>{if(!byCourse.has(lesson.course_id))byCourse.set(lesson.course_id,[]);byCourse.get(lesson.course_id).push(lesson)});
+ box.innerHTML=courses.map(course=>{
+  const rows=byCourse.get(course.id)||[];
+  const lessonHtml=rows.length?rows.map(lesson=>'<details class="published-lesson-item"><summary>'+escapeTaha(lesson.title)+' <small>· '+escapeTaha(lesson.language||course.language||'Français')+'</small></summary><div class="lesson-catalog-content">'+escapeTaha(lesson.content||'Le contenu détaillé de cette leçon sera ajouté par le professeur.')+'</div></details>').join(''):'<p class="catalog-empty">Aucune leçon publiée dans ce cours pour le moment.</p>';
+  return '<details class="published-course-item"><summary>'+escapeTaha(course.title)+' <small>· '+rows.length+' leçon(s)</small></summary>'+(course.description?'<p>'+escapeTaha(course.description)+'</p>':'')+'<div class="published-lesson-list">'+lessonHtml+'</div></details>';
+ }).join('');
+}
+const previousSessionLoaderForCatalog=loadTahaSession;
+loadTahaSession=async function(){await previousSessionLoaderForCatalog();await loadPublishedCourseCatalog()};
+tahaClientReady.then(client=>{if(client){client.auth.onAuthStateChange(()=>setTimeout(loadPublishedCourseCatalog,0));loadPublishedCourseCatalog()}});
