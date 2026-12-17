@@ -197,8 +197,7 @@ async function showSurah(){
    article.append(num,textNode,listen);flow.append(article);
   });
   box.append(flow);
-  selectQuranAyah(j.data.ayahs[0],false);
-  const saved=Number(localStorage.getItem('taha-quran-last-ayah')||1);
+  selectQuranAyah(j.data.ayahs[0],false);  const saved=Number(localStorage.getItem('taha-quran-last-ayah')||1);
   if(saved>1&&saved<=j.data.numberOfAyahs){const target=j.data.ayahs[saved-1];if(target)selectQuranAyah(target,false)}
  }catch(e){box.textContent='Impossible de charger tous les versets de cette sourate. Vérifiez la connexion puis réessayez.'}
 }
@@ -397,8 +396,7 @@ async function loadCourseManager(){
  $('resetLessonForm').onclick=()=>{lessonForm.reset();lessonForm.elements.lesson_id.value='';lessonForm.elements.sort_order.value='0';$('lessonAdminStatus').textContent='Nouvelle leçon.'};
  courseList.querySelectorAll('[data-edit-course]').forEach(btn=>btn.addEventListener('click',()=>{const c=courses.find(x=>x.id===btn.dataset.editCourse);if(!c)return;for(const k of ['course_id','title','subject','level','language','description'])courseForm.elements[k].value=c[k]??'';courseForm.elements.is_published.checked=!!c.is_published;$('courseAdminStatus').textContent='Modification du cours : '+c.title;courseForm.scrollIntoView({behavior:'smooth',block:'center'})}));
  courseList.querySelectorAll('[data-course-archive]').forEach(btn=>btn.addEventListener('click',async()=>{const c=courses.find(x=>x.id===btn.dataset.courseArchive);if(!c)return;const restore=!!c.archived_at;if(!confirm(restore?'Restaurer ce cours ?':'Archiver ce cours sans effacer ses leçons ?'))return;btn.disabled=true;const {error}=await tahaClient.from('courses').update({archived_at:restore?null:new Date().toISOString(),archived_by:restore?null:currentTahaUser.id}).eq('id',c.id);if(error){alert('Impossible de modifier le cours : '+error.message);btn.disabled=false;return}await loadCourseManager()}));
- lessonList.querySelectorAll('[data-edit-lesson]').forEach(btn=>btn.addEventListener('click',()=>{const l=lessons.find(x=>x.id===btn.dataset.editLesson);if(!l)return;for(const k of ['lesson_id','course_id','title','content','sort_order','language'])lessonForm.elements[k].value=l[k]??'';lessonForm.elements.is_published.checked=!!l.is_published;$('lessonAdminStatus').textContent='Modification de la leçon : '+l.title;lessonForm.scrollIntoView({behavior:'smooth',block:'center'})}));
- lessonList.querySelectorAll('[data-lesson-archive]').forEach(btn=>btn.addEventListener('click',async()=>{const l=lessons.find(x=>x.id===btn.dataset.lessonArchive);if(!l)return;const restore=!!l.archived_at;if(!confirm(restore?'Restaurer cette leçon ?':'Archiver cette leçon sans effacer son contenu ?'))return;btn.disabled=true;const {error}=await tahaClient.from('lessons').update({archived_at:restore?null:new Date().toISOString(),archived_by:restore?null:currentTahaUser.id}).eq('id',l.id);if(error){alert('Impossible de modifier la leçon : '+error.message);btn.disabled=false;return}await loadCourseManager()}));
+ lessonList.querySelectorAll('[data-edit-lesson]').forEach(btn=>btn.addEventListener('click',()=>{const l=lessons.find(x=>x.id===btn.dataset.editLesson);if(!l)return;for(const k of ['lesson_id','course_id','title','content','sort_order','language'])lessonForm.elements[k].value=l[k]??'';lessonForm.elements.is_published.checked=!!l.is_published;$('lessonAdminStatus').textContent='Modification de la leçon : '+l.title;lessonForm.scrollIntoView({behavior:'smooth',block:'center'})})); lessonList.querySelectorAll('[data-lesson-archive]').forEach(btn=>btn.addEventListener('click',async()=>{const l=lessons.find(x=>x.id===btn.dataset.lessonArchive);if(!l)return;const restore=!!l.archived_at;if(!confirm(restore?'Restaurer cette leçon ?':'Archiver cette leçon sans effacer son contenu ?'))return;btn.disabled=true;const {error}=await tahaClient.from('lessons').update({archived_at:restore?null:new Date().toISOString(),archived_by:restore?null:currentTahaUser.id}).eq('id',l.id);if(error){alert('Impossible de modifier la leçon : '+error.message);btn.disabled=false;return}await loadCourseManager()}));
 }
 function setupAdminDocumentUpload(students){
  const form=$('adminDocumentUploadForm'),select=$('adminDocumentStudent'),status=$('adminDocumentUploadStatus');
@@ -597,8 +595,7 @@ ar:[
 ["كيفية الصلاة","للصلاة شروط وفرائض وسنن.",["الطهارة ودخول الوقت.","استقبال القبلة وستر العورة.","النية بالقلب.","تكبيرة الإحرام.","القراءة والركوع والاعتدال.","السجود وإتمام الركعات.","السلام على الصفة المتعلمة."],"تُشرح التفاصيل وفق المذهب المالكي."],
 ["الصلوات الخمس","تجب خمس صلوات في اليوم والليلة.",["الصبح: ركعتان.","الظهر: أربع ركعات.","العصر: أربع ركعات.","المغرب: ثلاث ركعات.","العشاء: أربع ركعات."],"تختلف المواقيت باختلاف التاريخ والبلد."],
 ["الغسل","الغسل تعميم البدن بالماء في أحوال مخصوصة.",["النية لرفع الحدث الأكبر.","إيصال الماء إلى جميع البدن.","عدم ترك موضع من البدن بلا ماء.","تعلم أسباب الغسل وصفته."],"تُدرس أحكام الغسل بالتفصيل مع المعلم."],
-["صيام رمضان","صيام رمضان عبادة واجبة على من توفرت فيه الشروط.",["النية وفق الأحكام.","الإمساك عن المفطرات من الفجر إلى غروب الشمس.","حفظ اللسان والجوارح.","الإفطار بعد غروب الشمس."],"تُدرس الأعذار ومفسدات الصوم في درس مستقل."],
-["الزكاة","الزكاة حق واجب في أموال مخصوصة عند تحقق الشروط.",["معرفة الأموال التي تجب فيها الزكاة.","التحقق من النصاب والشروط.","حساب المقدار بحسب نوع المال.","إعطاؤها لمستحقيها."],"يختلف الحساب باختلاف نوع المال وأحكامه."],
+["صيام رمضان","صيام رمضان عبادة واجبة على من توفرت فيه الشروط.",["النية وفق الأحكام.","الإمساك عن المفطرات من الفجر إلى غروب الشمس.","حفظ اللسان والجوارح.","الإفطار بعد غروب الشمس."],"تُدرس الأعذار ومفسدات الصوم في درس مستقل."],["الزكاة","الزكاة حق واجب في أموال مخصوصة عند تحقق الشروط.",["معرفة الأموال التي تجب فيها الزكاة.","التحقق من النصاب والشروط.","حساب المقدار بحسب نوع المال.","إعطاؤها لمستحقيها."],"يختلف الحساب باختلاف نوع المال وأحكامه."],
 ["الحج","الحج ركن على من استطاع إليه سبيلا.",["تعلم الشروط والمناسك.","الإحرام من الميقات المحدد.","أداء المناسك في أوقاتها.","اجتناب محظورات الإحرام."],"للحج أركان وواجبات وسنن."],
 ["صلاة الجنازة","صلاة الجنازة دعاء للميت المسلم.",["القيام مع القدرة.","نية الصلاة على الميت.","التكبيرات على الصفة المتعلمة.","الدعاء للميت.","السلام وفق الصفة المقررة."],"تُدرس صفتها وألفاظها في درس الفقه."]
 ],
@@ -795,9 +792,8 @@ function nextTahaClass(day,time,minutes=15,classDate=null){
  const observer=new MutationObserver(()=>document.querySelectorAll('#studentFolder textarea,#studentFolder input:not([type]),#studentFolder input[type="text"]').forEach(attachMic));
  const folder=$('studentFolder');if(folder)observer.observe(folder,{childList:true,subtree:true});
  const oldLoader=loadTahaSession;
- loadTahaSession=async function(){await oldLoader();if(panel)panel.hidden=!canAdmin();if(panel&&canAdmin())await loadPublicSchedule()};
+ loadTahaSession=async function(){await oldLoader();if(panel)panel.hidden=!canAdmin();if(panel&&canAdmin())$('refreshPublicSchedule')?.click()};
 })();
-
 
 /* Wave + Orange Money: copy the configured TAHA payment number; admin verifies receipt */
 document.addEventListener('click',async ev=>{
@@ -997,8 +993,7 @@ document.addEventListener('click',async ev=>{
  const gridHost=$('letterGrid')?.parentElement;
  if(gridHost&&!$('alphabetOrderControls')){
   const controls=document.createElement('div');controls.id='alphabetOrderControls';controls.className='alphabet-order-controls';
-  controls.innerHTML='<p><b>Apprendre dans l’ordre ou s’entraîner au hasard</b></p><button type="button" class="secondary-btn" id="alphabetOrdered">Ordre des 28 lettres</button> <button type="button" class="secondary-btn" id="alphabetShuffled">Ordre mélangé</button><span id="alphabetModeStatus" role="status">Ordre classique : Alif à Yā.</span>';
-  gridHost.parentElement.insertBefore(controls,gridHost);
+  controls.innerHTML='<p><b>Apprendre dans l’ordre ou s’entraîner au hasard</b></p><button type="button" class="secondary-btn" id="alphabetOrdered">Ordre des 28 lettres</button> <button type="button" class="secondary-btn" id="alphabetShuffled">Ordre mélangé</button><span id="alphabetModeStatus" role="status">Ordre classique : Alif à Yā.</span>';  gridHost.parentElement.insertBefore(controls,gridHost);
   $('alphabetOrdered').onclick=()=>{shuffled=false;renderGrid();$('alphabetModeStatus').textContent='Ordre classique : Alif à Yā.';};
   $('alphabetShuffled').onclick=()=>{shuffled=true;renderGrid();$('alphabetModeStatus').textContent='Mode mélangé : les 28 lettres sont présentées dans un ordre différent.';};
  }
