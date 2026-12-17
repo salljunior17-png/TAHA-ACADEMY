@@ -31,12 +31,12 @@
   });
   updateButton();
   if('serviceWorker'in navigator){
-   const controllerVersionKey='taha-sw-controller-v31';
+   const controllerVersionKey='taha-sw-controller-v32';
    navigator.serviceWorker.addEventListener('controllerchange',()=>{
     try{if(sessionStorage.getItem(controllerVersionKey)==='done')return;sessionStorage.setItem(controllerVersionKey,'done')}catch(_){}
     window.location.reload();
    });
-   navigator.serviceWorker.register('/service-worker.js?v=31',{updateViaCache:'none'})
+   navigator.serviceWorker.register('/service-worker.js?v=32',{updateViaCache:'none'})
     .then(registration=>registration.update().catch(()=>{}))
     .catch(()=>setStatus('Le site reste accessible en ligne ; la mise à jour du mode application sera réessayée.'));
   }
