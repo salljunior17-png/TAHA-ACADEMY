@@ -90,6 +90,7 @@ renderLetters();renderQuiz();renderShapeQuiz();renderLessonList();selectLesson(0
 /* TAHA Academy: secure student workspace, Qur'an reader and multilingual learning */
 const TAHA_SUPABASE_URL='https://wtxuzsycptlhzezfdulr.supabase.co';
 const TAHA_SUPABASE_KEY='sb_publishable__H6smlWB3TYFqg1pAAxUMg_zUmTOYY0';
+let currentTahaUser=null,currentTahaProfile=null,currentTahaStudent=null;
 let tahaClient=null;
 let tahaAuthListenerAttached=false;
 function initializeTahaClient(){
@@ -106,8 +107,6 @@ function initializeTahaClient(){
 const tahaClientReady=Promise.race([window.tahaSupabaseReady||Promise.resolve(false),new Promise(resolve=>setTimeout(()=>resolve(false),7000))]).then(()=>initializeTahaClient());
 window.addEventListener('taha-supabase-ready',()=>{if(initializeTahaClient())loadTahaSession()});
 initializeTahaClient();
-let currentTahaUser=null,currentTahaProfile=null,currentTahaStudent=null;
-
 let tahaReminderTimers=[];
 let tahaAlarmAudioContext=null;
 let tahaServiceWorkerRegistration=null;
