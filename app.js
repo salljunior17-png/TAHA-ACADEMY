@@ -888,8 +888,9 @@ document.addEventListener('click',async ev=>{
  }
  function updateHeaderAuth(){
   const b=$('headerAuthBtn');if(!b)return;
-  const key=currentTahaUser?'Déconnexion':'Se connecter';b.textContent=(translations[current]||translations.fr)[key]||key;
-  b.setAttribute('aria-label',b.textContent);
+  const key=currentTahaUser?'Déconnexion':'Se connecter';const label=(translations[current]||translations.fr)[key]||key;
+  if(b.textContent!==label)b.textContent=label;
+  if(b.getAttribute('aria-label')!==label)b.setAttribute('aria-label',label);
  }
  function setLanguage(lang){if(!translations[lang])return;current=lang;localStorage.setItem('tahaLanguage',lang);translate()}
  const select=$('tahaLanguageSelect');if(select){select.value=current;select.addEventListener('change',()=>setLanguage(select.value))}
