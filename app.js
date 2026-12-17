@@ -104,8 +104,13 @@ function initializeTahaClient(){
  }
  return tahaClient;
 }
-const tahaClientReady=Promise.race([window.tahaSupabaseReady||Promise.resolve(false),new Promise(resolve=>setTimeout(()=>resolve(false),7000))]).then(()=>initializeTahaClient());
-window.addEventListener('taha-supabase-ready',()=>{if(initializeTahaClient())loadTahaSession()});
+let tahaClientWaitExpired=false;
+const tahaClientReady=Promise.race([window.tahaSupabaseReady||Promise.resolve(false),new Promise(resolve=>setTimeout(()=>resolve(false),7000))]).then(()=>{
+ const client=initializeTahaClient();
+ if(!client)tahaClientWaitExpired=true;
+ return client;
+});
+window.addEventListener('taha-supabase-ready',()=>{if(tahaClientWaitExpired&&initializeTahaClient())loadTahaSession()});
 initializeTahaClient();
 let tahaReminderTimers=[];
 let tahaAlarmAudioContext=null;
