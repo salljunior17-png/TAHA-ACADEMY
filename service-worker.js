@@ -1,35 +1,48 @@
-/* TAHA ACADEMY — bounded network-first cache recovery */
-const CACHE_NAME='taha-academy-shell-v29';
+/* TAHA ACADEMY — version-safe network-first PWA shell */
+const CACHE_NAME='taha-academy-shell-v30';
 const CACHE_PREFIX='taha-academy-shell-';
-const APP_SHELL=['/','/index.html','/styles.css','/app.js','/i18n.js','/prayer.js','/pwa.js','/site-ui.js','/manifest.webmanifest','/icons/taha-icon.svg','/icons/taha-icon-192.svg','/icons/taha-icon-512.svg'];
+const APP_SHELL=[
+ '/', '/index.html',
+ '/styles.css?v=21',
+ '/app.js?v=27',
+ '/i18n.js?v=10',
+ '/prayer.js?v=14',
+ '/pwa.js?v=25',
+ '/site-ui.js?v=10',
+ '/manifest.webmanifest',
+ '/icons/taha-icon.svg',
+ '/icons/taha-icon-192.svg',
+ '/icons/taha-icon-512.svg'
+];
+const SHELL_URLS=new Set(APP_SHELL.map(path=>new URL(path,self.location.origin).href));
 
-async function fetchWithTimeout(request, timeoutMs=2500){
+async function fetchWithTimeout(request,timeoutMs=7000){
+ const source=request instanceof Request?request:new Request(new URL(request,self.location.origin));
  const controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),timeoutMs);
- try{
-  const source=request instanceof Request?request:new Request(request);
-  return await fetch(new Request(source,{signal:controller.signal,cache:'no-store'}));
- }finally{clearTimeout(timer)}
+ try{return await fetch(new Request(source,{signal:controller.signal,cache:'no-store'}))}
+ finally{clearTimeout(timer)}
 }
 
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
   const cache=await caches.open(CACHE_NAME);
-  // Preserve a working offline shell from the previous version before replacing it.
+  // Reuse only byte-for-byte versioned URLs. Never mix an old app.js with a new index.html.
   const oldKeys=(await caches.keys()).filter(key=>key.startsWith(CACHE_PREFIX)&&key!==CACHE_NAME);
   for(const oldKey of oldKeys){
    const oldCache=await caches.open(oldKey);
    await Promise.allSettled(APP_SHELL.map(async path=>{
-    if(await cache.match(path))return;
-    const saved=await oldCache.match(path);
-    if(saved)await cache.put(path,saved);
+    const url=new URL(path,self.location.origin).href;
+    if(await cache.match(url))return;
+    const saved=await oldCache.match(url);
+    if(saved)await cache.put(url,saved);
    }));
   }
-  // Network refreshes are bounded; a slow or unavailable asset cannot stall installation.
   await Promise.allSettled(APP_SHELL.map(async path=>{
+   const request=new Request(new URL(path,self.location.origin),{cache:'reload'});
    try{
-    const response=await fetchWithTimeout(path,2500);
-    if(response.ok)await cache.put(path,response);
+    const response=await fetchWithTimeout(request,7000);
+    if(response.ok)await cache.put(request.url,response);
    }catch(_){}
   }));
   await self.skipWaiting();
@@ -47,28 +60,32 @@ self.addEventListener('activate',event=>{
 self.addEventListener('fetch',event=>{
  const req=event.request,url=new URL(req.url);
  if(req.method!=='GET'||url.origin!==self.location.origin)return;
+
  if(req.mode==='navigate'){
   event.respondWith((async()=>{
    const cache=await caches.open(CACHE_NAME);
    try{
-    const fresh=await fetchWithTimeout(req,2500);
-    if(fresh.ok){await cache.put('/',fresh.clone());await cache.put('/index.html',fresh.clone())}
+    const fresh=await fetchWithTimeout(req,7000);
+    if(fresh.ok)await cache.put(req.url,fresh.clone());
     if(fresh.ok||fresh.status<500)return fresh;
    }catch(_){}
-   return (await cache.match('/'))||(await cache.match('/index.html'))||
+   return (await cache.match(req.url))||
+    (await cache.match(new URL('/',self.location.origin).href))||
     new Response('Connexion indisponible. Vérifiez Internet puis rechargez TAHA ACADEMY.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
   })());
   return;
  }
- if(!APP_SHELL.includes(url.pathname))return;
+
+ // Cache only the exact, versioned shell assets listed above.
+ if(!SHELL_URLS.has(req.url)||url.pathname==='/'||url.pathname==='/index.html')return;
  event.respondWith((async()=>{
-  const cache=await caches.open(CACHE_NAME),key=url.pathname;
+  const cache=await caches.open(CACHE_NAME);
   try{
-   const fresh=await fetchWithTimeout(req,2500);
-   if(fresh.ok)await cache.put(key,fresh.clone());
+   const fresh=await fetchWithTimeout(req,7000);
+   if(fresh.ok)await cache.put(req.url,fresh.clone());
    if(fresh.ok||fresh.status<500)return fresh;
   }catch(_){}
-  return (await cache.match(key))||Response.error();
+  return (await cache.match(req.url))||Response.error();
  })());
 });
 
