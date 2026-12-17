@@ -1,5 +1,5 @@
 /* TAHA ACADEMY — bounded network-first cache recovery */
-const CACHE_NAME='taha-academy-shell-v27';
+const CACHE_NAME='taha-academy-shell-v28';
 const CACHE_PREFIX='taha-academy-shell-';
 const APP_SHELL=['/','/index.html','/styles.css','/app.js','/i18n.js','/prayer.js','/pwa.js','/site-ui.js','/manifest.webmanifest','/icons/taha-icon.svg','/icons/taha-icon-192.svg','/icons/taha-icon-512.svg'];
 
