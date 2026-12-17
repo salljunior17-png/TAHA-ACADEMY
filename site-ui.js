@@ -8,7 +8,7 @@ function initSearch(){
  function search(){
   const q=norm(input.value.trim());results.innerHTML='';
   if(!q){results.hidden=true;return}
-  const words=q.split(/\\s+/).filter(Boolean);
+  const words=q.split(/\s+/).filter(Boolean);
   const found=sections.map(x=>({...x,score:words.reduce((n,w)=>n+(norm(x.title).includes(w)?4:0)+(norm(x.body).includes(w)?1:0),0)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,8);
   if(!found.length){results.innerHTML='<div class="site-search-empty">Aucun résultat. Essayez un autre mot-clé.</div>'}
   else found.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='site-search-result';const title=document.createElement('b');title.textContent=x.title;const small=document.createElement('small');small.textContent=x.section.id.replace(/-/g,' ');b.append(title,small);b.addEventListener('click',()=>{x.section.scrollIntoView({behavior:'smooth',block:'start'});results.hidden=true;input.blur()});results.append(b)});
