@@ -52,7 +52,12 @@ function renderLessonList(){$('lessonList').innerHTML=lessons.map((l,i)=>'<butto
 function selectLesson(i){activeLesson=(i+lessons.length)%lessons.length;const l=lessons[activeLesson];$('lessonCategory').textContent='LEÇON · '+l.category.toUpperCase();$('lessonTitle').textContent=l.title;$('lessonIntro').textContent=l.intro;$('lessonSteps').innerHTML=l.steps.map(s=>'<li>'+s+'</li>').join('');$('lessonNote').textContent=l.note;document.querySelectorAll('.lesson-choice').forEach((b,n)=>b.classList.toggle('active',n===i))}
 $('prevLesson').addEventListener('click',()=>selectLesson(activeLesson-1));$('nextLesson').addEventListener('click',()=>selectLesson(activeLesson+1));
 document.querySelectorAll('[data-scroll]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.scroll).scrollIntoView({behavior:'smooth'})));
-$('menuToggle').addEventListener('click',()=>$('mainNav').classList.toggle('open'));
+const mobileMenuButton=$('menuToggle'),mobileMainNav=$('mainNav');
+if(mobileMenuButton&&mobileMainNav){
+ mobileMenuButton.setAttribute('aria-expanded','false');
+ mobileMenuButton.addEventListener('click',()=>{const open=mobileMainNav.classList.toggle('open');mobileMenuButton.setAttribute('aria-expanded',String(open));});
+ mobileMainNav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{mobileMainNav.classList.remove('open');mobileMenuButton.setAttribute('aria-expanded','false');}));
+}
 
 const tajweedLessons=[
  {key:'fatha',name:'Fatḥa ـَ',ar:'الْفَتْحَةُ',sample:'بَ تَ جَ',arExplain:'الفتحة علامة توضع فوق الحرف وتدل على صوت قصير قريب من الألف.',fr:'La fatḥa est une petite voyelle au-dessus de la lettre. Elle donne le son bref « a ».',wo:'Fat-ha mooy màndarga ci kaw mbind mi. Dafay joxe baat bu gàtt « a ».',say:'بَ تَ جَ',question:'Quel son bref donne la fatḥa ?',answer:'a',choices:['a','i','ou']},
