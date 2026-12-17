@@ -321,3 +321,18 @@ section[id]{scroll-margin-top:100px}
  html{scroll-padding-top:110px;}
  section[id]{scroll-margin-top:110px;}
 }
+
+
+/* Visible PWA installation controls */
+.install-app-section{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:24px clamp(16px,4vw,40px);margin:28px auto;max-width:1180px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(135deg,#f3f8f3,#fff)}
+.install-app-copy{min-width:0}
+.install-app-copy h2{margin:6px 0;font-size:clamp(20px,3vw,28px)}
+.install-app-copy p{margin:5px 0;color:var(--muted);line-height:1.7}
+.install-app-status{font-size:13px}
+.install-app-actions{display:grid;gap:10px;min-width:min(100%,260px)}
+.install-app-actions .primary-btn{cursor:pointer}
+.install-help{font-size:13px;color:var(--muted);line-height:1.7}
+.install-help summary{cursor:pointer;font-weight:700;color:var(--green)}
+.install-help ol{padding-inline-start:22px}
+.install-help li{margin:7px 0}
+@media(max-width:650px){.install-app-section{display:grid;gap:16px;margin:18px 12px;padding:18px}.install-app-actions{min-width:0}.install-app-actions .primary-btn{width:100%;min-height:46px}}
