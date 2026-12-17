@@ -7,6 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
   <link rel="preconnect" href="https://wtxuzsycptlhzezfdulr.supabase.co" crossorigin>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/icons/taha-icon.svg">
@@ -18,16 +19,28 @@
     window.tahaSupabaseReady = new Promise(resolve => {
       let settled = false;
       const finish = ok => {
-        if (!settled) { settled = true; resolve(ok); }
+        if (settled) return;
+        settled = true;
+        resolve(ok);
         window.dispatchEvent(new Event('taha-supabase-ready'));
       };
-      const sdk = document.createElement('script');
-      sdk.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0';
-      sdk.async = true;
-      sdk.onload = () => finish(!!window.supabase);
-      sdk.onerror = () => finish(false);
-      document.head.appendChild(sdk);
-      setTimeout(() => finish(false), 6500);
+      const sources = [
+        'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0',
+        'https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js'
+      ];
+      let sourceIndex = 0;
+      const loadNext = () => {
+        if (window.supabase?.createClient) { finish(true); return; }
+        if (sourceIndex >= sources.length) { finish(false); return; }
+        const sdk = document.createElement('script');
+        sdk.src = sources[sourceIndex++];
+        sdk.async = true;
+        sdk.onload = () => finish(!!window.supabase?.createClient);
+        sdk.onerror = () => { sdk.remove(); loadNext(); };
+        document.head.appendChild(sdk);
+      };
+      loadNext();
+      setTimeout(() => finish(!!window.supabase?.createClient), 6500);
     });
   </script>
   <script src="app.js?v=28" defer></script>
