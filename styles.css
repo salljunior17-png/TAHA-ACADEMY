@@ -907,3 +907,11 @@ a[href="#courseAdminManager"]{display:none!important}
 body.taha-student-mode #cours > .section-heading,
 body.taha-student-mode #cours > .course-grid { display: none !important; }
 body.taha-student-mode #cours .published-course-catalog { margin-top: 0; }
+
+.hourly-dhikr-panel{margin:18px 0;padding:18px;border:1px solid #dce8df;border-radius:16px;background:#f5faf6}
+.hourly-dhikr-panel .toggle-line{display:flex;align-items:center;gap:10px;font-weight:650}
+.hourly-dhikr-arabic{margin:15px 0 5px;color:var(--deep);font-family:serif;font-size:clamp(24px,4vw,34px);text-align:center;line-height:1.8}
+.hourly-dhikr-panel p{text-align:center;margin:4px 0 8px;color:var(--ink)}
+.hourly-dhikr-panel small{display:block;text-align:center;color:var(--muted)}
+#paymentRequestStatus{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px}
+#paymentRequestStatus small{flex-basis:100%;color:var(--muted)}
