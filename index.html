@@ -14,7 +14,7 @@
   <meta name="description" content="TAHA ACADEMY — apprendre le Coran et les bases de l'islam.">
   <title>طه أكاديمية | TAHA ACADEMY</title>
   <meta name="application-name" content="طه أكاديمية">
-  <link rel="stylesheet" href="styles.css?v=34">
+  <link rel="stylesheet" href="styles.css?v=35">
   <script>
     window.tahaSupabaseReady = new Promise(resolve => {
       let settled = false;
@@ -45,7 +45,7 @@
   </script>
   <script src="app.js?v=45" defer></script>
   <script src="i18n.js?v=11" defer></script>
-  <script src="prayer.js?v=15" defer></script>
+  <script src="prayer.js?v=16" defer></script>
   <script src="pwa.js?v=40" defer></script>
   <script src="site-ui.js?v=11" defer></script>
 </head>
@@ -139,12 +139,12 @@
           <div class="prayer-times-grid" id="prayerTimesGrid" aria-live="polite"><p>Chargement des horaires…</p></div>
           <div class="next-prayer-panel"><span>PROCHAINE PRIÈRE</span><strong id="nextPrayerName">—</strong><b id="nextPrayerTime">--:--</b><small id="nextPrayerCountdown">Chargement…</small></div>
           <div class="adhan-controls">
-            <label class="toggle-line"><input type="checkbox" id="adhanReminderToggle"> Rappel avant chaque prière</label>
-            <label class="toggle-line"><input type="checkbox" id="adhanNotificationToggle"> Notification à l’heure de la prière</label>
+            <label class="toggle-line"><input type="checkbox" id="adhanReminderToggle" checked> Rappel avant chaque prière</label>
+            <label class="toggle-line"><input type="checkbox" id="adhanNotificationToggle" checked> Notification à l’heure de la prière</label>
             <label class="toggle-line"><input type="checkbox" id="adhanSoundToggle" checked> Faire retentir l’adhan à l’heure de la prière</label>
             <label>Avance du rappel<select id="adhanLead"><option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="15">15 minutes</option></select></label>
             <button class="secondary-btn" id="testAdhanButton" type="button">▶ Tester le son de l’adhan</button>
-            <button class="secondary-btn" id="enablePrayerNotifications" type="button">Activer les notifications en arrière-plan</button>
+            <button class="secondary-btn" id="enablePrayerNotifications" type="button">Activer les rappels automatiques (une seule fois)</button>
           </div>
           <audio id="adhanAudio" preload="none" src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Adhan.ogg"></audio>
           <p class="prayer-disclaimer">Enregistrement de l’adhan publié sous licence CC0. Les notifications à distance peuvent arriver lorsque l’application est fermée après activation. Le son complet de l’adhan ne peut pas être lancé automatiquement par une notification web iPhone ; le son de notification dépend des réglages iOS.</p>
