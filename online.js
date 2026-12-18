@@ -207,7 +207,7 @@
     mount.innerHTML = '<div class="taha-call-loading">Préparation de votre salle de cours…</div>';
     const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     if (share) {
-      share.hidden = room.mode === 'audio' || mobile;
+      share.hidden = mobile;
       share.textContent = '▣ Partager mon écran';
     }
     if (record) record.hidden = true;
@@ -234,9 +234,9 @@
           startWithVideoMuted: room.mode === 'audio',
           enableWelcomePage: false,
           disableDeepLinking: true,
-          toolbarButtons: room.mode === 'audio'
-            ? ['microphone', 'chat', 'participants-pane', 'hangup', 'settings', 'raisehand']
-            : (mobile ? ['microphone', 'camera', 'chat', 'participants-pane', 'hangup', 'settings', 'raisehand', 'tileview', 'fullscreen'] : ['microphone', 'camera', 'desktop', 'chat', 'participants-pane', 'hangup', 'settings', 'raisehand', 'tileview', 'fullscreen'])
+          toolbarButtons: mobile
+            ? ['microphone', 'camera', 'chat', 'participants-pane', 'hangup', 'settings', 'raisehand', 'tileview', 'fullscreen']
+            : ['microphone', 'camera', 'desktop', 'chat', 'participants-pane', 'hangup', 'settings', 'raisehand', 'tileview', 'fullscreen']
         },
         interfaceConfigOverwrite: {
           SHOW_JITSI_WATERMARK: true,
@@ -245,7 +245,7 @@
       });
       activeApi.addEventListener('videoConferenceJoined', async () => {
         if (!activeApi || !activeRoom || activeRoom.id !== room.id) return;
-        state.textContent = 'Vous êtes connecté à la séance.';
+        state.textContent = room.mode === 'audio' ? 'Appel audio connecté. Vous pouvez activer la caméra avec le bouton caméra.' : 'Vous êtes connecté à la séance.';
         try { activeApi.executeCommand('displayName', displayName); } catch (_) {}
         if (isAdmin()) {
           const { error } = await tahaClient.from('taha_call_rooms')
