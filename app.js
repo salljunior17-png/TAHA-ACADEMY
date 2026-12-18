@@ -1916,6 +1916,8 @@ function tahaDisposeJitsi(){
 async function tahaOpenJitsiRoom(room,isHost){
  const status=$('tahaCallStageStatus');
  const recordButton=$('tahaLessonRecordButton');
+ const shareScreenButton=$('tahaCallShareScreen');
+ if(shareScreenButton)shareScreenButton.hidden=room.mode==='audio';
  if(recordButton)recordButton.hidden=!isHost;
  const stage=$('tahaCallStage');
  const mount=$('tahaCallMount');
@@ -2085,6 +2087,12 @@ $('tahaCallCreateForm')?.addEventListener('submit',async event=>{
 });
 $('tahaCallRefresh')?.addEventListener('click',loadTahaCallRooms);
 $('tahaCallLeave')?.addEventListener('click',tahaDisposeJitsi);
+$('tahaCallShareScreen')?.addEventListener('click',()=>{
+ if(!tahaJitsiApi||!tahaActiveCallRoom){const s=$('tahaCallStageStatus');if(s)s.textContent='Rejoignez d’abord une salle de cours.';return}
+ if(!navigator.mediaDevices?.getDisplayMedia){const s=$('tahaCallStageStatus');if(s)s.textContent='Le partage d’écran n’est pas pris en charge par ce navigateur. Essayez Chrome ou Edge sur ordinateur.';return}
+ try{tahaJitsiApi.executeCommand('toggleShareScreen');const s=$('tahaCallStageStatus');if(s)s.textContent='Demande de partage d’écran envoyée. Choisissez la fenêtre ou l’onglet à partager.';}
+ catch(err){const s=$('tahaCallStageStatus');if(s)s.textContent='Partage indisponible : '+(err?.message||'vérifiez les autorisations du navigateur')}
+});
 const tahaOriginalLoadSession=loadTahaSession;
 loadTahaSession=async function(...args){
  await tahaOriginalLoadSession(...args);
