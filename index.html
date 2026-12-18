@@ -167,6 +167,18 @@
         <div id="adhkarList" class="adhkar-list" aria-live="polite"></div>
         <p class="adhkar-reference">Les invocations sont présentées en arabe avec leur sens en français. Les nombres indiqués suivent les formulations couramment rapportées dans les recueils d’adhkār.</p>
       </article>
+      <article class="spiritual-card tasbih-card" id="digitalTasbih">
+        <div class="spiritual-card-head"><div><span class="eyebrow">سُبْحَةٌ إِلِكْتِرُونِيَّةٌ</span><h3>Chapelet numérique · Tasbīḥ</h3></div><span class="live-dot">Sauvegarde automatique</span></div>
+        <p class="adhkar-intro">Compte chaque invocation. Le compteur est sauvegardé automatiquement sur cet appareil.</p>
+        <div class="tasbih-phrase" id="tasbihPhrase" lang="ar" dir="rtl">سُبْحَانَ اللَّهِ</div>
+        <div class="tasbih-count-display"><strong id="tasbihCount">0</strong><span id="tasbihGoalLabel">Objectif : 33</span></div>
+        <div class="tasbih-progress-track"><span id="tasbihProgressBar"></span></div>
+        <div class="tasbih-targets"><button type="button" data-tasbih-goal="33" class="active">33</button><button type="button" data-tasbih-goal="100">100</button><button type="button" data-tasbih-goal="custom">Personnalisé</button></div>
+        <label class="tasbih-custom-target">Objectif <input id="tasbihCustomGoal" type="number" min="1" max="100000" value="33" inputmode="numeric"></label>
+        <div class="tasbih-actions"><button type="button" id="tasbihAdd" class="tasbih-main-btn">+1</button><button type="button" id="tasbihUndo">Annuler</button><button type="button" id="tasbihReset">Remettre à zéro</button></div>
+        <div class="tasbih-phrases"><button type="button" data-tasbih-text="سُبْحَانَ اللَّهِ">سُبْحَانَ اللَّهِ</button><button type="button" data-tasbih-text="الْحَمْدُ لِلَّهِ">الْحَمْدُ لِلَّهِ</button><button type="button" data-tasbih-text="اللَّهُ أَكْبَرُ">اللَّهُ أَكْبَرُ</button><button type="button" data-tasbih-text="أَسْتَغْفِرُ اللَّهَ">أَسْتَغْفِرُ اللَّهَ</button></div>
+        <p id="tasbihStatus" class="prayer-location-note" role="status">Chaque pression ajoute une seule récitation.</p>
+      </article>
     </section>
     <section class="section prayer-guide-section" id="guide-priere">
   <div class="section-heading"><div><span class="eyebrow">فِقْهُ الصَّلَاةِ · GUIDE PRATIQUE</span><h2>Apprendre les cinq prières pas à pas</h2></div><p>Un guide de révision structuré selon les repères de l’école mālikite. Il complète les cours avec les conditions, le nombre de rakʿāt et l’enchaînement général de la prière.</p></div>
