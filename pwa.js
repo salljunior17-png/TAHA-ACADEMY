@@ -41,7 +41,7 @@
     }catch(_){}
     window.location.reload();
    });
-   navigator.serviceWorker.register('/service-worker.js?v=50',{updateViaCache:'none'})
+   navigator.serviceWorker.register('/service-worker.js?v=51',{updateViaCache:'none'})
     .then(registration=>{
      registration.update().catch(()=>{});
      document.addEventListener('visibilitychange',()=>{
