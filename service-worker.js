@@ -1,10 +1,10 @@
 /* TAHA ACADEMY — version-safe network-first PWA shell */
-const CACHE_NAME='taha-academy-shell-v78';
+const CACHE_NAME='taha-academy-shell-v79';
 const CACHE_PREFIX='taha-academy-shell-';
 const APP_SHELL=[
  '/', '/index.html',
  '/styles.css?v=64',
- '/app.js?v=82',
+ '/app.js?v=83',
  '/online.js?v=5',
  '/i18n.js?v=11',
  '/prayer.js?v=21',
