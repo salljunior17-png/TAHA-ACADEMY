@@ -836,3 +836,7 @@ section[id]{scroll-margin-top:100px}
  .dashboard-sidebar{top:0;height:100dvh;border-radius:0 16px 16px 0}
  .dashboard-sidebar-backdrop{top:0}
 }
+
+/* Keep the dashboard drawer above the sticky site header when opened. */
+.dashboard-sidebar{z-index:1400}
+.dashboard-sidebar-backdrop{z-index:1390}
