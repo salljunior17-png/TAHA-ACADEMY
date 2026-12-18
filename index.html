@@ -14,7 +14,7 @@
   <meta name="description" content="TAHA ACADEMY — apprendre le Coran et les bases de l'islam.">
   <title>طه أكاديمية | TAHA ACADEMY</title>
   <meta name="application-name" content="طه أكاديمية">
-  <link rel="stylesheet" href="styles.css?v=61">\n  <link rel="stylesheet" href="akhdari.css?v=1">
+  <link rel="stylesheet" href="styles.css?v=62">\n  <link rel="stylesheet" href="akhdari.css?v=1">
   <script>
     window.tahaSupabaseReady = new Promise(resolve => {
       let settled = false;
@@ -43,10 +43,10 @@
       setTimeout(() => finish(!!window.supabase?.createClient), 6500);
     });
   </script>
-  <script src="app.js?v=75" defer></script>
+  <script src="app.js?v=76" defer></script>
   <script src="online.js?v=5" defer></script>
   <script src="i18n.js?v=11" defer></script>
-  <script src="prayer.js?v=18" defer></script>
+  <script src="prayer.js?v=19" defer></script>
   <script src="pwa.js?v=46" defer></script>
   <script src="site-ui.js?v=11" defer></script>\n  <script src="akhdari.js?v=1" defer></script>
 </head>
@@ -276,7 +276,7 @@
           <label>Rappel du matin <input id="adhkarMorningTime" type="time" value="07:00"></label>
           <label>Rappel du soir <input id="adhkarEveningTime" type="time" value="17:00"></label>
         </div>
-        <div id="adhkarList" class="adhkar-list" aria-live="polite"></div>
+        <div class="hourly-dhikr-panel"><label class="toggle-line"><input type="checkbox" id="hourlyDhikrToggle" checked> Rappel d’un dhikr chaque heure (de 8 h à 21 h)</label><div class="hourly-dhikr-arabic" id="hourlyDhikrText" lang="ar" dir="rtl">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</div><p id="hourlyDhikrTranslation">Gloire et louange à Allah.</p><small>Une courte invocation différente est proposée à chaque heure.</small></div><div id="adhkarList" class="adhkar-list" aria-live="polite"></div>
         <p class="adhkar-reference">Les invocations sont présentées en arabe avec leur sens en français. Les nombres indiqués suivent les formulations couramment rapportées dans les recueils d’adhkār.</p>
       </article>
       <article class="spiritual-card tasbih-card" id="digitalTasbih">
