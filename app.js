@@ -1763,7 +1763,7 @@ async function tahaOpenJitsiRoom(room,isHost){
  tahaDisposeJitsi();
  $('tahaCallStageTitle').textContent=room.title||'Cours TAHA ACADEMY';
  stage.hidden=false;
- mount.innerHTML='<div class="taha-call-loading">Préparation de la salle sécurisée par le compte TAHA…</div>';
+ mount.innerHTML='<div class="taha-call-loading">Préparation de la salle d’appel…</div>';
  stage.scrollIntoView({behavior:'smooth',block:'start'});
  try{
   await tahaLoadJitsiApi();
