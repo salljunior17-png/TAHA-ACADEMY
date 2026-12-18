@@ -1844,7 +1844,7 @@ async function loadTahaCallRooms(){
  }
  list.innerHTML='<p>Chargement des séances…</p>';
  const {data,error}=await tahaClient.from('taha_call_rooms')
-  .select('id,title,student_id,room_name,room_password,mode,status,scheduled_at,started_at,ended_at,created_at')
+  .select('id,title,student_id,room_name,room_password,mode,status,scheduled_at,started_at,ended_at,created_at,recording_provider,recording_status,recording_url,duration_seconds,recording_consent_required')
   .order('created_at',{ascending:false}).limit(60);
  if(error){list.innerHTML='<p class="taha-call-error">Impossible de charger les appels : '+tahaCallEscape(error.message)+'</p>';return}
  tahaCallRoomsCache=data||[];
@@ -1852,14 +1852,20 @@ async function loadTahaCallRooms(){
  const visible=isAdmin?tahaCallRoomsCache:tahaCallRoomsCache.filter(r=>r.status!=='ended');
  if(!visible.length){list.innerHTML='<div class="taha-call-empty"><span>🎓</span><b>Aucun cours en direct pour le moment</b><p>Votre professeur publiera ici le lien d’accès à votre prochaine séance.</p></div>';return}
  list.innerHTML=visible.map(room=>{
-  const date=room.scheduled_at?new Date(room.scheduled_at).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'}):'À lancer par le professeur';
+  const date=room.scheduled_at?new Date(room.scheduled_at).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'}):'Date à définir';
+  const actualStart=room.started_at?new Date(room.started_at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
+  const actualEnd=room.ended_at?new Date(room.ended_at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
+  const elapsed=Number(room.duration_seconds||0);
+  const durationLabel=elapsed?Math.floor(elapsed/60)+' min '+(elapsed%60)+' s':'';
+  const recordingLabel=room.recording_status==='available'&&room.recording_url?'Enregistrement disponible':room.recording_status==='failed'?'Enregistrement échoué':'Vidéo non configurée';
+  const recordingLink=room.recording_status==='available'&&room.recording_url?'<a class="secondary-btn" href="'+tahaCallEscape(room.recording_url)+'" target="_blank" rel="noopener noreferrer">Voir le cours enregistré</a>':'';
   const mode=room.mode==='audio'?'Appel audio':'Appel vidéo';
   const target=room.student_id?(studentNames.get(room.student_id)||'Cours individuel'):'Tous les élèves';
   const statusLabel=room.status==='live'?'En direct':room.status==='ended'?'Terminée':'Programmée';
   const action=isAdmin
    ? (room.status==='ended'?'':'<button class="primary-btn" type="button" data-call-launch="'+room.id+'">'+(room.status==='live'?'Rejoindre la salle':'Lancer le cours')+'</button><button class="secondary-btn" type="button" data-call-share="'+room.id+'">Partager sur WhatsApp</button><button class="secondary-btn" type="button" data-call-end="'+room.id+'">Terminer</button>')
    : (room.status==='live'?'<button class="primary-btn" type="button" data-call-join="'+room.id+'">Accéder au cours</button>':'<span class="taha-call-wait">En attente du professeur</span>');
-  return '<article class="taha-call-room-card"><div class="taha-call-room-top"><span class="taha-call-status '+room.status+'">'+statusLabel+'</span><span>'+mode+'</span></div><h5>'+tahaCallEscape(room.title)+'</h5><p>'+tahaCallEscape(date)+' · '+tahaCallEscape(target)+'</p><div class="taha-call-passcode"><span>Code de la salle</span><b>'+tahaCallEscape(room.room_password)+'</b><button class="text-btn" type="button" data-call-copy="'+room.id+'">Copier le code</button></div><div class="taha-call-room-actions">'+action+'</div></article>';
+  return '<article class="taha-call-room-card"><div class="taha-call-room-top"><span class="taha-call-status '+room.status+'">'+statusLabel+'</span><span>'+mode+'</span></div><h5>'+tahaCallEscape(room.title)+'</h5><p>'+tahaCallEscape(date)+' · '+tahaCallEscape(target)+'</p><p class="taha-call-session-time">'+(actualStart?'Début réel : '+actualStart:'')+(actualEnd?' · Fin : '+actualEnd:'')+(durationLabel?' · Durée : '+durationLabel:'')+'</p><p class="taha-call-recording-state">'+tahaCallEscape(recordingLabel)+'</p>'+recordingLink+'<div class="taha-call-passcode"><span>Code de la salle</span><b>'+tahaCallEscape(room.room_password)+'</b><button class="text-btn" type="button" data-call-copy="'+room.id+'">Copier le code</button></div><div class="taha-call-room-actions">'+action+'</div></article>';
  }).join('');
  list.querySelectorAll('[data-call-launch]').forEach(btn=>btn.addEventListener('click',async()=>{
   const room=tahaCallRoomsCache.find(x=>x.id===btn.dataset.callLaunch);if(!room)return;
@@ -1891,7 +1897,7 @@ async function loadTahaCallRooms(){
  list.querySelectorAll('[data-call-end]').forEach(btn=>btn.addEventListener('click',async()=>{
   const room=tahaCallRoomsCache.find(x=>x.id===btn.dataset.callEnd);if(!room||!confirm('Terminer et fermer cette séance dans TAHA ACADEMY ?'))return;
   btn.disabled=true;
-  const {error:updateError}=await tahaClient.from('taha_call_rooms').update({status:'ended',ended_at:new Date().toISOString()}).eq('id',room.id);
+  const {error:updateError}=await tahaClient.from('taha_call_rooms').update({status:'ended',ended_at:new Date().toISOString(),duration_seconds:room.started_at?Math.max(0,Math.round((Date.now()-new Date(room.started_at).getTime())/1000)):null}).eq('id',room.id);
   if(updateError){btn.disabled=false;alert('Impossible de terminer la séance : '+updateError.message);return}
   if(tahaActiveCallRoom?.id===room.id)tahaDisposeJitsi();
   await loadTahaCallRooms();
