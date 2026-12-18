@@ -1429,9 +1429,9 @@ function tahaGoogleMeetLink(value){
   {name:'5. Fatḥatayn (ـً)',desc:'Deux fatḥas : tanwīn « an ». Le signe ً est bien composé de deux petites fatḥas. Exemple : بًا / بَيْتًا.',mark:'ً',kind:'tanwin',sample:['بًا','تًا','ثًا','جًا','دًا','رًا','سًا']},
   {name:'6. Kasratayn (ـٍ)',desc:'Deux kasras sous la lettre : tanwīn « in ». Le signe ٍ comporte deux kasras. Exemple : بٍ / كِتَابٍ.',mark:'ٍ',kind:'tanwin',sample:['بٍ','تٍ','ثٍ','جٍ','دٍ','رٍ','سٍ']},
   {name:'7. Ḍammatayn (ـٌ)',desc:'Deux ḍammas : tanwīn « oun ». Le signe ٌ comporte deux ḍammas. Exemple : بٌ / كِتَابٌ.',mark:'ٌ',kind:'tanwin',sample:['بٌ','تٌ','ثٌ','جٌ','دٌ','رٌ','سٌ']},
-  {name:'8. Shadda + fatḥa (ـَّ)',desc:'La shadda double la consonne ; la fatḥa donne le son « a ». Exemple : بَّ.',mark:'َّ',kind:'shadda',sample:['بَّ','تَّ','ثَّ','جَّ','دَّ','رَّ','سَّ']},
-  {name:'9. Shadda + kasra (ـِّ)',desc:'La shadda double la consonne ; la kasra donne le son « i ». Exemple : بِّ.',mark:'ِّ',kind:'shadda',sample:['بِّ','تِّ','ثِّ','جِّ','دِّ','رِّ','سِّ']},
-  {name:'10. Shadda + ḍamma (ـُّ)',desc:'La shadda double la consonne ; la ḍamma donne le son « ou ». Exemple : بُّ.',mark:'ُّ',kind:'shadda',sample:['بُّ','تُّ','ثُّ','جُّ','دُّ','رُّ','سُّ']}
+  {name:'8. Shadda + fatḥa (ـَّ)',desc:'La shadda double la consonne ; la fatḥa donne le son « a ». Exemple : بَّ.',mark:'\u0651\u064e',kind:'shadda',sample:['بَّ','تَّ','ثَّ','جَّ','دَّ','رَّ','سَّ']},
+  {name:'9. Shadda + kasra (ـِّ)',desc:'La shadda double la consonne ; la kasra donne le son « i ». Exemple : بِّ.',mark:'\u0651\u0650',kind:'shadda',sample:['بِّ','تِّ','ثِّ','جِّ','دِّ','رِّ','سِّ']},
+  {name:'10. Shadda + ḍamma (ـُّ)',desc:'La shadda double la consonne ; la ḍamma donne le son « ou ». Exemple : بُّ.',mark:'\u0651\uُ',kind:'shadda',sample:['بُّ','تُّ','ثُّ','جُّ','دُّ','رُّ','سُّ']}
  ];
  const words=[
   ['كَتَبَ','Mot avec fatḥa : ka-ta-ba.'],['كِتَابٌ','Mot avec kasra, madd et tanwīn ḍamm.'],['يَكْتُبُ','Mot qui contient un sukūn sur ك.'],['مَكْتَبٌ','Le sukūn se trouve sur ك.'],['بِنْتٌ','Le sukūn se trouve sur ن.'],['كِتَابًا','Tanwīn fatḥ : an.'],['كِتَابٍ','Tanwīn kasr : in.'],['كِتَابٌ','Tanwīn ḍamm : oun.'],['مُعَلِّمٌ','Shadda et kasra sur ل.'],['الشَّمْسُ','Shadda sur ش et sukūn sur م.']
