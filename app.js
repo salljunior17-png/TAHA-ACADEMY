@@ -379,7 +379,7 @@ async function loadStudentDirectory(showArchived=false){
  if(!window.tahaPaymentRealtimeChannel&&tahaClient?.channel){
   window.tahaPaymentRealtimeChannel=tahaClient.channel('taha-admin-payment-alerts')
    .on('postgres_changes',{event:'INSERT',schema:'public',table:'payments'},payload=>{
-    if(!currentTahaUser||!['admin','director','accountant','secretary'].includes(currentTahaProfile?.role))return;
+    if(!currentTahaUser||currentTahaProfile?.role!=='admin')return;
     const p=payload.new||{},student=(data||[]).find(x=>x.id===p.student_id);
     const message='Nouvelle déclaration : '+(student?.full_name||'un élève')+' · '+Number(p.amount||0).toLocaleString('fr-FR')+' FCFA.';
     const status=$('adminDataStatus');if(status)status.textContent='🔔 '+message+' Vérifiez le transfert dans Wave avant validation.';
