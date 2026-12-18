@@ -725,3 +725,29 @@ section[id]{scroll-margin-top:100px}
 #coran-teacher #ctWritingNotebook{display:none!important}
 #alphabet .tajweed-panel{display:none!important}
 #coran-teacher .ct-reading-mastery{margin-top:16px}
+
+
+/* One unified spiritual-life space: all worship tools stay together */
+.spiritual-section{padding-top:clamp(30px,5vw,64px);padding-bottom:clamp(34px,5vw,68px)}
+.spiritual-master-card{position:relative;max-width:1180px;margin:24px auto 0;padding:clamp(14px,2.4vw,30px);border:1px solid #dce7d9;border-radius:30px;background:linear-gradient(145deg,#fff 0%,#fbfdf9 55%,#f7f8ef 100%);box-shadow:0 22px 65px #0b493b12;overflow:hidden}
+.spiritual-master-card:before{content:"۞";position:absolute;top:-42px;right:20px;font:140px Amiri;color:#c69b4b;opacity:.08;pointer-events:none}
+.spiritual-master-card>*{position:relative}
+.spiritual-master-card .spiritual-intro{margin:0 0 20px;border-radius:22px}
+.spiritual-master-card .spiritual-card{background:transparent;border:0;border-radius:0;box-shadow:none;padding:clamp(14px,2vw,24px)}
+.spiritual-master-card .prayer-card{background:#fff;border:1px solid #e8eee5;border-radius:22px;box-shadow:0 8px 26px #173d3008}
+.spiritual-master-card .qibla-card{background:linear-gradient(180deg,#f5f8f1,#fff);border:1px solid #e8eee5;border-radius:22px}
+.spiritual-master-card .adhkar-card,.spiritual-master-card .tasbih-card{margin-top:20px;padding-top:24px;border-top:1px solid #dfe8dd}
+.spiritual-master-card .adhkar-item{background:#fff}
+.spiritual-master-card .tasbih-card{border-radius:22px;background:linear-gradient(135deg,#f7faf5,#fffaf0);padding:clamp(16px,2vw,25px)}
+.spiritual-master-card .spiritual-guide-section{margin-top:22px;padding-top:24px;border-top:1px solid #dfe8dd}
+.spiritual-master-card .spiritual-guide-section .section-heading{margin-bottom:18px}
+.spiritual-master-card .prayer-guide-card{background:#fff;border:1px solid #e8eee5;box-shadow:none}
+.spiritual-master-card .prayer-aftercare{margin-top:14px}
+@media(max-width:700px){
+ .spiritual-master-card{margin:16px -8px 0;padding:12px;border-radius:22px}
+ .spiritual-master-card .spiritual-intro{gap:10px;padding:15px;border-radius:16px}
+ .spiritual-master-card .prayer-dashboard{gap:12px}
+ .spiritual-master-card .prayer-card,.spiritual-master-card .qibla-card{border-radius:16px;padding:15px}
+ .spiritual-master-card .spiritual-card-head{gap:8px}
+ .spiritual-master-card .spiritual-guide-section{padding-top:18px}
+}
