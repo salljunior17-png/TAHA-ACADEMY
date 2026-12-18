@@ -14,7 +14,7 @@
   <meta name="description" content="TAHA ACADEMY — apprendre le Coran et les bases de l'islam.">
   <title>طه أكاديمية | TAHA ACADEMY</title>
   <meta name="application-name" content="طه أكاديمية">
-  <link rel="stylesheet" href="styles.css?v=28">
+  <link rel="stylesheet" href="styles.css?v=29">
   <script>
     window.tahaSupabaseReady = new Promise(resolve => {
       let settled = false;
@@ -43,10 +43,10 @@
       setTimeout(() => finish(!!window.supabase?.createClient), 6500);
     });
   </script>
-  <script src="app.js?v=36" defer></script>
+  <script src="app.js?v=37" defer></script>
   <script src="i18n.js?v=11" defer></script>
   <script src="prayer.js?v=15" defer></script>
-  <script src="pwa.js?v=34" defer></script>
+  <script src="pwa.js?v=35" defer></script>
   <script src="site-ui.js?v=11" defer></script>
 </head>
 <body>
@@ -234,8 +234,8 @@
       </div>
       <div class="dashboard-panel" id="dashboardPanel" hidden>
         <div class="dashboard-top"><div><span class="eyebrow" id="userRole">ESPACE PERSONNEL</span><h3 id="welcomeName">Bienvenue</h3></div><button class="secondary-btn" id="logoutBtn">Déconnexion</button></div>
-        <div class="dashboard-quicklinks"><b>Navigation du tableau de bord</b><a href="#dashboardOverview">Vue générale</a><a href="#scheduleBroadcast">Planning des cours</a><a href="#courseAdminManager">Gestion des cours</a><a href="#studentCreate">Créer un élève</a><a href="#studentDirectory">Dossiers des élèves</a><a href="#allStudentDocuments">Tous les documents</a><a href="#progressRegister">Registre des sourates et pourcentages</a><a href="#paymentDashboard">Paiements</a><a href="#courseAlerts">Rappels</a><a href="#allSchedules">Tous les horaires</a><a href="#assistant-ia">Assistant IA</a><a href="#emploi-temps">Planning public</a><a href="#grand-groupe">Grand groupe</a><a href="#alphabet">Alphabet arabe</a><a href="#tajwid">Tajwīd</a><a href="#quran">Coran complet</a></div><div class="admin-tools" id="adminTools" hidden>
-          <section class="dashboard-overview" id="dashboardOverview" aria-label="Résumé de TAHA ACADEMY"><article><b id="statStudents">0</b><span>Élèves inscrits</span></article><article><b id="statActive">0</b><span>Élèves actifs</span></article><article><b id="statProgress">0%</b><span>Leçons terminées</span></article><article><b id="statAttendance">0%</b><span>Présence moyenne</span></article><article><b id="statDocuments">0</b><span>Documents</span></article><article><b id="statSchedules">0</b><span>Cours individuels</span></article><article><b id="statNotes">0</b><span>Notes</span></article><article><b id="statMonthly">0</b><span>Bilans mensuels</span></article><article><b id="statPayments">0</b><span>Paiements enregistrés</span></article></section><div id="adminDataStatus" class="admin-data-status" role="status">Chargement des informations…</div>
+        <div class="dashboard-quicklinks"><b>Navigation du tableau de bord</b><a href="#dashboardOverview">Vue générale</a><a href="#scheduleBroadcast">Planning des cours</a><a href="#courseAdminManager">Gestion des cours</a><a href="#studentCreate">Créer un élève</a><a href="#studentDirectory">Dossiers individuels des élèves</a><a href="#allStudentDocuments">Tous les documents</a><a href="#progressRegister">Registre des sourates et pourcentages</a><a href="#paymentDashboard">Paiements</a><a href="#courseAlerts">Rappels</a><a href="#allSchedules">Tous les horaires</a><a href="#assistant-ia">Assistant IA</a><a href="#emploi-temps">Planning public</a><a href="#grand-groupe">Grand groupe</a><a href="#alphabet">Alphabet arabe</a><a href="#tajwid">Tajwīd</a><a href="#quran">Coran complet</a></div><div class="admin-tools" id="adminTools" hidden>
+          <section class="dashboard-overview" id="dashboardOverview" aria-label="Résumé de TAHA ACADEMY"><article><b id="statStudents">0</b><span>Élèves inscrits</span></article><article><b id="statActive">0</b><span>Élèves actifs</span></article><article><b id="statProgress">0%</b><span>Leçons terminées</span></article><article><b id="statAttendance">0%</b><span>Présence moyenne</span></article><article><b id="statDocuments">0</b><span>Documents</span></article><article><b id="statAnnualFolders">0</b><span>Dossiers élèves</span></article><article><b id="statSchedules">0</b><span>Cours individuels</span></article><article><b id="statNotes">0</b><span>Notes</span></article><article><b id="statMonthly">0</b><span>Bilans mensuels</span></article><article><b id="statPayments">0</b><span>Paiements enregistrés</span></article></section><div id="adminDataStatus" class="admin-data-status" role="status">Chargement des informations…</div>
           <section class="schedule-broadcast" id="scheduleBroadcast"><h3>Programmer un cours dans le planning</h3><p>Le cours sera ajouté au planning général et au dossier du ou des élèves choisis.</p><form id="scheduleBroadcastForm" class="student-form">
             <label>Titre du cours<input name="title" required placeholder="Cours de Coran"></label><label>Élève concerné<select name="student_id" id="scheduleStudentTarget" required><option value="all">Tous les élèves actifs</option></select></label><label>Date du cours<input name="class_date" type="date"></label><label>Jour habituel<select name="lesson_day"><option>Lundi</option><option>Mardi</option><option>Mercredi</option><option>Jeudi</option><option>Vendredi</option><option>Samedi</option><option>Dimanche</option></select></label><div class="form-pair"><label>Début<input name="start_at" type="time" required></label><label>Fin<input name="end_at" type="time"></label></div>
             <label>Sourate / matière<input name="surah_name" placeholder="Al-Fātiḥa, tajwīd, fiqh…"></label><div class="form-pair"><label>Verset début<input name="ayah_start" type="number" min="1"></label><label>Verset fin<input name="ayah_end" type="number" min="1"></label></div>
