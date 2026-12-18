@@ -348,6 +348,8 @@
       status('Connectez-vous à votre compte TAHA ACADEMY pour afficher vos salles et rejoindre un cours.');
       return;
     }
+    const adminPanel = $('tahaCallAdmin');
+    if (adminPanel) adminPanel.hidden = !isAdmin();
     bindUi();
     if (isAdmin()) await loadStudents();
     await loadRooms();
