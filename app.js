@@ -2286,351 +2286,82 @@ function tahaGoogleMeetLink(value){
  save.addEventListener('click',()=>{if(!canvas.width||!canvas.height){box.textContent='La zone d’écriture n’est pas prête.';return}const image=canvas.toDataURL('image/png');drawings.push({title:'Lettre '+(document.getElementById('ctLetterName')?.textContent||'arabe'),date:new Date().toISOString(),image});drawings=drawings.slice(-12);persist()});render();
 })();
 
-/* TAHA — single ordered accordion curriculum for Arabic reading */
+/* TAHA — complete ordered Arabic reading lessons and exercises */
 (function(){
  'use strict';
- const host=document.getElementById('ctTapReadingContent');if(!host||host.dataset.ready)return;host.dataset.ready='1';
+ const host=document.getElementById('ctTapReadingContent');
+ if(!host||host.dataset.ready)return;
+ host.dataset.ready='1';
  const letters=['ا','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي'];
- const groups=[
-  {id:'fatha',name:'1. Fatḥa',ar:'الْفَتْحَةُ',sign:'ـَ',desc:'La fatḥa se place au-dessus de la lettre et donne le son bref « a ». Lis chaque lettre séparément : بَ = ba.',kind:'vowel',mark:'َ',samples:['بَ','تَ','ثَ','جَ','حَ','خَ'],question:'Quel son donne la fatḥa ?',answer:'a',choices:['a','i','ou'],words:['كَتَبَ','ذَهَبَ','فَتَحَ']},
-  {id:'kasra',name:'2. Kasra',ar:'الْكَسْرَةُ',sign:'ـِ',desc:'La kasra se place sous la lettre et donne le son bref « i ». Exemple : بِ = bi.',kind:'vowel',mark:'ِ',question:'Quel son donne la kasra ?',answer:'i',choices:['a','i','ou'],words:['كِتَابٌ','مِفْتَاحٌ','بِسْمِ']},
-  {id:'damma',name:'3. Ḍamma',ar:'الضَّمَّةُ',sign:'ـُ',desc:'La ḍamma se place au-dessus de la lettre et donne le son bref « ou/u ». Exemple : بُ = bou.',kind:'vowel',mark:'ُ',question:'Quel son donne la ḍamma ?',answer:'ou',choices:['a','i','ou'],words:['كُتُبٌ','رُسُلٌ','نُورٌ']},
-  {id:'sukun',name:'4. Sukūn',ar:'السُّكُونُ',sign:'ـْ',desc:'Le sukūn indique que la consonne ne porte pas de voyelle brève. Lis la consonne sans ajouter « a », « i » ou « ou ».',kind:'sukun',mark:'ْ',question:'Que signifie le sukūn ?',answer:'Pas de voyelle brève',choices:['Voyelle longue','Pas de voyelle brève','Son « an »'],words:['أَبْ','مِنْ','يَكْتُبُ']},
-  {id:'tanwin',name:'5. Tanwīn',ar:'التَّنْوِينُ',sign:'ـً ـٍ ـٌ',desc:'Trois formes à apprendre dans l’ordre : fatḥatayn « an », kasratayn « in », ḍammatayn « oun ». Le tanwīn s’entend à la fin du nom.',kind:'tanwin',question:'Quels sont les trois sons du tanwīn ?',answer:'an · in · oun',choices:['a · i · ou','an · in · oun','a · aa · ou'],subgroups:[{label:'Fatḥatayn ـً · an',mark:'ً',samples:['بًا','تًا','ثًا','جًا'],words:['كِتَابًا','قَلَمًا']},{label:'Kasratayn ـٍ · in',mark:'ٍ',samples:['بٍ','تٍ','ثٍ','جٍ'],words:['كِتَابٍ','قَلَمٍ']},{label:'Ḍammatayn ـٌ · oun',mark:'ٌ',samples:['بٌ','تٌ','ثٌ','جٌ'],words:['كِتَابٌ','قَلَمٌ']}],words:['كِتَابًا','كِتَابٍ','كِتَابٌ']},
-  {id:'shadda',name:'6. Shadda',ar:'الشَّدَّةُ',sign:'ـّ',desc:'La shadda indique une consonne doublée. Apprends à lire la shadda avec chacune des trois voyelles courtes.',kind:'shadda',question:'Que signifie la shadda ?',answer:'Une consonne doublée',choices:['Une consonne doublée','Une voyelle longue','Une absence de son'],subgroups:[{label:'Shadda + fatḥa',mark:'َّ',samples:['بَّ','تَّ','ثَّ','جَّ'],words:['رَبَّنَا','إِنَّ']},{label:'Shadda + kasra',mark:'ِّ',samples:['بِّ','تِّ','ثِّ','جِّ'],words:['مُعَلِّمٌ','إِنِّي']},{label:'Shadda + ḍamma',mark:'ُّ',samples:['بُّ','تُّ','ثُّ','جُّ'],words:['حُبُّ','رُبُّ']}],words:['رَبَّنَا','مُعَلِّمٌ','إِنَّ']},
-  {id:'madd',name:'7. Madd naturel',ar:'الْمَدُّ الطَّبِيعِيُّ',sign:'ا · و · ي',desc:'Le madd naturel allonge le son de deux temps : alif après fatḥa, wāw sākin après ḍamma, yāʾ sākin après kasra.',kind:'madd',question:'Combien de temps dure le madd naturel ?',answer:'Deux temps',choices:['Un temps','Deux temps','Six temps'],subgroups:[{label:'Alif après fatḥa · ā',mark:'ا',samples:['بَا','تَا','ثَا','جَا'],words:['قَالَ','بَابٌ']},{label:'Wāw après ḍamma · ū',mark:'و',samples:['بُو','تُو','ثُو','جُو'],words:['يَقُولُ','نُورٌ']},{label:'Yāʾ après kasra · ī',mark:'ي',samples:['بِي','تِي','ثِي','جِي'],words:['قِيلَ','كَبِيرٌ']}],words:['قَالَ','قِيلَ','يَقُولُ']},
-  {id:'reading',name:'8. Syllabes et mots',ar:'الْمَقَاطِعُ وَالْكَلِمَاتُ',sign:'بَ بِ بُ',desc:'Assemble progressivement les lettres et les signes. Lis d’abord les syllabes, puis les mots entièrement vocalisés.',kind:'word',question:'Comment lit-on كَتَبَ ?',answer:'ka-ta-ba',choices:['ka-ta-ba','ki-ti-bi','kou-tou-bou'],subgroups:[{label:'Syllabes',mark:'',samples:['بَ','بِ','بُ','بَا','بِي','بُو'],words:['بَ · بِ · بُ','بَا · بِي · بُو']},{label:'Mots simples',mark:'',samples:['كَتَبَ','ذَهَبَ','فَتَحَ','جَلَسَ'],words:['كَتَبَ','ذَهَبَ','فَتَحَ','جَلَسَ']},{label:'Lecture progressive',mark:'',samples:['يَكْتُبُ','مَكْتَبٌ','مُعَلِّمٌ'],words:['يَكْتُبُ','مَكْتَبٌ','مُعَلِّمٌ']}],words:['كَتَبَ','يَكْتُبُ','مَكْتَبٌ']}
- ];
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const play=token=>{if(!('speechSynthesis'in window)){status.textContent='La lecture vocale arabe n’est pas disponible sur cet appareil.';return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(token);u.lang='ar-SA';u.rate=.68;const voice=speechSynthesis.getVoices().find(v=>/^ar([-_]|$)/i.test(v.lang));if(voice)u.voice=voice;speechSynthesis.speak(u);status.textContent='Écoute individuelle : '+token};
- const status=document.createElement('p');status.className='ct-folder-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.textContent='Choisis un dossier pour ouvrir la leçon. Chaque bouton audio lit un seul exemple.';
- const intro=document.createElement('div');intro.className='ct-folder-intro';intro.innerHTML='<h3>Parcours unique de lecture arabe</h3><p>Huit dossiers, dans l’ordre pédagogique. Ouvre uniquement la leçon que tu étudies : exemples, écoute et exercice sont réunis dans le même dossier.</p>';intro.append(status);host.append(intro);
- const renderSamples=(items,kind)=>'<div class="ct-folder-samples" lang="ar" dir="rtl">'+items.map((token,i)=>'<button type="button" data-play="'+esc(token)+'" aria-label="Écouter '+esc(token)+'"><span>'+esc(token)+'</span><small>'+String(i+1).padStart(2,'0')+' · Écouter</small></button>').join('')+'</div>';
+ const groups=[
+  {id:'fatha',name:'Fatḥa',ar:'الْفَتْحَةُ',sign:'ـَ',intro:'La fatḥa est une voyelle courte placée au-dessus de la lettre. Elle donne le son bref « a ».',steps:['Reconnaître le petit trait au-dessus de la lettre.','Lire chaque lettre avec le son « a ».','Lire les mots vocalisés sans allonger la voyelle.'],words:['كَتَبَ','ذَهَبَ','فَتَحَ','جَلَسَ','دَخَلَ','خَرَجَ'],quizKind:'vowel',answer:'Fatḥa ـَ',choices:['Fatḥa ـَ','Kasra ـِ','Ḍamma ـُ']},
+  {id:'kasra',name:'Kasra',ar:'الْكَسْرَةُ',sign:'ـِ',intro:'La kasra est une voyelle courte placée sous la lettre. Elle donne le son bref « i ».',steps:['Reconnaître le petit trait sous la lettre.','Lire chaque lettre avec le son « i ».','Distinguer la kasra de la fatḥa et de la ḍamma.'],words:['كِتَابٌ','مِفْتَاحٌ','بِسْمِ','عِلْمٌ','فِقْهٌ','مِنْ'],quizKind:'vowel',answer:'Kasra ـِ',choices:['Fatḥa ـَ','Kasra ـِ','Ḍamma ـُ']},
+  {id:'damma',name:'Ḍamma',ar:'الضَّمَّةُ',sign:'ـُ',intro:'La ḍamma est une petite virgule placée au-dessus de la lettre. Elle donne le son bref « ou/u ».',steps:['Reconnaître la petite virgule au-dessus de la lettre.','Lire chaque lettre avec le son « ou/u ».','Ne pas confondre la ḍamma courte et le madd en wāw.'],words:['كُتُبٌ','رُسُلٌ','نُورٌ','خُرُوجٌ','مُسْلِمٌ','يَكْتُبُ'],quizKind:'vowel',answer:'Ḍamma ـُ',choices:['Fatḥa ـَ','Kasra ـِ','Ḍamma ـُ']},
+  {id:'sukun',name:'Sukūn',ar:'السُّكُونُ',sign:'ـْ',intro:'Le sukūn indique que la consonne ne porte aucune voyelle courte. Il faut prononcer la consonne sans ajouter « a », « i » ou « ou ».',steps:['Repérer le petit cercle au-dessus de la consonne.','Prononcer la consonne sans voyelle après elle.','Lire les syllabes puis les mots contenant un sukūn.'],samples:['أَبْ','إِبْ','أُبْ','مِنْ','عَنْ','هَلْ','يَكْتُبُ','مَكْتَبٌ','يَذْهَبُ','فَجْرٌ'],words:['أَبْ','مِنْ','عَنْ','هَلْ','يَكْتُبُ','مَكْتَبٌ'],quizKind:'sukun',answer:'Pas de voyelle courte',choices:['Voyelle longue','Pas de voyelle courte','Son « an »']},
+  {id:'tanwin',name:'Tanwīn',ar:'التَّنْوِينُ',sign:'ـً ـٍ ـٌ',intro:'Le tanwīn se trouve à la fin d’un nom indéfini. Il comporte trois formes : fatḥatayn (an), kasratayn (in) et ḍammatayn (oun).',steps:['Étudier fatḥatayn : ـً et son « an ».','Étudier kasratayn : ـٍ et son « in ».','Étudier ḍammatayn : ـٌ et son « oun ».','Lire les mots et observer le tanwīn à leur fin.'],subgroups:[{label:'Fatḥatayn ـً · an',samples:['كِتَابًا','قَلَمًا','بَيْتًا','مَسْجِدًا']},{label:'Kasratayn ـٍ · in',samples:['كِتَابٍ','قَلَمٍ','بَيْتٍ','مَسْجِدٍ']},{label:'Ḍammatayn ـٌ · oun',samples:['كِتَابٌ','قَلَمٌ','بَيْتٌ','مَسْجِدٌ']}],words:['كِتَابًا','قَلَمٍ','بَيْتٌ','مَسْجِدًا'],quizKind:'tanwin',questions:[['كِتَابًا','an'],['قَلَمٍ','in'],['بَيْتٌ','oun'],['مَسْجِدًا','an'],['قَلَمٌ','oun'],['بَيْتٍ','in']],choices:['an','in','oun']},
+  {id:'shadda',name:'Shadda',ar:'الشَّدَّةُ',sign:'ـّ',intro:'La shadda indique une consonne doublée : la première partie est sans voyelle et la seconde porte la voyelle. Il faut tenir la consonne avec justesse.',steps:['Repérer le signe shadda au-dessus de la lettre.','Lire la lettre doublée avec fatḥa, kasra puis ḍamma.','Lire des mots complets qui contiennent la shadda.'],subgroups:[{label:'Shadda + fatḥa',samples:['بَّ','تَّ','ثَّ','جَّ','رَبَّنَا','إِنَّ']},{label:'Shadda + kasra',samples:['بِّ','تِّ','ثِّ','جِّ','مُعَلِّمٌ','إِنِّي']},{label:'Shadda + ḍamma',samples:['بُّ','تُّ','ثُّ','جُّ','حُبُّ','رُبُّ']}],words:['رَبَّنَا','إِنَّ','مُعَلِّمٌ','حُبُّ','الشَّمْسُ'],quizKind:'shadda',answer:'Consonne doublée',choices:['Consonne doublée','Voyelle longue','Absence de son']},
+  {id:'madd',name:'Madd naturel',ar:'الْمَدُّ الطَّبِيعِيُّ',sign:'ا · و · ي',intro:'Le madd naturel allonge la voyelle de deux temps : alif après fatḥa, wāw sākin après ḍamma et yāʾ sākin après kasra.',steps:['Fatḥa + alif : lire « ā ».','Ḍamma + wāw sākin : lire « ū ».','Kasra + yāʾ sākin : lire « ī ».','Compter deux temps sans exagérer.'],subgroups:[{label:'Alif après fatḥa · ā',samples:['بَا','تَا','ثَا','جَا','قَالَ','بَابٌ']},{label:'Wāw après ḍamma · ū',samples:['بُو','تُو','ثُو','جُو','يَقُولُ','نُورٌ']},{label:'Yāʾ après kasra · ī',samples:['بِي','تِي','ثِي','جِي','قِيلَ','كَبِيرٌ']}],words:['قَالَ','قِيلَ','يَقُولُ','نُورٌ'],quizKind:'madd',answer:'Deux temps',choices:['Un temps','Deux temps','Six temps']},
+  {id:'reading',name:'Syllabes et mots',ar:'الْمَقَاطِعُ وَالْكَلِمَاتُ',sign:'بَ · بِ · بُ',intro:'Cette étape rassemble les signes déjà étudiés. Lis d’abord les syllabes, puis les mots entièrement vocalisés.',steps:['Lire les syllabes avec fatḥa, kasra et ḍamma.','Assembler les syllabes en mots.','Lire lentement, puis répéter avec fluidité.'],subgroups:[{label:'Syllabes courtes',samples:['بَ','بِ','بُ','تَ','تِ','تُ','جَ','جِ','جُ']},{label:'Mots simples',samples:['كَتَبَ','ذَهَبَ','فَتَحَ','جَلَسَ','خَرَجَ']},{label:'Lecture progressive',samples:['يَكْتُبُ','مَكْتَبٌ','مُعَلِّمٌ','الْمَسْجِدُ']}],words:['كَتَبَ','ذَهَبَ','فَتَحَ','يَكْتُبُ','مَكْتَبٌ'],quizKind:'reading',questions:[['كَتَبَ','ka-ta-ba'],['ذَهَبَ','dha-ha-ba'],['فَتَحَ','fa-ta-ha'],['جَلَسَ','ja-la-sa'],['يَكْتُبُ','yak-tu-bu']],choices:['ka-ta-ba','dha-ha-ba','fa-ta-ha','ja-la-sa','yak-tu-bu']}
+ ];
+ const status=document.createElement('p');status.className='ct-folder-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.textContent='Ouvrez une leçon pour voir toutes les étapes, les exemples audio et les exercices.';
+ const intro=document.createElement('div');intro.className='ct-folder-intro';intro.innerHTML='<h3>Leçons complètes de lecture arabe</h3><p>Chaque leçon contient les explications, les exemples à écouter, les mots à lire et une série de 10 exercices. Commencez par Fatḥa, puis Kasra et Ḍamma.</p>';intro.append(status);host.append(intro);
+ const audioButton=token=>'<button type="button" class="ct-audio-sample" data-play="'+esc(token)+'"><span lang="ar" dir="rtl">'+esc(token)+'</span><small>🔊 Écouter</small></button>';
+ const renderSamples=items=>'<div class="ct-folder-samples" lang="ar" dir="rtl">'+items.map(audioButton).join('')+'</div>';
+ const makeQuestions=g=>g.questions?Array.from({length:10},(_,i)=>g.questions[i%g.questions.length]):g.quizKind==='vowel'?Array.from({length:10},(_,i)=>[(letters[i%letters.length]==='ا'?'أ':letters[i%letters.length])+({fatha:'َ',kasra:'ِ',damma:'ُ'}[g.id]),g.answer]):g.quizKind==='sukun'?Array.from({length:10},(_,i)=>[g.samples[i%g.samples.length],g.answer]):Array.from({length:10},(_,i)=>[g.words[i%g.words.length],g.answer]);
  groups.forEach((g,index)=>{
   const details=document.createElement('details');details.className='ct-lesson-folder';details.dataset.folder=g.id;
-  const summary=document.createElement('summary');summary.innerHTML='<span class="ct-folder-number">'+String(index+1).padStart(2,'0')+'</span><span class="ct-folder-title"><b>'+g.name+'</b><small lang="ar" dir="rtl">'+g.ar+' · '+g.sign+'</small></span><span class="ct-folder-open">Ouvrir</span>';
+  const summary=document.createElement('summary');summary.innerHTML='<span class="ct-folder-number">'+String(index+1).padStart(2,'0')+'</span><span class="ct-folder-title"><b>'+esc(g.name)+'</b><small lang="ar" dir="rtl">'+esc(g.ar)+' · '+esc(g.sign)+'</small></span><span class="ct-folder-open">Voir toutes les leçons et exercices</span>';
   const body=document.createElement('div');body.className='ct-folder-body';
-  let content='<p class="ct-folder-explain">'+g.desc+'</p>';
-  if(g.subgroups){content+=g.subgroups.map(sub=>{const mark=g.id==='madd'?(sub.mark==='ا'?'َا':sub.mark==='و'?'ُو':'ِي'):sub.mark;const tokens=letters.map(l=>l+mark);return '<section class="ct-folder-subgroup"><h5>'+sub.label+'</h5>'+renderSamples(tokens)+ '<div class="ct-folder-word-row" lang="ar" dir="rtl">'+sub.words.map(w=>'<button type="button" data-play="'+esc(w)+'">'+esc(w)+' 🔊</button>').join('')+'</div></section>'}).join('')}
-  else if(g.kind==='madd'){content+=renderSamples(['بَا','تَا','بُو','تُو','بِي','تِي'])}
-  else {const tokens=letters.map(l=>g.kind==='sukun'?(l==='ا'?'':l+'ْ'):l+(g.mark||'' )).filter(Boolean);content+='<h5>Les 28 lettres dans le même ordre</h5>'+renderSamples(tokens)}
-  if(!g.subgroups)content+='<div class="ct-folder-word-row" lang="ar" dir="rtl">'+g.words.map(w=>'<button type="button" data-play="'+esc(w)+'">'+esc(w)+' 🔊</button>').join('')+'</div>';
-  const exercise=document.createElement('div');exercise.className='ct-folder-exercise';exercise.innerHTML='<b>Exercice rapide</b><p>'+g.question+'</p><div class="ct-folder-choices">'+g.choices.map(choice=>'<button type="button" data-choice="'+esc(choice)+'">'+esc(choice)+'</button>').join('')+'</div><p class="ct-folder-feedback" role="status">Choisis une réponse.</p>';
-  content+=exercise.outerHTML;body.innerHTML=content;details.append(summary,body);host.append(details);
+  let content='<p class="ct-folder-explain">'+esc(g.intro)+'</p><section class="ct-folder-lesson-list"><h4>Leçons à étudier dans l’ordre</h4><ol>'+g.steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol></section>';
+  if(['fatha','kasra','damma'].includes(g.id)){
+   const mark={fatha:'َ',kasra:'ِ',damma:'ُ'}[g.id],samples=letters.map(l=>(l==='ا'?'أ':l)+mark);
+   content+='<section class="ct-folder-subgroup"><h4>Les 28 lettres avec '+esc(g.name)+'</h4><p>Appuyez sur chaque lettre pour écouter uniquement cet exemple.</p>'+renderSamples(samples)+'</section>';
+  }else if(g.subgroups){content+=g.subgroups.map(sub=>'<section class="ct-folder-subgroup"><h4>'+esc(sub.label)+'</h4>'+renderSamples(sub.samples)+'</section>').join('')}
+  else content+='<section class="ct-folder-subgroup"><h4>Exemples de lecture</h4>'+renderSamples(g.samples||[])+'</section>';
+  content+='<section class="ct-folder-subgroup"><h4>Mots et exemples complets</h4>'+renderSamples(g.words||[])+'</section>';
+  content+='<section class="ct-folder-exercise"><div class="ct-folder-exercise-head"><div><b>Exercices de la leçon</b><p>10 questions · correction immédiate · résultat final</p></div><button type="button" class="primary-btn" data-quiz-start>Commencer les 10 exercices</button></div><div class="ct-folder-quiz" hidden><div class="ct-folder-quiz-top"><b data-quiz-count>Question 1 / 10</b><span data-quiz-score>Score : 0</span></div><p data-quiz-prompt></p><div class="ct-folder-choices" data-quiz-choices></div><p class="ct-folder-feedback" data-quiz-feedback role="status">Choisissez une réponse.</p><button type="button" class="secondary-btn" data-quiz-next disabled>Question suivante</button></div></section>';
+  body.innerHTML=content;details.append(summary,body);host.append(details);details._tahaQuestions=makeQuestions(g);details._tahaQuestionIndex=0;details._tahaScore=0;details._tahaAnswered=false;
  });
- host.addEventListener('click',ev=>{
-  const audio=ev.target.closest('[data-play]');if(audio&&host.contains(audio)){play(audio.dataset.play);return}
-  const choice=ev.target.closest('[data-choice]');if(choice&&host.contains(choice)){const folder=choice.closest('.ct-lesson-folder'),group=groups.find(g=>g.id===folder?.dataset.folder),feedback=folder?.querySelector('.ct-folder-feedback');if(!group||!feedback)return;const correct=choice.dataset.choice===group.answer;feedback.textContent=correct?'Très bien ! Bonne réponse.':'Réessaie. Relis l’explication et les exemples.';feedback.classList.toggle('is-correct',correct);folder.querySelectorAll('[data-choice]').forEach(b=>b.classList.toggle('is-selected',b===choice));}
- });
- host.querySelectorAll('.ct-lesson-folder').forEach(folder=>folder.addEventListener('toggle',()=>{if(folder.open)host.querySelectorAll('.ct-lesson-folder').forEach(other=>{if(other!==folder)other.open=false});}));
- const style=document.createElement('style');style.textContent='.ct-folder-intro{margin:12px 0 16px;padding:16px 18px;border-radius:14px;background:#eef7f2}.ct-folder-intro h3{margin:0 0 6px;color:var(--deep)}.ct-folder-intro p,.ct-folder-status{font-size:13px;line-height:1.65;color:var(--muted);margin:5px 0}.ct-lesson-folder{margin:9px 0;border:1px solid #d9e6dc;border-radius:14px;background:#fff;overflow:hidden}.ct-lesson-folder>summary{display:flex;align-items:center;gap:12px;list-style:none;cursor:pointer;padding:13px 15px;min-height:68px}.ct-lesson-folder>summary::-webkit-details-marker{display:none}.ct-folder-number{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:10px;background:#e8f2e9;color:#145b43;font-weight:850}.ct-folder-title{display:grid;gap:3px;flex:1;min-width:0}.ct-folder-title b{color:var(--deep);font-size:14px}.ct-folder-title small{font:15px Amiri,serif;color:#6b7b70}.ct-folder-open{font-size:11px;color:#176044;font-weight:800}.ct-folder-open:after{content:"＋";margin-left:7px}.ct-lesson-folder[open]>summary{background:#f0f7f1;border-bottom:1px solid #d9e6dc}.ct-lesson-folder[open] .ct-folder-open:after{content:"−"}.ct-folder-body{padding:14px}.ct-folder-explain{margin:0 0 12px;font-size:13px;line-height:1.7;color:#53665a}.ct-folder-body h5{margin:12px 0 7px;color:var(--deep);font-size:13px}.ct-folder-samples{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:9px 0}.ct-folder-samples button{min-width:0;min-height:58px;display:grid;place-content:center;gap:2px;border:1px solid #e0e9e1;border-radius:10px;background:#fbfdfb}.ct-folder-samples button span{font:26px/1.35 Amiri,serif;color:#174b3b}.ct-folder-samples button small{font-size:9px;color:#758279}.ct-folder-word-row{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}.ct-folder-word-row button{padding:7px 10px;border:1px solid #dce8df;border-radius:9px;background:#f8fbf8;font:22px Amiri,serif;color:#174b3b}.ct-folder-subgroup{margin:12px 0;padding:10px;border:1px solid #e3ece4;border-radius:11px;background:#fbfdfb}.ct-folder-exercise{margin-top:16px;padding:13px;border-radius:12px;background:#eef6ef}.ct-folder-exercise>b{color:#145b43}.ct-folder-exercise p{font-size:13px;line-height:1.6}.ct-folder-choices{display:flex;flex-wrap:wrap;gap:7px}.ct-folder-choices button{padding:9px 13px;border:1px solid #cbded0;border-radius:9px;background:white;color:#174b3b;font-weight:700}.ct-folder-choices button.is-selected{border-color:#176044;background:#e0f0e4}.ct-folder-feedback{margin:8px 0 0;font-weight:700}.ct-folder-feedback.is-correct{color:#176044}@media(max-width:600px){.ct-folder-samples{grid-template-columns:repeat(4,minmax(0,1fr))}.ct-lesson-folder>summary{padding:11px 10px;gap:9px}.ct-folder-body{padding:11px}}';document.head.appendChild(style);
-})();/* TAHA ACADEMY ONLINE — integrated Jitsi classrooms */
-let tahaJitsiApi = null;
-let tahaActiveCallRoom = null;
-let tahaCallRoomsCache = [];
-let tahaJitsiLoadPromise = null;
-
-function tahaCallRandomHex(bytes=12){
- const values=new Uint8Array(bytes);
- crypto.getRandomValues(values);
- return Array.from(values,v=>v.toString(16).padStart(2,'0')).join('');
-}
-function tahaCallRoomUrl(room){
- return 'https://meet.jit.si/'+encodeURIComponent(room.room_name);
-}
-function tahaStudentCallLink(room){
- const url=new URL(window.location.origin+window.location.pathname);
- url.searchParams.set('tahaCall',room.id);
- url.hash='tahaOnlineCalls';
- return url.toString();
-}
-function tahaShareCallOnWhatsApp(room){
- const link=tahaStudentCallLink(room);
- const message='Bonjour, votre cours TAHA ACADEMY est prêt : '+(room.title||'Cours en direct')+'. Ouvrez ce lien, connectez-vous à votre compte élève TAHA ACADEMY, puis appuyez sur « Accéder au cours » : '+link;
- window.open('https://wa.me/?text='+encodeURIComponent(message),'_blank','noopener');
-}
-let tahaAutoJoinCallHandled=false;
-function tahaCallEscape(value){
- return typeof escapeTaha==='function' ? escapeTaha(String(value??'')) : String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
-let tahaLessonRecorder=null,tahaLessonChunks=[],tahaLessonStartedAt=null,tahaLessonCaptureStream=null;
-async function tahaToggleLessonRecording(){
- const status=$('tahaCallStageStatus'),button=$('tahaLessonRecordButton');
- if(!currentTahaProfile||currentTahaProfile.role!=='admin'||!tahaActiveCallRoom){alert('Seul le professeur peut enregistrer une séance active.');return}
- if(tahaLessonRecorder&&tahaLessonRecorder.state==='recording'){button.disabled=true;button.textContent='Sauvegarde…';tahaLessonRecorder.stop();return}
- if(!navigator.mediaDevices?.getDisplayMedia||!window.MediaRecorder){alert('Enregistrement d’écran non pris en charge. Utilisez Chrome ou Edge sur ordinateur.');return}
- try{
-  if(!confirm('Informez les participants et obtenez leur accord. Pour enregistrer le son, choisissez l’onglet du cours et activez « Partager le son de l’onglet » si proposé. Continuer ?'))return;
-  tahaLessonCaptureStream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:20},audio:true});
-  const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported(x))||'';
-  tahaLessonChunks=[];tahaLessonStartedAt=new Date();
-  tahaLessonRecorder=new MediaRecorder(tahaLessonCaptureStream,mime?{mimeType:mime}:undefined);
-  tahaLessonRecorder.ondataavailable=e=>{if(e.data&&e.data.size)tahaLessonChunks.push(e.data)};
-  tahaLessonRecorder.onerror=()=>{if(status)status.textContent='Erreur pendant l’enregistrement.'};
-  tahaLessonRecorder.onstop=async()=>{
-   const room=tahaActiveCallRoom,started=tahaLessonStartedAt;
-   const blob=new Blob(tahaLessonChunks,{type:tahaLessonRecorder.mimeType||'video/webm'});
-   tahaLessonCaptureStream?.getTracks().forEach(t=>t.stop());tahaLessonCaptureStream=null;tahaLessonRecorder=null;tahaLessonChunks=[];
-   button.disabled=true;button.textContent='Sauvegarde…';
-   try{
-    if(!room)throw new Error('La séance est fermée.');
-    const recipients=room.student_id?[room.student_id]:(window.tahaAdminStudents||[]).map(student=>student.id).filter(Boolean);
-    if(!recipients.length)throw new Error('Aucun élève actif n’est disponible pour recevoir ce replay.');
-    const folder=room.student_id?room.student_id:'group';
-    const path=folder+'/'+room.id+'/taha-'+Date.now()+'.webm';
-    const {error:upErr}=await tahaClient.storage.from('taha-course-recordings').upload(path,blob,{contentType:blob.type||'video/webm'});
-    if(upErr)throw upErr;
-    const rows=recipients.map(studentId=>({call_room_id:room.id,student_id:studentId,title:room.title||'Cours TAHA ACADEMY',recorded_at:started.toISOString(),duration_seconds:Math.round((Date.now()-started.getTime())/1000),storage_path:path,mime_type:blob.type||'video/webm',file_size_bytes:blob.size,created_by:currentTahaUser.id}));
-    const {error:rowErr}=await tahaClient.from('taha_lesson_recordings').insert(rows);
-    if(rowErr){await tahaClient.storage.from('taha-course-recordings').remove([path]);throw rowErr}
-    if(status)status.textContent='Cours enregistré et sauvegardé dans le dossier de l’élève.';
-    await loadTahaCallRooms();
-   }catch(err){if(status)status.textContent='Sauvegarde impossible : '+(err.message||'erreur');alert('La vidéo n’a pas été sauvegardée : '+(err.message||''))}
-   finally{button.disabled=false;button.textContent='● Enregistrer le cours'}
-  };
-  tahaLessonRecorder.start(1000);button.textContent='■ Arrêter et sauvegarder';
-  if(status)status.textContent='Enregistrement actif. Partagez l’onglet du cours avec son audio si disponible.';
-  tahaLessonCaptureStream.getVideoTracks()[0]?.addEventListener('ended',()=>{if(tahaLessonRecorder?.state==='recording')tahaLessonRecorder.stop()},{once:true});
- }catch(err){if(status)status.textContent='Enregistrement non démarré : '+(err.message||'autorisation refusée')}
-}
-
-function tahaLoadJitsiApi(){
- if(window.JitsiMeetExternalAPI)return Promise.resolve();
- if(tahaJitsiLoadPromise)return tahaJitsiLoadPromise;
- tahaJitsiLoadPromise=new Promise((resolve,reject)=>{
-  const script=document.createElement('script');
-  script.src='https://meet.jit.si/external_api.js';
-  script.async=true;
-  script.dataset.tahaJitsi='true';
-  script.onload=()=>window.JitsiMeetExternalAPI?resolve():reject(new Error('L’interface d’appel n’a pas pu être initialisée.'));
-  script.onerror=()=>reject(new Error('Le service Jitsi est inaccessible. Vérifiez Internet puis réessayez.'));
-  document.head.appendChild(script);
- });
- return tahaJitsiLoadPromise;
-}
-function tahaCallDisplayName(){
- const email=currentTahaUser?.email||'Participant TAHA';
- return email.includes('@')?email.split('@')[0]:email;
-}
-function tahaDisposeJitsi(){
- if(tahaJitsiApi){
-  try{tahaJitsiApi.executeCommand('hangup')}catch(_){}
-  try{tahaJitsiApi.dispose()}catch(_){}
- }
- tahaJitsiApi=null;
- tahaActiveCallRoom=null;
- const stage=$('tahaCallStage');
- if(stage)stage.hidden=true;
- const mount=$('tahaCallMount');
- if(mount)mount.innerHTML='';
-}
-async function tahaOpenJitsiRoom(room,isHost){
- const status=$('tahaCallStageStatus');
- const recordButton=$('tahaLessonRecordButton');
- const shareScreenButton=$('tahaCallShareScreen');
- if(shareScreenButton)shareScreenButton.hidden=room.mode==='audio';
- if(recordButton)recordButton.hidden=!isHost;
- const stage=$('tahaCallStage');
- const mount=$('tahaCallMount');
- if(!currentTahaUser||!currentTahaProfile){alert('Connectez-vous à votre compte TAHA ACADEMY pour accéder à cette salle.');return}
- tahaDisposeJitsi();
- $('tahaCallStageTitle').textContent=room.title||'Cours TAHA ACADEMY';
- stage.hidden=false;
- mount.innerHTML='<div class="taha-call-loading">Préparation de la salle d’appel…</div>';
- stage.scrollIntoView({behavior:'smooth',block:'start'});
- try{
-  await tahaLoadJitsiApi();
-  mount.innerHTML='';
-  const audioOnly=room.mode==='audio';
-  tahaActiveCallRoom=room;
-  tahaJitsiApi=new window.JitsiMeetExternalAPI('meet.jit.si',{
-   roomName:room.room_name,
-   parentNode:mount,
-   width:'100%',
-   height:'100%',
-   lang:'fr',
-   userInfo:{displayName:tahaCallDisplayName()},
-   configOverwrite:{
-    prejoinPageEnabled:false,
-    startWithAudioMuted:true,
-    startWithVideoMuted:audioOnly,
-    startAudioOnly:audioOnly,
-    disableDeepLinking:true,
-    enableWelcomePage:false,
-    enableLobby:true,
-    toolbarButtons:['microphone','camera','desktop','chat','raisehand','tileview','participants-pane','settings','hangup']
-   },
-   interfaceConfigOverwrite:{
-    SHOW_JITSI_WATERMARK:true,
-    SHOW_WATERMARK_FOR_GUESTS:true
-   }
-  });
-  if(status)status.textContent=audioOnly?'Appel audio — activez votre microphone lorsque vous êtes prêt.':'Cours vidéo — vérifiez votre caméra et votre microphone.';
-  tahaJitsiApi.addEventListener('videoConferenceJoined',()=>{
-   if(status)status.textContent='Vous êtes connecté à la salle TAHA ACADEMY ONLINE.';
-  });
-  tahaJitsiApi.addEventListener('participantRoleChanged',event=>{
-   if(isHost&&event?.role==='moderator'&&tahaJitsiApi){
-    try{tahaJitsiApi.executeCommand('password',room.room_password);if(status)status.textContent='Salle lancée. Le code d’accès est affiché aux élèves autorisés dans leur tableau de bord.'}catch(_){}
-   }
-  });
-  tahaJitsiApi.addEventListener('passwordRequired',()=>{
-   if(status)status.textContent='Cette salle demande son code d’accès. Copiez le code affiché sur la fiche de séance et saisissez-le dans la fenêtre Jitsi.';
-  });
-  tahaJitsiApi.addEventListener('readyToClose',tahaDisposeJitsi);
-  tahaJitsiApi.addEventListener('videoConferenceLeft',tahaDisposeJitsi);
- }catch(err){
-  if(status)status.textContent='Intégration indisponible : '+(err?.message||'erreur de connexion');
-  mount.innerHTML='<p class="taha-call-error">La salle intégrée ne répond pas. Vous pouvez réessayer ou ouvrir le service d’appel dans un nouvel onglet.</p><a class="primary-btn" href="'+tahaCallRoomUrl(room)+'" target="_blank" rel="noopener noreferrer">Ouvrir la salle Jitsi</a>';
- }
-}
-async function loadTahaCallRooms(){
- const list=$('tahaCallRoomList');
- if(!list||!tahaClient||!currentTahaUser||!currentTahaProfile)return;
- const isAdmin=['admin'].includes(currentTahaProfile.role);
- const adminBox=$('tahaCallAdmin');
- if(adminBox)adminBox.hidden=!isAdmin;
- const select=$('tahaCallStudentTarget');
- if(isAdmin&&select){
-  const current=select.value;
-  const students=window.tahaAdminStudents||[];
-  select.innerHTML='<option value="">Tous les élèves actifs</option>'+students.map(s=>'<option value="'+tahaCallEscape(s.id)+'">'+tahaCallEscape(s.full_name||'Élève')+'</option>').join('');
-  if(students.some(s=>s.id===current))select.value=current;
- }
- list.innerHTML='<p>Chargement des séances…</p>';
- const {data,error}=await tahaClient.from('taha_call_rooms')
-  .select('id,title,student_id,room_name,room_password,mode,status,scheduled_at,started_at,ended_at,created_at,recording_provider,recording_status,recording_url,duration_seconds,recording_consent_required')
-  .order('created_at',{ascending:false}).limit(60);
- if(error){list.innerHTML='<p class="taha-call-error">Impossible de charger les appels : '+tahaCallEscape(error.message)+'</p>';return}
- tahaCallRoomsCache=data||[];
- const roomIds=tahaCallRoomsCache.map(r=>r.id);
- let lessonRecordings=[];
- if(roomIds.length){
-  const {data:recs}=await tahaClient.from('taha_lesson_recordings').select('id,call_room_id,student_id,title,recorded_at,storage_path').in('call_room_id',roomIds).order('recorded_at',{ascending:false});
-  lessonRecordings=recs||[];
-  for(const rec of lessonRecordings){const {data:signed}=await tahaClient.storage.from('taha-course-recordings').createSignedUrl(rec.storage_path,3600);rec.play_url=signed?.signedUrl||null}
- }
- const recordingsByRoom=new Map();
- lessonRecordings.forEach(rec=>{if(!recordingsByRoom.has(rec.call_room_id))recordingsByRoom.set(rec.call_room_id,[]);recordingsByRoom.get(rec.call_room_id).push(rec)});
- const studentNames=new Map((window.tahaAdminStudents||[]).map(s=>[s.id,s.full_name]));
- const visible=isAdmin?tahaCallRoomsCache:tahaCallRoomsCache.filter(r=>r.status!=='ended'||(recordingsByRoom.get(r.id)||[]).length>0);
- if(!visible.length){list.innerHTML='<div class="taha-call-empty"><span>🎓</span><b>Aucun cours en direct pour le moment</b><p>Votre professeur publiera ici le lien d’accès à votre prochaine séance.</p></div>';return}
- list.innerHTML=visible.map(room=>{
-  const date=room.scheduled_at?new Date(room.scheduled_at).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'}):'Date à définir';
-  const actualStart=room.started_at?new Date(room.started_at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
-  const actualEnd=room.ended_at?new Date(room.ended_at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
-  const elapsed=Number(room.duration_seconds||0);
-  const durationLabel=elapsed?Math.floor(elapsed/60)+' min '+(elapsed%60)+' s':'';
-  const recordingLabel=room.recording_status==='available'&&room.recording_url?'Enregistrement disponible':room.recording_status==='failed'?'Enregistrement échoué':'Vidéo non configurée';
-  const savedRecordings=recordingsByRoom.get(room.id)||[];
-  const uniqueSavedRecordings=[...new Map(savedRecordings.map(rec=>[rec.storage_path,rec])).values()];
-  const recordingLink=uniqueSavedRecordings.map(rec=>rec.play_url?'<a class="secondary-btn" href="'+tahaCallEscape(rec.play_url)+'" target="_blank" rel="noopener noreferrer">▶ Réviser le cours ('+new Date(rec.recorded_at).toLocaleDateString('fr-FR')+')</a>':'').join('');
-  const mode=room.mode==='audio'?'Appel audio':'Appel vidéo';
-  const target=room.student_id?(studentNames.get(room.student_id)||'Cours individuel'):'Tous les élèves';
-  const statusLabel=room.status==='live'?'En direct':room.status==='ended'?'Terminée':'Programmée';
-  const action=isAdmin
-   ? (room.status==='ended'?'':'<button class="primary-btn" type="button" data-call-launch="'+room.id+'">'+(room.status==='live'?'Rejoindre la salle':'Lancer le cours')+'</button><button class="secondary-btn" type="button" data-call-share="'+room.id+'">Partager sur WhatsApp</button><button class="secondary-btn" type="button" data-call-end="'+room.id+'">Terminer</button>')
-   : (room.status==='live'?'<button class="primary-btn" type="button" data-call-join="'+room.id+'">Accéder au cours</button>':'<span class="taha-call-wait">En attente du professeur</span>');
-  return '<article class="taha-call-room-card"><div class="taha-call-room-top"><span class="taha-call-status '+room.status+'">'+statusLabel+'</span><span>'+mode+'</span></div><h5>'+tahaCallEscape(room.title)+'</h5><p>'+tahaCallEscape(date)+' · '+tahaCallEscape(target)+'</p><p class="taha-call-session-time">'+(actualStart?'Début réel : '+actualStart:'')+(actualEnd?' · Fin : '+actualEnd:'')+(durationLabel?' · Durée : '+durationLabel:'')+'</p><p class="taha-call-recording-state">'+tahaCallEscape(recordingLabel)+'</p>'+recordingLink+'<div class="taha-call-passcode"><span>Code de la salle</span><b>'+tahaCallEscape(room.room_password)+'</b><button class="text-btn" type="button" data-call-copy="'+room.id+'">Copier le code</button></div><div class="taha-call-room-actions">'+action+'</div></article>';
- }).join('');
- list.querySelectorAll('[data-call-launch]').forEach(btn=>btn.addEventListener('click',async()=>{
-  const room=tahaCallRoomsCache.find(x=>x.id===btn.dataset.callLaunch);if(!room)return;
-  btn.disabled=true;
-  const {error:updateError}=await tahaClient.from('taha_call_rooms').update({status:'live',started_at:room.started_at||new Date().toISOString()}).eq('id',room.id);
-  if(updateError){btn.disabled=false;alert('Impossible de lancer la séance : '+updateError.message);return}
-  room.status='live';room.started_at=room.started_at||new Date().toISOString();
-  await loadTahaCallRooms();
-  await tahaOpenJitsiRoom(room,true);
- }));
- list.querySelectorAll('[data-call-join]').forEach(btn=>btn.addEventListener('click',async()=>{
-  const room=tahaCallRoomsCache.find(x=>x.id===btn.dataset.callJoin);if(!room)return;
-  await tahaOpenJitsiRoom(room,false);
- }));
- list.querySelectorAll('[data-call-share]').forEach(btn=>btn.addEventListener('click',()=>{
-  const room=tahaCallRoomsCache.find(x=>x.id===btn.dataset.callShare);if(room)tahaShareCallOnWhatsApp(room);
- }));
- const requestedCallId=new URLSearchParams(window.location.search).get('tahaCall');
- if(!isAdmin&&requestedCallId&&!tahaAutoJoinCallHandled){
-  const requestedRoom=tahaCallRoomsCache.find(x=>x.id===requestedCallId);
-  if(requestedRoom){
-   tahaAutoJoinCallHandled=true;
-   if(requestedRoom.status==='live')setTimeout(()=>tahaOpenJitsiRoom(requestedRoom,false),350);
-   else{const s=$('tahaCallListHelp');if(s)s.textContent='Le lien est reconnu. Le professeur doit d’abord lancer cette séance ; revenez sur ce lien ensuite.';}
-  }else{
-   const s=$('tahaCallListHelp');if(s)s.textContent='Ce lien ne correspond à aucune séance accessible avec ce compte. Vérifiez que vous êtes connecté au bon compte élève.';
-  }
- }
- list.querySelectorAll('[data-call-end]').forEach(btn=>btn.addEventListener('click',async()=>{
-  const room=tahaCallRoomsCache.find(x=>x.id===btn.dataset.callEnd);if(!room||!confirm('Terminer et fermer cette séance dans TAHA ACADEMY ?'))return;
-  btn.disabled=true;
-  const {error:updateError}=await tahaClient.from('taha_call_rooms').update({status:'ended',ended_at:new Date().toISOString(),duration_seconds:room.started_at?Math.max(0,Math.round((Date.now()-new Date(room.started_at).getTime())/1000)):null}).eq('id',room.id);
-  if(updateError){btn.disabled=false;alert('Impossible de terminer la séance : '+updateError.message);return}
-  if(tahaActiveCallRoom?.id===room.id)tahaDisposeJitsi();
-  await loadTahaCallRooms();
- }));
- list.querySelectorAll('[data-call-copy]').forEach(btn=>btn.addEventListener('click',async()=>{
-  const room=tahaCallRoomsCache.find(x=>x.id===btn.dataset.callCopy);if(!room)return;
-  try{await navigator.clipboard.writeText(room.room_password);btn.textContent='Code copié';}
-  catch(_){alert('Code de la salle : '+room.room_password)}
- }));
-}
-$('tahaCallCreateForm')?.addEventListener('submit',async event=>{
- event.preventDefault();
- if(!currentTahaUser||!currentTahaProfile||!['admin'].includes(currentTahaProfile.role)){alert('Seul l’administrateur peut organiser une séance.');return}
- const form=event.currentTarget,button=$('tahaCallCreateButton'),status=$('tahaCallCreateStatus');
- const values=Object.fromEntries(new FormData(form).entries());
- if(button)button.disabled=true;if(status)status.textContent='Création de la séance…';
- const scheduled=values.scheduled_at?new Date(values.scheduled_at).toISOString():null;
- const room={
-  title:String(values.title||'Cours TAHA ACADEMY').trim(),
-  student_id:values.student_id||null,
-  room_name:'taha-academy-'+tahaCallRandomHex(16),
-  room_password:tahaCallRandomHex(7),
-  mode:values.mode==='audio'?'audio':'video',
-  status:'scheduled',
-  scheduled_at:scheduled,
-  created_by:currentTahaUser.id
+ const speak=token=>{if(!('speechSynthesis'in window)){status.textContent='La lecture vocale arabe n’est pas disponible sur cet appareil.';return}speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(token);utterance.lang='ar-SA';utterance.rate=.72;const voice=speechSynthesis.getVoices().find(v=>/^ar([-_]|$)/i.test(v.lang));if(voice)utterance.voice=voice;speechSynthesis.speak(utterance);status.textContent='Écoute : '+token};
+ const showQuestion=folder=>{
+  const idx=folder._tahaQuestionIndex,[sample,answer]=folder._tahaQuestions[idx],g=groups.find(x=>x.id===folder.dataset.folder),quiz=folder.querySelector('.ct-folder-quiz');
+  quiz.hidden=false;let prompt,choices;
+  if(g.quizKind==='vowel'){prompt='Quel signe est utilisé dans '+sample+' ?';choices=g.choices}
+  else if(g.quizKind==='tanwin'){prompt='Quel son final entends-tu dans '+sample+' ?';choices=g.choices}
+  else if(g.quizKind==='reading'){prompt='Comment lit-on '+sample+' ?';choices=g.choices}
+  else{prompt=(g.quizKind==='sukun'?'Que signifie le signe dans ':'Que faut-il retenir en lisant ')+sample+' ?';choices=g.choices}
+  quiz.querySelector('[data-quiz-count]').textContent='Question '+(idx+1)+' / 10';quiz.querySelector('[data-quiz-score]').textContent='Score : '+folder._tahaScore;quiz.querySelector('[data-quiz-prompt]').textContent=prompt;quiz.querySelector('[data-quiz-feedback]').textContent='Choisissez une réponse.';quiz.querySelector('[data-quiz-next]').disabled=true;folder._tahaCurrentAnswer=answer;folder._tahaAnswered=false;quiz.querySelector('[data-quiz-choices]').innerHTML=choices.map(v=>'<button type="button" data-quiz-answer="'+esc(v)+'">'+esc(v)+'</button>').join('');
  };
- const {error}=await tahaClient.from('taha_call_rooms').insert(room);
- if(error){if(status)status.textContent='Création impossible : '+error.message;}
- else{form.reset();if(status)status.textContent='Séance créée. Appuyez sur « Lancer le cours » pour ouvrir la salle ; les élèves verront ensuite le bouton « Accéder au cours ». Vous devez lancer la salle en premier.';await loadTahaCallRooms();}
- if(button)button.disabled=false;
-});
-$('tahaCallRefresh')?.addEventListener('click',loadTahaCallRooms);
-$('tahaCallLeave')?.addEventListener('click',tahaDisposeJitsi);
-$('tahaCallShareScreen')?.addEventListener('click',()=>{
- if(!tahaJitsiApi||!tahaActiveCallRoom){const s=$('tahaCallStageStatus');if(s)s.textContent='Rejoignez d’abord une salle de cours.';return}
- if(!navigator.mediaDevices?.getDisplayMedia){const s=$('tahaCallStageStatus');if(s)s.textContent='Le partage d’écran n’est pas pris en charge par ce navigateur. Essayez Chrome ou Edge sur ordinateur.';return}
- try{tahaJitsiApi.executeCommand('toggleShareScreen');const s=$('tahaCallStageStatus');if(s)s.textContent='Demande de partage d’écran envoyée. Choisissez la fenêtre ou l’onglet à partager.';}
- catch(err){const s=$('tahaCallStageStatus');if(s)s.textContent='Partage indisponible : '+(err?.message||'vérifiez les autorisations du navigateur')}
-});
-const tahaOriginalLoadSession=loadTahaSession;
-loadTahaSession=async function(...args){
- await tahaOriginalLoadSession(...args);
- if(currentTahaUser&&currentTahaProfile)await loadTahaCallRooms();
- else if($('tahaOnlineCalls'))$('tahaOnlineCalls').hidden=true;
-};
-$('tahaLessonRecordButton')?.addEventListener('click',tahaToggleLessonRecording);
-window.addEventListener('beforeunload',()=>{if(tahaLessonRecorder?.state==='recording')tahaLessonRecorder.stop();tahaDisposeJitsi()});
+ host.addEventListener('click',ev=>{
+  const audio=ev.target.closest('[data-play]');if(audio&&host.contains(audio)){speak(audio.dataset.play);return}
+  const start=ev.target.closest('[data-quiz-start]');if(start){const f=start.closest('.ct-lesson-folder');f._tahaQuestionIndex=0;f._tahaScore=0;showQuestion(f);start.hidden=true;return}
+  const answer=ev.target.closest('[data-quiz-answer]');if(answer){const f=answer.closest('.ct-lesson-folder');if(!f||f._tahaAnswered)return;f._tahaAnswered=true;const correct=answer.dataset.quizAnswer===f._tahaCurrentAnswer;if(correct)f._tahaScore++;const q=f.querySelector('.ct-folder-quiz'),feedback=q.querySelector('[data-quiz-feedback]');feedback.textContent=correct?'Bonne réponse ! ✓':'Pas encore. La bonne réponse est : '+f._tahaCurrentAnswer+'.';feedback.classList.toggle('is-correct',correct);q.querySelectorAll('[data-quiz-answer]').forEach(b=>{b.disabled=true;b.classList.toggle('is-correct',b.dataset.quizAnswer===f._tahaCurrentAnswer)});q.querySelector('[data-quiz-score]').textContent='Score : '+f._tahaScore;q.querySelector('[data-quiz-next]').disabled=false;return}
+  const next=ev.target.closest('[data-quiz-next]');if(next){const f=next.closest('.ct-lesson-folder');if(!f||!f._tahaAnswered)return;f._tahaQuestionIndex++;if(f._tahaQuestionIndex>=10){f.querySelector('.ct-folder-quiz').innerHTML='<h4>Résultat de la leçon</h4><p class="ct-folder-result">'+f._tahaScore+' / 10 bonnes réponses — '+(f._tahaScore*10)+'%</p><button type="button" class="primary-btn" data-quiz-restart>Recommencer les exercices</button>'}else showQuestion(f);return}
+  const restart=ev.target.closest('[data-quiz-restart]');if(restart){const f=restart.closest('.ct-lesson-folder');f._tahaQuestionIndex=0;f._tahaScore=0;showQuestion(f)}
+ });
+ host.querySelectorAll('.ct-lesson-folder').forEach(folder=>folder.addEventListener('toggle',()=>{if(folder.open){host.querySelectorAll('.ct-lesson-folder').forEach(other=>{if(other!==folder)other.open=false});status.textContent='Leçon ouverte : '+groups.find(g=>g.id===folder.dataset.folder).name+'. Parcourez les étapes puis faites les 10 exercices.'}}));
+ const style=document.createElement('style');
+ style.textContent="\n .ct-folder-intro{margin:12px 0 16px;padding:18px;border-radius:15px;background:#eef7f2;border:1px solid #d7e7db}\n .ct-folder-intro h3{margin:0 0 7px;color:var(--deep)}.ct-folder-intro p,.ct-folder-status{font-size:13px;line-height:1.65;color:var(--muted);margin:5px 0}\n .ct-lesson-folder{margin:11px 0;border:1px solid #d9e6dc;border-radius:15px;background:#fff;overflow:hidden}\n .ct-lesson-folder>summary{display:flex;align-items:center;gap:12px;list-style:none;cursor:pointer;padding:14px;min-height:70px}\n .ct-lesson-folder>summary::-webkit-details-marker{display:none}.ct-folder-number{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:11px;background:#e8f2e9;color:#145b43;font-weight:850}\n .ct-folder-title{display:grid;gap:4px;flex:1;min-width:0}.ct-folder-title b{color:var(--deep);font-size:15px}.ct-folder-title small{font:17px Amiri,serif;color:#6b7b70}\n .ct-folder-open{font-size:11px;color:#176044;font-weight:800;text-align:right}.ct-folder-open:after{content:\"＋\";margin-left:6px}\n .ct-lesson-folder[open]>summary{background:#f0f7f1;border-bottom:1px solid #d9e6dc}.ct-lesson-folder[open] .ct-folder-open:after{content:\"−\"}\n .ct-folder-body{padding:14px}.ct-folder-explain{margin:0 0 14px;font-size:14px;line-height:1.75;color:#53665a}\n .ct-folder-lesson-list,.ct-folder-subgroup,.ct-folder-exercise{margin:14px 0;padding:15px;border:1px solid #e0e9e1;border-radius:13px;background:#fbfdfb}\n .ct-folder-lesson-list h4,.ct-folder-subgroup h4,.ct-folder-exercise h4{margin:0 0 10px;color:var(--deep);font-size:14px}\n .ct-folder-lesson-list ol{margin:0;padding-left:22px}.ct-folder-lesson-list li{padding:5px 0;color:#53665a;font-size:13px;line-height:1.6}\n .ct-folder-subgroup>p{font-size:12px;color:var(--muted)}\n .ct-folder-samples{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}\n .ct-audio-sample{min-width:0;min-height:64px;display:grid;place-content:center;gap:2px;border:1px solid #e0e9e1;border-radius:11px;background:#fff;cursor:pointer}\n .ct-audio-sample span{font:27px/1.4 Amiri,serif;color:#174b3b}.ct-audio-sample small{font-size:10px;color:#758279}\n .ct-folder-exercise-head,.ct-folder-quiz-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}\n .ct-folder-exercise-head b{color:var(--deep)}.ct-folder-exercise-head p{margin:5px 0;font-size:12px;color:var(--muted)}\n .ct-folder-quiz{margin-top:14px;padding:15px;border-radius:12px;background:#f0f6f1}\n .ct-folder-quiz-top{font-size:12px;color:var(--green)}.ct-folder-quiz>[data-quiz-prompt]{font-size:16px;font-weight:750;line-height:1.6;color:var(--deep)}\n .ct-folder-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}\n .ct-folder-choices button{min-height:44px;padding:9px;border:1px solid #d4e1d7;border-radius:10px;background:#fff;color:var(--deep);font:inherit;font-size:12px;font-weight:700}\n .ct-folder-choices button:disabled{opacity:.85}.ct-folder-choices button.is-correct{background:#e3f5e7;border-color:#26834d;color:#145b32}\n .ct-folder-feedback{font-size:13px;line-height:1.6}.ct-folder-feedback.is-correct{color:#17683d;font-weight:750}\n .ct-folder-result{font-size:24px;font-weight:850;color:var(--green)}\n @media(max-width:620px){.ct-lesson-folder>summary{align-items:flex-start}.ct-folder-open{max-width:112px}.ct-folder-samples{grid-template-columns:repeat(3,minmax(0,1fr))}.ct-folder-body{padding:10px}.ct-folder-choices{grid-template-columns:1fr}.ct-folder-exercise-head>*{width:100%}.ct-folder-exercise-head button{width:100%}}\n";
+ document.head.append(style);
+})();
 
-/* Compact dashboard drawer and single-module navigation */
+/* Top-of-page dashboard shortcut: always reachable without scrolling to the footer. */
 (function(){
- const drawer=$('dashboardSidebar'),toggle=$('dashboardMenuToggle'),backdrop=$('dashboardSidebarBackdrop');
- const close=()=>{if(drawer)drawer.hidden=true;if(backdrop)backdrop.hidden=true;if(toggle)toggle.setAttribute('aria-expanded','false')};
- const open=()=>{if(drawer)drawer.hidden=false;if(backdrop)backdrop.hidden=false;if(toggle)toggle.setAttribute('aria-expanded','true')};
- toggle?.addEventListener('click',()=>drawer?.hidden?open():close());
- $('dashboardMenuClose')?.addEventListener('click',close);
+ const topButton=document.getElementById('dashboardTopMenuToggle');
+ const dashboard=document.getElementById('dashboardPanel');
+ const drawer=document.getElementById('dashboardSidebar');
+ const toggle=document.getElementById('dashboardMenuToggle');
+ const backdrop=document.getElementById('dashboardSidebarBackdrop');
+ const open=()=>{
+  if(!drawer||!dashboard||dashboard.hidden){document.getElementById('espace-eleves')?.scrollIntoView({behavior:'smooth',block:'start'});document.getElementById('loginEmail')?.focus({preventScroll:true});return}
+  drawer.hidden=false;if(backdrop)backdrop.hidden=false;toggle?.setAttribute('aria-expanded','true');topButton?.setAttribute('aria-expanded','true');
+ };
+ topButton?.addEventListener('click',open);
+ const close=()=>topButton?.setAttribute('aria-expanded','false');
+ document.getElementById('dashboardMenuClose')?.addEventListener('click',close);
  backdrop?.addEventListener('click',close);
- document.querySelectorAll('[data-dashboard-link]').forEach(link=>link.addEventListener('click',()=>{
-  const target=$(link.dataset.dashboardLink),admin=$('adminTools');
-  if(target&&admin){if(admin.contains(target)){const root=[...admin.children].find(child=>child===target||child.contains(target));if(root)[...admin.children].forEach(child=>{child.hidden=child!==root});}else{[...admin.children].forEach(child=>{child.hidden=true});}}
-  close();
-  if(target){setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),80)}
- }));
- $('dashboardShowAll')?.addEventListener('click',()=>{const admin=$('adminTools');if(admin)[...admin.children].forEach(child=>child.hidden=false);close();admin?.scrollIntoView({behavior:'smooth',block:'start'})});
- document.querySelectorAll('.dashboard-quicklinks a').forEach(link=>link.addEventListener('click',()=>{
-  const id=(link.getAttribute('href')||'').slice(1),target=$(id),admin=$('adminTools');
-  if(target&&admin?.contains(target)){const root=[...admin.children].find(child=>child===target||child.contains(target));if(root)[...admin.children].forEach(child=>child.hidden=child!==root)}
- }));
+ const role=document.getElementById('userRole');
+ const update=()=>{if(topButton&&role)topButton.hidden=role.textContent.toLowerCase().includes('student')||role.textContent.toLowerCase().includes('élève')};
+ if(role){new MutationObserver(update).observe(role,{childList:true,subtree:true,characterData:true});update()}
 })();
