@@ -1722,6 +1722,18 @@ function tahaCallRandomHex(bytes=12){
 function tahaCallRoomUrl(room){
  return 'https://meet.jit.si/'+encodeURIComponent(room.room_name);
 }
+function tahaStudentCallLink(room){
+ const url=new URL(window.location.origin+window.location.pathname);
+ url.searchParams.set('tahaCall',room.id);
+ url.hash='tahaOnlineCalls';
+ return url.toString();
+}
+function tahaShareCallOnWhatsApp(room){
+ const link=tahaStudentCallLink(room);
+ const message='Bonjour, votre cours TAHA ACADEMY est prêt : '+(room.title||'Cours en direct')+'. Ouvrez ce lien, connectez-vous à votre compte élève TAHA ACADEMY, puis appuyez sur « Accéder au cours » : '+link;
+ window.open('https://wa.me/?text='+encodeURIComponent(message),'_blank','noopener');
+}
+let tahaAutoJoinCallHandled=false;
 function tahaCallEscape(value){
  return typeof escapeTaha==='function' ? escapeTaha(String(value??'')) : String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
@@ -1838,7 +1850,7 @@ async function loadTahaCallRooms(){
   const target=room.student_id?(studentNames.get(room.student_id)||'Cours individuel'):'Tous les élèves';
   const statusLabel=room.status==='live'?'En direct':room.status==='ended'?'Terminée':'Programmée';
   const action=isAdmin
-   ? (room.status==='ended'?'':'<button class="primary-btn" type="button" data-call-launch="'+room.id+'">'+(room.status==='live'?'Rejoindre la salle':'Lancer le cours')+'</button><button class="secondary-btn" type="button" data-call-end="'+room.id+'">Terminer</button>')
+   ? (room.status==='ended'?'':'<button class="primary-btn" type="button" data-call-launch="'+room.id+'">'+(room.status==='live'?'Rejoindre la salle':'Lancer le cours')+'</button><button class="secondary-btn" type="button" data-call-share="'+room.id+'">Partager sur WhatsApp</button><button class="secondary-btn" type="button" data-call-end="'+room.id+'">Terminer</button>')
    : (room.status==='live'?'<button class="primary-btn" type="button" data-call-join="'+room.id+'">Accéder au cours</button>':'<span class="taha-call-wait">En attente du professeur</span>');
   return '<article class="taha-call-room-card"><div class="taha-call-room-top"><span class="taha-call-status '+room.status+'">'+statusLabel+'</span><span>'+mode+'</span></div><h5>'+tahaCallEscape(room.title)+'</h5><p>'+tahaCallEscape(date)+' · '+tahaCallEscape(target)+'</p><div class="taha-call-passcode"><span>Code de la salle</span><b>'+tahaCallEscape(room.room_password)+'</b><button class="text-btn" type="button" data-call-copy="'+room.id+'">Copier le code</button></div><div class="taha-call-room-actions">'+action+'</div></article>';
  }).join('');
@@ -1855,6 +1867,20 @@ async function loadTahaCallRooms(){
   const room=tahaCallRoomsCache.find(x=>x.id===btn.dataset.callJoin);if(!room)return;
   await tahaOpenJitsiRoom(room,false);
  }));
+ list.querySelectorAll('[data-call-share]').forEach(btn=>btn.addEventListener('click',()=>{
+  const room=tahaCallRoomsCache.find(x=>x.id===btn.dataset.callShare);if(room)tahaShareCallOnWhatsApp(room);
+ }));
+ const requestedCallId=new URLSearchParams(window.location.search).get('tahaCall');
+ if(!isAdmin&&requestedCallId&&!tahaAutoJoinCallHandled){
+  const requestedRoom=tahaCallRoomsCache.find(x=>x.id===requestedCallId);
+  if(requestedRoom){
+   tahaAutoJoinCallHandled=true;
+   if(requestedRoom.status==='live')setTimeout(()=>tahaOpenJitsiRoom(requestedRoom,false),350);
+   else{const s=$('tahaCallListHelp');if(s)s.textContent='Le lien est reconnu. Le professeur doit d’abord lancer cette séance ; revenez sur ce lien ensuite.';}
+  }else{
+   const s=$('tahaCallListHelp');if(s)s.textContent='Ce lien ne correspond à aucune séance accessible avec ce compte. Vérifiez que vous êtes connecté au bon compte élève.';
+  }
+ }
  list.querySelectorAll('[data-call-end]').forEach(btn=>btn.addEventListener('click',async()=>{
   const room=tahaCallRoomsCache.find(x=>x.id===btn.dataset.callEnd);if(!room||!confirm('Terminer et fermer cette séance dans TAHA ACADEMY ?'))return;
   btn.disabled=true;
