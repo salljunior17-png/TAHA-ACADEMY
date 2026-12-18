@@ -500,7 +500,27 @@ async function loadStudentDirectory(showArchived=false){
  box.querySelectorAll('[data-student]').forEach(b=>b.addEventListener('click',()=>loadStudentFolder(b.dataset.student,true)));
  box.querySelectorAll('[data-open-student-folder]').forEach(b=>b.addEventListener('click',()=>loadStudentFolder(b.dataset.openStudentFolder,true,new Date().getFullYear())));
  box.querySelectorAll('[data-copy-student-link]').forEach(btn=>btn.addEventListener('click',async()=>{const link=tahaStudentPortalUrl(btn.dataset.copyStudentLink);try{await navigator.clipboard.writeText(link);btn.textContent='Lien copié ✓'}catch(_){window.prompt('Copiez le lien personnel de cet élève :',link)}}));
-  box.querySelectorAll('[data-share-student-link]').forEach(btn=>btn.addEventListener('click',async()=>{const student=(data||[]).find(x=>x.id===btn.dataset.shareStudentLink);if(!student?.student_code||!student.auth_user_id){alert('Ce dossier ne possède pas encore de compte élève actif. Créez d’abord son accès.');return}const phone=tahaWhatsAppNumber(student.guardian_phone||student.phone||'');if(!phone){alert('Ajoutez un numéro WhatsApp à la fiche de cet élève avant l’envoi.');return}if(!confirm('Créer un nouveau mot de passe provisoire pour '+student.full_name+' et préparer son message WhatsApp ? Son ancien mot de passe ne fonctionnera plus.'))return;btn.disabled=true;const previous=btn.textContent;btn.textContent='Préparation des identifiants…';try{const {data:access,error}=await tahaClient.functions.invoke('reset-student-password',{body:{student_id:student.id}});if(error)throw error;if(!access?.success)throw new Error(access?.error||'Impossible de préparer les identifiants.');const link=tahaStudentPortalUrl(access.student_code);const message='Bienvenue dans TAHA ACADEMY, '+access.full_name+' !\\n\\nVotre lien personnel : '+link+'\\nAdresse de connexion : '+access.login_email+'\\nCode élève : '+access.student_code+'\\nMot de passe provisoire : '+access.temporary_password+'\\n\\nConnectez-vous avec ces informations. Pour votre sécurité, changez ce mot de passe après votre première connexion.';window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank','noopener,noreferrer');}catch(err){alert('Envoi non préparé : '+(err?.message||'réessayez.'))}finally{btn.disabled=false;btn.textContent=previous}}));
+  box.querySelectorAll('[data-share-student-link]').forEach(btn=>btn.addEventListener('click',async()=>{
+  const student=(data||[]).find(x=>x.id===btn.dataset.shareStudentLink);
+  if(!student?.student_code||!student.auth_user_id){alert('Ce dossier ne possède pas encore de compte élève actif. Créez d’abord son accès.');return}
+  const phone=tahaWhatsAppNumber(student.guardian_phone||student.phone||'');
+  if(!phone){alert('Ajoutez un numéro WhatsApp valide à la fiche de cet élève avant l’envoi.');return}
+  if(!confirm('Créer un nouveau mot de passe provisoire pour '+student.full_name+' et préparer son message WhatsApp ? Son ancien mot de passe ne fonctionnera plus.'))return;
+  const waWindow=window.open('about:blank','_blank');
+  btn.disabled=true;const previous=btn.textContent;btn.textContent='Préparation des identifiants…';
+  try{
+    const {data:access,error}=await tahaClient.functions.invoke('reset-student-password',{body:{student_id:student.id}});
+    if(error)throw error;
+    if(!access?.success)throw new Error(access?.error||'Impossible de préparer les identifiants.');
+    const link=tahaStudentPortalUrl(access.student_code);
+    const message='Bienvenue dans TAHA ACADEMY, '+access.full_name+' !\\n\\nVotre lien personnel : '+link+'\\nAdresse de connexion : '+access.login_email+'\\nCode élève : '+access.student_code+'\\nMot de passe provisoire : '+access.temporary_password+'\\n\\nConnectez-vous avec ces informations. Pour votre sécurité, changez ce mot de passe après votre première connexion.';
+    const whatsappUrl='https://wa.me/'+phone+'?text='+encodeURIComponent(message);
+    if(waWindow&&!waWindow.closed){waWindow.location.href=whatsappUrl;}
+    else{alert('Les identifiants sont prêts. WhatsApp n’a pas pu s’ouvrir automatiquement. Copiez ce lien pour envoyer le message : '+whatsappUrl);}
+    btn.textContent='Accès préparé ✓';
+  }catch(err){if(waWindow&&!waWindow.closed)waWindow.close();alert('Envoi non préparé : '+(err?.message||'réessayez.'))}
+  finally{btn.disabled=false;if(btn.textContent==='Préparation des identifiants…')btn.textContent=previous;}
+}));
  box.querySelectorAll('[data-create-login]').forEach(btn=>btn.addEventListener('click',async()=>{
    const id=btn.dataset.createLogin;
    if(!confirm('Créer un identifiant et un mot de passe pour cet élève ?'))return;
