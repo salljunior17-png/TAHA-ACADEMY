@@ -1356,3 +1356,53 @@ function tahaGoogleMeetLink(value){
 
 /* TAHA ACADEMY — official course and Wave contact number */
 (function(){const init=()=>{const button=document.getElementById('copyTahaPaymentNumber');if(!button||button.dataset.ready)return;button.dataset.ready='true';button.addEventListener('click',async()=>{const status=document.getElementById('tahaPaymentCopyStatus');try{await navigator.clipboard.writeText('+221786070768');status.textContent='Numéro Wave copié : +221 78 607 07 68';}catch(_){status.textContent='Copie non disponible sur cet appareil. Numéro : +221 78 607 07 68';}})};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();
+
+
+/* TAHA — vowel/tanwin/shadda master lessons, expert drills and saved writing notebook */
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const speak=t=>{if(!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.76;const v=speechSynthesis.getVoices().find(x=>/^ar([-_]|$)/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u)};
+ document.querySelectorAll('[data-ct-speak]').forEach(b=>b.addEventListener('click',()=>speak(b.dataset.ctSpeak)));
+ const items=[
+  {q:'بَ',a:'fatḥa — a bref',o:['fatḥa — a bref','kasra — i bref','ḍamma — ou bref','sukūn — sans voyelle'],t:'diacritic'},
+  {q:'بِ',a:'kasra — i bref',o:['fatḥa — a bref','kasra — i bref','ḍamma — ou bref','sukūn — sans voyelle'],t:'diacritic'},
+  {q:'بُ',a:'ḍamma — ou bref',o:['fatḥa — a bref','kasra — i bref','ḍamma — ou bref','sukūn — sans voyelle'],t:'diacritic'},
+  {q:'بْ',a:'sukūn — consonne sans voyelle brève',o:['shadda — consonne doublée','sukūn — consonne sans voyelle brève','fatḥa — a bref','tanwīn — an'],t:'diacritic'},
+  {q:'بً',a:'fatḥatayn — an',o:['fatḥatayn — an','kasratayn — in','ḍammatayn — oun','shadda'],t:'tanwin'},
+  {q:'بٍ',a:'kasratayn — in',o:['fatḥatayn — an','kasratayn — in','ḍammatayn — oun','sukūn'],t:'tanwin'},
+  {q:'بٌ',a:'ḍammatayn — oun',o:['fatḥatayn — an','kasratayn — in','ḍammatayn — oun','shadda'],t:'tanwin'},
+  {q:'مُعَلِّمٌ',a:'Shadda sur ل + kasra ; tanwīn ḍamm à la fin',o:['Shadda sur ل + kasra ; tanwīn ḍamm à la fin','Fatḥa uniquement','Sukūn sur toutes les lettres','Tanwīn fatḥ à la fin'],t:'shadda'},
+  {q:'الشَّمْسُ',a:'Shadda sur ش et sukūn sur م',o:['Shadda sur ش et sukūn sur م','Kasra sur ش et fatḥa sur م','Tanwīn sur ش','Sukūn sur ش et shadda sur م'],t:'shadda'},
+  {q:'كَتَبَ',a:'ka-ta-ba',o:['ka-ta-ba','ki-ti-bi','ku-tu-bu','kat-b'],t:'reading'},
+  {q:'يَكْتُبُ',a:'yak-tu-bu',o:['ya-kat-ba','yak-tu-bu','yi-ki-ti','yuk-ta-ba'],t:'reading'},
+  {q:'كِتَابًا',a:'Tanwīn fatḥ — an',o:['Tanwīn fatḥ — an','Tanwīn kasr — in','Tanwīn ḍamm — oun','Sukūn final'],t:'word'},
+  {q:'كِتَابٍ',a:'Tanwīn kasr — in',o:['Tanwīn fatḥ — an','Tanwīn kasr — in','Tanwīn ḍamm — oun','Shadda'],t:'word'},
+  {q:'كِتَابٌ',a:'Tanwīn ḍamm — oun',o:['Tanwīn fatḥ — an','Tanwīn kasr — in','Tanwīn ḍamm — oun','Sukūn'],t:'word'},
+  {q:'قَلَمًا',a:'qalaman',o:['qalamun','qalaman','qalamin','qallama'],t:'word'},
+  {q:'بَيْتٌ',a:'baytoun',o:['baytan','baytin','baytoun','biyyat'],t:'reading'},
+  {q:'Which has shadda?',a:'رَبَّ',o:['رَبَ','رَبِ','رَبَّ','رَبْ'],t:'shadda'},
+  {q:'Which has sukūn?',a:'مَكْتَبٌ',o:['كَتَبَ','مَكْتَبٌ','كِتَابًا','مُعَلِّمٌ'],t:'correction'},
+  {q:'Choisis la vocalisation avec kasra sur ت',a:'تِ',o:['تَ','تِ','تُ','تْ'],t:'correction'},
+  {q:'Choisis la vocalisation avec ḍamma sur م',a:'مُ',o:['مَ','مِ','مُ','مْ'],t:'correction'},
+  {q:'Quel mot contient une shadda et une kasra ?',a:'مُعَلِّمٌ',o:['كَتَبَ','مُعَلِّمٌ','بَيْتٌ','قَلَمًا'],t:'shadda'},
+  {q:'Lis : سَيَّارَةٌ',a:'sayyāratoun (shadda sur ي)',o:['sayāratoun sans redoublement','sayyāratoun (shadda sur ي)','siyāratan','sayyaratin'],t:'reading'},
+  {q:'Lis : نُورٌ',a:'nūroun — voyelle longue ū + tanwīn ḍamm',o:['nūroun — voyelle longue ū + tanwīn ḍamm','naran — fatḥatayn','nīrin — kasratayn','nawrun — sukūn'],t:'reading'},
+  {q:'Quelle forme porte deux kasras ?',a:'ـٍ',o:['ـً','ـٍ','ـٌ','ـّ'],t:'tanwin'},
+  {q:'Quelle forme porte deux ḍammas ?',a:'ـٌ',o:['ـً','ـٍ','ـٌ','ـْ'],t:'tanwin'}
+ ];
+ const labels={easy:'Facile',medium:'Moyen',hard:'Difficile','very-hard':'Très très difficile',expert:'Expert',master:'Maître — défi extrême'};
+ const key='taha_alphabet_master_history_v1';let history=[];try{history=JSON.parse(localStorage.getItem(key)||'[]')}catch(_){history=[]}if(!Array.isArray(history))history=[];
+ let set=[],at=0,score=0,answered=false,level='medium';
+ const shuffle=a=>{const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x};
+ const hist=()=>{const el=$('ctMasterHistory');if(!el)return;el.innerHTML=history.length?history.slice(-10).reverse().map(x=>'<div class="ct-history-row"><span><b>'+x.level+'</b><small>'+new Date(x.date).toLocaleString('fr-FR')+'</small></span><strong>'+x.score+'/'+x.total+' · '+Math.round(100*x.score/x.total)+'%</strong></div>').join(''):'Aucun défi terminé.'};
+ function draw(){const q=set[at];answered=false;$('ctMasterCounter').textContent='Question '+(at+1)+'/'+set.length;$('ctMasterPrompt').textContent=q.q;$('ctMasterChoices').innerHTML=shuffle(q.o).map(v=>'<button type="button" lang="'+(/[؀-ۿ]/.test(v)?'ar':'fr')+'">'+v+'</button>').join('');$('ctMasterFeedback').textContent='Choisis la réponse correcte.';$('ctMasterNext').disabled=true;$('ctMasterNext').textContent=at===set.length-1?'Terminer':'Question suivante';$('ctMasterChoices').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{if(answered)return;answered=true;const ok=b.textContent===q.a;if(ok)score++;b.classList.add(ok?'correct':'wrong');[...$('ctMasterChoices').children].find(x=>x.textContent===q.a)?.classList.add('correct');$('ctMasterFeedback').textContent=ok?'Bonne réponse !':'Réponse correcte : '+q.a;$('ctMasterNext').disabled=false}))}
+ function finish(){const r={date:new Date().toISOString(),level:labels[level],score,total:set.length};history.push(r);history=history.slice(-100);try{localStorage.setItem(key,JSON.stringify(history))}catch(_){}$('ctMasterStatus').textContent='Défi terminé : '+score+'/'+set.length+'. Résultat enregistré sur cet appareil.';$('ctMasterPrompt').textContent='Bravo ! Défi terminé.';$('ctMasterChoices').innerHTML='';$('ctMasterFeedback').textContent='Ton résultat est dans ton historique.';$('ctMasterNext').textContent='Recommencer';$('ctMasterNext').disabled=false;$('ctMasterNext').dataset.restart='1';hist()}
+ function start(){level=$('ctMasterLevel').value;const type=$('ctMasterType').value,n=Number($('ctMasterCount').value)||20;let pool=items.filter(x=>type==='mixed'||x.t===type);if(!pool.length)pool=items;const difficult=level==='expert'||level==='master';set=Array.from({length:n},(_,i)=>{let q=pool[(i+Math.floor(Math.random()*pool.length))%pool.length];if(difficult&&i%4===0)q=pool.filter(x=>['word','shadda','reading','correction'].includes(x.t))[Math.floor(Math.random()*pool.filter(x=>['word','shadda','reading','correction'].includes(x.t)).length)]||q;return {...q,o:q.o.slice()}});at=0;score=0;$('ctMasterArea').hidden=false;$('ctMasterLevelLabel').textContent='Niveau '+labels[level];$('ctMasterStatus').textContent='Défi en cours…';delete $('ctMasterNext').dataset.restart;draw()}
+ if($('ctMasterStart')){$('ctMasterStart').addEventListener('click',start);$('ctMasterNext').addEventListener('click',()=>{if($('ctMasterNext').dataset.restart==='1'){start();return}if(!answered)return;if(at<set.length-1){at++;draw()}else finish()});hist()}
+ const notebookKey='taha_alphabet_writing_notebook_v1';let notes=[];try{notes=JSON.parse(localStorage.getItem(notebookKey)||'[]')}catch(_){notes=[]}if(!Array.isArray(notes))notes=[];
+ function renderNotes(){const box=$('ctNotebookHistory');if(!box)return;box.innerHTML=notes.length?notes.slice(-20).reverse().map((n,i)=>'<article class="ct-notebook-entry"><div><b>'+String(n.title||'Exercice sans titre').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</b><small>'+new Date(n.date).toLocaleString('fr-FR')+'</small></div><p lang="ar" dir="rtl">'+String(n.text).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p><button type="button" data-note-delete="'+(notes.length-1-i)+'">Supprimer</button></article>').join(''):'Aucun travail enregistré.';box.querySelectorAll('[data-note-delete]').forEach(b=>b.addEventListener('click',()=>{notes.splice(Number(b.dataset.noteDelete),1);persist()}))}
+ function persist(){try{localStorage.setItem(notebookKey,JSON.stringify(notes));$('ctNotebookStatus').textContent='Écriture enregistrée sur cet appareil.'}catch(_){$('ctNotebookStatus').textContent='Mémoire du navigateur insuffisante : impossible d’enregistrer.'}renderNotes()}
+ $('ctNotebookSave')?.addEventListener('click',()=>{const value=$('ctNotebookText').value.trim();if(!value){$('ctNotebookStatus').textContent='Écris d’abord tes lettres ou tes mots.';return}notes.push({title:$('ctNotebookTitle').value.trim()||'Exercice sans titre',text:value,date:new Date().toISOString()});notes=notes.slice(-100);persist()});
+ $('ctNotebookClear')?.addEventListener('click',()=>{$('ctNotebookText').value='';$('ctNotebookStatus').textContent='Zone effacée.'});renderNotes();
+})();
