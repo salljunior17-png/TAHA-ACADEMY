@@ -714,3 +714,14 @@ section[id]{scroll-margin-top:100px}
 .class-box-item{padding:14px;margin:10px 0;border:1px solid #dce8df;border-radius:13px;background:#fbfdfb;overflow-wrap:anywhere}.class-box-item-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.class-box-item-head b{display:block;color:var(--deep)}.class-box-item small{display:block;margin-top:5px;color:var(--muted);font-size:11px;line-height:1.5}.class-box-item p{white-space:pre-wrap;line-height:1.6;font-size:13px}.class-box-state{padding:5px 8px;border-radius:20px;background:#e9f3eb;color:#185c40;font-size:10px;font-weight:800;white-space:nowrap}.class-box-item-actions{display:flex;gap:8px;flex-wrap:wrap}.class-box-item-actions button{padding:8px 11px;border:1px solid #cbded0;border-radius:9px;background:#fff;color:#145b43;font-weight:700}.class-box-media-link{display:block;width:fit-content;max-width:100%}.class-box-media{display:block;width:min(100%,460px);max-height:300px;object-fit:contain;border-radius:12px;border:1px solid #dce8df;background:#f4f7f4}
 .class-card-actions [data-open-class-box]{background:#e6f2e8;border:1px solid #a9cbb1;color:#145b3d;font-weight:800}
 @media(max-width:760px){.class-box-grid,.class-box-library-grid{grid-template-columns:1fr}.class-box-heading>button{width:100%}.class-box-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.class-box-tabs a{text-align:center}.class-box-form{padding:13px}.class-box-item-head{display:grid}}
+
+/* Single Arabic curriculum: remove duplicate expanded lesson blocks and keep one folder list */
+#coran-teacher .ct-toolbar,
+#coran-teacher .ct-step-guide,
+#coran-teacher .ct-workspace,
+#coran-teacher .ct-practice-grid,
+#coran-teacher #ctExerciseLibrary,
+#coran-teacher #ctAdvancedPractice,
+#coran-teacher #ctWritingNotebook{display:none!important}
+#alphabet .tajweed-panel{display:none!important}
+#coran-teacher .ct-reading-mastery{margin-top:16px}
