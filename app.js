@@ -495,6 +495,16 @@ function renderProgressRegister(students,progressRows){
 }
 async function loadRegistrationRequests(){
  const box=$('registrationRequestList');if(!box||!tahaClient)return;
+ if(!window.tahaRegistrationRealtimeChannel&&tahaClient.channel){
+  window.tahaRegistrationRealtimeChannel=tahaClient.channel('taha-registration-alerts')
+   .on('postgres_changes',{event:'INSERT',schema:'public',table:'student_registration_requests'},payload=>{
+    if(!currentTahaUser||!['admin','director'].includes(currentTahaProfile?.role))return;
+    const req=payload.new||{},message='Nouvelle demande de '+(req.full_name||'un élève')+' · '+(req.student_phone||'');
+    const alertBox=$('adminDataStatus');if(alertBox)alertBox.textContent='🔔 '+message+' Consultez les demandes d’inscription.';
+    if(typeof Notification!=='undefined'&&Notification.permission==='granted')new Notification('TAHA ACADEMY — Nouvelle inscription',{body:message});
+    loadRegistrationRequests().catch(()=>{});
+   }).subscribe();
+ }
  box.innerHTML='<p>Chargement des demandes…</p>';
  const {data,error}=await tahaClient.from('student_registration_requests').select('*').order('created_at',{ascending:false});
  if(error){box.textContent='Impossible de charger les demandes : '+error.message;return}
