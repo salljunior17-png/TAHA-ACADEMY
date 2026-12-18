@@ -111,11 +111,13 @@
  <div class="taha-call-admin" id="tahaCallAdmin" hidden>
   <h4>Organiser une nouvelle séance</h4>
   <form id="tahaCallCreateForm" class="taha-call-create-form">
-   <label>Titre du cours<input name="title" required maxlength="140" placeholder="Ex. Lecture du Coran — révision"></label>
-   <label>Élève concerné<select name="student_id" id="tahaCallStudentTarget"><option value="">Tous les élèves actifs</option></select></label>
+   <label>Titre du cours<input name="title" maxlength="140" value="Cours TAHA ACADEMY Online" placeholder="Cours TAHA ACADEMY Online"></label>
+   <label>Élève concerné<select name="student_id" id="tahaCallStudentTarget"><option value="">Cours de groupe — tous les élèves</option></select></label>
    <label>Type d’appel<select name="mode"><option value="video">Appel vidéo + audio</option><option value="audio">Appel audio uniquement</option></select></label>
-   <label>Date et heure prévues<input name="scheduled_at" type="datetime-local"></label>
-   <button class="primary-btn" type="submit" id="tahaCallCreateButton">＋ Créer la séance</button>
+   <label>Numéro WhatsApp pour envoyer le lien<input name="whatsapp_phone" type="tel" inputmode="tel" placeholder="+221 77 000 00 00"></label>
+   <label>Date et heure prévues (facultatif)<input name="scheduled_at" type="datetime-local"></label>
+   <button class="primary-btn" type="submit" id="tahaCallCreateButton">📞 LANCER L’APPEL ET ENVOYER LE LIEN</button>
+   <p class="taha-call-form-help">Un clic crée la salle, copie le lien et ouvre WhatsApp avec l’invitation préremplie. Sur WhatsApp, il faudra appuyer sur « Envoyer ».</p>
    <p id="tahaCallCreateStatus" role="status" aria-live="polite"></p>
   </form>
  </div>
