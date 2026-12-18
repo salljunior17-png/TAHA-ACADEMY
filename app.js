@@ -1706,3 +1706,197 @@ function tahaGoogleMeetLink(value){
  host.addEventListener('click',ev=>{const b=ev.target.closest('[data-token]');if(!b||!host.contains(b)||b.disabled)return;play(b.dataset.token,b.dataset.kind)});
  const style=document.createElement('style');style.textContent='.ct-tap-read-intro{margin:14px 0;padding:14px;border-radius:12px;background:#eef7f2}.ct-tap-read-intro h3{margin:0 0 7px}.ct-tap-read-intro p,.ct-tap-read-card p{font-size:13px;line-height:1.7;color:var(--muted)}.ct-tap-read-card{margin:14px 0;padding:15px;border:1px solid var(--line);border-radius:14px;background:#f9fbf8}.ct-tap-read-card h4{margin:0 0 7px;color:var(--deep)}.ct-tap-read-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.ct-tap-read-grid button{min-width:0;min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid var(--line);border-radius:10px;background:white;cursor:pointer}.ct-tap-read-grid button span{font:30px/1.5 Amiri,serif;color:var(--deep)}.ct-tap-read-grid button small{font-size:10px;color:var(--muted)}.ct-tap-read-grid button:disabled{opacity:.45;cursor:not-allowed}.ct-tap-word-list{display:flex;flex-wrap:wrap;gap:8px}.ct-tap-word-list button{padding:9px 13px;border:1px solid var(--line);border-radius:9px;background:white;font:25px Amiri,serif;color:var(--deep);cursor:pointer}@media(max-width:600px){.ct-tap-read-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.ct-tap-read-grid button{min-height:62px}.ct-tap-read-grid button span{font-size:27px}}';document.head.appendChild(style);
 })();
+
+
+/* TAHA ACADEMY ONLINE — integrated Jitsi classrooms */
+let tahaJitsiApi = null;
+let tahaActiveCallRoom = null;
+let tahaCallRoomsCache = [];
+let tahaJitsiLoadPromise = null;
+
+function tahaCallRandomHex(bytes=12){
+ const values=new Uint8Array(bytes);
+ crypto.getRandomValues(values);
+ return Array.from(values,v=>v.toString(16).padStart(2,'0')).join('');
+}
+function tahaCallRoomUrl(room){
+ return 'https://meet.jit.si/'+encodeURIComponent(room.room_name);
+}
+function tahaCallEscape(value){
+ return typeof escapeTaha==='function' ? escapeTaha(String(value??'')) : String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function tahaLoadJitsiApi(){
+ if(window.JitsiMeetExternalAPI)return Promise.resolve();
+ if(tahaJitsiLoadPromise)return tahaJitsiLoadPromise;
+ tahaJitsiLoadPromise=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src='https://meet.jit.si/external_api.js';
+  script.async=true;
+  script.dataset.tahaJitsi='true';
+  script.onload=()=>window.JitsiMeetExternalAPI?resolve():reject(new Error('L’interface d’appel n’a pas pu être initialisée.'));
+  script.onerror=()=>reject(new Error('Le service Jitsi est inaccessible. Vérifiez Internet puis réessayez.'));
+  document.head.appendChild(script);
+ });
+ return tahaJitsiLoadPromise;
+}
+function tahaCallDisplayName(){
+ const email=currentTahaUser?.email||'Participant TAHA';
+ return email.includes('@')?email.split('@')[0]:email;
+}
+function tahaDisposeJitsi(){
+ if(tahaJitsiApi){
+  try{tahaJitsiApi.executeCommand('hangup')}catch(_){}
+  try{tahaJitsiApi.dispose()}catch(_){}
+ }
+ tahaJitsiApi=null;
+ tahaActiveCallRoom=null;
+ const stage=$('tahaCallStage');
+ if(stage)stage.hidden=true;
+ const mount=$('tahaCallMount');
+ if(mount)mount.innerHTML='';
+}
+async function tahaOpenJitsiRoom(room,isHost){
+ const status=$('tahaCallStageStatus');
+ const stage=$('tahaCallStage');
+ const mount=$('tahaCallMount');
+ if(!currentTahaUser||!currentTahaProfile){alert('Connectez-vous à votre compte TAHA ACADEMY pour accéder à cette salle.');return}
+ tahaDisposeJitsi();
+ $('tahaCallStageTitle').textContent=room.title||'Cours TAHA ACADEMY';
+ stage.hidden=false;
+ mount.innerHTML='<div class="taha-call-loading">Préparation de la salle sécurisée par le compte TAHA…</div>';
+ stage.scrollIntoView({behavior:'smooth',block:'start'});
+ try{
+  await tahaLoadJitsiApi();
+  mount.innerHTML='';
+  const audioOnly=room.mode==='audio';
+  tahaActiveCallRoom=room;
+  tahaJitsiApi=new window.JitsiMeetExternalAPI('meet.jit.si',{
+   roomName:room.room_name,
+   parentNode:mount,
+   width:'100%',
+   height:'100%',
+   lang:'fr',
+   userInfo:{displayName:tahaCallDisplayName()},
+   configOverwrite:{
+    prejoinPageEnabled:false,
+    startWithAudioMuted:true,
+    startWithVideoMuted:audioOnly,
+    startAudioOnly:audioOnly,
+    disableDeepLinking:true,
+    enableWelcomePage:false,
+    enableLobby:true
+   },
+   interfaceConfigOverwrite:{
+    SHOW_JITSI_WATERMARK:true,
+    SHOW_WATERMARK_FOR_GUESTS:true
+   }
+  });
+  if(status)status.textContent=audioOnly?'Appel audio — activez votre microphone lorsque vous êtes prêt.':'Cours vidéo — vérifiez votre caméra et votre microphone.';
+  tahaJitsiApi.addEventListener('videoConferenceJoined',()=>{
+   if(status)status.textContent='Vous êtes connecté à la salle TAHA ACADEMY ONLINE.';
+  });
+  tahaJitsiApi.addEventListener('participantRoleChanged',event=>{
+   if(isHost&&event?.role==='moderator'&&tahaJitsiApi){
+    try{tahaJitsiApi.executeCommand('password',room.room_password);if(status)status.textContent='Salle lancée. Le code d’accès est affiché aux élèves autorisés dans leur tableau de bord.'}catch(_){}
+   }
+  });
+  tahaJitsiApi.addEventListener('passwordRequired',()=>{
+   if(status)status.textContent='Cette salle demande son code d’accès. Copiez le code affiché sur la fiche de séance et saisissez-le dans la fenêtre Jitsi.';
+  });
+  tahaJitsiApi.addEventListener('readyToClose',tahaDisposeJitsi);
+  tahaJitsiApi.addEventListener('videoConferenceLeft',tahaDisposeJitsi);
+ }catch(err){
+  if(status)status.textContent='Intégration indisponible : '+(err?.message||'erreur de connexion');
+  mount.innerHTML='<p class="taha-call-error">La salle intégrée ne répond pas. Vous pouvez réessayer ou ouvrir le service d’appel dans un nouvel onglet.</p><a class="primary-btn" href="'+tahaCallRoomUrl(room)+'" target="_blank" rel="noopener noreferrer">Ouvrir la salle Jitsi</a>';
+ }
+}
+async function loadTahaCallRooms(){
+ const list=$('tahaCallRoomList');
+ if(!list||!tahaClient||!currentTahaUser||!currentTahaProfile)return;
+ const isAdmin=['admin','director'].includes(currentTahaProfile.role);
+ const adminBox=$('tahaCallAdmin');
+ if(adminBox)adminBox.hidden=!isAdmin;
+ const select=$('tahaCallStudentTarget');
+ if(isAdmin&&select){
+  const current=select.value;
+  const students=window.tahaAdminStudents||[];
+  select.innerHTML='<option value="">Tous les élèves actifs</option>'+students.map(s=>'<option value="'+tahaCallEscape(s.id)+'">'+tahaCallEscape(s.full_name||'Élève')+'</option>').join('');
+  if(students.some(s=>s.id===current))select.value=current;
+ }
+ list.innerHTML='<p>Chargement des séances…</p>';
+ const {data,error}=await tahaClient.from('taha_call_rooms')
+  .select('id,title,student_id,room_name,room_password,mode,status,scheduled_at,started_at,ended_at,created_at')
+  .order('created_at',{ascending:false}).limit(60);
+ if(error){list.innerHTML='<p class="taha-call-error">Impossible de charger les appels : '+tahaCallEscape(error.message)+'</p>';return}
+ tahaCallRoomsCache=data||[];
+ const studentNames=new Map((window.tahaAdminStudents||[]).map(s=>[s.id,s.full_name]));
+ const visible=isAdmin?tahaCallRoomsCache:tahaCallRoomsCache.filter(r=>r.status!=='ended');
+ if(!visible.length){list.innerHTML='<div class="taha-call-empty"><span>🎓</span><b>Aucun cours en direct pour le moment</b><p>Votre professeur publiera ici le lien d’accès à votre prochaine séance.</p></div>';return}
+ list.innerHTML=visible.map(room=>{
+  const date=room.scheduled_at?new Date(room.scheduled_at).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'}):'À lancer par le professeur';
+  const mode=room.mode==='audio'?'Appel audio':'Appel vidéo';
+  const target=room.student_id?(studentNames.get(room.student_id)||'Cours individuel'):'Tous les élèves';
+  const statusLabel=room.status==='live'?'En direct':room.status==='ended'?'Terminée':'Programmée';
+  const action=isAdmin
+   ? (room.status==='ended'?'':'<button class="primary-btn" type="button" data-call-launch="'+room.id+'">'+(room.status==='live'?'Rejoindre la salle':'Lancer le cours')+'</button><button class="secondary-btn" type="button" data-call-end="'+room.id+'">Terminer</button>')
+   : (room.status==='live'?'<button class="primary-btn" type="button" data-call-join="'+room.id+'">Accéder au cours</button>':'<span class="taha-call-wait">En attente du professeur</span>');
+  return '<article class="taha-call-room-card"><div class="taha-call-room-top"><span class="taha-call-status '+room.status+'">'+statusLabel+'</span><span>'+mode+'</span></div><h5>'+tahaCallEscape(room.title)+'</h5><p>'+tahaCallEscape(date)+' · '+tahaCallEscape(target)+'</p><div class="taha-call-passcode"><span>Code de la salle</span><b>'+tahaCallEscape(room.room_password)+'</b><button class="text-btn" type="button" data-call-copy="'+room.id+'">Copier le code</button></div><div class="taha-call-room-actions">'+action+'</div></article>';
+ }).join('');
+ list.querySelectorAll('[data-call-launch]').forEach(btn=>btn.addEventListener('click',async()=>{
+  const room=tahaCallRoomsCache.find(x=>x.id===btn.dataset.callLaunch);if(!room)return;
+  btn.disabled=true;
+  const {error:updateError}=await tahaClient.from('taha_call_rooms').update({status:'live',started_at:room.started_at||new Date().toISOString()}).eq('id',room.id);
+  if(updateError){btn.disabled=false;alert('Impossible de lancer la séance : '+updateError.message);return}
+  room.status='live';room.started_at=room.started_at||new Date().toISOString();
+  await loadTahaCallRooms();
+  await tahaOpenJitsiRoom(room,true);
+ }));
+ list.querySelectorAll('[data-call-join]').forEach(btn=>btn.addEventListener('click',async()=>{
+  const room=tahaCallRoomsCache.find(x=>x.id===btn.dataset.callJoin);if(!room)return;
+  await tahaOpenJitsiRoom(room,false);
+ }));
+ list.querySelectorAll('[data-call-end]').forEach(btn=>btn.addEventListener('click',async()=>{
+  const room=tahaCallRoomsCache.find(x=>x.id===btn.dataset.callEnd);if(!room||!confirm('Terminer et fermer cette séance dans TAHA ACADEMY ?'))return;
+  btn.disabled=true;
+  const {error:updateError}=await tahaClient.from('taha_call_rooms').update({status:'ended',ended_at:new Date().toISOString()}).eq('id',room.id);
+  if(updateError){btn.disabled=false;alert('Impossible de terminer la séance : '+updateError.message);return}
+  if(tahaActiveCallRoom?.id===room.id)tahaDisposeJitsi();
+  await loadTahaCallRooms();
+ }));
+ list.querySelectorAll('[data-call-copy]').forEach(btn=>btn.addEventListener('click',async()=>{
+  const room=tahaCallRoomsCache.find(x=>x.id===btn.dataset.callCopy);if(!room)return;
+  try{await navigator.clipboard.writeText(room.room_password);btn.textContent='Code copié';}
+  catch(_){alert('Code de la salle : '+room.room_password)}
+ }));
+}
+$('tahaCallCreateForm')?.addEventListener('submit',async event=>{
+ event.preventDefault();
+ if(!currentTahaUser||!currentTahaProfile||!['admin','director'].includes(currentTahaProfile.role)){alert('Seul l’administrateur peut organiser une séance.');return}
+ const form=event.currentTarget,button=$('tahaCallCreateButton'),status=$('tahaCallCreateStatus');
+ const values=Object.fromEntries(new FormData(form).entries());
+ if(button)button.disabled=true;if(status)status.textContent='Création de la séance…';
+ const scheduled=values.scheduled_at?new Date(values.scheduled_at).toISOString():null;
+ const room={
+  title:String(values.title||'Cours TAHA ACADEMY').trim(),
+  student_id:values.student_id||null,
+  room_name:'taha-academy-'+tahaCallRandomHex(16),
+  room_password:tahaCallRandomHex(7),
+  mode:values.mode==='audio'?'audio':'video',
+  status:'scheduled',
+  scheduled_at:scheduled,
+  created_by:currentTahaUser.id
+ };
+ const {error}=await tahaClient.from('taha_call_rooms').insert(room);
+ if(error){if(status)status.textContent='Création impossible : '+error.message;}
+ else{form.reset();if(status)status.textContent='Séance créée. Appuyez sur « Lancer le cours » pour ouvrir la salle ; les élèves verront ensuite le bouton « Accéder au cours ». Vous devez lancer la salle en premier.';await loadTahaCallRooms();}
+ if(button)button.disabled=false;
+});
+$('tahaCallRefresh')?.addEventListener('click',loadTahaCallRooms);
+$('tahaCallLeave')?.addEventListener('click',tahaDisposeJitsi);
+const tahaOriginalLoadSession=loadTahaSession;
+loadTahaSession=async function(...args){
+ await tahaOriginalLoadSession(...args);
+ if(currentTahaUser&&currentTahaProfile)await loadTahaCallRooms();
+ else if($('tahaOnlineCalls'))$('tahaOnlineCalls').hidden=true;
+};
+window.addEventListener('beforeunload',tahaDisposeJitsi);
