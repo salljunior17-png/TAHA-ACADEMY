@@ -84,3 +84,29 @@ if(spiritualClient)spiritualClient.auth.onAuthStateChange((event,session)=>{spir
  }catch(e){console.error(e);showStatus('Activation incomplète : '+(e?.message||'vérifiez la connexion et les permissions.'))}
 });$('testAdhanButton').addEventListener('click',async()=>{await playAdhan();savePrefs()});$('activateCompass').addEventListener('click',startCompass);document.querySelectorAll('[data-adhkar]').forEach(b=>b.addEventListener('click',()=>{period=b.dataset.adhkar;savePrefs();document.querySelectorAll('[data-adhkar]').forEach(x=>x.classList.toggle('active',x===b));renderAdhkar()}));$('adhkarList').addEventListener('click',e=>{const b=e.target.closest('[data-count]');if(!b)return;const k=b.dataset.count;counts[k]=Math.min(Number(b.dataset.max), (counts[k]||0)+1);savePrefs();renderAdhkar()});renderAdhkar();['adhanReminderToggle','adhanNotificationToggle','adhanSoundToggle','adhkarReminderToggle','adhkarMorningTime','adhkarEveningTime','adhanLead'].forEach(id=>$(id).addEventListener('change',async()=>{await savePrefs();await refreshBackgroundPushSchedule()}));setInterval(()=>{updateNextPrayer();scheduleCheck();if(state.dateLoaded!==today()){if(state.source==='coordinates'&&state.savedCoords)loadCoordinates(state.savedCoords.lat,state.savedCoords.lon,'votre position');else loadCity(state.city,state.country)}},15000);});
 })();
+/* TAHA ACADEMY — digital tasbih, independent and automatically saved */
+(()=>{'use strict';
+document.addEventListener('DOMContentLoaded',()=>{
+ const root=document.getElementById('digitalTasbih');if(!root||root.dataset.ready)return;root.dataset.ready='1';
+ const key='taha-digital-tasbih-v1';let data={count:0,goal:33,phrase:'سُبْحَانَ اللَّهِ'};
+ try{data={...data,...JSON.parse(localStorage.getItem(key)||'{}')}}catch(e){}
+ const $=id=>document.getElementById(id);
+ const save=()=>{try{localStorage.setItem(key,JSON.stringify(data))}catch(e){}};
+ const render=()=>{
+  $('tasbihCount').textContent=String(data.count);
+  $('tasbihGoalLabel').textContent='Objectif : '+data.goal+' · '+Math.min(100,Math.round(data.count/data.goal*100))+' %';
+  $('tasbihProgressBar').style.width=Math.min(100,data.count/data.goal*100)+'%';
+  $('tasbihPhrase').textContent=data.phrase;
+  $('tasbihCustomGoal').value=String(data.goal);
+  root.querySelectorAll('[data-tasbih-goal]').forEach(b=>b.classList.toggle('active',b.dataset.tasbihGoal===String(data.goal)));
+  root.querySelectorAll('[data-tasbih-text]').forEach(b=>b.classList.toggle('active',b.dataset.tasbihText===data.phrase));
+ };
+ $('tasbihAdd').addEventListener('click',()=>{data.count++;save();render();$('tasbihStatus').textContent='Récitation comptée : '+data.count;if(data.count%data.goal===0){$('tasbihStatus').textContent='Objectif atteint. Qu’Allah accepte tes invocations.';if(navigator.vibrate)navigator.vibrate(45)}});
+ $('tasbihUndo').addEventListener('click',()=>{data.count=Math.max(0,data.count-1);save();render();$('tasbihStatus').textContent='Dernière récitation annulée.'});
+ $('tasbihReset').addEventListener('click',()=>{data.count=0;save();render();$('tasbihStatus').textContent='Compteur remis à zéro.'});
+ root.querySelectorAll('[data-tasbih-goal]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.tasbihGoal==='custom'){data.goal=Math.max(1,Math.min(100000,Number($('tasbihCustomGoal').value)||33))}else data.goal=Number(b.dataset.tasbihGoal);save();render()}));
+ $('tasbihCustomGoal').addEventListener('change',()=>{data.goal=Math.max(1,Math.min(100000,Number($('tasbihCustomGoal').value)||33));save();render()});
+ root.querySelectorAll('[data-tasbih-text]').forEach(b=>b.addEventListener('click',()=>{data.phrase=b.dataset.tasbihText;save();render()}));
+ render();
+});
+})();
