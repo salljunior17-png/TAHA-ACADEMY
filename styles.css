@@ -878,3 +878,13 @@ section[id]{scroll-margin-top:100px}
  .student-card-clean .student-card-clean-actions>*{flex:1 1 44%;min-width:0}
  .student-folder .student-profile-actions>*{flex:1 1 100%;text-align:center}
 }
+
+
+/* TAHA cleanup: keep the dashboard and the core pages; hide redundant public extras without touching saved data or lesson logic. */
+#cours,
+#debutants,
+#tahaPaymentContact,
+.quick-access,
+.stats,
+.callout,
+.install-app-section{display:none!important}
