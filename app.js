@@ -1944,7 +1944,8 @@ async function tahaOpenJitsiRoom(room,isHost){
     startAudioOnly:audioOnly,
     disableDeepLinking:true,
     enableWelcomePage:false,
-    enableLobby:true
+    enableLobby:true,
+    toolbarButtons:['microphone','camera','desktop','chat','raisehand','tileview','participants-pane','settings','hangup']
    },
    interfaceConfigOverwrite:{
     SHOW_JITSI_WATERMARK:true,
