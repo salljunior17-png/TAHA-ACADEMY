@@ -272,7 +272,7 @@ async function loadTahaSession(){
   $('welcomeName').textContent=session.user.email||'Bienvenue';
   if(['admin','director'].includes(profile.role)){
    $('adminTools').hidden=false;$('studentFolder').hidden=true;
-   const adminLoads=await Promise.allSettled([loadStudentDirectory(),loadCourseManager()]);
+   const adminLoads=await Promise.allSettled([loadStudentDirectory(),loadCourseManager(),loadRegistrationRequests()]);
    if(adminLoads.some(x=>x.status==='rejected')){const status=$('adminDataStatus');if(status){status.textContent='Certaines rubriques n’ont pas pu être chargées. Vérifiez la connexion puis actualisez les données.';status.classList.add('has-errors')}}
    const requestedStudent=new URLSearchParams(window.location.search).get('student');
    if(requestedStudent){$('studentFolder').hidden=false;await loadStudentFolder(requestedStudent,true)}
@@ -493,6 +493,29 @@ function renderProgressRegister(students,progressRows){
  const printBtn=$('printProgressRegister');
  if(printBtn&&!printBtn.dataset.bound){printBtn.dataset.bound='yes';printBtn.addEventListener('click',()=>{const section=$('progressRegister');if(!section)return;const w=window.open('','_blank');if(!w)return;w.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Registre de progression — TAHA ACADEMY</title><style>body{font:14px Arial;padding:24px;color:#172923}h1{font-size:22px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #bbb;padding:8px;text-align:left}th{background:#edf3ef}.progress-track{display:none}@media print{body{padding:0}}</style></head><body><h1>TAHA ACADEMY — Registre de progression des élèves</h1><p>Suivi des sourates et des versets étudiés</p>'+section.querySelector('.register-table-wrap').innerHTML+'</body></html>');w.document.close();w.focus();w.print();});}
 }
+async function loadRegistrationRequests(){
+ const box=$('registrationRequestList');if(!box||!tahaClient)return;
+ box.innerHTML='<p>Chargement des demandes…</p>';
+ const {data,error}=await tahaClient.from('student_registration_requests').select('*').order('created_at',{ascending:false});
+ if(error){box.textContent='Impossible de charger les demandes : '+error.message;return}
+ const count=$('registrationRequestCount');if(count)count.textContent=(data||[]).filter(x=>x.status==='pending').length+' en attente · '+(data||[]).length+' au total';
+ if(!data?.length){box.innerHTML='<p class="empty-state">Aucune demande d’inscription pour le moment.</p>';return}
+ box.innerHTML=data.map(x=>'<article class="student-list-card registration-request-card"><div><b>'+escapeTaha(x.full_name)+'</b><small>Reçue le '+escapeTaha(new Date(x.created_at).toLocaleString('fr-FR'))+' · '+escapeTaha(x.student_phone)+'</small><small>'+(x.contact_email?escapeTaha(x.contact_email)+' · ':'')+(x.guardian_name?'Parent : '+escapeTaha(x.guardian_name)+' · ':'')+(x.guardian_phone?escapeTaha(x.guardian_phone):'')+'</small><small>'+(x.date_of_birth?'Naissance : '+escapeTaha(x.date_of_birth)+' · ':'')+(x.age?'Âge : '+escapeTaha(x.age)+' · ':'')+(x.class_level?'Niveau : '+escapeTaha(x.class_level):'')+'</small><small>'+[x.address,x.city,x.region,x.country].filter(Boolean).map(escapeTaha).join(' · ')+'</small><small>Formation : '+escapeTaha(x.requested_program||'Non précisée')+' · Langue : '+escapeTaha(x.preferred_language||'fr')+'</small>'+(x.emergency_contact_name||x.emergency_contact_phone?'<small>Urgence : '+escapeTaha(x.emergency_contact_name||'')+' '+escapeTaha(x.emergency_contact_phone||'')+'</small>':'')+(x.notes?'<small>Note : '+escapeTaha(x.notes)+'</small>':'')+'<small>État : '+escapeTaha(x.status)+'</small></div><div class="student-card-actions">'+(x.status!=='converted'?'<button type="button" class="secondary-btn" data-registration-prepare="'+escapeTaha(x.id)+'">Préparer le dossier élève</button>':'<span class="payment-state paid">Compte créé</span>')+'<button type="button" class="text-btn" data-registration-delete="'+escapeTaha(x.id)+'">Supprimer</button></div></article>').join('');
+ box.querySelectorAll('[data-registration-prepare]').forEach(btn=>btn.addEventListener('click',()=>{
+  const x=data.find(r=>r.id===btn.dataset.registrationPrepare);if(!x)return;
+  const form=$('studentForm'),set=(name,value)=>{const el=form?.elements.namedItem(name);if(el)el.value=value??''};
+  const parts=String(x.full_name||'').trim().split(/\s+/),first=parts.shift()||'',last=parts.join(' ');
+  set('first_name',first);set('last_name',last);set('date_of_birth',x.date_of_birth||'');set('age',x.age||'');set('class_level',x.class_level||'');set('address',x.address||'');set('city',x.city||'');set('region',x.region||'');set('country',x.country||'Sénégal');set('student_phone',x.student_phone||'');set('guardian_phone',x.guardian_phone||'');set('guardian_name',x.guardian_name||'');set('email',x.contact_email||'');set('emergency_contact_name',x.emergency_contact_name||'');set('emergency_contact_phone',x.emergency_contact_phone||'');set('preferred_language',x.preferred_language||'fr');set('notes',x.notes||'');set('start_date',new Date().toISOString().slice(0,10));set('source_request_id',x.id);
+  const msg=$('studentCreateMessage');if(msg)msg.textContent='Demande de '+x.full_name+' chargée. Vérifiez les informations, ajoutez les frais et créez le compte sécurisé.';
+  $('studentCreate')?.scrollIntoView({behavior:'smooth',block:'start'});
+ }));
+ box.querySelectorAll('[data-registration-delete]').forEach(btn=>btn.addEventListener('click',async()=>{
+  if(!confirm('Supprimer définitivement cette demande d’inscription ?'))return;
+  btn.disabled=true;const {error}=await tahaClient.from('student_registration_requests').delete().eq('id',btn.dataset.registrationDelete);
+  if(error){btn.disabled=false;alert('Suppression impossible : '+error.message);return}
+  await loadRegistrationRequests();
+ }));
+}
 function renderPaymentOverview(students,payments,error){
  const box=$('paymentOverview');if(!box)return;
  if(error){box.textContent='Impossible de charger les paiements : '+error.message;return}
@@ -593,6 +616,24 @@ function renderTahaDocumentList(rows,adminView){
  return ['pedagogique','administratif','evaluation','autre'].map(category=>{const items=rows.filter(x=>(x.category||'administratif')===category);if(!items.length)return '';return '<section class="taha-document-group"><h5>'+labels[category]+' ('+items.length+')</h5>'+items.map(x=>'<div class="taha-document-row"><div><a href="#" data-docpath="'+escapeTaha(x.file_path)+'">📄 '+escapeTaha(x.title)+'</a><small>'+escapeTaha(x.description||x.file_type||'Document')+' · '+escapeTaha(new Date(x.created_at).toLocaleDateString('fr-FR'))+'</small></div>'+(adminView?'<button type="button" class="text-btn" data-doc-delete="'+escapeTaha(x.id)+'">Supprimer</button>':'')+'</div>').join('')+'</section>'}).join('')||'<p class="empty-state">Aucun document enregistré.</p>';
 }
 function listTaha(rows,fn){return rows?.length?'<ul>'+rows.map(x=>'<li>'+escapeTaha(fn(x))+'</li>').join('')+'</ul>':'<p class="empty-state">Aucune information enregistrée pour le moment.</p>'}
+$('publicStudentRegistrationForm')?.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const form=e.currentTarget,btn=form.querySelector('button[type="submit"]'),status=$('publicRegistrationStatus');
+ const fd=new FormData(form),raw=Object.fromEntries(fd.entries());
+ const digits=String(raw.student_phone||'').replace(/[^0-9]/g,'');
+ if(digits.length<8||digits.length>15){status.textContent='Vérifiez le numéro de téléphone saisi.';return}
+ btn.disabled=true;status.textContent='Envoi sécurisé de votre demande…';
+ try{
+  await tahaClientReady;initializeTahaClient();
+  if(!tahaClient)throw new Error('Service momentanément indisponible. Réessayez plus tard.');
+  const payload={full_name:String(raw.full_name||'').trim(),date_of_birth:raw.date_of_birth||null,age:raw.age?Number(raw.age):null,class_level:String(raw.class_level||'').trim()||null,student_phone:String(raw.student_phone||'').trim(),contact_email:String(raw.contact_email||'').trim()||null,guardian_name:String(raw.guardian_name||'').trim()||null,guardian_phone:String(raw.guardian_phone||'').trim()||null,address:String(raw.address||'').trim()||null,city:String(raw.city||'').trim()||null,region:String(raw.region||'').trim()||null,country:String(raw.country||'Sénégal').trim(),emergency_contact_name:String(raw.emergency_contact_name||'').trim()||null,emergency_contact_phone:String(raw.emergency_contact_phone||'').trim()||null,preferred_language:raw.preferred_language||'fr',requested_program:String(raw.requested_program||'').trim()||null,notes:String(raw.notes||'').trim()||null,privacy_consent:fd.get('privacy_consent')==='on',status:'pending'};
+  const {error}=await tahaClient.from('student_registration_requests').insert(payload);
+  if(error)throw error;
+  form.reset();form.querySelector('[name="country"]').value='Sénégal';
+  status.textContent='Votre demande a bien été envoyée. Elle est en attente de vérification par TAHA ACADEMY. L’administration vous contactera.';
+ }catch(err){status.textContent='Envoi impossible : '+(err?.message||'réessayez plus tard.')}
+ finally{btn.disabled=false}
+});
 $('studentForm')?.addEventListener('submit',async e=>{
  e.preventDefault();
  const f=new FormData(e.currentTarget),raw=Object.fromEntries(f.entries());
@@ -614,6 +655,12 @@ $('studentForm')?.addEventListener('submit',async e=>{
    const {error:uploadError}=await tahaClient.storage.from('student-photos').upload(photoPath,photo,{upsert:true,contentType:photo.type});
    if(uploadError)photoMessage=' La fiche est créée, mais la photo n’a pas pu être téléversée : '+uploadError.message;
    else{const {error:photoSaveError}=await tahaClient.from('students').update({photo_path:photoPath}).eq('id',data.student_id);if(photoSaveError)photoMessage=' Photo envoyée, mais son association à la fiche a échoué.';}
+  }
+  const requestId=String(raw.source_request_id||'').trim();
+  if(requestId){
+   const {error:requestError}=await tahaClient.from('student_registration_requests').update({status:'converted',reviewed_at:new Date().toISOString(),reviewed_by:currentTahaUser.id,converted_student_id:data.student_id}).eq('id',requestId);
+   if(requestError)photoMessage+=' La demande initiale reste à rapprocher manuellement : '+requestError.message;
+   else await loadRegistrationRequests();
   }
   const link=window.location.origin+'/?student='+encodeURIComponent(data.student_id)+'#espace-eleves';
   const message='Bienvenue dans TAHA ACADEMY, '+data.full_name+' !\n\nLien : '+link+'\nAdresse de connexion : '+data.login_email+'\nCode élève : '+data.student_code+'\nMot de passe provisoire : '+data.temporary_password+'\n\nConnectez-vous puis conservez vos identifiants en sécurité.';
