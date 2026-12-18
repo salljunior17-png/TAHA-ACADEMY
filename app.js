@@ -250,6 +250,51 @@ function setupQuranWriting(){
 setupQuranWriting();loadSurahList();
 
 function setAuthMessage(t){const el=$('authMessage');if(el)el.textContent=t}
+
+async function loadStudentMessages(){
+ const box=$('studentMessageList');if(!box||!currentTahaUser)return;
+ const {data,error}=await tahaClient.from('taha_messages').select('*').eq('sender_user_id',currentTahaUser.id).order('created_at',{ascending:false});
+ if(error){box.innerHTML='<p>Impossible de charger vos messages : '+escapeTaha(error.message)+'</p>';return}
+ if(!data?.length){box.innerHTML='<p>Aucun message envoyé pour le moment.</p>';return}
+ box.innerHTML=data.map(m=>'<article class="taha-message-card"><div class="taha-message-meta"><strong>'+escapeTaha(m.subject)+'</strong><span>'+new Date(m.created_at).toLocaleString('fr-FR')+' · '+(m.status==='replied'?'Réponse reçue':m.status==='read'?'Lu par l’administration':'Envoyé')+'</span></div><p>'+escapeTaha(m.body).replaceAll('\n','<br>')+'</p>'+(m.admin_reply?'<div class="taha-message-reply"><b>Réponse de TAHA ACADEMY</b><p>'+escapeTaha(m.admin_reply).replaceAll('\n','<br>')+'</p><small>'+(m.replied_at?new Date(m.replied_at).toLocaleString('fr-FR'):'')+'</small></div>':'<small>En attente de réponse de l’administration.</small>')+'</article>').join('');
+}
+async function loadAdminMessages(){
+ const box=$('adminMessageList');if(!box)return;
+ const {data,error}=await tahaClient.from('taha_messages').select('*').order('created_at',{ascending:false}).limit(100);
+ if(error){box.innerHTML='<p>Impossible de charger les messages : '+escapeTaha(error.message)+'</p>';return}
+ const pending=(data||[]).filter(m=>m.status==='new').length;
+ const count=$('adminMessageCount');if(count)count.textContent=(data||[]).length+' message(s) · '+pending+' nouveau(x)';
+ if(!data?.length){box.innerHTML='<p>Aucun message reçu pour le moment.</p>';return}
+ box.innerHTML=data.map(m=>'<article class="taha-message-card '+(m.status==='new'?'is-new':'')+'"><div class="taha-message-meta"><strong>'+escapeTaha(m.subject)+'</strong><span>'+new Date(m.created_at).toLocaleString('fr-FR')+' · '+(m.sender_role==='parent'?'Parent':'Élève')+'</span></div><p><b>Compte expéditeur :</b> '+escapeTaha(m.sender_user_id)+'</p><p>'+escapeTaha(m.body).replaceAll('\n','<br>')+'</p>'+(m.admin_reply?'<div class="taha-message-reply"><b>Réponse déjà envoyée</b><p>'+escapeTaha(m.admin_reply).replaceAll('\n','<br>')+'</p></div>':'')+'<form class="taha-reply-form" data-message-reply="'+m.id+'"><label>Votre réponse<textarea name="admin_reply" rows="3" maxlength="5000" required placeholder="Écrire une réponse…">'+escapeTaha(m.admin_reply||'')+'</textarea></label><div class="taha-message-actions"><button class="primary-btn" type="submit">Envoyer la réponse</button><button class="secondary-btn" type="button" data-message-read="'+m.id+'">Marquer comme lu</button><button class="secondary-btn" type="button" data-message-delete="'+m.id+'">Supprimer</button></div></form></article>').join('');
+}
+$('studentMessageForm')?.addEventListener('submit',async e=>{
+ e.preventDefault();const form=e.currentTarget,btn=form.querySelector('button[type="submit"]'),status=$('studentMessageStatus');
+ if(!currentTahaUser||!currentTahaProfile||!['student','parent'].includes(currentTahaProfile.role)){if(status)status.textContent='Connectez-vous avec un compte élève ou parent pour envoyer un message.';return}
+ btn.disabled=true;if(status)status.textContent='Envoi du message…';
+ const values=Object.fromEntries(new FormData(form).entries());
+ const {error}=await tahaClient.from('taha_messages').insert({sender_user_id:currentTahaUser.id,student_id:currentTahaProfile.student_id,sender_role:currentTahaProfile.role,subject:values.subject,body:values.body});
+ if(error){if(status)status.textContent='Envoi impossible : '+error.message;btn.disabled=false;return}
+ form.reset();if(status)status.textContent='Votre message a bien été envoyé à l’administration.';await loadStudentMessages();btn.disabled=false;
+});
+$('adminMessageList')?.addEventListener('submit',async e=>{
+ const form=e.target.closest('[data-message-reply]');if(!form)return;e.preventDefault();
+ const id=form.dataset.messageReply,reply=new FormData(form).get('admin_reply')?.toString().trim();if(!reply)return;
+ const btn=form.querySelector('button[type="submit"]');btn.disabled=true;
+ const {error}=await tahaClient.from('taha_messages').update({admin_reply:reply,status:'replied',replied_at:new Date().toISOString()}).eq('id',id);
+ if(error){alert('Réponse non envoyée : '+error.message);btn.disabled=false;return}await loadAdminMessages();
+});
+$('adminMessageList')?.addEventListener('click',async e=>{
+ const read=e.target.closest('[data-message-read]'),del=e.target.closest('[data-message-delete]');
+ if(read){const {error}=await tahaClient.from('taha_messages').update({status:'read',read_at:new Date().toISOString()}).eq('id',read.dataset.messageRead);if(error)alert(error.message);else await loadAdminMessages()}
+ if(del){if(!confirm('Supprimer définitivement ce message ?'))return;const {error}=await tahaClient.from('taha_messages').delete().eq('id',del.dataset.messageDelete);if(error)alert(error.message);else await loadAdminMessages()}
+});
+function subscribeTahaMessages(){
+ if(!tahaClient||window.tahaMessagesChannel)return;
+ window.tahaMessagesChannel=tahaClient.channel('taha-internal-messages').on('postgres_changes',{event:'*',schema:'public',table:'taha_messages'},()=>{
+  if(currentTahaProfile&&['admin','director'].includes(currentTahaProfile.role))loadAdminMessages();else if(currentTahaUser)loadStudentMessages();
+ }).subscribe();
+}
+
 async function loadTahaSession(){
  const authPanel=$('authPanel'),dashboard=$('dashboardPanel');
  if(!tahaClient)await tahaClientReady;
@@ -272,14 +317,14 @@ async function loadTahaSession(){
   $('welcomeName').textContent=session.user.email||'Bienvenue';
   if(['admin','director'].includes(profile.role)){
    $('adminTools').hidden=false;$('studentFolder').hidden=true;
-   const adminLoads=await Promise.allSettled([loadStudentDirectory(),loadCourseManager(),loadRegistrationRequests()]);
+   subscribeTahaMessages();const adminLoads=await Promise.allSettled([loadStudentDirectory(),loadCourseManager(),loadRegistrationRequests(),loadAdminMessages()]);
    if(adminLoads.some(x=>x.status==='rejected')){const status=$('adminDataStatus');if(status){status.textContent='Certaines rubriques n’ont pas pu être chargées. Vérifiez la connexion puis actualisez les données.';status.classList.add('has-errors')}}
    const requestedStudent=new URLSearchParams(window.location.search).get('student');
    if(requestedStudent){$('studentFolder').hidden=false;await loadStudentFolder(requestedStudent,true)}
   }else{
    $('adminTools').hidden=true;$('studentFolder').hidden=false;
    if(!profile.student_id){$('studentFolder').textContent='Aucun dossier élève n’est encore associé à ce compte. Contactez votre administrateur.';return}
-   await loadStudentFolder(profile.student_id);
+   await loadStudentFolder(profile.student_id);subscribeTahaMessages();await loadStudentMessages();
   }
  }catch(err){
   console.error('TAHA session error:',err);
