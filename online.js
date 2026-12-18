@@ -34,7 +34,20 @@
   }
 
   function roomLink(room) {
+    if (room?.invite_token) return location.origin + '/?tahaInvite=' + encodeURIComponent(room.invite_token) + '#tahaOnlineCalls';
     return location.origin + '/?tahaCall=' + encodeURIComponent(room.id) + '#tahaOnlineCalls';
+  }
+
+  async function createInvite(roomId) {
+    if (!tahaClient || !currentTahaUser || !isAdmin()) throw new Error('Seul le professeur peut créer un lien d’invitation.');
+    const token = randomHex(32);
+    const expiresAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+    const { data, error } = await tahaClient.from('taha_call_invites')
+      .insert({ call_room_id: roomId, invite_token: token, expires_at: expiresAt, created_by: currentTahaUser.id })
+      .select('id,call_room_id,invite_token,expires_at')
+      .single();
+    if (error) throw error;
+    return data;
   }
 
   function whatsappLink(room, student, phoneOverride) {
@@ -42,9 +55,9 @@
     const message = [
       'Bonjour, voici votre invitation pour le cours ' + (room.title || 'TAHA ACADEMY Online') + '.',
       room.mode === 'audio' ? 'Appel audio TAHA ACADEMY.' : 'Appel vidéo et audio TAHA ACADEMY.',
-      'Ouvrir directement la salle : ' + link,
-      'Code de la salle : ' + (room.room_password || 'aucun'),
-      'Connectez-vous à votre compte TAHA ACADEMY avec votre code élève pour rejoindre le cours.'
+      'Ouvrez ce lien pour entrer directement dans la salle : ' + link,
+      'Code de salle : ' + (room.room_password || 'aucun'),
+      'Vous pouvez rejoindre cet appel sans ouvrir le tableau de bord administrateur ni vous connecter à votre dossier élève.'
     ].join('\n');
     const phone = normalizePhone(phoneOverride || student?.guardian_phone || student?.phone || '');
     return 'https://wa.me/' + phone + '?text=' + encodeURIComponent(message);
@@ -95,8 +108,9 @@
       const state = room.status === 'live' ? 'En direct' : room.status === 'ended' ? 'Terminée' : 'Programmée';
       const date = room.scheduled_at ? new Date(room.scheduled_at).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }) : 'Horaire libre';
       const audience = room.student_id ? (student?.full_name || 'Élève attribué') : 'Tous les élèves autorisés';
-      const shareLink = roomLink(room);
-      const wa = whatsappLink(room, student);
+      const shareActions = isAdmin()
+        ? '<button class="secondary-btn" type="button" data-copy-taha-room="' + escapeHtml(room.id) + '">Copier le lien invité</button><a class="secondary-btn" target="_blank" rel="noopener noreferrer" href="' + escapeHtml(whatsappLink(room, student)) + '">Partager sur WhatsApp</a>'
+        : '';
       return '<article class="taha-call-room-card">' +
         '<div class="taha-call-room-top"><span>' + (room.mode === 'audio' ? '🎙️ Appel audio' : '🎥 Appel vidéo + audio') + '</span><span class="taha-call-status ' + (room.status === 'live' ? 'live' : room.status === 'ended' ? 'ended' : '') + '">' + state + '</span></div>' +
         '<h5>' + escapeHtml(room.title) + '</h5>' +
@@ -104,8 +118,7 @@
         '<div class="taha-call-passcode"><span>Code de salle</span><b>' + escapeHtml(room.room_password || '—') + '</b></div>' +
         '<div class="taha-call-room-actions">' +
           '<button class="primary-btn" type="button" data-join-taha-room="' + escapeHtml(room.id) + '">Rejoindre la salle</button>' +
-          '<button class="secondary-btn" type="button" data-copy-taha-room="' + escapeHtml(room.id) + '">Copier le lien</button>' +
-          '<a class="secondary-btn" target="_blank" rel="noopener noreferrer" href="' + escapeHtml(wa) + '">Partager sur WhatsApp</a>' +
+          shareActions +
         '</div></article>';
     }).join('');
 
@@ -120,7 +133,7 @@
           await navigator.clipboard.writeText(roomLink(room));
           button.textContent = 'Lien copié ✓';
         } catch (_) {
-          status('Copiez ce lien depuis la barre d’adresse après avoir ouvert la salle.');
+          status('La copie est indisponible. Ouvrez le partage WhatsApp ou copiez le lien depuis la barre d’adresse.');
         }
       });
     });
@@ -130,7 +143,7 @@
     const host = $('tahaCallRoomList');
     if (!host) return;
     if (!tahaClient || !currentTahaUser) {
-      host.innerHTML = '<p class="taha-call-wait">Connectez-vous pour afficher les séances accessibles à votre compte.</p>';
+      host.innerHTML = '<p class="taha-call-wait">Connectez-vous à votre espace élève pour afficher les séances qui vous sont attribuées. Les liens envoyés par le professeur ouvrent directement un appel.</p>';
       return;
     }
     host.innerHTML = '<p class="taha-call-wait">Chargement des salles TAHA Online…</p>';
@@ -144,6 +157,26 @@
       return;
     }
     roomRows = data || [];
+    if (isAdmin() && roomRows.length) {
+      const ids = roomRows.map((room) => room.id);
+      const { data: invites, error: inviteError } = await tahaClient.from('taha_call_invites')
+        .select('call_room_id,invite_token,expires_at')
+        .in('call_room_id', ids)
+        .is('revoked_at', null)
+        .gt('expires_at', new Date().toISOString())
+        .order('created_at', { ascending: false });
+      if (!inviteError) {
+        const latest = new Map();
+        (invites || []).forEach((invite) => { if (!latest.has(invite.call_room_id)) latest.set(invite.call_room_id, invite); });
+        for (const room of roomRows) {
+          let invite = latest.get(room.id);
+          if (!invite && room.status !== 'ended') {
+            try { invite = await createInvite(room.id); } catch (_) {}
+          }
+          if (invite) room.invite_token = invite.invite_token;
+        }
+      }
+    }
     renderRooms();
   }
 
@@ -165,6 +198,8 @@
     if (!room.title) throw new Error('Donnez un titre à la séance.');
     const { data, error } = await tahaClient.from('taha_call_rooms').insert(room).select('*').single();
     if (error) throw error;
+    const invite = await createInvite(data.id);
+    data.invite_token = invite.invite_token;
     roomRows.unshift(data);
     renderRooms();
     return { room: data, link: roomLink(data) };
@@ -188,6 +223,21 @@
       return;
     }
     await joinRoom(data);
+  }
+
+  async function joinRoomByInvite(token) {
+    if (!tahaClient) await tahaClientReady;
+    if (!tahaClient || !/^[a-f0-9]{64}$/i.test(String(token || ''))) {
+      status('Lien de cours invalide. Demandez au professeur un nouveau lien.');
+      return;
+    }
+    status('Vérification de votre invitation de cours…');
+    const { data, error } = await tahaClient.functions.invoke('join-call-invite', { body: { token: String(token).toLowerCase() } });
+    if (error || !data?.success || !data?.room) {
+      status(data?.error || error?.message || 'Ce lien de cours est invalide ou expiré. Demandez un nouveau lien au professeur.');
+      return;
+    }
+    await joinRoom(data.room);
   }
 
   async function joinRoom(room) {
@@ -359,16 +409,29 @@
   }
 
   async function initialize() {
-    if (!tahaClient || !currentTahaUser) {
-      status('Connectez-vous à votre compte TAHA ACADEMY pour afficher vos salles et rejoindre un cours.');
+    if (!tahaClient) {
+      status('Le service de connexion TAHA n’est pas disponible. Rechargez la page.');
+      return;
+    }
+    bindUi();
+    const params = new URLSearchParams(location.search);
+    const inviteToken = params.get('tahaInvite');
+    if (inviteToken) {
+      if (!autoJoinStarted) {
+        autoJoinStarted = true;
+        await joinRoomByInvite(inviteToken);
+      }
+      return;
+    }
+    if (!currentTahaUser) {
+      status('Connectez-vous à votre espace élève pour afficher vos séances. Si le professeur vous a envoyé un lien direct, ouvrez ce lien pour rejoindre sans connexion.');
       return;
     }
     const adminPanel = $('tahaCallAdmin');
     if (adminPanel) adminPanel.hidden = !isAdmin();
-    bindUi();
     if (isAdmin()) await loadStudents();
     await loadRooms();
-    const roomId = new URLSearchParams(location.search).get('tahaCall');
+    const roomId = params.get('tahaCall');
     if (roomId && !autoJoinStarted) {
       autoJoinStarted = true;
       await joinRoomById(roomId);
