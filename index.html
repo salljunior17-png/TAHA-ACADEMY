@@ -14,7 +14,7 @@
   <meta name="description" content="TAHA ACADEMY — apprendre le Coran et les bases de l'islam.">
   <title>طه أكاديمية | TAHA ACADEMY</title>
   <meta name="application-name" content="طه أكاديمية">
-  <link rel="stylesheet" href="styles.css?v=37">
+  <link rel="stylesheet" href="styles.css?v=39">
   <script>
     window.tahaSupabaseReady = new Promise(resolve => {
       let settled = false;
@@ -43,7 +43,7 @@
       setTimeout(() => finish(!!window.supabase?.createClient), 6500);
     });
   </script>
-  <script src="app.js?v=46" defer></script>
+  <script src="app.js?v=47" defer></script>
   <script src="i18n.js?v=11" defer></script>
   <script src="prayer.js?v=17" defer></script>
   <script src="pwa.js?v=43" defer></script>
@@ -55,7 +55,7 @@
     <a class="brand" href="#" aria-label="TAHA ACADEMY accueil"><span class="brand-mark">طه</span><span>TAHA <b>ACADEMY</b><small>Apprendre avec méthode</small></span></a>
     <button class="menu-toggle" id="menuToggle" aria-label="Ouvrir le menu">☰</button>
     <nav id="mainNav">
-      <a href="#accueil">Accueil</a><a href="#vie-spirituelle">Vie spirituelle</a><a href="#guide-priere">Guide de la prière</a><a href="#cours">Parcours de cours</a><a href="#coran-teacher">Coran Teacher</a><a href="#coran-teacher">🎓 Parcours complet de l’alphabet</a><a href="#alphabet">Alphabet arabe</a><a href="#tajwid">Tajwīd</a><a href="#debutants">Bases islamiques</a><a href="#quran">Coran complet</a><a href="#emploi-temps">Emploi du temps</a><a href="#grand-groupe">Cours collectifs</a><a href="#assistant-ia">Assistant IA</a><a href="#espace-eleves">Espace élèves</a>
+      <a href="#accueil">Accueil</a><a href="#fondateur-professeur">Le fondateur</a><a href="#vie-spirituelle">Vie spirituelle</a><a href="#guide-priere">Guide de la prière</a><a href="#cours">Parcours de cours</a><a href="#coran-teacher">Coran Teacher</a><a href="#coran-teacher">🎓 Parcours complet de l’alphabet</a><a href="#alphabet">Alphabet arabe</a><a href="#tajwid">Tajwīd</a><a href="#debutants">Bases islamiques</a><a href="#quran">Coran complet</a><a href="#emploi-temps">Emploi du temps</a><a href="#grand-groupe">Cours collectifs</a><a href="#assistant-ia">Assistant IA</a><a href="#espace-eleves">Espace élèves</a>
     </nav>
     <div class="header-controls"><label class="language-control"><span class="sr-only">Langue</span><select id="tahaLanguageSelect" aria-label="Choisir la langue"><option value="fr">🇫🇷 Français</option><option value="ar">🇸🇦 العربية</option><option value="en">🇬🇧 English</option><option value="wo">🇸🇳 Wolof</option></select></label><button class="header-auth-btn" id="headerAuthBtn" type="button">Se connecter</button><a class="contact-link" href="https://wa.me/221786070768" target="_blank" rel="noreferrer">Contacter le professeur</a></div>
   </header>
@@ -63,7 +63,7 @@
     <div class="site-search-box"><span aria-hidden="true">⌕</span><input id="siteSearchInput" type="search" placeholder="Rechercher un cours, une sourate, un thème…" autocomplete="off" aria-label="Rechercher dans TAHA ACADEMY"><button id="siteSearchClear" type="button" aria-label="Effacer la recherche">Effacer</button></div>
     <div id="siteSearchResults" class="site-search-results" role="region" aria-live="polite" hidden></div>
   </section>
-    <nav class="quick-access" aria-label="Accès rapide à tous les espaces"><a href="#vie-spirituelle">🤲 Vie spirituelle</a><a href="#quran">📖 114 sourates</a><a href="#cours">📚 Tous les cours</a><a href="#alphabet">ا ب ت Alphabet</a><a href="#coran-teacher">🎧 Coran Teacher</a><a href="#debutants">Bases islamiques</a><a href="#emploi-temps">🗓️ Google Meet</a><a href="#grand-groupe">Cours collectifs</a><a href="#assistant-ia">Assistant IA</a><a href="#espace-eleves">👥 Élèves et paiements</a></nav>
+    <nav class="quick-access" aria-label="Accès rapide à tous les espaces"><a href="#fondateur-professeur">👨🏾‍🏫 Le fondateur</a><a href="#vie-spirituelle">🤲 Vie spirituelle</a><a href="#quran">📖 114 sourates</a><a href="#cours">📚 Tous les cours</a><a href="#alphabet">ا ب ت Alphabet</a><a href="#coran-teacher">🎧 Coran Teacher</a><a href="#debutants">Bases islamiques</a><a href="#emploi-temps">🗓️ Google Meet</a><a href="#grand-groupe">Cours collectifs</a><a href="#assistant-ia">Assistant IA</a><a href="#espace-eleves">👥 Élèves et paiements</a></nav>
   <main>
     <section class="hero" id="accueil">
       <div class="hero-copy">
@@ -75,6 +75,26 @@
       <div class="hero-art" aria-label="Décoration islamique"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="book">الْقُرْآنُ<br><small>الكَرِيمُ</small></div><span class="star star-one">✦</span><span class="star star-two">✧</span></div>
     </section>
   
+    <section class="section founder-section" id="fondateur-professeur" aria-labelledby="founderTitle">
+      <div class="founder-card">
+        <div class="founder-photo-wrap">
+          <img class="founder-photo" src="/assets/fondateur-malick.jpg" alt="El Hadji Malick Sall, fondateur et professeur de TAHA ACADEMY" loading="lazy">
+        </div>
+        <div class="founder-copy">
+          <span class="eyebrow">مُؤَسِّسُ وَمُعَلِّمُ طَهَ أَكَادِيمِي</span>
+          <h2 id="founderTitle">Le fondateur et professeur de TAHA ACADEMY</h2>
+          <h3>El Hadji Malick Sall</h3>
+          <p class="founder-arabic" lang="ar" dir="rtl">الحاج مالك صل الرُّوفِسْكِيّ</p>
+          <p class="founder-role">Créateur, fondateur et professeur principal</p>
+          <p>Engagé dans la transmission du Coran et des connaissances islamiques, avec une pédagogie progressive, structurée et accessible à chaque apprenant.</p>
+          <div class="founder-contact">
+            <a class="primary-btn" href="https://wa.me/221786070768?text=Bonjour%20Oustaz%20Malick%2C%20je%20vous%20contacte%20depuis%20TAHA%20ACADEMY." target="_blank" rel="noopener noreferrer">Contacter le professeur sur WhatsApp</a>
+            <a class="secondary-btn" href="tel:+221786070768">Appeler : +221 78 607 07 68</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="section coran-teacher-section" id="coran-teacher">
       <div class="section-heading"><div><span class="eyebrow">مُعَلِّمُ الْحُرُوفِ الْعَرَبِيَّةِ</span><h2>Alphabet arabe complet — parcours pas à pas</h2></div><p>Un programme progressif pour enfants dès 8 ans, débutants et apprenants avancés : reconnaître, prononcer, écrire, assembler, lire et réussir un examen avec suivi.</p></div>
       <div class="ct-welcome"><div><span class="ct-arabic">ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي</span><h3>Les 28 lettres, du début à la maîtrise</h3><p>Choisissez votre niveau. Écoutez chaque lettre, apprenez ses formes et entraînez-vous étape par étape.</p><div class="ct-level-picker" role="group" aria-label="Choisir le niveau"><button type="button" class="ct-level active" data-level="starter">Débutant · dès 8 ans</button><button type="button" class="ct-level" data-level="middle">Intermédiaire</button><button type="button" class="ct-level" data-level="advanced">Avancé</button></div></div><div class="ct-progress"><strong id="ctProgressPercent">0%</strong><span>progression enregistrée sur cet appareil</span><div class="ct-progress-track"><i id="ctProgressBar"></i></div><small id="ctProgressLabel">Commencez la première étape</small><small id="ctExamSummary">Aucun examen effectué</small></div></div>
