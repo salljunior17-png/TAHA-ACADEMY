@@ -14,7 +14,7 @@
   <meta name="description" content="TAHA ACADEMY — apprendre le Coran et les bases de l'islam.">
   <title>طه أكاديمية | TAHA ACADEMY</title>
   <meta name="application-name" content="طه أكاديمية">
-  <link rel="stylesheet" href="styles.css?v=33">
+  <link rel="stylesheet" href="styles.css?v=34">
   <script>
     window.tahaSupabaseReady = new Promise(resolve => {
       let settled = false;
@@ -43,10 +43,10 @@
       setTimeout(() => finish(!!window.supabase?.createClient), 6500);
     });
   </script>
-  <script src="app.js?v=41" defer></script>
+  <script src="app.js?v=42" defer></script>
   <script src="i18n.js?v=11" defer></script>
   <script src="prayer.js?v=15" defer></script>
-  <script src="pwa.js?v=39" defer></script>
+  <script src="pwa.js?v=40" defer></script>
   <script src="site-ui.js?v=11" defer></script>
 </head>
 <body>
@@ -82,7 +82,7 @@
       <div class="ct-step-guide" id="ctStepGuide"><b>Étape 1 — Je regarde.</b><span>Observe la lettre, écoute son nom, puis répète à voix haute.</span></div>
       <div class="ct-workspace">
         <article class="ct-card ct-letter-card"><div class="ct-card-top"><span class="eyebrow" id="ctStepLabel">LETTRE 1 SUR 28</span><span id="ctLetterProgress">0 / 28 maîtrisées</span></div><div class="ct-letter-display" id="ctLetterDisplay" lang="ar" dir="rtl">ا</div><h3 id="ctLetterName">Alif · أَلِف</h3><p id="ctLetterTip">Observe la lettre et écoute son nom.</p><div class="ct-forms-mini" id="ctFormsMini"></div><div class="ct-actions"><button type="button" class="primary-btn" id="ctListen">▶ Écouter le nom</button><button type="button" class="secondary-btn" id="ctSound">🔊 Écouter le son</button><button type="button" class="secondary-btn" id="ctMarkKnown">J’ai appris cette lettre ✓</button></div><div class="ct-actions ct-nav"><button type="button" class="secondary-btn" id="ctPrevious">← Précédent</button><button type="button" class="primary-btn" id="ctNext">Suivant →</button></div></article>
-        <article class="ct-card ct-writing-card"><div class="ct-card-top"><span class="eyebrow">ATELIER D’ÉCRITURE</span><span>Avec le doigt ou la souris</span></div><p>Regarde le modèle, suis la forme avec ton doigt, puis écris-la dans la zone blanche.</p><div class="ct-writing-model" id="ctWritingModel" lang="ar" dir="rtl">ا</div><canvas id="ctWritingCanvas" aria-label="Zone pour écrire la lettre arabe"></canvas><div class="ct-actions"><button type="button" class="secondary-btn" id="ctClearCanvas">Effacer</button><button type="button" class="secondary-btn" id="ctWritingDone">J’ai terminé</button></div><p class="ct-writing-feedback" id="ctWritingFeedback" aria-live="polite">Entraîne-toi à reproduire la forme.</p></article>
+        <article class="ct-card ct-writing-card"><div class="ct-card-top"><span class="eyebrow">ATELIER D’ÉCRITURE</span><span>Avec le doigt ou la souris</span></div><p>Regarde le modèle, suis la forme avec ton doigt, puis écris-la dans la zone blanche.</p><div class="ct-writing-model" id="ctWritingModel" lang="ar" dir="rtl">ا</div><canvas id="ctWritingCanvas" aria-label="Zone pour écrire la lettre arabe"></canvas><div class="ct-actions"><button type="button" class="secondary-btn" id="ctClearCanvas">Effacer</button><button type="button" class="secondary-btn" id="ctWritingDone">J’ai terminé</button></div><p class="ct-writing-feedback" id="ctWritingFeedback" aria-live="polite">Entraîne-toi à reproduire la forme.</p><button type="button" class="primary-btn" id="ctSaveDrawing">Enregistrer mon tracé</button><div id="ctDrawingHistory" class="ct-drawing-history">Aucun tracé enregistré.</div></article>
       </div>
       <div class="ct-practice-grid"><article class="ct-card ct-exercise-card"><div class="ct-card-top"><span class="eyebrow">EXERCICES D’ENTRAÎNEMENT</span><span id="ctQuizCounter">Question 1</span></div><h3 id="ctQuizTitle">Quelle est cette lettre ?</h3><div class="ct-quiz-letter" id="ctQuizLetter" lang="ar" dir="rtl">ب</div><div class="ct-quiz-options" id="ctQuizOptions"></div><p id="ctQuizFeedback" class="ct-quiz-feedback" aria-live="polite">Choisis la bonne réponse.</p><div class="ct-actions"><button type="button" class="primary-btn" id="ctNewQuestion">Question suivante</button><button type="button" class="secondary-btn" id="ctFinishLesson">Valider cette étape</button></div></article>
         <article class="ct-card ct-exam-card"><div class="ct-card-top"><span class="eyebrow">EXAMEN DE L’ALPHABET</span><span id="ctExamStatus">Prêt à commencer</span></div><h3>Vérifier ce que j’ai appris</h3><p>Un examen de 10 questions sur les lettres, leurs formes et les sons. Le résultat et la date seront gardés dans le suivi de cet appareil.</p><div class="ct-exam-score" id="ctExamScore">—</div><div class="ct-actions"><button type="button" class="primary-btn" id="ctStartExam">Commencer l’examen</button><button type="button" class="secondary-btn" id="ctNextExam" hidden>Question suivante</button></div><div id="ctExamQuestion" class="ct-exam-question" hidden><p id="ctExamPrompt"></p><div id="ctExamOptions" class="ct-quiz-options"></div><p id="ctExamFeedback" role="status"></p></div><div id="ctExamHistory" class="ct-exam-history">Aucun résultat pour le moment.</div></article></div>
