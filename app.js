@@ -1815,6 +1815,8 @@ function tahaDisposeJitsi(){
 }
 async function tahaOpenJitsiRoom(room,isHost){
  const status=$('tahaCallStageStatus');
+ const recordButton=$('tahaLessonRecordButton');
+ if(recordButton)recordButton.hidden=!isHost;
  const stage=$('tahaCallStage');
  const mount=$('tahaCallMount');
  if(!currentTahaUser||!currentTahaProfile){alert('Connectez-vous à votre compte TAHA ACADEMY pour accéder à cette salle.');return}
