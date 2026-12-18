@@ -608,3 +608,16 @@ section[id]{scroll-margin-top:100px}
 .student-lesson-entry .lesson-progress-meter i{display:block;height:9px;overflow:hidden;border-radius:99px;background:#e8eee9}
 .student-lesson-entry .lesson-progress-meter em{display:block;height:100%;border-radius:99px;background:var(--green)}
 @media(max-width:680px){.student-lesson-manager-head{align-items:flex-start}.student-lesson-manager-score{width:100%;grid-template-columns:auto 1fr;align-items:center;text-align:left}.student-lesson-manager .student-record-form{padding:12px}}
+
+
+/* TAHA ACADEMY — each learner opens one complete, clearly navigable personal file */
+#studentFolder:not([hidden]){display:block;scroll-margin-top:18px;margin:22px 0;padding:clamp(14px,2.5vw,24px);border:1px solid #d5e5da;border-radius:22px;background:#fff;box-shadow:0 12px 34px rgba(20,60,42,.08)}
+.student-file-nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 20px;padding:10px;border:1px solid #e0eae3;border-radius:14px;background:#f7faf7}
+.student-file-nav a{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 13px;border-radius:10px;background:#eaf3ec;color:#175b43;font-size:13px;font-weight:700;text-decoration:none}
+.student-file-nav a:focus-visible,.student-file-nav a:hover{outline:2px solid #438768;outline-offset:2px}
+.student-file-section{scroll-margin-top:20px}
+#studentIdentityCard,#studentPaymentsCard,#studentDocumentsCard{scroll-margin-top:20px}
+#studentFolder .folder-grid>article{min-width:0;overflow-wrap:anywhere}
+#studentFolder .student-lesson-manager{margin-top:14px}
+#studentFolder .student-history-panel{margin-top:20px}
+@media(max-width:620px){#studentFolder{padding:12px;border-radius:16px}.student-file-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.student-file-nav a{width:100%;text-align:center}}
