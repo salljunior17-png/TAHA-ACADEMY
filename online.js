@@ -55,9 +55,9 @@
     const message = [
       'Bonjour, voici votre invitation pour le cours ' + (room.title || 'TAHA ACADEMY Online') + '.',
       room.mode === 'audio' ? 'Appel audio TAHA ACADEMY.' : 'Appel vidéo et audio TAHA ACADEMY.',
-      'Ouvrez ce lien pour entrer directement dans la salle : ' + link,
+      'Ouvrez ce lien pour demander l’autorisation de rejoindre la séance : ' + link,
       'Code de salle : ' + (room.room_password || 'aucun'),
-      'Vous pouvez rejoindre cet appel sans ouvrir le tableau de bord administrateur ni vous connecter à votre dossier élève.'
+      'Aucun mot de passe de salle à saisir. Votre entrée sera autorisée individuellement par le professeur.'
     ].join('\n');
     const phone = normalizePhone(phoneOverride || student?.guardian_phone || student?.phone || '');
     return 'https://wa.me/' + phone + '?text=' + encodeURIComponent(message);
@@ -143,7 +143,7 @@
     const host = $('tahaCallRoomList');
     if (!host) return;
     if (!tahaClient || !currentTahaUser) {
-      host.innerHTML = '<p class="taha-call-wait">Connectez-vous à votre espace élève pour afficher les séances qui vous sont attribuées. Les liens envoyés par le professeur ouvrent directement un appel.</p>';
+      host.innerHTML = '<p class="taha-call-wait">Connectez-vous à votre espace élève pour afficher vos séances. Pour un cours collectif, ouvrez le lien reçu et demandez votre autorisation d’entrée.</p>';
       return;
     }
     host.innerHTML = '<p class="taha-call-wait">Chargement des salles TAHA Online…</p>';
@@ -218,7 +218,7 @@
       return;
     }
     const { data, error } = await tahaClient.from('taha_call_rooms').select('*').eq('id', id).single();
-    if (error || !data) {
+    if (error || !data || (!isAdmin() && data.student_id !== currentTahaStudent?.id)) {
       status('Cette salle n’est pas accessible à votre compte. Vérifiez que le professeur vous a envoyé le bon lien.');
       return;
     }
@@ -231,13 +231,40 @@
       status('Lien de cours invalide. Demandez au professeur un nouveau lien.');
       return;
     }
-    status('Vérification de votre invitation de cours…');
-    const { data, error } = await tahaClient.functions.invoke('join-call-invite', { body: { token: String(token).toLowerCase() } });
-    if (error || !data?.success || !data?.room) {
-      status(data?.error || error?.message || 'Ce lien de cours est invalide ou expiré. Demandez un nouveau lien au professeur.');
+    const participantName = String(window.prompt('Entrez votre nom complet pour demander l’accès au cours collectif :') || '').trim();
+    if (participantName.length < 2) {
+      status('Demande annulée. Saisissez votre nom pour demander l’autorisation.');
       return;
     }
-    await joinRoom(data.room);
+    status('Envoi de votre demande d’autorisation au professeur…');
+    const { data, error } = await tahaClient.functions.invoke('call-join-gateway', {
+      body: { action: 'request', invite_token: String(token).toLowerCase(), participant_name: participantName }
+    });
+    if (error || !data?.success || !data?.request_id || !data?.request_token) {
+      status(data?.error || error?.message || 'Votre demande n’a pas pu être envoyée. Vérifiez le lien et réessayez.');
+      return;
+    }
+    status('Demande envoyée. Vous devez attendre que le professeur autorise votre entrée.');
+    for (let attempt = 0; attempt < 120; attempt++) {
+      await new Promise(resolve => setTimeout(resolve, 3000));
+      const checked = await tahaClient.functions.invoke('call-join-gateway', {
+        body: { action: 'check', request_id: data.request_id, request_token: data.request_token }
+      });
+      if (checked.error || !checked.data?.success) {
+        status(checked.data?.error || 'Vérification de votre demande impossible. Gardez cette page ouverte et contactez le professeur.');
+        return;
+      }
+      if (checked.data.status === 'rejected') {
+        status('Le professeur n’a pas autorisé votre entrée dans cette séance.');
+        return;
+      }
+      if (checked.data.status === 'approved' && checked.data.room) {
+        status('Votre entrée est autorisée. Connexion à la salle…');
+        await joinRoom(checked.data.room);
+        return;
+      }
+    }
+    status('Votre demande est toujours en attente. Gardez le lien et réessayez un peu plus tard.');
   }
 
   async function joinRoom(room) {
@@ -267,7 +294,7 @@
       await loadJitsiApi();
       if (!activeRoom || activeRoom.id !== room.id) return;
       mount.innerHTML = '';
-      const displayName = currentTahaStudent?.full_name ||
+      const displayName = room.participant_name || currentTahaStudent?.full_name ||
         currentTahaUser?.user_metadata?.full_name ||
         currentTahaUser?.email || 'Participant TAHA';
       const language = currentTahaStudent?.preferred_language || 'fr';
@@ -347,6 +374,45 @@
     await loadRooms();
   }
 
+  async function loadPendingJoinRequests() {
+    const panel = $('tahaCallJoinRequests');
+    if (!panel || !isAdmin() || !tahaClient) return;
+    const { data, error } = await tahaClient.functions.invoke('call-join-gateway', { body: { action: 'list' } });
+    if (error || !data?.success) {
+      panel.innerHTML = '<p class="taha-call-error">Impossible de charger les demandes d’accès.</p>';
+      return;
+    }
+    const requests = data.requests || [];
+    panel.innerHTML = '<h4>Demandes d’autorisation des élèves</h4>' +
+      (requests.length ? requests.map(item => {
+        const title = item.taha_call_rooms?.title || 'Cours collectif';
+        const date = item.created_at ? new Date(item.created_at).toLocaleString('fr-FR') : '';
+        return '<article class="taha-call-room-card"><b>' + escapeHtml(item.participant_name) + '</b><p>' +
+          escapeHtml(title) + ' · ' + escapeHtml(date) + '</p>' +
+          '<button class="primary-btn" type="button" data-approve-call-request="' + escapeHtml(item.id) + '">Autoriser l’entrée</button> ' +
+          '<button class="secondary-btn" type="button" data-reject-call-request="' + escapeHtml(item.id) + '">Refuser</button></article>';
+      }).join('') : '<p class="taha-call-wait">Aucune demande en attente.</p>');
+    panel.querySelectorAll('[data-approve-call-request]').forEach(button => {
+      button.addEventListener('click', () => decideJoinRequest(button.dataset.approveCallRequest, 'approved'));
+    });
+    panel.querySelectorAll('[data-reject-call-request]').forEach(button => {
+      button.addEventListener('click', () => decideJoinRequest(button.dataset.rejectCallRequest, 'rejected'));
+    });
+  }
+
+  async function decideJoinRequest(requestId, decision) {
+    if (!isAdmin() || !tahaClient) return;
+    const { data, error } = await tahaClient.functions.invoke('call-join-gateway', {
+      body: { action: 'decide', request_id: requestId, decision }
+    });
+    if (error || !data?.success) {
+      status(data?.error || error?.message || 'La décision n’a pas pu être enregistrée.');
+      return;
+    }
+    status(decision === 'approved' ? 'Entrée autorisée.' : 'Demande refusée.');
+    await loadPendingJoinRequests();
+  }
+
   function bindUi() {
     const form = $('tahaCallCreateForm');
     if (form && !form.dataset.bound) {
@@ -391,7 +457,7 @@
         }
       });
     }
-    $('tahaCallRefresh')?.addEventListener('click', loadRooms);
+    $('tahaCallRefresh')?.addEventListener('click', async () => { await loadRooms(); await loadPendingJoinRequests(); });
     $('tahaCallLeave')?.addEventListener('click', () => leaveCall(true));
     $('tahaCallShareScreen')?.addEventListener('click', () => {
       if (!activeApi) return;
@@ -429,8 +495,14 @@
     }
     const adminPanel = $('tahaCallAdmin');
     if (adminPanel) adminPanel.hidden = !isAdmin();
+    const requestsPanel = $('tahaCallJoinRequests');
+    if (requestsPanel) requestsPanel.hidden = !isAdmin();
     if (isAdmin()) await loadStudents();
     await loadRooms();
+    if (isAdmin()) {
+      await loadPendingJoinRequests();
+      if (!window.tahaJoinRequestRefresh) window.tahaJoinRequestRefresh = setInterval(loadPendingJoinRequests, 8000);
+    }
     const roomId = params.get('tahaCall');
     if (roomId && !autoJoinStarted) {
       autoJoinStarted = true;
