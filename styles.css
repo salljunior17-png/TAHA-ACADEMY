@@ -915,3 +915,22 @@ body.taha-student-mode #cours .published-course-catalog { margin-top: 0; }
 .hourly-dhikr-panel small{display:block;text-align:center;color:var(--muted)}
 #paymentRequestStatus{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px}
 #paymentRequestStatus small{flex-basis:100%;color:var(--muted)}
+
+
+/* Caisse de paiement TAHA — suivi séparé des inscriptions et des mensualités */
+.payment-cashier-contact,.payment-cashier-heading{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:14px 16px;margin:12px 0;border:1px solid rgba(12,96,76,.18);border-radius:14px;background:rgba(12,96,76,.055)}
+.payment-cashier-contact span,.payment-cashier-heading span{font-weight:700;color:#0c604c}
+.payment-month-grid{margin:14px 0 18px;padding:14px;border:1px solid rgba(12,96,76,.18);border-radius:14px;background:#f7fbf9}
+.payment-month-grid-heading{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.payment-month-grid-heading small,.payment-month-row small,.payment-registration-row small{color:#66756f}
+.payment-month-grid-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.payment-month-row,.payment-registration-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:9px;background:#fff;border:1px solid #e5eee9;font-size:.9rem}
+.payment-month-row b,.payment-registration-row b{font-size:.82rem}
+.payment-month-row b.paid,.payment-registration-row b.paid{color:#08764d}
+.payment-month-row b.pending,.payment-registration-row b.pending{color:#a56a00}
+.payment-month-row b.unpaid,.payment-registration-row b.unpaid{color:#a13d35}
+.payment-registration-row{margin-top:9px;border-color:rgba(12,96,76,.25);font-weight:700}
+.payment-overview-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.payment-overview-row>div:first-child{flex:1 1 220px;min-width:0}
+.payment-overview-row small{display:block}
+@media(max-width:560px){.payment-month-grid-list{grid-template-columns:1fr}.payment-month-row,.payment-registration-row{font-size:.86rem}.payment-cashier-contact{align-items:flex-start;flex-direction:column}}
