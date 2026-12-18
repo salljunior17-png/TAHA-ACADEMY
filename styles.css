@@ -894,3 +894,8 @@ section[id]{scroll-margin-top:100px}
 
 /* Masquer temporairement les catalogues et listes publiques de cours, sans supprimer les leçons ni les données. */
 #cours,.lesson-list,.lecture-grid{display:none!important}
+
+
+/* Masquer temporairement la gestion des cours/leçons et ses accès, sans effacer les données. */
+#courseAdminManager,
+a[href="#courseAdminManager"]{display:none!important}
