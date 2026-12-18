@@ -665,7 +665,7 @@ const studentPortalLink=window.location.origin+'/?student='+encodeURIComponent(s
   $('studentFolder').querySelectorAll('[data-student-lesson-edit]').forEach(button=>button.addEventListener('click',()=>{const row=lessonHistory.find(x=>x.id===button.dataset.studentLessonEdit);if(!row||!lessonForm)return;for(const key of ['lesson_record_id','lesson_date','lesson_title','subject','attendance_status','progress_percent','lesson_notes','teacher_notes']){const field=lessonForm.elements[key];if(field)field.value=key==='lesson_record_id'?row.id:(row[key]??'')}const submit=lessonForm.querySelector('button[type="submit"]');if(submit)submit.textContent='Enregistrer les modifications';const cancel=$('cancelLessonEdit');if(cancel)cancel.hidden=false;lessonForm.scrollIntoView({behavior:'smooth',block:'center'})}));
   $('studentFolder').querySelectorAll('[data-student-lesson-delete]').forEach(button=>button.addEventListener('click',async()=>{const row=lessonHistory.find(x=>x.id===button.dataset.studentLessonDelete);if(!row||!confirm('Supprimer uniquement cette leçon de ce dossier ?'))return;button.disabled=true;const {error}=await tahaClient.from('student_lesson_records').delete().eq('id',row.id).eq('student_id',studentId);if(error){button.disabled=false;alert('Suppression impossible : '+error.message);return}await loadStudentFolder(studentId,true,folderYear)}));
   bindForm('pausePeriodForm',async fd=>{const start=fd.get('start_date'),end=fd.get('end_date')||null;if(end&&end<start)throw new Error('La date de fin doit être après le début.');const {error}=await tahaClient.from('student_pause_periods').insert({student_id:studentId,start_date:start,end_date:end,reason:fd.get('reason')||'',status:'active',created_by:currentTahaUser.id});if(error)throw error});
-  bindForm('noteForm',async fd=>{const {error}=await tahaClient.from('student_notes').insert({student_id:studentId,title:fd.get('title'),body:fd.get('body'),created_by:currentTahaUser.id});if(error)throw error});
+  bindForm('noteForm',async fd=>{const audio=formAudioFile($('noteForm'));let audioPath=null;if(audio){audioPath=await uploadStudentVoice(studentId,'notes',audio)}const {error}=await tahaClient.from('student_notes').insert({student_id:studentId,title:fd.get('title'),body:fd.get('body'),audio_path:audioPath,audio_type:audio?.type||null,audio_name:audio?.name||null,audio_size:audio?.size||null,created_by:currentTahaUser.id});if(error){if(audioPath)await tahaClient.storage.from('taha-student-documents').remove([audioPath]);throw error}});
   bindForm('progressForm',async fd=>{const {error}=await tahaClient.from('student_progress').insert({student_id:studentId,subject:fd.get('subject'),surah_number:fd.get('surah_number')?Number(fd.get('surah_number')):null,surah_name:fd.get('surah_name')||null,ayah_start:fd.get('ayah_start')?Number(fd.get('ayah_start')):null,ayah_end:fd.get('ayah_end')?Number(fd.get('ayah_end')):null,lesson_title:fd.get('lesson_title')||null,progress_status:fd.get('progress_status'),teacher_note:fd.get('teacher_note')||null,updated_by:currentTahaUser.id});if(error)throw error});
   bindForm('paymentForm',async fd=>{const status=fd.get('status');const {error}=await tahaClient.from('payments').insert({student_id:studentId,amount:Number(fd.get('amount')),currency:'XOF',payment_month:fd.get('payment_month'),due_date:fd.get('due_date')||null,payment_method:fd.get('payment_method'),payment_category:fd.get('payment_category')||'monthly',provider:['Wave','Orange Money'].includes(fd.get('payment_method'))?fd.get('payment_method'):null,transaction_reference:fd.get('transaction_reference')||null,status,validated_at:status==='paid'?new Date().toISOString():null,created_by:currentTahaUser.id});if(error)throw error});
   bindForm('monthlyRecordForm',async fd=>{const month=fd.get('record_month');const recordMonth=month?month.slice(0,7)+'-01':null;const {error}=await tahaClient.from('student_monthly_records').upsert({student_id:studentId,record_month:recordMonth,subject:fd.get('subject')||null,lessons:fd.get('lessons')||'',exercises:fd.get('exercises')||'',assessment:fd.get('assessment')||'',score:fd.get('score')?Number(fd.get('score')):null,homework:fd.get('homework')||'',teacher_observation:fd.get('teacher_observation')||'',recorded_by:currentTahaUser.id,updated_at:new Date().toISOString()},{onConflict:'student_id,record_month'});if(error)throw error});
@@ -688,7 +688,7 @@ const studentPortalLink=window.location.origin+'/?student='+encodeURIComponent(s
   $('studentFolder').querySelectorAll('[data-review-exercise]').forEach(form=>form.addEventListener('submit',async ev=>{ev.preventDefault();const fd=new FormData(form),score=Number(fd.get('score')),max=Number(form.dataset.maxScore);if(!Number.isFinite(score)||score<0||score>max){alert('La note doit être comprise entre 0 et '+max+'.');return}const button=form.querySelector('button[type="submit"]');button.disabled=true;const {error}=await tahaClient.from('student_exercise_submissions').update({score,feedback:fd.get('feedback')||null,status:'reviewed',reviewed_by:currentTahaUser.id,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',form.dataset.reviewExercise);if(error){button.disabled=false;alert('Correction non enregistrée : '+error.message);return}await loadStudentFolder(studentId,true,folderYear)}));
  }
  if(!adminView){
-  $('studentFolder').querySelectorAll('[data-submit-exercise]').forEach(form=>form.addEventListener('submit',async ev=>{ev.preventDefault();const answer=new FormData(form).get('answer')?.toString().trim();if(!answer)return;const button=form.querySelector('button[type="submit"]'),status=form.querySelector('.exercise-submit-status');button.disabled=true;if(status)status.textContent='Envoi…';const {error}=await tahaClient.from('student_exercise_submissions').upsert({assignment_id:form.dataset.submitExercise,student_id:studentId,answer,submitted_at:new Date().toISOString(),status:'submitted',updated_at:new Date().toISOString()},{onConflict:'assignment_id,student_id'});if(error){if(status)status.textContent='Erreur : '+error.message;button.disabled=false;return}if(status)status.textContent='Exercice envoyé au professeur. Tu peux encore modifier ta réponse tant qu’elle n’est pas corrigée.';await loadStudentFolder(studentId,false,folderYear)}));
+  $('studentFolder').querySelectorAll('[data-submit-exercise]').forEach(form=>form.addEventListener('submit',async ev=>{ev.preventDefault();const answer=new FormData(form).get('answer')?.toString().trim();const audio=formAudioFile(form);if(!answer&&!audio)return;const button=form.querySelector('button[type="submit"]'),status=form.querySelector('.exercise-submit-status');button.disabled=true;if(status)status.textContent='Envoi…';let audioPath=null;try{if(audio)audioPath=await uploadStudentVoice(studentId,'exercises',audio);const {error}=await tahaClient.from('student_exercise_submissions').upsert({assignment_id:form.dataset.submitExercise,student_id:studentId,answer:answer||'',audio_path:audioPath,audio_type:audio?.type||null,audio_name:audio?.name||null,audio_size:audio?.size||null,submitted_at:new Date().toISOString(),status:'submitted',updated_at:new Date().toISOString()},{onConflict:'assignment_id,student_id'});if(error){if(audioPath)await tahaClient.storage.from('taha-student-documents').remove([audioPath]);throw error}if(status)status.textContent='Réponse envoyée au professeur.';await loadStudentFolder(studentId,false,folderYear)}catch(error){if(status)status.textContent='Erreur : '+error.message;button.disabled=false}}));
  }
 
  
@@ -991,6 +991,52 @@ document.addEventListener('click',async ev=>{
  try{await navigator.clipboard.writeText('+221786070768');btn.textContent='Numéro '+method+' copié ✓';}
  catch(e){window.prompt('Copiez le numéro '+method+' TAHA ACADEMY :','+221786070768');}
 });
+
+/* TAHA VOICE KIT — recording + dictation across student work forms */
+function formAudioFile(form){return form?.__tahaAudioFile||null}
+async function uploadStudentVoice(studentId,kind,file){
+ if(!file||!file.type?.startsWith('audio/'))throw new Error('Aucun enregistrement audio valide.');
+ if(file.size>50*1024*1024)throw new Error('Le fichier vocal dépasse 50 Mo.');
+ const ext=(file.name.split('.').pop()||'webm').toLowerCase().replace(/[^a-z0-9]/g,'')||'webm';
+ const path=studentId+'/'+kind+'/voice-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+ const {error}=await tahaClient.storage.from('taha-student-documents').upload(path,file,{upsert:false,contentType:file.type});
+ if(error)throw error;return path;
+}
+(function(){
+ const selectors=['#studentFolder textarea','#studentFolder input[type="text"]','#studentFolder input:not([type])','#onlineClassForm textarea','#onlineClassForm input[type="text"]'];
+ const attach=field=>{
+  if(!field||field.dataset.tahaVoiceReady)return;field.dataset.tahaVoiceReady='1';
+  const form=field.closest('form');if(!form)return;
+  const wrap=document.createElement('div');wrap.className='taha-voice-tools';
+  const dict=document.createElement('button');dict.type='button';dict.className='voice-dictation-btn';dict.textContent='🎙️ Dicter';
+  const record=document.createElement('button');record.type='button';record.className='voice-record-btn';record.textContent='● Enregistrer la voix';
+  const status=document.createElement('small');status.className='taha-voice-status';status.setAttribute('role','status');
+  const preview=document.createElement('audio');preview.controls=true;preview.hidden=true;
+  wrap.append(dict,record,status,preview);field.insertAdjacentElement('afterend',wrap);
+  let recognition=null,recorder=null,stream=null,chunks=[];
+  dict.addEventListener('click',()=>{
+   const API=window.SpeechRecognition||window.webkitSpeechRecognition;
+   if(!API){status.textContent='Dictée du navigateur indisponible. Utilisez le micro du clavier iPhone ou Gboard sur Android.';field.focus();return}
+   try{recognition=new API();recognition.lang=field.closest('[dir="rtl"]')?'ar-SA':(currentTahaProfile?.preferred_language==='wo'?'fr-SN':currentTahaProfile?.preferred_language==='ar'?'ar-SA':'fr-FR');recognition.interimResults=true;recognition.continuous=false;dict.disabled=true;status.textContent='Écoute… Parlez maintenant.';recognition.onresult=e=>{let text='';for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)text+=e.results[i][0].transcript+' ';if(text){const start=field.selectionStart??field.value.length,end=field.selectionEnd??field.value.length;if(field.setRangeText)field.setRangeText(text,start,end,'end');else field.value+=' '+text;field.dispatchEvent(new Event('input',{bubbles:true}));field.dispatchEvent(new Event('change',{bubbles:true}));}};recognition.onerror=e=>{status.textContent=e.error==='not-allowed'?'Autorisez le microphone dans les réglages du navigateur.':'Dictée indisponible ('+e.error+'). Essayez le micro du clavier.'};recognition.onend=()=>{dict.disabled=false;if(!status.textContent.startsWith('Dictée indisponible')&&!status.textContent.startsWith('Autorisez'))status.textContent='Dictée terminée.'};recognition.start()}catch(e){dict.disabled=false;status.textContent='Impossible de démarrer la dictée. Utilisez le micro du clavier.'}
+  });
+  record.addEventListener('click',async()=>{
+   if(recorder?.state==='recording'){recorder.stop();record.textContent='● Enregistrer la voix';status.textContent='Finalisation…';return}
+   try{
+    if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('Enregistrement audio non pris en charge ici. Ouvrez le site en HTTPS dans Safari ou Chrome et autorisez le micro.');
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    const mime=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'].find(x=>MediaRecorder.isTypeSupported?.(x));
+    recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);chunks=[];
+    recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
+    recorder.onerror=()=>{status.textContent='Erreur d’enregistrement. Vérifiez l’autorisation du micro.';stream?.getTracks().forEach(t=>t.stop());stream=null;record.disabled=false};
+    recorder.onstop=()=>{const type=recorder.mimeType||'audio/webm',blob=new Blob(chunks,{type});stream?.getTracks().forEach(t=>t.stop());stream=null;if(!blob.size){status.textContent='Aucun son capturé. Réessayez.';return}const ext=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm',file=new File([blob],'message-vocal-'+Date.now()+'.'+ext,{type});form.__tahaAudioFile=file;preview.src=URL.createObjectURL(blob);preview.hidden=false;status.textContent='Enregistrement prêt. Il sera sauvegardé avec le formulaire.';record.textContent='↻ Refaire l’enregistrement'};
+    recorder.start(1000);record.textContent='■ Arrêter l’enregistrement';status.textContent='Enregistrement en cours…';
+   }catch(e){status.textContent=e.message||'Microphone indisponible.'}
+  });
+ };
+ const scan=root=>{try{root.querySelectorAll(selectors.join(',')).forEach(attach)}catch(e){}};
+ scan(document);
+ const observer=new MutationObserver(()=>scan(document));observer.observe(document.body,{childList:true,subtree:true});
+})();
 
 /* TAHA_AI_WIDGET_V2 — authenticated Islamic Q&A assistant */
 (function(){
