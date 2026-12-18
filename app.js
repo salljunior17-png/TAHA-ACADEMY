@@ -291,7 +291,7 @@ $('adminMessageList')?.addEventListener('click',async e=>{
 function subscribeTahaMessages(){
  if(!tahaClient||window.tahaMessagesChannel)return;
  window.tahaMessagesChannel=tahaClient.channel('taha-internal-messages').on('postgres_changes',{event:'*',schema:'public',table:'taha_messages'},()=>{
-  if(currentTahaProfile&&['admin','director'].includes(currentTahaProfile.role))loadAdminMessages();else if(currentTahaUser)loadStudentMessages();
+  if(currentTahaProfile&&['admin'].includes(currentTahaProfile.role))loadAdminMessages();else if(currentTahaUser)loadStudentMessages();
  }).subscribe();
 }
 
@@ -315,16 +315,23 @@ async function loadTahaSession(){
   if(dashboard)dashboard.hidden=false;
   $('userRole').textContent='ESPACE '+String(profile.role||'').toUpperCase();
   $('welcomeName').textContent=session.user.email||'Bienvenue';
-  if(['admin','director'].includes(profile.role)){
+  if(['admin'].includes(profile.role)){
    $('adminTools').hidden=false;$('studentFolder').hidden=true;
    subscribeTahaMessages();const adminLoads=await Promise.allSettled([loadStudentDirectory(),loadCourseManager(),loadRegistrationRequests(),loadAdminMessages()]);
    if(adminLoads.some(x=>x.status==='rejected')){const status=$('adminDataStatus');if(status){status.textContent='Certaines rubriques n’ont pas pu être chargées. Vérifiez la connexion puis actualisez les données.';status.classList.add('has-errors')}}
    const requestedStudent=new URLSearchParams(window.location.search).get('student');
    if(requestedStudent){$('studentFolder').hidden=false;await loadStudentFolder(requestedStudent,true)}
   }else{
-   $('adminTools').hidden=true;$('studentFolder').hidden=false;
-   if(!profile.student_id){$('studentFolder').textContent='Aucun dossier élève n’est encore associé à ce compte. Contactez votre administrateur.';return}
-   await loadStudentFolder(profile.student_id);subscribeTahaMessages();await loadStudentMessages();
+   $('adminTools').hidden=true;
+   const quick=$('dashboardPanel')?.querySelector('.dashboard-quicklinks');
+   if(quick)quick.innerHTML='<b>Mon espace élève</b><a href="#cours">📚 Mes cours</a><a href="#coran-teacher">📖 Leçons</a><a href="#tahaOnlineCalls">📞 Appels et cours en direct</a>';
+   const messages=$('studentMessages');if(messages)messages.hidden=true;
+   const folder=$('studentFolder');
+   if(folder){
+    folder.hidden=false;
+    folder.innerHTML='<div class="student-folder-dashboard"><div class="student-folder-dashboard-heading"><div><span class="eyebrow">ESPACE ÉLÈVE PRIVÉ</span><h3>Bienvenue dans votre espace de cours</h3><p>Vous avez accès uniquement aux cours et leçons qui vous sont attribués, ainsi qu’aux appels publiés pour vous. Les dossiers, coordonnées et paiements des autres élèves ne sont pas accessibles.</p></div></div><div class="dashboard-quicklinks"><a href="#cours">📚 Consulter mes cours</a><a href="#coran-teacher">📖 Accéder aux leçons</a><a href="#tahaOnlineCalls">📞 Rejoindre un appel ou un cours</a></div></div>';
+   }
+   if(!profile.student_id){if(folder)folder.querySelector('p').textContent='Aucun cours n’est encore associé à ce compte. Contactez le professeur.';return}
   }
  }catch(err){
   console.error('TAHA session error:',err);
@@ -332,7 +339,7 @@ async function loadTahaSession(){
   if(currentTahaProfile){
    if(authPanel)authPanel.hidden=true;
    if(dashboard)dashboard.hidden=false;
-   const isAdmin=['admin','director'].includes(currentTahaProfile.role);
+   const isAdmin=['admin'].includes(currentTahaProfile.role);
    if($('adminTools'))$('adminTools').hidden=!isAdmin;
    if($('studentFolder'))$('studentFolder').hidden=isAdmin;
    const statusBox=$('adminDataStatus');
@@ -543,7 +550,7 @@ async function loadRegistrationRequests(){
  if(!window.tahaRegistrationRealtimeChannel&&tahaClient.channel){
   window.tahaRegistrationRealtimeChannel=tahaClient.channel('taha-registration-alerts')
    .on('postgres_changes',{event:'INSERT',schema:'public',table:'student_registration_requests'},payload=>{
-    if(!currentTahaUser||!['admin','director'].includes(currentTahaProfile?.role))return;
+    if(!currentTahaUser||!['admin'].includes(currentTahaProfile?.role))return;
     const req=payload.new||{},message='Nouvelle demande de '+(req.full_name||'un élève')+' · '+(req.student_phone||'');
     const alertBox=$('adminDataStatus');if(alertBox)alertBox.textContent='🔔 '+message+' Consultez les demandes d’inscription.';
     if(typeof Notification!=='undefined'&&Notification.permission==='granted')new Notification('TAHA ACADEMY — Nouvelle inscription',{body:message});
@@ -896,7 +903,7 @@ function nextTahaClass(day,time,minutes=15,classDate=null){
  const originalSession=loadTahaSession;
  loadTahaSession=async function(){
    await originalSession();
-   const admin=['admin','director'].includes(currentTahaProfile?.role);
+   const admin=['admin'].includes(currentTahaProfile?.role);
    const panel=$('groupAdminPanel');if(panel)panel.hidden=!admin;
    if(admin)await loadGroupRoster();
  };
@@ -910,7 +917,7 @@ function nextTahaClass(day,time,minutes=15,classDate=null){
    return created.data.id;
  }
  async function loadGroupRoster(){
-   if(!tahaClient||!currentTahaUser||!['admin','director'].includes(currentTahaProfile?.role))return;
+   if(!tahaClient||!currentTahaUser||!['admin'].includes(currentTahaProfile?.role))return;
    const choice=$('groupStudentChoices'),members=$('groupMemberList');
    if(!choice||!members)return;
    choice.textContent='Chargement des élèves…';
@@ -944,13 +951,13 @@ function nextTahaClass(day,time,minutes=15,classDate=null){
    }catch(e){msg.textContent='Enregistrement impossible : vérifiez les autorisations de la base de données. '+(e.message||'')}
    finally{btn.disabled=false}
  });
- if(currentTahaUser&&['admin','director'].includes(currentTahaProfile?.role))loadGroupRoster();
+ if(currentTahaUser&&['admin'].includes(currentTahaProfile?.role))loadGroupRoster();
 })();
 
 
 /* Online class publishing and speech-to-text helpers */
 (function(){
- const adminRoles=['admin','director'];
+ const adminRoles=['admin'];
  const canAdmin=()=>!!currentTahaUser&&adminRoles.includes(currentTahaProfile?.role);
  const panel=$('onlineClassAdmin');if(panel)panel.hidden=!canAdmin();
  const form=$('onlineClassForm');
@@ -1515,7 +1522,7 @@ tahaClientReady.then(client=>{if(client){client.auth.onAuthStateChange(()=>setTi
 
 /* Student profile editor and secure class group manager */
 (function(){
- const isAdmin=()=>!!currentTahaUser&&['admin','director'].includes(currentTahaProfile?.role);
+ const isAdmin=()=>!!currentTahaUser&&['admin'].includes(currentTahaProfile?.role);
  const dialog=$('studentEditDialog'),form=$('studentEditForm');
  const closeDialog=()=>{if(dialog?.open)dialog.close()};
  $('closeStudentEdit')?.addEventListener('click',closeDialog);$('cancelStudentEdit')?.addEventListener('click',closeDialog);
@@ -1825,7 +1832,7 @@ async function tahaOpenJitsiRoom(room,isHost){
 async function loadTahaCallRooms(){
  const list=$('tahaCallRoomList');
  if(!list||!tahaClient||!currentTahaUser||!currentTahaProfile)return;
- const isAdmin=['admin','director'].includes(currentTahaProfile.role);
+ const isAdmin=['admin'].includes(currentTahaProfile.role);
  const adminBox=$('tahaCallAdmin');
  if(adminBox)adminBox.hidden=!isAdmin;
  const select=$('tahaCallStudentTarget');
@@ -1897,7 +1904,7 @@ async function loadTahaCallRooms(){
 }
 $('tahaCallCreateForm')?.addEventListener('submit',async event=>{
  event.preventDefault();
- if(!currentTahaUser||!currentTahaProfile||!['admin','director'].includes(currentTahaProfile.role)){alert('Seul l’administrateur peut organiser une séance.');return}
+ if(!currentTahaUser||!currentTahaProfile||!['admin'].includes(currentTahaProfile.role)){alert('Seul l’administrateur peut organiser une séance.');return}
  const form=event.currentTarget,button=$('tahaCallCreateButton'),status=$('tahaCallCreateStatus');
  const values=Object.fromEntries(new FormData(form).entries());
  if(button)button.disabled=true;if(status)status.textContent='Création de la séance…';
