@@ -897,3 +897,7 @@ a[href="#courseAdminManager"]{display:none!important}
 .taha-call-room-card .taha-call-passcode{margin-top:10px}
 .taha-call-room-actions a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 @media(max-width:620px){.taha-call-room-actions{display:grid;grid-template-columns:1fr}.taha-call-room-actions>*{width:100%;min-height:44px}}
+
+/* TAHA Online — clear one-click call creation guidance */
+.taha-call-create-form .taha-call-form-help{grid-column:1/-1;margin:0;padding:10px 12px;border-radius:10px;background:#edf6ef;color:#24563e;font-size:12px;line-height:1.6}
+@media(max-width:620px){.taha-call-create-form{grid-template-columns:1fr}.taha-call-create-form button{width:100%;min-height:50px}}
