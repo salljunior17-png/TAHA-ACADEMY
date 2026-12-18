@@ -592,3 +592,19 @@ section[id]{scroll-margin-top:100px}
 .exercise-wa-link{display:inline-flex;margin-top:12px}
 .exercise-assignment-form{margin-top:12px}
 @media(max-width:600px){.student-exercise-heading{align-items:flex-start}.student-exercise-stats{width:100%}.student-exercise-card{padding:13px}}
+
+
+/* Clear, prominent lesson and revision records inside each individual student folder */
+.student-lesson-manager{margin:18px 0 22px;padding:clamp(15px,2.5vw,24px);border:1px solid #d4e4d8;border-radius:18px;background:#f7fbf7}
+.student-lesson-manager-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.student-lesson-manager-head h4{margin:6px 0;color:var(--deep);font-size:18px}
+.student-lesson-manager-head p{max-width:680px;color:var(--muted);font-size:13px;line-height:1.65}
+.student-lesson-manager-score{display:grid;gap:3px;text-align:center;padding:12px 18px;border-radius:14px;background:#eaf3ec}
+.student-lesson-manager-score strong{font-size:28px;color:var(--green)}
+.student-lesson-manager-score span{font-size:11px;color:var(--muted)}
+.student-lesson-manager .student-record-form{margin:12px 0 0;background:#fff}
+.student-lesson-entry .lesson-progress-meter{display:grid;gap:7px;margin:12px 0}
+.student-lesson-entry .lesson-progress-meter>span{font-weight:750;color:var(--green)}
+.student-lesson-entry .lesson-progress-meter i{display:block;height:9px;overflow:hidden;border-radius:99px;background:#e8eee9}
+.student-lesson-entry .lesson-progress-meter em{display:block;height:100%;border-radius:99px;background:var(--green)}
+@media(max-width:680px){.student-lesson-manager-head{align-items:flex-start}.student-lesson-manager-score{width:100%;grid-template-columns:auto 1fr;align-items:center;text-align:left}.student-lesson-manager .student-record-form{padding:12px}}
