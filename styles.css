@@ -888,3 +888,6 @@ section[id]{scroll-margin-top:100px}
 .stats,
 .callout,
 .install-app-section{display:none!important}
+
+/* Nettoyage demandé : masquer les anciens blocs publics et la programmation de planning, sans effacer les données ni les fonctions de cours du tableau de bord. */
+#emploi-temps,#cours,#alphabet,#scheduleBroadcast,#allSchedules{display:none!important}
