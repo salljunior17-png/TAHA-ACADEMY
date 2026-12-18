@@ -168,7 +168,7 @@ async function activatePrayerPush(){
   if(!response.ok)throw Error(result.error||'Enregistrement des notifications impossible.');
   await savePrefs();
   await refreshBackgroundPushSchedule();
-  if($('pushSetupStatus'))$('pushSetupStatus').textContent='Notifications activées : les rappels de prière et les adhkār sont programmés automatiquement.';
+  if($('pushSetupStatus'))$('pushSetupStatus').textContent='Notifications activées : prières, adhkār, dhikr horaire, cours et échéances de paiement sont programmés automatiquement.';
   const button=$('enablePrayerNotifications');if(button)button.textContent='Actualiser mes rappels';
   showStatus('Ton appareil est enregistré pour les rappels automatiques.');
  }catch(e){console.error(e);showStatus('Activation incomplète : '+(e?.message||'vérifie la connexion et les autorisations.'))}
