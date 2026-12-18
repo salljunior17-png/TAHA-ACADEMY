@@ -12,6 +12,7 @@ let prefs=readPrefs();
 const spiritualClient=window.tahaClient||window.supabase?.createClient('https://wtxuzsycptlhzezfdulr.supabase.co','sb_publishable__H6smlWB3TYFqg1pAAxUMg_zUmTOYY0');
 let spiritualUserId=null;
 let adhanAudioUnlocked=false;
+let pushPrerequisites=null,pushPrerequisitePromise=null;
 const adhanAudioUrl='https://commons.wikimedia.org/wiki/Special:Redirect/file/Adhan.ogg';
 const clean=t=>String(t||'').split(' ')[0].slice(0,5);
 function timeDate(t){const [h,m]=clean(t).split(':').map(Number);const d=new Date();d.setHours(h||0,m||0,0,0);return d}
@@ -55,6 +56,22 @@ function checkAdhkarReminders(now){if(!$('adhkarReminderToggle')?.checked)return
 document.addEventListener('DOMContentLoaded',()=>{if(!$('vie-spirituelle'))return;
 applyPrefs(prefs);updatePushSetupStatus();if(state.savedCoords)loadCoordinates(state.savedCoords.lat,state.savedCoords.lon,'votre position enregistrée');else loadCity($('prayerCity').value,$('prayerCountry').value);loadAccountPrefs();
 if(spiritualClient)spiritualClient.auth.onAuthStateChange((event,session)=>{spiritualUserId=session?.user?.id||null;if(session?.user)setTimeout(()=>{loadAccountPrefs();updatePushSetupStatus()},0)});$('prayerLocationForm').addEventListener('submit',e=>{e.preventDefault();savePrefs().then(refreshBackgroundPushSchedule);loadCity($('prayerCity').value.trim(),$('prayerCountry').value.trim())});$('usePrayerLocation').addEventListener('click',()=>{if(!navigator.geolocation){showStatus('La géolocalisation n’est pas disponible.');return}showStatus('Demande de votre position…');navigator.geolocation.getCurrentPosition(p=>{const lat=p.coords.latitude,lon=p.coords.longitude;state.savedCoords={lat,lon};loadCoordinates(lat,lon,'votre position');savePrefs()},()=>showStatus('Position refusée. Vous pouvez saisir votre ville.'),{enableHighAccuracy:true,timeout:12000})});
+async function preparePushPrerequisites(){
+ if(pushPrerequisites)return pushPrerequisites;
+ if(!pushPrerequisitePromise)pushPrerequisitePromise=(async()=>{
+  const registration=await navigator.serviceWorker.ready;
+  const keyResponse=await fetch('https://wtxuzsycptlhzezfdulr.supabase.co/functions/v1/taha-spiritual-push?action=public-key');
+  if(!keyResponse.ok)throw Error('Impossible de préparer les notifications.');
+  const {publicKey}=await keyResponse.json();
+  const padding='='.repeat((4-publicKey.length%4)%4);
+  const raw=atob(publicKey.replace(/-/g,'+').replace(/_/g,'/')+padding);
+  const applicationServerKey=Uint8Array.from(raw,ch=>ch.charCodeAt(0));
+  const subscription=await registration.pushManager.getSubscription();
+  pushPrerequisites={registration,applicationServerKey,subscription};
+  return pushPrerequisites;
+ })().catch(error=>{pushPrerequisitePromise=null;throw error});
+ return pushPrerequisitePromise;
+}
 async function updatePushSetupStatus(){
  const button=$('enablePrayerNotifications'),status=$('pushSetupStatus');
  if(!button)return;
@@ -75,8 +92,10 @@ async function updatePushSetupStatus(){
   return;
  }
  try{
-  const registration=await navigator.serviceWorker.ready;
-  const subscription=await registration.pushManager.getSubscription();
+  button.disabled=true;
+  const prepared=await preparePushPrerequisites();
+  button.disabled=false;
+  const subscription=prepared.subscription;
   if(Notification.permission==='granted'&&subscription){
    button.textContent='Actualiser mes rappels';
    if(status)status.textContent='Notifications autorisées et appareil enregistré. Les rappels sont envoyés par le serveur même lorsque TAHA est fermé.';
@@ -86,40 +105,32 @@ async function updatePushSetupStatus(){
    if(status)status.textContent=Notification.permission==='granted'?'Autorisation accordée. Termine l’enregistrement avec un seul appui.':'Appuie une fois pour autoriser et enregistrer les rappels.';
   }
  }catch(error){
+  button.disabled=false;
   if(status)status.textContent='Le service de notifications se prépare. Recharge la page si le message persiste.';
  }
 }
 async function activatePrayerPush(){
  try{
   if(!spiritualClient){showStatus('Connexion au compte TAHA indisponible.');return}
-  const {data:{session}}=await spiritualClient.auth.getSession();
-  if(!session){showStatus('Connecte-toi à ton compte TAHA ACADEMY pour enregistrer tes rappels.');return}
   if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){
-   showStatus('Ce navigateur ne prend pas en charge les notifications automatiques.');
-   return;
+   showStatus('Ce navigateur ne prend pas en charge les notifications automatiques.');return;
   }
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
   const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-  if(ios&&!standalone){
-   showStatus('Sur iPhone, ajoute d’abord TAHA ACADEMY à l’écran d’accueil, puis ouvre son icône.');
-   return;
-  }
-  // Fetch the VAPID key and prepare the service worker before requesting permission.
-  const registration=await navigator.serviceWorker.ready;
-  const keyResponse=await fetch('https://wtxuzsycptlhzezfdulr.supabase.co/functions/v1/taha-spiritual-push?action=public-key');
-  if(!keyResponse.ok)throw Error('Impossible de récupérer la clé de notification.');
-  const {publicKey}=await keyResponse.json();
-  const padding='='.repeat((4-publicKey.length%4)%4);
-  const raw=atob(publicKey.replace(/-/g,'+').replace(/_/g,'/')+padding);
-  const applicationServerKey=Uint8Array.from(raw,ch=>ch.charCodeAt(0));
-  let subscription=await registration.pushManager.getSubscription();
+  if(ios&&!standalone){showStatus('Sur iPhone, ajoute d’abord TAHA ACADEMY à l’écran d’accueil, puis ouvre son icône.');return}
+  // Prerequisites are loaded before the button is enabled, so the iOS permission prompt
+  // and pushManager.subscribe stay directly inside this tap gesture.
+  const prepared=pushPrerequisites;
+  if(!prepared){showStatus('Préparation des notifications en cours. Réessaie dans un instant.');updatePushSetupStatus();return}
+  const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+  if(permission!=='granted'){showStatus('Autorise les notifications dans les réglages de ton iPhone.');await updatePushSetupStatus();return}
+  let subscription=prepared.subscription;
   if(!subscription){
-   const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
-   if(permission!=='granted'){showStatus('Autorise les notifications dans les réglages de ton iPhone.');await updatePushSetupStatus();return}
-   // Subscribe immediately after the permission gesture, as required by iOS Web Push.
-   subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});
+   subscription=await prepared.registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:prepared.applicationServerKey});
+   prepared.subscription=subscription;
   }
-  if(Notification.permission!=='granted')throw Error('Autorisation de notification manquante.');
+  const {data:{session}}=await spiritualClient.auth.getSession();
+  if(!session){showStatus('Connecte-toi à ton compte TAHA ACADEMY pour enregistrer cet appareil.');return}
   const response=await fetch('https://wtxuzsycptlhzezfdulr.supabase.co/functions/v1/taha-spiritual-push',{
    method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},
    body:JSON.stringify({action:'subscribe',subscription:subscription.toJSON()})
@@ -130,7 +141,7 @@ async function activatePrayerPush(){
   await refreshBackgroundPushSchedule();
   if($('pushSetupStatus'))$('pushSetupStatus').textContent='Notifications activées : les rappels de prière et les adhkār sont programmés automatiquement.';
   const button=$('enablePrayerNotifications');if(button)button.textContent='Actualiser mes rappels';
-  showStatus('Ton iPhone est enregistré pour les rappels automatiques.');
+  showStatus('Ton appareil est enregistré pour les rappels automatiques.');
  }catch(e){console.error(e);showStatus('Activation incomplète : '+(e?.message||'vérifie la connexion et les autorisations.'))}
 }
 $('enablePrayerNotifications').addEventListener('click',activatePrayerPush);
