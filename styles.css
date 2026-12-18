@@ -524,3 +524,19 @@ section[id]{scroll-margin-top:100px}
 .founder-copy>p:not(.founder-arabic):not(.founder-role){line-height:1.8;max-width:650px}
 .founder-contact{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
 @media(max-width:700px){.founder-card{grid-template-columns:1fr;gap:20px;padding:16px;border-radius:20px}.founder-photo-wrap{max-width:390px;margin:auto;aspect-ratio:4/5}.founder-copy{text-align:center}.founder-contact{justify-content:center}.founder-contact a{width:100%;text-align:center}}
+
+/* Secure internal messaging */
+.taha-message-list{display:grid;gap:12px;margin-top:16px}
+.taha-message-card{border:1px solid var(--line);border-radius:16px;background:#fff;padding:16px;min-width:0}
+.taha-message-card.is-new{border-color:#c99b36;background:#fffdf7}
+.taha-message-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.taha-message-meta span,.taha-message-card small{font-size:12px;color:var(--muted)}
+.taha-message-card p{line-height:1.65;overflow-wrap:anywhere}
+.taha-message-reply{margin-top:12px;padding:13px;border-radius:12px;background:#f0f7f2;border-left:3px solid #287654}
+.taha-message-reply p{margin-bottom:5px}
+.taha-reply-form{display:grid;gap:10px;margin-top:14px}
+.taha-reply-form label{display:grid;gap:6px;font-weight:650}
+.taha-reply-form textarea{width:100%;min-width:0}
+.taha-message-actions{display:flex;gap:8px;flex-wrap:wrap}
+.taha-student-messages{margin:16px 0}
+@media(max-width:600px){.taha-message-card{padding:13px}.taha-message-actions>*{flex:1 1 100%}.taha-message-meta{display:grid}}
