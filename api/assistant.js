@@ -42,7 +42,8 @@ module.exports = async function handler(req, res) {
         max_output_tokens: 3000,
         instructions,
         input: messages
-      })
+      }),
+      signal: AbortSignal.timeout(55_000)
     });
     const data = await upstream.json();
     if (!upstream.ok) {
