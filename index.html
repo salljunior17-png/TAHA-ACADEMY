@@ -14,7 +14,7 @@
   <meta name="description" content="TAHA ACADEMY — apprendre le Coran et les bases de l'islam.">
   <title>طه أكاديمية | TAHA ACADEMY</title>
   <meta name="application-name" content="طه أكاديمية">
-  <link rel="stylesheet" href="styles.css?v=32">
+  <link rel="stylesheet" href="styles.css?v=33">
   <script>
     window.tahaSupabaseReady = new Promise(resolve => {
       let settled = false;
@@ -43,10 +43,10 @@
       setTimeout(() => finish(!!window.supabase?.createClient), 6500);
     });
   </script>
-  <script src="app.js?v=40" defer></script>
+  <script src="app.js?v=41" defer></script>
   <script src="i18n.js?v=11" defer></script>
   <script src="prayer.js?v=15" defer></script>
-  <script src="pwa.js?v=38" defer></script>
+  <script src="pwa.js?v=39" defer></script>
   <script src="site-ui.js?v=11" defer></script>
 </head>
 <body>
@@ -99,6 +99,40 @@
         <div id="ctPracticeArea" class="ct-practice-area" hidden><div class="ct-card-top"><span id="ctPracticeLevel">Niveau moyen</span><span id="ctPracticeCounter">Question 1/15</span></div><div id="ctPracticePrompt" class="ct-practice-prompt"></div><div id="ctPracticeChoices" class="ct-quiz-options"></div><p id="ctPracticeFeedback" role="status"></p><button type="button" class="primary-btn" id="ctPracticeNext" disabled>Question suivante</button></div>
         <div class="ct-saved-exercises"><div class="ct-card-top"><b>Historique des exercices enregistrés</b><button type="button" class="secondary-btn" id="ctClearPracticeHistory">Effacer mon historique</button></div><div id="ctPracticeHistory">Aucune séance terminée pour le moment.</div></div>
       </section>
+<section class="ct-card ct-reading-mastery" id="ctReadingMastery">
+ <div class="ct-card-top"><span class="eyebrow">LECTURE ET VOCALISATION COMPLÈTES</span><span>Leçons détaillées + exemples</span></div>
+ <h3>Les signes, les voyelles et la lecture des mots</h3>
+ <p>Étudie chaque signe séparément, écoute les exemples, puis entraîne-toi à lire des syllabes et des mots vocalisés.</p>
+ <div class="ct-diacritic-lessons">
+  <article><h4>1. Fatḥa ـَ</h4><p>La fatḥa se place au-dessus de la lettre et donne un son bref « a ».</p><div class="ct-arabic-examples" lang="ar" dir="rtl">بَ تَ جَ دَ رَ سَ</div><p class="ct-example-words" lang="ar" dir="rtl">كَتَبَ · ذَهَبَ · فَتَحَ</p><button type="button" data-ct-speak="بَ تَ جَ دَ رَ سَ كَتَبَ ذَهَبَ فَتَحَ">▶ Écouter les exemples</button></article>
+  <article><h4>2. Kasra ـِ</h4><p>La kasra se place sous la lettre et donne un son bref « i ».</p><div class="ct-arabic-examples" lang="ar" dir="rtl">بِ تِ جِ دِ رِ سِ</div><p class="ct-example-words" lang="ar" dir="rtl">كِتَابٌ · فِيلٌ · مِفْتَاحٌ</p><button type="button" data-ct-speak="بِ تِ جِ دِ رِ سِ كِتَابٌ فِيلٌ مِفْتَاحٌ">▶ Écouter les exemples</button></article>
+  <article><h4>3. Ḍamma ـُ</h4><p>La ḍamma se place au-dessus et donne un son bref « ou ».</p><div class="ct-arabic-examples" lang="ar" dir="rtl">بُ تُ جُ دُ رُ سُ</div><p class="ct-example-words" lang="ar" dir="rtl">كُتُبٌ · رُسُلٌ · مُسْلِمٌ</p><button type="button" data-ct-speak="بُ تُ جُ دُ رُ سُ كُتُبٌ رُسُلٌ مُسْلِمٌ">▶ Écouter les exemples</button></article>
+  <article><h4>4. Sukūn ـْ</h4><p>Le sukūn indique que la consonne ne porte pas de voyelle brève.</p><div class="ct-arabic-examples" lang="ar" dir="rtl">بْ تْ جْ دْ</div><p class="ct-example-words" lang="ar" dir="rtl">يَكْتُبُ · مَكْتَبٌ · بِنْتٌ</p><button type="button" data-ct-speak="يَكْتُبُ مَكْتَبٌ بِنْتٌ">▶ Écouter les exemples</button></article>
+  <article><h4>5. Fatḥatayn ـً</h4><p>Le tanwīn fatḥ : deux fatḥas, avec un son final « an » dans les formes concernées.</p><div class="ct-arabic-examples" lang="ar" dir="rtl">بً تً جً</div><p class="ct-example-words" lang="ar" dir="rtl">كِتَابًا · قَلَمًا · بَيْتًا</p><button type="button" data-ct-speak="كِتَابًا قَلَمًا بَيْتًا">▶ Écouter les exemples</button></article>
+  <article><h4>6. Kasratayn ـٍ</h4><p>Le tanwīn kasr : deux kasras, avec un son final « in ».</p><div class="ct-arabic-examples" lang="ar" dir="rtl">بٍ تٍ جٍ</div><p class="ct-example-words" lang="ar" dir="rtl">كِتَابٍ · قَلَمٍ · بَيْتٍ</p><button type="button" data-ct-speak="كِتَابٍ قَلَمٍ بَيْتٍ">▶ Écouter les exemples</button></article>
+  <article><h4>7. Ḍammatayn ـٌ</h4><p>Le tanwīn ḍamm : deux ḍammas, avec un son final « oun ».</p><div class="ct-arabic-examples" lang="ar" dir="rtl">بٌ تٌ جٌ</div><p class="ct-example-words" lang="ar" dir="rtl">كِتَابٌ · قَلَمٌ · بَيْتٌ</p><button type="button" data-ct-speak="كِتَابٌ قَلَمٌ بَيْتٌ">▶ Écouter les exemples</button></article>
+  <article><h4>8. Shadda ـّ</h4><p>La shadda indique une consonne doublée : on marque un léger appui sur cette lettre.</p><div class="ct-arabic-examples" lang="ar" dir="rtl">بَّ تَّ جَّ</div><p class="ct-example-words" lang="ar" dir="rtl">رَبَّ · عَلَّمَ · الشَّمْسُ</p><button type="button" data-ct-speak="رَبَّ عَلَّمَ الشَّمْسُ">▶ Écouter les exemples</button></article>
+  <article><h4>9. Shadda avec voyelles et madd</h4><p>Lis la shadda avec fatḥa, kasra ou ḍamma, puis découvre les voyelles longues avec ا و ي.</p><div class="ct-arabic-examples" lang="ar" dir="rtl">بَّ بِّ بُّ · بَا بِي بُو</div><p class="ct-example-words" lang="ar" dir="rtl">مُعَلِّمٌ · سَيَّارَةٌ · نُورٌ</p><button type="button" data-ct-speak="بَّ بِّ بُّ بَا بِي بُو مُعَلِّمٌ سَيَّارَةٌ نُورٌ">▶ Écouter les exemples</button></article>
+ </div>
+ <div class="ct-word-reading"><h4>Lecture des mots complets</h4><p>Lis de droite à gauche. Repère les voyelles, le sukūn, la shadda et le tanwīn dans chaque mot.</p><div lang="ar" dir="rtl">كَتَبَ · يَكْتُبُ · كِتَابٌ · مَدْرَسَةٌ · مُسْلِمٌ · بَيْتٌ · الشَّمْسُ · الْقَمَرُ</div><button type="button" data-ct-speak="كَتَبَ يَكْتُبُ كِتَابٌ مَدْرَسَةٌ مُسْلِمٌ بَيْتٌ الشَّمْسُ الْقَمَرُ">▶ Écouter tous les mots</button></div>
+</section>
+<section class="ct-card ct-advanced-practice" id="ctAdvancedPractice">
+ <div class="ct-card-top"><span class="eyebrow">DÉFIS DE LECTURE</span><span>Exercices avancés</span></div>
+ <h3>Entraînement extraordinaire — jusqu’au niveau expert</h3>
+ <div class="ct-exercise-settings"><label>Difficulté<select id="ctMasterLevel"><option value="easy">Facile</option><option value="medium" selected>Moyen</option><option value="hard">Difficile</option><option value="very-hard">Très très difficile</option><option value="expert">Expert</option><option value="master">Maître — défi extrême</option></select></label><label>Type de défi<select id="ctMasterType"><option value="mixed">Tous les défis mélangés</option><option value="diacritic">Identifier le signe</option><option value="reading">Lire les syllabes</option><option value="word">Lire les mots vocalisés</option><option value="tanwin">Les trois tanwīn</option><option value="shadda">Shadda et sukūn</option><option value="correction">Choisir la bonne vocalisation</option></select></label><label>Questions<select id="ctMasterCount"><option>10</option><option selected>20</option><option>30</option></select></label></div>
+ <button type="button" class="primary-btn" id="ctMasterStart">Lancer le défi</button><span id="ctMasterStatus" role="status">Prêt à commencer.</span>
+ <div id="ctMasterArea" class="ct-practice-area" hidden><div class="ct-card-top"><b id="ctMasterLevelLabel">Niveau expert</b><span id="ctMasterCounter"></span></div><div id="ctMasterPrompt" class="ct-practice-prompt" lang="ar" dir="rtl"></div><div id="ctMasterChoices" class="ct-quiz-options"></div><p id="ctMasterFeedback" role="status"></p><button type="button" class="primary-btn" id="ctMasterNext" disabled>Question suivante</button></div>
+ <div class="ct-saved-exercises"><b>Historique des défis experts</b><div id="ctMasterHistory">Aucun défi terminé.</div></div>
+</section>
+<section class="ct-card ct-writing-notebook" id="ctWritingNotebook">
+ <div class="ct-card-top"><span class="eyebrow">CAHIER D’ÉCRITURE</span><span>Enregistrement personnel</span></div>
+ <h3>Écris les lettres, les signes et les mots</h3>
+ <p>Écris au clavier arabe ou colle tes exercices. Tu peux enregistrer plusieurs travaux et les retrouver sur ce même appareil.</p>
+ <textarea id="ctNotebookText" rows="4" lang="ar" dir="rtl" placeholder="اكتب الحروف والكلمات هنا…"></textarea>
+ <input id="ctNotebookTitle" type="text" maxlength="80" placeholder="Titre de mon exercice (ex. : Les tanwīn)">
+ <div class="ct-actions"><button type="button" class="primary-btn" id="ctNotebookSave">Enregistrer mon écriture</button><button type="button" class="secondary-btn" id="ctNotebookClear">Effacer la zone</button></div>
+ <p id="ctNotebookStatus" role="status"></p><div id="ctNotebookHistory" class="ct-notebook-history">Aucun travail enregistré.</div>
+</section>
       <article class="ct-card ct-syllable-panel"><div class="ct-card-top"><span class="eyebrow">ATELIER DE LECTURE</span><span>Voyelles et syllabes</span></div><h3>Lire avec les voyelles courtes</h3><div class="ct-syllable-grid"><button type="button" data-syllable="بَ">بَ <small>fatḥa</small></button><button type="button" data-syllable="بِ">بِ <small>kasra</small></button><button type="button" data-syllable="بُ">بُ <small>ḍamma</small></button><button type="button" data-syllable="بْ">بْ <small>sukūn</small></button><button type="button" data-syllable="بَا">بَا <small>madd</small></button><button type="button" data-syllable="بَّ">بَّ <small>shadda</small></button></div><p>Appuyez sur une syllabe pour écouter la voix arabe disponible sur votre appareil.</p></article>
       <p class="ct-note">Le suivi actuel est conservé dans le navigateur de cet appareil. La lecture audio utilise une voix arabe disponible sur le téléphone ; si aucune voix arabe n’est installée, le navigateur peut ne pas produire le son. L’écriture est entraînée visuellement et n’est pas notée automatiquement.</p>
     </section>
