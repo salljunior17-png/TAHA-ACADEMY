@@ -637,3 +637,47 @@ section[id]{scroll-margin-top:100px}
 
 /* TAHA voice tools across student forms */
 .taha-voice-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:7px 0 12px}.taha-voice-tools button{min-height:38px;padding:8px 12px;border:1px solid #a8cbb3;border-radius:10px;background:#edf7ef;color:#145b3d;font-weight:700}.taha-voice-tools button:disabled{opacity:.55}.taha-voice-tools small{flex-basis:100%;color:#53685c;font-size:12px;line-height:1.5}.taha-voice-tools audio{width:100%;max-width:480px}.taha-voice-tools [hidden]{display:none!important}.taha-note-card{padding:12px;margin:10px 0;border:1px solid var(--line);border-radius:12px;background:#fff}.taha-note-card p{white-space:pre-wrap;line-height:1.6}
+
+
+/* TAHA ACADEMY ONLINE — responsive call workspace */
+.taha-online-calls{margin:22px 0 28px;padding:26px;background:linear-gradient(145deg,#f4f8f4,#fff);border:1px solid #dce8df;border-radius:22px;box-shadow:0 14px 36px rgba(13,64,48,.06)}
+.taha-calls-heading,.taha-call-list-head,.taha-call-stage-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.taha-calls-heading h3{margin:7px 0;color:var(--deep);font-size:clamp(22px,3vw,30px)}
+.taha-calls-heading p,.taha-call-list-head p{max-width:650px;color:var(--muted);font-size:13px;line-height:1.7;margin:5px 0}
+.taha-call-live-mark{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid #cfe2d4;border-radius:30px;background:#fff;color:var(--green);font-size:11px;font-weight:800}
+.taha-call-live-mark i{width:8px;height:8px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 4px #16a34a20}
+.taha-call-safety-note,.taha-call-recording-note{margin:17px 0;padding:13px 15px;border-radius:12px;background:#fff8e9;border:1px solid #f0dfb8;color:#66552e;font-size:12px;line-height:1.7}
+.taha-call-admin{margin:18px 0;padding:19px;background:#fff;border:1px solid var(--line);border-radius:16px}
+.taha-call-admin h4,.taha-call-list-head h4{margin:0 0 12px;color:var(--deep);font-size:17px}
+.taha-call-create-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.taha-call-create-form label{display:grid;gap:6px;color:var(--muted);font-size:12px}
+.taha-call-create-form input,.taha-call-create-form select{width:100%;min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit}
+.taha-call-create-form button,.taha-call-create-form p{grid-column:1/-1;justify-self:start}
+.taha-call-list-head{margin:23px 0 12px}
+.taha-call-room-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:12px}
+.taha-call-room-card{min-width:0;padding:17px;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 7px 20px rgba(20,50,36,.035)}
+.taha-call-room-top{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:10px}
+.taha-call-status{padding:5px 9px;border-radius:20px;background:#f1f3f1;color:#52635b;font-weight:800}
+.taha-call-status.live{background:#e4f6e9;color:#14723e}
+.taha-call-status.ended{background:#f3f3f3;color:#777}
+.taha-call-room-card h5{margin:13px 0 6px;color:var(--deep);font-size:16px}
+.taha-call-room-card p{font-size:11px;line-height:1.6;color:var(--muted)}
+.taha-call-passcode{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 10px;background:#f6f8f5;border-radius:10px;font-size:11px}
+.taha-call-passcode span{color:var(--muted)}
+.taha-call-passcode b{font-size:13px;letter-spacing:.08em;color:var(--deep)}
+.taha-call-passcode .text-btn{margin-left:auto}
+.taha-call-room-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.taha-call-room-actions button{font-size:11px;padding:10px 13px}
+.taha-call-wait{font-size:11px;color:var(--muted);font-weight:700;padding:9px 0}
+.taha-call-empty{grid-column:1/-1;padding:28px;text-align:center;border:1px dashed #cbd9cf;border-radius:16px;background:#fff}
+.taha-call-empty span{font-size:26px}.taha-call-empty b{display:block;margin:8px;color:var(--deep)}.taha-call-empty p{color:var(--muted);font-size:12px}
+.taha-call-stage{margin-top:20px;padding:14px;background:#102c25;border-radius:18px;color:#fff;overflow:hidden}
+.taha-call-stage-head{margin-bottom:12px}
+.taha-call-stage-head b{display:block;font-size:15px}
+.taha-call-stage-head small{display:block;margin-top:4px;color:#c4d8ce;font-size:11px}
+.taha-call-stage-head .secondary-btn{background:#fff;color:var(--deep)}
+.taha-call-mount{height:min(72vh,760px);min-height:440px;background:#081b17;border-radius:12px;overflow:hidden}
+.taha-call-loading{height:100%;display:grid;place-items:center;color:#dcece3;font-size:13px}
+.taha-call-error{padding:14px;color:#9c352c;background:#fff0ee;border-radius:10px;font-size:12px}
+.taha-call-recording-note{background:#f3f7f4;border-color:#dce8df;color:#52645a}
+@media(max-width:620px){.taha-online-calls{padding:17px;margin:15px 0;border-radius:17px}.taha-call-create-form{grid-template-columns:1fr}.taha-call-create-form button,.taha-call-create-form p{grid-column:auto}.taha-call-room-list{grid-template-columns:1fr}.taha-call-mount{height:68vh;min-height:380px}.taha-call-stage{padding:9px}}
