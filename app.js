@@ -1009,7 +1009,7 @@ async function uploadStudentVoice(studentId,kind,file){
   const form=field.closest('form');if(!form)return;
   const wrap=document.createElement('div');wrap.className='taha-voice-tools';
   const dict=document.createElement('button');dict.type='button';dict.className='voice-dictation-btn';dict.textContent='🎙️ Dicter';
-  const record=document.createElement('button');record.type='button';record.className='voice-record-btn';record.textContent='● Enregistrer la voix';
+  const record=document.createElement('button');record.type='button';record.className='voice-record-btn';record.textContent='● Enregistrer la voix';const recordable=(form.id==='noteForm'||form.classList.contains('exercise-submit-form'))&&field.tagName==='TEXTAREA'&&!form.dataset.tahaRecorderAdded;if(!recordable)record.hidden=true;else form.dataset.tahaRecorderAdded='yes';
   const status=document.createElement('small');status.className='taha-voice-status';status.setAttribute('role','status');
   const preview=document.createElement('audio');preview.controls=true;preview.hidden=true;
   wrap.append(dict,record,status,preview);field.insertAdjacentElement('afterend',wrap);
