@@ -693,3 +693,10 @@ section[id]{scroll-margin-top:100px}
  .taha-call-stage-head{align-items:flex-start}
  .taha-call-stage-head .secondary-btn{min-height:44px}
 }
+
+/* TAHA classroom screen-share action and responsive call stage */
+.taha-call-stage-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#tahaCallShareScreen{min-height:44px}
+.taha-call-mount{width:100%;min-width:0;overflow:hidden}
+.taha-call-mount iframe{max-width:100%!important}
+@media(max-width:620px){.taha-call-stage-head{gap:10px;align-items:flex-start;flex-wrap:wrap}.taha-call-stage-actions{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}.taha-call-stage-actions button{min-height:46px;white-space:normal}#tahaLessonRecordButton{grid-column:1/-1}.taha-call-mount{height:70dvh;min-height:360px}}
