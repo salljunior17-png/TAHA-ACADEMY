@@ -1035,13 +1035,30 @@ document.addEventListener('click',async ev=>{
  });
 })();
 
-/* TAHA dossier usability: safe Meet links, multilingual WhatsApp reminders, speech-to-text */
+/* TAHA dossier usability: safe Meet links and cross-browser voice dictation */
 (function(){
  const validMeet=url=>{try{const u=new URL(url);return u.protocol==='https:'&&u.hostname==='meet.google.com'}catch{return false}};
  document.addEventListener('click',ev=>{const a=ev.target.closest('a[href]');if(a&&a.closest('#studentFolder')&&a.textContent.includes('Rejoindre le cours')&&!validMeet(a.href)){ev.preventDefault();alert('Lien Google Meet invalide. Le professeur doit vérifier le lien.')}});
- const attachMic=field=>{if(field.dataset.tahaMic==='1'||field.type==='file'||field.type==='password'||field.type==='email'||field.type==='number'||field.type==='date'||field.type==='time')return;field.dataset.tahaMic='1';const b=document.createElement('button');b.type='button';b.className='voice-dictation-btn inline-mic';b.textContent='🎙️ Dicter';b.setAttribute('aria-label','Dicter le texte dans ce champ');field.insertAdjacentElement('afterend',b);b.addEventListener('click',()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('La dictée vocale n’est pas disponible dans ce navigateur. Utilisez le clavier.');return}const r=new SR();r.lang=field.closest('[dir=rtl]')?'ar-SA':(currentTahaProfile?.preferred_language==='wo'?'fr-SN':currentTahaProfile?.preferred_language==='ar'?'ar-SA':'fr-FR');r.interimResults=false;r.onresult=e=>{const text=e.results[0][0].transcript;const start=field.selectionStart??field.value.length,end=field.selectionEnd??field.value.length;field.setRangeText(text+' ',start,end,'end');field.dispatchEvent(new Event('input',{bubbles:true}))};r.onerror=()=>alert('Micro indisponible. Vérifiez l’autorisation du navigateur.');r.start()})};
- const observe=()=>document.querySelectorAll('#studentFolder input:not([type=hidden]),#studentFolder textarea,#noteForm input,#noteForm textarea,#progressForm input,#progressForm textarea').forEach(attachMic);
- const target=document.getElementById('studentFolder');if(target)new MutationObserver(observe).observe(target,{childList:true,subtree:true});observe();
+ const language=field=>field.closest('[dir=rtl]')?'ar-SA':(currentTahaProfile?.preferred_language==='wo'?'fr-SN':currentTahaProfile?.preferred_language==='ar'?'ar-SA':'fr-FR');
+ const insertText=(field,value)=>{const start=field.selectionStart??field.value.length,end=field.selectionEnd??field.value.length;if(typeof field.setRangeText==='function')field.setRangeText(value+' ',start,end,'end');else field.value+=(field.value?' ':'')+value;field.dispatchEvent(new Event('input',{bubbles:true}));field.dispatchEvent(new Event('change',{bubbles:true}));};
+ const attachMic=field=>{
+  if(field.dataset.tahaMic==='1'||field.type==='file'||field.type==='password'||field.type==='email'||field.type==='number'||field.type==='date'||field.type==='time'||field.disabled)return;
+  field.dataset.tahaMic='1';const b=document.createElement('button');b.type='button';b.className='voice-dictation-btn inline-mic';b.textContent='🎙️ Dicter';b.setAttribute('aria-label','Activer la dictée vocale dans ce champ');b.setAttribute('aria-pressed','false');field.insertAdjacentElement('afterend',b);
+  const help=document.createElement('small');help.className='taha-mic-help';help.hidden=true;b.insertAdjacentElement('afterend',help);let recognition=null;
+  b.addEventListener('click',()=>{
+   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+   if(!window.isSecureContext){help.hidden=false;help.textContent='La dictée exige une page HTTPS sécurisée. Ouvrez le site officiel TAHA ACADEMY.';return}
+   if(!SR){field.focus();help.hidden=false;help.textContent='La dictée intégrée n’est pas prise en charge par ce navigateur. Sur iPhone, touchez le micro du clavier ; sur Android, activez la saisie vocale du clavier. Le texte sera inséré ici.';return}
+   if(recognition){try{recognition.stop()}catch{}recognition=null;b.textContent='🎙️ Dicter';b.setAttribute('aria-pressed','false');return}
+   try{recognition=new SR();recognition.lang=language(field);recognition.interimResults=true;recognition.continuous=false;recognition.maxAlternatives=1;b.disabled=true;b.textContent='🎙️ Autorisation…';help.hidden=false;help.textContent='Autorisez le microphone si votre téléphone le demande, puis parlez.';
+    recognition.onresult=e=>{let finalText='';for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)finalText+=e.results[i][0].transcript;if(finalText)insertText(field,finalText)};
+    recognition.onerror=e=>{const messages={'not-allowed':'Accès au microphone refusé. Autorisez le microphone pour ce site dans les réglages du navigateur.','service-not-allowed':'Le service de dictée du navigateur est bloqué. Utilisez le micro du clavier.','audio-capture':'Aucun microphone détecté. Vérifiez le micro du téléphone.','no-speech':'Aucune voix détectée. Touchez Dicter et recommencez.','network':'Le service de reconnaissance vocale nécessite une connexion Internet.'};help.textContent=messages[e.error]||'La dictée a échoué. Vérifiez les autorisations et réessayez.'};
+    recognition.onend=()=>{recognition=null;b.disabled=false;b.textContent='🎙️ Dicter';b.setAttribute('aria-pressed','false')};recognition.start();b.textContent='🎙️ Écoute…';b.setAttribute('aria-pressed','true');
+   }catch(err){recognition=null;b.disabled=false;b.textContent='🎙️ Dicter';help.textContent='Impossible de démarrer la dictée. Vérifiez les autorisations du navigateur.'}
+  });
+ };
+ const observe=()=>document.querySelectorAll('#studentFolder input:not([type=hidden]),#studentFolder textarea,#noteForm input,#noteForm textarea,#progressForm input,#progressForm textarea,.exercise-submit-form textarea').forEach(attachMic);
+ const target=document.getElementById('studentFolder');if(target)new MutationObserver(observe).observe(target,{childList:true,subtree:true});observe();document.addEventListener('focusin',observe);
 })();
 
 /* TAHA ACADEMY — four-language interface and persistent account controls */
