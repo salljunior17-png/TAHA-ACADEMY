@@ -678,9 +678,9 @@ function nextTahaClass(day,time,minutes=15,classDate=null){
     const sample=l[0]==='ا'?'أَ إِ أُ':l[0]+'َ '+l[0]+'ِ '+l[0]+'ُ';
     let panel=document.getElementById('letterPractice');
     if(!panel){panel=document.createElement('div');panel.id='letterPractice';panel.className='letter-practice';document.querySelector('.letter-detail').appendChild(panel)}
-    panel.innerHTML='<div class="practice-step"><span>ÉTAPE 1</span><b>Écoutez le nom de la lettre</b><strong lang="ar" dir="rtl">'+name+'</strong><button class="secondary-btn" id="letterNameAudio">🔊 Écouter en arabe</button></div><div class="practice-step"><span>ÉTAPE 2</span><b>Prononcez avec les trois voyelles</b><strong lang="ar" dir="rtl">'+sample+'</strong><button class="secondary-btn" id="letterSoundAudio">🔊 Écouter les exemples</button></div><p>Répétez lentement. Regardez le point et la forme de la lettre avant de passer à la suivante.</p>';
+    const soundTokens=l[0]==='ا'?['أَ','إِ','أُ']:[l[0]+'َ',l[0]+'ِ',l[0]+'ُ'];panel.innerHTML='<div class="practice-step"><span>ÉTAPE 1</span><b>Écoutez le nom de la lettre</b><strong lang="ar" dir="rtl">'+name+'</strong><button class="secondary-btn" id="letterNameAudio">🔊 Écouter le nom</button></div><div class="practice-step"><span>ÉTAPE 2</span><b>Choisissez une voyelle : une pression = un seul son</b><div class="letter-single-sounds" lang="ar" dir="rtl">'+soundTokens.map((t,i)=>'<button type="button" data-letter-sound="'+t+'">'+t+'</button>').join('')+'</div></div><p>Appuyez sur chaque forme séparément. La suivante ne sera pas lue automatiquement.</p>';
     document.getElementById('letterNameAudio').onclick=()=>tahaSpeakArabic(name);
-    document.getElementById('letterSoundAudio').onclick=()=>tahaSpeakArabic(sample);
+    panel.querySelectorAll('[data-letter-sound]').forEach(b=>b.addEventListener('click',()=>{if('speechSynthesis'in window)speechSynthesis.cancel();tahaSpeakArabic(b.dataset.letterSound)}));
     const main=$('speakLetter');if(main)main.onclick=()=>tahaSpeakArabic(name);
   };
   const baseTajweedRender=renderTajweed;
