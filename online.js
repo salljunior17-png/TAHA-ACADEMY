@@ -205,8 +205,8 @@
     title.textContent = room.title || 'Salle TAHA ACADEMY Online';
     state.textContent = 'Connexion à la salle audio / vidéo…';
     mount.innerHTML = '<div class="taha-call-loading">Préparation de votre salle de cours…</div>';
+    const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     if (share) {
-      const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
       share.hidden = room.mode === 'audio' || mobile;
       share.textContent = '▣ Partager mon écran';
     }
@@ -236,7 +236,7 @@
           disableDeepLinking: true,
           toolbarButtons: room.mode === 'audio'
             ? ['microphone', 'chat', 'participants-pane', 'hangup', 'settings', 'raisehand']
-            : ['microphone', 'camera', 'desktop', 'chat', 'participants-pane', 'hangup', 'settings', 'raisehand', 'tileview', 'fullscreen']
+            : (mobile ? ['microphone', 'camera', 'chat', 'participants-pane', 'hangup', 'settings', 'raisehand', 'tileview', 'fullscreen'] : ['microphone', 'camera', 'desktop', 'chat', 'participants-pane', 'hangup', 'settings', 'raisehand', 'tileview', 'fullscreen'])
         },
         interfaceConfigOverwrite: {
           SHOW_JITSI_WATERMARK: true,
