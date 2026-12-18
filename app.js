@@ -1518,7 +1518,7 @@ async function uploadStudentVoice(studentId,kind,file){
  const practiceKey='taha_alphabet_exercise_history_v1';
  let practiceHistory=[];try{practiceHistory=JSON.parse(localStorage.getItem(practiceKey)||'[]');if(!Array.isArray(practiceHistory))practiceHistory=[]}catch(e){practiceHistory=[]}
  let practiceSet=[],practiceIndex=0,practiceScore=0,practiceAnswered=false,practiceDifficulty='medium',practiceType='mixed',practiceCount=15;
- const difficultyNames={'very-easy':'Très facile',easy:'Facile',medium:'Moyen',hard:'Difficile','very-hard':'Très très difficile'};
+ const difficultyNames={'very-easy':'Très facile',easy:'Facile',medium:'Moyen',hard:'Difficile','very-hard':'Très difficile'};
  const signs=[{s:'َ',n:'fatḥa',sound:'a'},{s:'ِ',n:'kasra',sound:'i'},{s:'ُ',n:'ḍamma',sound:'ou'},{s:'ْ',n:'sukūn',sound:'sans voyelle'},{s:'ّ',n:'shadda',sound:'lettre doublée'}];
  function makePracticeQuestion(type,diff){
   const i=Math.floor(Math.random()*28),l=letters[i],other=shuffle(letters.map((x,j)=>j).filter(j=>j!==i));
