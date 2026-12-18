@@ -934,3 +934,16 @@ body.taha-student-mode #cours .published-course-catalog { margin-top: 0; }
 .payment-overview-row>div:first-child{flex:1 1 220px;min-width:0}
 .payment-overview-row small{display:block}
 @media(max-width:560px){.payment-month-grid-list{grid-template-columns:1fr}.payment-month-row,.payment-registration-row{font-size:.86rem}.payment-cashier-contact{align-items:flex-start;flex-direction:column}}
+
+/* Bibliothèque de leçons par dossier élève */
+.student-course-revision{margin:18px 0;padding:16px;border:1px solid rgba(12,96,76,.18);border-radius:16px;background:var(--surface,#fff)}
+.student-course-revision-heading h3{margin:4px 0 6px}.student-course-revision-heading p{color:var(--muted);margin:0 0 14px}
+.student-course-group{border:1px solid #dce9e2;border-radius:12px;margin:10px 0;background:#f8fbf9;overflow:hidden}
+.student-course-group>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;cursor:pointer;list-style:none}
+.student-course-group>summary::-webkit-details-marker,.student-course-lesson>summary::-webkit-details-marker{display:none}
+.student-course-group>summary span,.student-course-lesson>summary small{color:var(--muted);font-size:.84rem}
+.student-course-lessons{padding:0 10px 10px}
+.student-course-lesson{border:1px solid #e4ece7;border-radius:10px;margin:7px 0;background:#fff;overflow:hidden}
+.student-course-lesson>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px;cursor:pointer;font-weight:650;list-style:none}
+.student-course-lesson-content{padding:12px;border-top:1px solid #edf1ee;line-height:1.75;white-space:normal;overflow-wrap:anywhere}
+.student-course-lesson-content:empty{display:none}
