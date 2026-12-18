@@ -1766,11 +1766,14 @@ async function tahaToggleLessonRecording(){
    button.disabled=true;button.textContent='Sauvegarde…';
    try{
     if(!room)throw new Error('La séance est fermée.');
-    if(!room.student_id)throw new Error('Attribuez cette séance à un élève précis avant de sauvegarder son replay.');
-    const path=room.student_id+'/'+room.id+'/taha-'+Date.now()+'.webm';
+    const recipients=room.student_id?[room.student_id]:(window.tahaAdminStudents||[]).map(student=>student.id).filter(Boolean);
+    if(!recipients.length)throw new Error('Aucun élève actif n’est disponible pour recevoir ce replay.');
+    const folder=room.student_id?room.student_id:'group';
+    const path=folder+'/'+room.id+'/taha-'+Date.now()+'.webm';
     const {error:upErr}=await tahaClient.storage.from('taha-course-recordings').upload(path,blob,{contentType:blob.type||'video/webm'});
     if(upErr)throw upErr;
-    const {error:rowErr}=await tahaClient.from('taha_lesson_recordings').insert({call_room_id:room.id,student_id:room.student_id,title:room.title||'Cours TAHA ACADEMY',recorded_at:started.toISOString(),duration_seconds:Math.round((Date.now()-started.getTime())/1000),storage_path:path,mime_type:blob.type||'video/webm',file_size_bytes:blob.size,created_by:currentTahaUser.id});
+    const rows=recipients.map(studentId=>({call_room_id:room.id,student_id:studentId,title:room.title||'Cours TAHA ACADEMY',recorded_at:started.toISOString(),duration_seconds:Math.round((Date.now()-started.getTime())/1000),storage_path:path,mime_type:blob.type||'video/webm',file_size_bytes:blob.size,created_by:currentTahaUser.id}));
+    const {error:rowErr}=await tahaClient.from('taha_lesson_recordings').insert(rows);
     if(rowErr){await tahaClient.storage.from('taha-course-recordings').remove([path]);throw rowErr}
     if(status)status.textContent='Cours enregistré et sauvegardé dans le dossier de l’élève.';
     await loadTahaCallRooms();
@@ -1909,7 +1912,8 @@ async function loadTahaCallRooms(){
   const durationLabel=elapsed?Math.floor(elapsed/60)+' min '+(elapsed%60)+' s':'';
   const recordingLabel=room.recording_status==='available'&&room.recording_url?'Enregistrement disponible':room.recording_status==='failed'?'Enregistrement échoué':'Vidéo non configurée';
   const savedRecordings=recordingsByRoom.get(room.id)||[];
-  const recordingLink=savedRecordings.map(rec=>rec.play_url?'<a class="secondary-btn" href="'+tahaCallEscape(rec.play_url)+'" target="_blank" rel="noopener noreferrer">▶ Réviser le cours ('+new Date(rec.recorded_at).toLocaleDateString('fr-FR')+')</a>':'').join('');
+  const uniqueSavedRecordings=[...new Map(savedRecordings.map(rec=>[rec.storage_path,rec])).values()];
+  const recordingLink=uniqueSavedRecordings.map(rec=>rec.play_url?'<a class="secondary-btn" href="'+tahaCallEscape(rec.play_url)+'" target="_blank" rel="noopener noreferrer">▶ Réviser le cours ('+new Date(rec.recorded_at).toLocaleDateString('fr-FR')+')</a>':'').join('');
   const mode=room.mode==='audio'?'Appel audio':'Appel vidéo';
   const target=room.student_id?(studentNames.get(room.student_id)||'Cours individuel'):'Tous les élèves';
   const statusLabel=room.status==='live'?'En direct':room.status==='ended'?'Terminée':'Programmée';
