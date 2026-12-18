@@ -490,7 +490,7 @@
       return;
     }
     if (!currentTahaUser) {
-      status('Connectez-vous à votre espace élève pour afficher vos séances. Si le professeur vous a envoyé un lien direct, ouvrez ce lien pour rejoindre sans connexion.');
+      status('Connectez-vous à votre espace élève pour afficher vos séances. Pour un cours collectif, ouvrez le lien reçu et demandez votre autorisation d’entrée, sans mot de passe de salle.');
       return;
     }
     const adminPanel = $('tahaCallAdmin');
