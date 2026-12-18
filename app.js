@@ -149,7 +149,7 @@ function scheduleTahaCourseAlerts(items,students){
    if(delay<1000||delay>2140000000)return;
    const timer=setTimeout(async()=>{
     const title=minutes===5?'TAHA ACADEMY — Cours dans 5 minutes':'TAHA ACADEMY — Cours dans 1 heure';
-    const body=student+' : '+lesson+surah+'. Début à '+String(item.start_at||'').slice(0,5)+'.';
+    const body=student+' : '+lesson+surah+'. Début à '+String(item.start_at||'').slice(0,5)+'. Lien : '+(item.meeting_url||location.origin+'/#tahaOnlineCalls');
     playTahaAlarm();
     try{
      if(tahaServiceWorkerRegistration)await tahaServiceWorkerRegistration.showNotification(title,{body,tag:'taha-'+item.id+'-'+minutes,requireInteraction:true,data:{url:'/#tahaOnlineCalls'}});
