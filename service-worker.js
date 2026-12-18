@@ -3,11 +3,11 @@ const CACHE_NAME='taha-academy-shell-v39';
 const CACHE_PREFIX='taha-academy-shell-';
 const APP_SHELL=[
  '/', '/index.html',
- '/styles.css?v=26',
- '/app.js?v=34',
+ '/styles.css?v=28',
+ '/app.js?v=36',
  '/i18n.js?v=11',
  '/prayer.js?v=15',
- '/pwa.js?v=32',
+ '/pwa.js?v=34',
  '/site-ui.js?v=11',
  '/manifest.webmanifest',
  '/icons/taha-icon.svg',
