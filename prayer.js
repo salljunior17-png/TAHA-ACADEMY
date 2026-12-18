@@ -48,22 +48,63 @@ async function refreshBackgroundPushSchedule(){if(!spiritualClient)return;try{co
 function applyPrefs(p){if(!p||typeof p!=='object')return;prefs=p;$('prayerCity').value=typeof p.city==='string'&&p.city.trim()?p.city:'Dakar';$('prayerCountry').value=typeof p.country==='string'&&p.country.trim()?p.country:'Senegal';$('adhanReminderToggle').checked=(p.reminder??p.reminder_enabled??true)!==false;$('adhanNotificationToggle').checked=(p.notification??p.notification_enabled??true)!==false;const lead=p.lead??p.reminder_lead_minutes;$('adhanLead').value=['5','10','15'].includes(String(lead))?String(lead):'10';period=(p.period??p.adhkar_period)==='evening'?'evening':'morning';counts=(p.counts??p.adhkar_counts)&&typeof (p.counts??p.adhkar_counts)==='object'?(p.counts??p.adhkar_counts):{};$('adhanSoundToggle').checked=!!(p.adhanSound??p.adhan_sound_enabled??true);$('adhkarReminderToggle').checked=!!(p.adhkarReminders??p.adhkar_reminders_enabled??true);$('adhkarMorningTime').value=String(p.morningTime??p.morning_reminder_time??'07:00').slice(0,5);$('adhkarEveningTime').value=String(p.eveningTime??p.evening_reminder_time??'17:00').slice(0,5);if(Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude))&&p.latitude!==null&&p.longitude!==null)state.savedCoords={lat:Number(p.latitude),lon:Number(p.longitude)};document.querySelectorAll('[data-adhkar]').forEach(b=>b.classList.toggle('active',b.dataset.adhkar===period));renderAdhkar()}
 async function loadAccountPrefs(){if(!spiritualClient)return;try{const {data:{user}}=await spiritualClient.auth.getUser();if(!user)return;spiritualUserId=user.id;const {data,error}=await spiritualClient.from('user_spiritual_preferences').select('*').eq('user_id',user.id).maybeSingle();if(error)throw error;if(data){applyPrefs(data);try{localStorage.setItem(PREF_KEY,JSON.stringify(currentPrefs()))}catch(e){}if(state.savedCoords)loadCoordinates(state.savedCoords.lat,state.savedCoords.lon,'votre position enregistrée');else loadCity($('prayerCity').value,$('prayerCountry').value)}}catch(e){showStatus('Les préférences locales restent disponibles ; synchronisation du compte indisponible.')}}
 function renderAdhkar(){const list=$( 'adhkarList');if(!list)return;list.innerHTML=(period==='morning'?morning:evening).map((a,i)=>{const key=period+'-'+i,cur=counts[key]||0;return '<article class="adhkar-item"><div><div class="adhkar-arabic" lang="ar" dir="rtl">'+a[1]+'</div><p class="adhkar-translation">'+a[2]+'</p><div class="adhkar-source">'+a[3]+' · À répéter '+a[4]+' fois</div></div><div class="adhkar-counter"><span class="adhkar-count">'+cur+' / '+a[4]+'</span><button class="adhkar-count-btn" data-count="'+key+'" data-max="'+a[4]+'" '+(cur>=a[4]?'disabled':'')+'>Compter +</button></div></article>'}).join('')}
-function scheduleCheck(){const now=new Date();checkAdhkarReminders(now);if(!state.times)return;const lead=Number($('adhanLead')?.value||10);for(const key of ['Fajr','Dhuhr','Asr','Maghrib','Isha']){const d=timeDate(state.times[key]);const id=now.toDateString()+key;if(d.toDateString()!==now.toDateString())continue;const diff=d-now;const before=$('adhanReminderToggle')?.checked&&diff>0&&diff<=lead*60000;if(before&&!state.alerted.has(id+'-before')){state.alerted.add(id+'-before');notify('Rappel de prière','La prière de '+names[key]+' approche dans '+lead+' minutes.',id+'-before')}const at=$('adhanNotificationToggle')?.checked&&diff<=0&&diff>-20000;if(at&&!state.alerted.has(id+'-at')){state.alerted.add(id+'-at');notify('Entrée de l’heure de '+names[key],'حَانَ وَقْتُ الصَّلَاةِ',id+'-at');if($('adhanSoundToggle')?.checked)playAdhan()}}}
+function scheduleCheck(){const now=new Date();checkAdhkarReminders(now);if(!state.times)return;const lead=Number($('adhanLead')?.value||10);for(const key of ['Fajr','Dhuhr','Asr','Maghrib','Isha']){const d=timeDate(state.times[key]);const id=now.toDateString()+key;if(d.toDateString()!==now.toDateString())continue;const diff=d-now;const before=$('adhanReminderToggle')?.checked&&diff>0&&diff<=lead*60000;if(before&&!state.alerted.has(id+'-before')){state.alerted.add(id+'-before');notify('Rappel de prière','La prière de '+names[key]+' approche dans '+lead+' minutes.',id+'-before')}const at=$('adhanNotificationToggle')?.checked&&diff<=0&&diff>-20000;if(at&&!state.alerted.has(id+'-at')){state.alerted.add(id+'-at');notify('Entrée de l’heure de '+names[key],'حَانَ وَقْتُ الصَّلَاةِ',id+'-at');if($('adhanSoundToggle')?.checked&&document.visibilityState==='visible')playAdhan(false)}}}
 async function notify(title,body,tag){if(!('Notification'in window)||Notification.permission!=='granted')return;const options={body,tag:tag||'taha-'+Date.now(),icon:'/icons/taha-icon-192.svg',badge:'/icons/taha-icon-192.svg'};try{if('serviceWorker'in navigator){const reg=await navigator.serviceWorker.ready;await reg.showNotification(title,options)}else new Notification(title,options)}catch(e){try{new Notification(title,options)}catch(_){}}}
-async function playAdhan(){const audio=$('adhanAudio');if(!audio)return;audio.src=adhanAudioUrl;audio.currentTime=0;try{await audio.play();adhanAudioUnlocked=true;showStatus('L’adhan est en cours de lecture.')}catch(e){showStatus('Le navigateur a bloqué le son automatique. Touchez « Tester le son de l’adhan » une fois et vérifiez le volume du téléphone.')}}
+async function playAdhan(fromUser=false){const audio=$('adhanAudio');if(!audio)return false;audio.src=adhanAudioUrl;audio.pause();audio.currentTime=0;try{await audio.play();adhanAudioUnlocked=true;if(fromUser)showStatus('Son de l’adhan autorisé sur cette session. Si TAHA reste ouvert au premier plan, il pourra retentir à l’heure prévue.');return true}catch(e){if(fromUser)showStatus('Lecture bloquée par iOS ou le navigateur. Vérifiez le mode silencieux, le volume et touchez à nouveau pour tester.');return false}}
 function checkAdhkarReminders(now){if(!$('adhkarReminderToggle')?.checked)return;const day=now.toDateString();for(const [id,time,label,body] of [['morning',$('adhkarMorningTime')?.value||'07:00','Adhkār du matin','Il est temps de lire les adhkār du matin. أَذْكَارُ الصَّبَاحِ'],['evening',$('adhkarEveningTime')?.value||'17:00','Adhkār du soir','Il est temps de lire les adhkār du soir. أَذْكَارُ الْمَسَاءِ']]){const [h,m]=time.split(':').map(Number);if(!Number.isFinite(h)||!Number.isFinite(m))continue;const due=new Date(now);due.setHours(h,m,0,0);const key=day+'-adhkar-'+id;if(now>=due&&now-due<45000&&!state.alerted.has(key)){state.alerted.add(key);notify(label,body,key)}}}
 document.addEventListener('DOMContentLoaded',()=>{if(!$('vie-spirituelle'))return;
-applyPrefs(prefs);if(state.savedCoords)loadCoordinates(state.savedCoords.lat,state.savedCoords.lon,'votre position enregistrée');else loadCity($('prayerCity').value,$('prayerCountry').value);loadAccountPrefs();
-if(spiritualClient)spiritualClient.auth.onAuthStateChange((event,session)=>{spiritualUserId=session?.user?.id||null;if(session?.user)setTimeout(()=>loadAccountPrefs(),0)});$('prayerLocationForm').addEventListener('submit',e=>{e.preventDefault();savePrefs();loadCity($('prayerCity').value.trim(),$('prayerCountry').value.trim())});$('usePrayerLocation').addEventListener('click',()=>{if(!navigator.geolocation){showStatus('La géolocalisation n’est pas disponible.');return}showStatus('Demande de votre position…');navigator.geolocation.getCurrentPosition(p=>{const lat=p.coords.latitude,lon=p.coords.longitude;state.savedCoords={lat,lon};loadCoordinates(lat,lon,'votre position');savePrefs()},()=>showStatus('Position refusée. Vous pouvez saisir votre ville.'),{enableHighAccuracy:true,timeout:12000})});$('enablePrayerNotifications').addEventListener('click',async()=>{
+applyPrefs(prefs);updatePushSetupStatus();if(state.savedCoords)loadCoordinates(state.savedCoords.lat,state.savedCoords.lon,'votre position enregistrée');else loadCity($('prayerCity').value,$('prayerCountry').value);loadAccountPrefs();
+if(spiritualClient)spiritualClient.auth.onAuthStateChange((event,session)=>{spiritualUserId=session?.user?.id||null;if(session?.user)setTimeout(()=>{loadAccountPrefs();updatePushSetupStatus()},0)});$('prayerLocationForm').addEventListener('submit',e=>{e.preventDefault();savePrefs().then(refreshBackgroundPushSchedule);loadCity($('prayerCity').value.trim(),$('prayerCountry').value.trim())});$('usePrayerLocation').addEventListener('click',()=>{if(!navigator.geolocation){showStatus('La géolocalisation n’est pas disponible.');return}showStatus('Demande de votre position…');navigator.geolocation.getCurrentPosition(p=>{const lat=p.coords.latitude,lon=p.coords.longitude;state.savedCoords={lat,lon};loadCoordinates(lat,lon,'votre position');savePrefs()},()=>showStatus('Position refusée. Vous pouvez saisir votre ville.'),{enableHighAccuracy:true,timeout:12000})});
+async function updatePushSetupStatus(){
+ const button=$('enablePrayerNotifications'),status=$('pushSetupStatus');
+ if(!button)return;
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window)){
+  if(status)status.textContent='Notifications automatiques non prises en charge dans ce navigateur.';
+  return;
+ }
+ if(ios&&!standalone){
+  if(status)status.textContent='Sur iPhone, ouvre TAHA depuis son icône sur l’écran d’accueil. Les notifications Web nécessitent cette installation.';
+  button.textContent='Voir comment activer sur iPhone';
+  return;
+ }
+ if(Notification.permission==='denied'){
+  if(status)status.textContent='Les notifications sont refusées. Autorise-les dans Réglages iPhone → Notifications → TAHA ACADEMY.';
+  button.textContent='Vérifier les autorisations';
+  return;
+ }
+ try{
+  const registration=await navigator.serviceWorker.ready;
+  const subscription=await registration.pushManager.getSubscription();
+  if(Notification.permission==='granted'&&subscription){
+   button.textContent='Actualiser mes rappels';
+   if(status)status.textContent='Notifications autorisées et appareil enregistré. Les rappels sont envoyés par le serveur même lorsque TAHA est fermé.';
+   await refreshBackgroundPushSchedule();
+  }else{
+   button.textContent='Activer les notifications (une seule fois)';
+   if(status)status.textContent=Notification.permission==='granted'?'Autorisation accordée. Termine l’enregistrement avec un seul appui.':'Appuie une fois pour autoriser et enregistrer les rappels.';
+  }
+ }catch(error){
+  if(status)status.textContent='Le service de notifications se prépare. Recharge la page si le message persiste.';
+ }
+}
+async function activatePrayerPush(){
  try{
   if(!spiritualClient){showStatus('Connexion au compte TAHA indisponible.');return}
   const {data:{session}}=await spiritualClient.auth.getSession();
-  if(!session){showStatus('Connectez-vous à votre compte TAHA ACADEMY avant d’activer les notifications.');return}
+  if(!session){showStatus('Connecte-toi à ton compte TAHA ACADEMY pour enregistrer tes rappels.');return}
   if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){
-   showStatus('Les notifications en arrière-plan ne sont pas prises en charge ici. Sur iPhone, installez d’abord TAHA ACADEMY sur l’écran d’accueil puis ouvrez son icône.');return
+   showStatus('Ce navigateur ne prend pas en charge les notifications automatiques.');
+   return;
   }
-  const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
-  if(permission!=='granted'){showStatus('Autorisez les notifications dans les réglages de votre iPhone.');return}
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(ios&&!standalone){
+   showStatus('Sur iPhone, ajoute d’abord TAHA ACADEMY à l’écran d’accueil, puis ouvre son icône.');
+   return;
+  }
+  // Fetch the VAPID key and prepare the service worker before requesting permission.
   const registration=await navigator.serviceWorker.ready;
   const keyResponse=await fetch('https://wtxuzsycptlhzezfdulr.supabase.co/functions/v1/taha-spiritual-push?action=public-key');
   if(!keyResponse.ok)throw Error('Impossible de récupérer la clé de notification.');
@@ -72,17 +113,28 @@ if(spiritualClient)spiritualClient.auth.onAuthStateChange((event,session)=>{spir
   const raw=atob(publicKey.replace(/-/g,'+').replace(/_/g,'/')+padding);
   const applicationServerKey=Uint8Array.from(raw,ch=>ch.charCodeAt(0));
   let subscription=await registration.pushManager.getSubscription();
-  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});
+  if(!subscription){
+   const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+   if(permission!=='granted'){showStatus('Autorise les notifications dans les réglages de ton iPhone.');await updatePushSetupStatus();return}
+   // Subscribe immediately after the permission gesture, as required by iOS Web Push.
+   subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});
+  }
+  if(Notification.permission!=='granted')throw Error('Autorisation de notification manquante.');
   const response=await fetch('https://wtxuzsycptlhzezfdulr.supabase.co/functions/v1/taha-spiritual-push',{
    method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},
    body:JSON.stringify({action:'subscribe',subscription:subscription.toJSON()})
   });
   const result=await response.json();
   if(!response.ok)throw Error(result.error||'Enregistrement des notifications impossible.');
-  await savePrefs();await refreshBackgroundPushSchedule();
-  showStatus('Notifications en arrière-plan activées pour ce compte et cet appareil. Les rappels sont programmés automatiquement.');
- }catch(e){console.error(e);showStatus('Activation incomplète : '+(e?.message||'vérifiez la connexion et les permissions.'))}
-});$('testAdhanButton').addEventListener('click',async()=>{await playAdhan();savePrefs()});$('activateCompass').addEventListener('click',startCompass);document.querySelectorAll('[data-adhkar]').forEach(b=>b.addEventListener('click',()=>{period=b.dataset.adhkar;savePrefs();document.querySelectorAll('[data-adhkar]').forEach(x=>x.classList.toggle('active',x===b));renderAdhkar()}));$('adhkarList').addEventListener('click',e=>{const b=e.target.closest('[data-count]');if(!b)return;const k=b.dataset.count;counts[k]=Math.min(Number(b.dataset.max), (counts[k]||0)+1);savePrefs();renderAdhkar()});renderAdhkar();['adhanReminderToggle','adhanNotificationToggle','adhanSoundToggle','adhkarReminderToggle','adhkarMorningTime','adhkarEveningTime','adhanLead'].forEach(id=>$(id).addEventListener('change',async()=>{await savePrefs();await refreshBackgroundPushSchedule()}));setInterval(()=>{updateNextPrayer();scheduleCheck();if(state.dateLoaded!==today()){if(state.source==='coordinates'&&state.savedCoords)loadCoordinates(state.savedCoords.lat,state.savedCoords.lon,'votre position');else loadCity(state.city,state.country)}},15000);});
+  await savePrefs();
+  await refreshBackgroundPushSchedule();
+  if($('pushSetupStatus'))$('pushSetupStatus').textContent='Notifications activées : les rappels de prière et les adhkār sont programmés automatiquement.';
+  const button=$('enablePrayerNotifications');if(button)button.textContent='Actualiser mes rappels';
+  showStatus('Ton iPhone est enregistré pour les rappels automatiques.');
+ }catch(e){console.error(e);showStatus('Activation incomplète : '+(e?.message||'vérifie la connexion et les autorisations.'))}
+}
+$('enablePrayerNotifications').addEventListener('click',activatePrayerPush);
+$('testAdhanButton').addEventListener('click',async()=>{await playAdhan(true);savePrefs()});$('testAdhanButton').addEventListener('click',async()=>{await playAdhan();savePrefs()});$('activateCompass').addEventListener('click',startCompass);document.querySelectorAll('[data-adhkar]').forEach(b=>b.addEventListener('click',()=>{period=b.dataset.adhkar;savePrefs();document.querySelectorAll('[data-adhkar]').forEach(x=>x.classList.toggle('active',x===b));renderAdhkar()}));$('adhkarList').addEventListener('click',e=>{const b=e.target.closest('[data-count]');if(!b)return;const k=b.dataset.count;counts[k]=Math.min(Number(b.dataset.max), (counts[k]||0)+1);savePrefs();renderAdhkar()});renderAdhkar();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){updateNextPrayer();scheduleCheck();updatePushSetupStatus()}});['adhanReminderToggle','adhanNotificationToggle','adhanSoundToggle','adhkarReminderToggle','adhkarMorningTime','adhkarEveningTime','adhanLead'].forEach(id=>$(id).addEventListener('change',async()=>{await savePrefs();await refreshBackgroundPushSchedule()}));setInterval(()=>{updateNextPrayer();scheduleCheck();if(state.dateLoaded!==today()){if(state.source==='coordinates'&&state.savedCoords)loadCoordinates(state.savedCoords.lat,state.savedCoords.lon,'votre position');else loadCity(state.city,state.country)}},15000);});
 })();
 /* TAHA ACADEMY — digital tasbih, independent and automatically saved */
 (()=>{'use strict';
