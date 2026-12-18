@@ -601,7 +601,7 @@ async function loadStudentFolder(studentId,adminView=false,folderYear=new Date()
   tahaClient.from('student_schedules').select('*').eq('student_id',studentId).order('lesson_day'),
   inYear(tahaClient.from('attendance').select('*').eq('student_id',studentId),'lesson_date').order('lesson_date',{ascending:false}),
   inYear(tahaClient.from('student_monthly_records').select('*').eq('student_id',studentId),'record_month').order('record_month',{ascending:false}),
-  inYear(tahaClient.from('student_lesson_records').select('*').eq('student_id',studentId),'lesson_date').order('lesson_date',{ascending:false}),
+  tahaClient.from('student_lesson_records').select('*').eq('student_id',studentId).order('lesson_date',{ascending:false}),
   inYear(tahaClient.from('student_pause_periods').select('*').eq('student_id',studentId),'start_date').order('start_date',{ascending:false}),
   tahaClient.from('student_exercise_assignments').select('*').eq('student_id',studentId).order('created_at',{ascending:false}),
   tahaClient.from('student_exercise_submissions').select('*').eq('student_id',studentId).order('updated_at',{ascending:false})
