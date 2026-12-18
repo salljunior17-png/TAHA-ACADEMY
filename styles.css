@@ -901,3 +901,9 @@ a[href="#courseAdminManager"]{display:none!important}
 /* TAHA Online — clear one-click call creation guidance */
 .taha-call-create-form .taha-call-form-help{grid-column:1/-1;margin:0;padding:10px 12px;border-radius:10px;background:#edf6ef;color:#24563e;font-size:12px;line-height:1.6}
 @media(max-width:620px){.taha-call-create-form{grid-template-columns:1fr}.taha-call-create-form button{width:100%;min-height:50px}}
+
+
+/* Student accounts see only their own authenticated course catalogue and personal folder. */
+body.taha-student-mode #cours > .section-heading,
+body.taha-student-mode #cours > .course-grid { display: none !important; }
+body.taha-student-mode #cours .published-course-catalog { margin-top: 0; }
