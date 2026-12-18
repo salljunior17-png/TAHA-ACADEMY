@@ -1219,5 +1219,5 @@ tahaClientReady.then(client=>{if(client){client.auth.onAuthStateChange(()=>setTi
   catch(err){$('classFormStatus').textContent='Enregistrement impossible : '+(err.message||'erreur inconnue')}finally{btn.disabled=false}
  });
  loadClasses();const prior=loadTahaSession;loadTahaSession=async function(){await prior();if(isAdmin())await loadClasses()};
- tahaClientReady.then(client=>{if(client){client.auth.onAuthStateChange(()=>setTimeout(()=>{if(isAdmin())loadClasses()},0));if(isAdmin())loadClasses()}});
+ tahaClientReady.then(async client=>{if(client){await loadTahaSession();client.auth.onAuthStateChange(()=>setTimeout(()=>{if(isAdmin())loadClasses()},0));if(isAdmin())loadClasses()}});
 })();
