@@ -822,3 +822,17 @@ section[id]{scroll-margin-top:100px}
  .student-folder .student-file-nav a{white-space:nowrap}
  .student-folder .student-profile-actions>*{flex:1 1 100%}
 }
+
+
+/* Dashboard shortcut is visible at the top, and the dashboard section follows the hero. */
+.topbar{position:sticky;top:0;z-index:1300}
+.dashboard-top-entry{min-height:40px;padding:8px 12px;border:1px solid #b9d4c1;border-radius:10px;background:#eaf4ec;color:#145b43;font:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.dashboard-top-entry[hidden]{display:none!important}
+.dashboard-sidebar{top:72px;height:calc(100dvh - 72px);border-radius:0 16px 16px 0}
+.dashboard-sidebar-backdrop{top:72px}
+@media(max-width:760px){
+ .header-controls{gap:6px}
+ .dashboard-top-entry{font-size:11px;padding:8px 9px;min-height:42px}
+ .dashboard-sidebar{top:0;height:100dvh;border-radius:0 16px 16px 0}
+ .dashboard-sidebar-backdrop{top:0}
+}
