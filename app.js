@@ -1194,7 +1194,7 @@ tahaClientReady.then(client=>{if(client){client.auth.onAuthStateChange(()=>setTi
   const [cr,sr]=await Promise.all([tahaClient.from('classes').select('id,name,level,language,teacher_name,description,meeting_room,archived_at').order('created_at',{ascending:false}),tahaClient.from('students').select('id,full_name,status,archived_at').is('archived_at',null).order('full_name')]);
   if(cr.error){classList.textContent='Impossible de charger les classes : '+cr.error.message;return}if(sr.error){classList.textContent='Impossible de charger les élèves : '+sr.error.message;return}
   activeStudents=(sr.data||[]).filter(s=>s.status==='active');
-  classList.innerHTML=(cr.data||[]).map(c=>'<article class="class-card"><h5>'+escapeTaha(c.name)+'</h5><p>'+escapeTaha(c.level||'Niveau à préciser')+' · '+escapeTaha(c.language||'Français')+'</p><small>Professeur : '+escapeTaha(c.teacher_name||'À préciser')+'</small>'+(c.description?'<p>'+escapeTaha(c.description)+'</p>':'')+(c.archived_at?'<p>Classe archivée</p>':'')+'<div class="class-card-actions"><button type="button" data-class-edit="'+c.id+'">Modifier</button><button type="button" data-class-members="'+c.id+'">Gérer les élèves</button><button type="button" data-class-archive="'+c.id+'" data-archived="'+(c.archived_at?'true':'false')+'">'+(c.archived_at?'Restaurer':'Archiver')+'</button></div></article>').join('')||'<p>Aucune classe créée pour le moment.</p>';
+  classList.innerHTML=(cr.data||[]).map(c=>'<article class="class-card"><h5>'+escapeTaha(c.name)+'</h5><p>'+escapeTaha(c.level||'Niveau à préciser')+' · '+escapeTaha(c.language||'Français')+'</p><small>Professeur : '+escapeTaha(c.teacher_name||'À préciser')+'</small>'+(c.description?'<p>'+escapeTaha(c.description)+'</p>':'')+(c.archived_at?'<p>Classe archivée</p>':'')+(tahaGoogleMeetLink(c.meeting_room)?'<p><a class="primary-btn" target="_blank" rel="noopener noreferrer" href="'+escapeTaha(tahaGoogleMeetLink(c.meeting_room))+'">🎥 Ouvrir Google Meet</a> <a class="secondary-btn" target="_blank" rel="noreferrer" href="https://wa.me/?text='+encodeURIComponent('Cours TAHA ACADEMY — '+c.name+'\n'+tahaGoogleMeetLink(c.meeting_room))+'">Partager sur WhatsApp</a></p>':'<p class="meet-missing">Lien Google Meet non renseigné.</p>')+'<div class="class-card-actions"><button type="button" data-class-edit="'+c.id+'">Modifier</button><button type="button" data-class-members="'+c.id+'">Gérer les élèves</button><button type="button" data-class-archive="'+c.id+'" data-archived="'+(c.archived_at?'true':'false')+'">'+(c.archived_at?'Restaurer':'Archiver')+'</button></div></article>').join('')||'<p>Aucune classe créée pour le moment.</p>';
   classList.querySelectorAll('[data-class-edit]').forEach(b=>b.addEventListener('click',()=>{const c=cr.data.find(x=>x.id===b.dataset.classEdit);if(!c)return;Object.entries({class_id:c.id,name:c.name,level:c.level||'',language:c.language||'Français',teacher_name:c.teacher_name||'',meeting_room:c.meeting_room||'',description:c.description||''}).forEach(([k,v])=>{if(classForm.elements.namedItem(k))classForm.elements.namedItem(k).value=v});$('saveClassButton').textContent='Enregistrer la classe';$('classFormStatus').textContent='Modification de : '+c.name;classForm.scrollIntoView({behavior:'smooth',block:'center'})}));
   classList.querySelectorAll('[data-class-members]').forEach(b=>b.addEventListener('click',()=>openMembers(b.dataset.classMembers,cr.data.find(x=>x.id===b.dataset.classMembers)?.name||'Classe')));
   classList.querySelectorAll('[data-class-archive]').forEach(b=>b.addEventListener('click',async()=>{const restore=b.dataset.archived==='true';if(!confirm(restore?'Restaurer cette classe ?':'Archiver cette classe ? Les inscriptions seront conservées.'))return;b.disabled=true;const {error}=await tahaClient.from('classes').update({archived_at:restore?null:new Date().toISOString(),archived_by:restore?null:currentTahaUser.id}).eq('id',b.dataset.classArchive);if(error){alert('Action impossible : '+error.message);b.disabled=false;return}await loadClasses()}));
@@ -1220,4 +1220,26 @@ tahaClientReady.then(client=>{if(client){client.auth.onAuthStateChange(()=>setTi
  });
  loadClasses();const prior=loadTahaSession;loadTahaSession=async function(){await prior();if(isAdmin())await loadClasses()};
  tahaClientReady.then(async client=>{if(client){await loadTahaSession();client.auth.onAuthStateChange(()=>setTimeout(()=>{if(isAdmin())loadClasses()},0));if(isAdmin())loadClasses()}});
+})();
+
+
+/* TAHA ACADEMY — virtual class access and WhatsApp sharing */
+function tahaGoogleMeetLink(value){
+ const raw=String(value||'').trim();if(!raw)return '';
+ try{const u=new URL(raw);if(u.protocol!=='https:'||u.hostname.toLowerCase()!=='meet.google.com')return '';if(!/^\/[a-z]{3}-[a-z]{4}-[a-z]{3}\/?$/i.test(u.pathname))return '';return u.href}catch(_){return ''}
+}
+(function(){
+ const originalLoadStudentFolder=loadStudentFolder;
+ loadStudentFolder=async function(studentId,adminView=false){
+  await originalLoadStudentFolder(studentId,adminView);
+  const host=$('studentFolder');if(!host||!studentId||!currentTahaStudent)return;
+  const membership=await tahaClient.from('class_memberships').select('class_id').eq('student_id',studentId);
+  if(membership.error){const warning=document.createElement('p');warning.className='catalog-empty';warning.textContent='Les classes de ce compte ne sont pas disponibles pour le moment.';host.append(warning);return}
+  const ids=[...new Set((membership.data||[]).map(x=>x.class_id).filter(Boolean))];if(!ids.length)return;
+  const result=await tahaClient.from('classes').select('id,name,level,language,teacher_name,meeting_room').in('id',ids).is('archived_at',null).order('name');if(result.error)return;
+  const rows=result.data||[];if(!rows.length)return;
+  const phone=String(currentTahaStudent.guardian_phone||currentTahaStudent.phone||'').replace(/[^0-9]/g,'');
+  const section=document.createElement('section');section.className='student-class-access';
+  section.innerHTML='<h3>Mes classes et cours virtuels</h3><p>Les groupes auxquels votre compte est inscrit apparaissent ici.</p>'+rows.map(c=>{const link=tahaGoogleMeetLink(c.meeting_room);const msg='TAHA ACADEMY — '+c.name+'\n'+(link?'Lien Google Meet : '+link:'Lien Meet à confirmer')+'\nEspace élève : '+location.origin+'/#espace-eleves';return '<article class="class-card"><h4>'+escapeTaha(c.name)+'</h4><p>'+escapeTaha(c.level||'')+' · '+escapeTaha(c.language||'')+'</p><small>Professeur : '+escapeTaha(c.teacher_name||'À préciser')+'</small><div class="class-card-actions">'+(link?'<a class="primary-btn" target="_blank" rel="noopener noreferrer" href="'+escapeTaha(link)+'">🎥 Rejoindre Google Meet</a>':'<span class="meet-missing">Lien Meet à ajouter par le professeur</span>')+(phone?'<a class="secondary-btn" target="_blank" rel="noreferrer" href="https://wa.me/'+phone+'?text='+encodeURIComponent(msg)+'">Partager sur WhatsApp</a>':'<a class="secondary-btn" target="_blank" rel="noreferrer" href="https://wa.me/?text='+encodeURIComponent(msg)+'">Partager sur WhatsApp</a>')+'</div></article>'}).join('');host.append(section);
+ };
 })();
