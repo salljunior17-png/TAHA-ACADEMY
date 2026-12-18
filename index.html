@@ -14,7 +14,7 @@
   <meta name="description" content="TAHA ACADEMY — apprendre le Coran et les bases de l'islam.">
   <title>طه أكاديمية | TAHA ACADEMY</title>
   <meta name="application-name" content="طه أكاديمية">
-  <link rel="stylesheet" href="styles.css?v=47">
+  <link rel="stylesheet" href="styles.css?v=48">
   <script>
     window.tahaSupabaseReady = new Promise(resolve => {
       let settled = false;
@@ -43,7 +43,7 @@
       setTimeout(() => finish(!!window.supabase?.createClient), 6500);
     });
   </script>
-  <script src="app.js?v=65" defer></script>
+  <script src="app.js?v=66" defer></script>
   <script src="i18n.js?v=11" defer></script>
   <script src="prayer.js?v=17" defer></script>
   <script src="pwa.js?v=43" defer></script>
@@ -119,7 +119,7 @@
         <div id="ctPracticeArea" class="ct-practice-area" hidden><div class="ct-card-top"><span id="ctPracticeLevel">Niveau moyen</span><span id="ctPracticeCounter">Question 1/15</span></div><div id="ctPracticePrompt" class="ct-practice-prompt"></div><div id="ctPracticeChoices" class="ct-quiz-options"></div><p id="ctPracticeFeedback" role="status"></p><button type="button" class="primary-btn" id="ctPracticeNext" disabled>Question suivante</button></div>
         <div class="ct-saved-exercises"><div class="ct-card-top"><b>Historique des exercices enregistrés</b><button type="button" class="secondary-btn" id="ctClearPracticeHistory">Effacer mon historique</button></div><div id="ctPracticeHistory">Aucune séance terminée pour le moment.</div></div>
       </section>
-<section class="ct-card ct-reading-mastery" id="ctReadingMastery">
+<section class="ct-card ct-reading-mastery" id="tajwid">
  <div class="ct-card-top"><span class="eyebrow">LECTURE ET VOCALISATION</span><span>Parcours organisé · 10 signes</span></div>
  <h3>Apprendre les signes arabes dans le bon ordre</h3>
  <p>Commence par les voyelles courtes, puis le sukūn, les tanwīn et enfin la shadda. Chaque case est indépendante : appuie sur une seule lettre pour entendre uniquement son exemple.</p>
@@ -227,7 +227,7 @@
     <section class="section alphabet-section" id="alphabet">
       <div class="section-heading"><div><span class="eyebrow">COURS 01 · LECTURE ARABE</span><h2>Les 28 lettres arabes</h2></div><p>Sélectionnez une lettre pour voir son nom et écouter sa prononciation si votre appareil dispose d’une voix arabe.</p></div>
       <div class="alphabet-layout"><div class="letter-grid" id="letterGrid" aria-label="Alphabet arabe"></div><div class="letter-detail" aria-live="polite"><span class="eyebrow">LETTRE SÉLECTIONNÉE</span><div class="big-letter" id="bigLetter">ا</div><h3 id="letterName">Alif</h3><p id="letterHint">La lettre Alif. Observez sa forme et répétez son nom.</p><button class="primary-btn" id="speakLetter">▶ Écouter la lettre</button></div></div>
-      <div class="tajweed-panel" id="tajwid"><div class="forms-heading"><span class="eyebrow">COURS 01 · TAJWĪD ET VOYELLES</span><h3>Les signes et les règles de lecture</h3><p>Choisissez un signe, écoutez son exemple et entraînez-vous.</p></div><div class="tajweed-tabs" id="tajweedTabs"></div><div class="tajweed-detail" id="tajweedDetail" aria-live="polite"></div><div class="tajweed-exercise"><div><b>Exercice de lecture</b><p id="tajweedQuestion">Choisissez la bonne règle.</p></div><div id="tajweedAnswers" class="quiz-options"></div><p id="tajweedFeedback" class="quiz-feedback"></p></div></div><div class="forms-panel"><div class="forms-heading"><div><span class="eyebrow">APPRENDRE LES FORMES</span><h3>La lettre selon sa position</h3><p>Une lettre peut changer de forme au début, au milieu ou à la fin du mot.</p></div></div><div class="forms-grid" id="letterForms"></div></div>
+      <div class="tajweed-panel"><div class="forms-heading"><span class="eyebrow">COURS 01 · TAJWĪD ET VOYELLES</span><h3>Les signes et les règles de lecture</h3><p>Choisissez un signe, écoutez son exemple et entraînez-vous.</p></div><div class="tajweed-tabs" id="tajweedTabs"></div><div class="tajweed-detail" id="tajweedDetail" aria-live="polite"></div><div class="tajweed-exercise"><div><b>Exercice de lecture</b><p id="tajweedQuestion">Choisissez la bonne règle.</p></div><div id="tajweedAnswers" class="quiz-options"></div><p id="tajweedFeedback" class="quiz-feedback"></p></div></div><div class="forms-panel"><div class="forms-heading"><div><span class="eyebrow">APPRENDRE LES FORMES</span><h3>La lettre selon sa position</h3><p>Une lettre peut changer de forme au début, au milieu ou à la fin du mot.</p></div></div><div class="forms-grid" id="letterForms"></div></div>
       <div class="exercise"><div><span class="eyebrow">EXERCICE 01</span><h3>Reconnaissez la lettre</h3><p id="quizPrompt">Quelle lettre correspond au nom « Bā » ?</p></div><div class="quiz-options" id="quizOptions"></div><p class="quiz-feedback" id="quizFeedback" aria-live="polite"></p></div>
       <div class="exercise shape-exercise"><div><span class="eyebrow">EXERCICE 02</span><h3>Reconnaissez la forme</h3><p id="shapePrompt">Quelle lettre est représentée par cette forme ?</p><div class="shape-question" id="shapeQuestion">ـبـ</div></div><div class="quiz-options" id="shapeOptions"></div><p class="quiz-feedback" id="shapeFeedback" aria-live="polite"></p></div>
     </section>
