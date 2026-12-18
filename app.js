@@ -420,6 +420,34 @@ async function loadStudentDirectory(showArchived=false){
  const sectionResults=await Promise.allSettled([tahaClient.from('student_schedules').select('id,student_id,title,lesson_day,class_date,start_at,end_at,reminder_minutes,surah_name,ayah_start,ayah_end,meeting_url').order('class_date',{ascending:true}).order('start_at',{ascending:true}),tahaClient.from('attendance').select('student_id,status,lesson_date'),tahaClient.from('student_progress').select('student_id,subject,surah_number,surah_name,ayah_start,ayah_end,lesson_title,progress_status,updated_at'),tahaClient.from('student_documents').select('id,student_id,title,file_type,category,description,file_path,created_at'),tahaClient.from('student_notes').select('id,student_id,title,created_at'),tahaClient.from('student_monthly_records').select('id,student_id,record_month'),tahaClient.from('payments').select('*').order('created_at',{ascending:false})]);
  const [schedules,attendanceResult,progressResult,docsResult,notesResult,monthlyResult,paymentsResult]=sectionResults.map(result=>result.status==='fulfilled'?result.value:{data:null,error:result.reason||new Error('Chargement temporairement indisponible')});
  window.tahaAdminSchedules=schedules.data||[];window.tahaAdminStudents=(data||[]).filter(x=>!x.archived_at);
+ const bulkAccessButton=$('createAllStudentAccess');
+ if(bulkAccessButton&&!bulkAccessButton.dataset.bound){
+  bulkAccessButton.dataset.bound='yes';
+  bulkAccessButton.addEventListener('click',async()=>{
+   const missing=(window.tahaAdminStudents||[]).filter(x=>!x.auth_user_id);
+   const output=$('bulkStudentAccessResult');
+   if(!missing.length){if(output)output.textContent='Tous les élèves actifs ont déjà un compte.';return}
+   if(!confirm('Créer les identifiants personnels pour les '+missing.length+' élève(s) qui n’ont pas encore de compte ? Les mots de passe provisoires seront affichés une seule fois.'))return;
+   bulkAccessButton.disabled=true;bulkAccessButton.textContent='Création des accès…';
+   const credentials=[],errors=[];
+   for(const student of missing){
+    try{
+     const {data:created,error}=await tahaClient.functions.invoke('link-existing-student-account',{body:{student_id:student.id}});
+     if(error)throw error;if(!created?.success)throw new Error(created?.error||'Création impossible');
+     credentials.push(created);
+    }catch(err){errors.push(student.full_name+': '+(err?.message||'erreur'))}
+   }
+   if(output){
+    const rows=credentials.map(x=>({name:x.full_name,code:x.student_code,email:x.login_email,password:x.temporary_password}));
+    const textRows=rows.map(x=>x.name+' | Code: '+x.code+' | Adresse: '+x.email+' | Mot de passe provisoire: '+x.password).join('\n');
+    output.innerHTML=(rows.length?'<div class="credential-result"><h4>Identifiants créés — à conserver immédiatement</h4><p>Les mots de passe ne seront plus affichés après fermeture de cette page.</p><ul>'+rows.map(x=>'<li><b>'+escapeTaha(x.name)+'</b><br>Code : <code>'+escapeTaha(x.code)+'</code><br>Adresse : <code>'+escapeTaha(x.email)+'</code><br>Mot de passe : <code>'+escapeTaha(x.password)+'</code></li>').join('')+'</ul><button type="button" class="secondary-btn" id="copyAllStudentCredentials">Copier tous les identifiants</button></div>':'')+(errors.length?'<div class="folder-data-health has-errors"><b>Comptes non créés :</b><ul>'+errors.map(x=>'<li>'+escapeTaha(x)+'</li>').join('')+'</ul></div>':'');
+    $('copyAllStudentCredentials')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(textRows);$('copyAllStudentCredentials').textContent='Identifiants copiés ✓'}catch(_){$('copyAllStudentCredentials').textContent='Copie indisponible'}});
+   }
+   await loadStudentDirectory();
+   bulkAccessButton.disabled=false;bulkAccessButton.textContent='Créer les accès manquants ('+((window.tahaAdminStudents||[]).filter(x=>!x.auth_user_id).length)+')';
+  });
+ }
+ bulkAccessButton&&(bulkAccessButton.textContent='Créer les accès manquants ('+((window.tahaAdminStudents||[]).filter(x=>!x.auth_user_id).length)+')');
  if(localStorage.getItem('tahaAdminRemindersEnabled')==='yes'&&typeof Notification!=='undefined'&&Notification.permission==='granted')scheduleTahaCourseAlerts(window.tahaAdminSchedules,data||[]);
  renderPaymentOverview(data||[],paymentsResult.data||[],paymentsResult.error);
  if(!window.tahaPaymentRealtimeChannel&&tahaClient?.channel){
