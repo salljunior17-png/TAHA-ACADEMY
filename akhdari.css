@@ -5,3 +5,17 @@
 .akhdari-toolbar{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:22px 0}.akhdari-toolbar label{display:grid;gap:7px;flex:1;min-width:220px;font-weight:650}.akhdari-toolbar select{padding:12px;border:1px solid #cbd9ce;border-radius:12px;background:white;color:#183d30}
 .akhdari-card{background:#fff;border:1px solid #e1e9e2;border-radius:18px;padding:clamp(16px,2.5vw,26px);margin:14px 0}.akhdari-card h3{color:#174b3a;margin:8px 0}.akhdari-meta{color:#8a6b28;font-weight:700}.akhdari-body{font-size:1.04rem;line-height:1.85;color:#30443a}.akhdari-card li{margin:9px 0;line-height:1.6}.akhdari-buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.akhdari-buttons button,.ak-choice{border:1px solid #cbd9ce;border-radius:12px;padding:11px 15px;background:#fff;color:#174b3a;font-weight:650;cursor:pointer}.akhdari-buttons button:disabled{opacity:.45;cursor:not-allowed}.akhdari-buttons .primary-btn{background:#176447;color:#fff;border-color:#176447}.akhdari-quiz{background:#f7faf7;border-radius:16px;padding:18px;margin-top:18px}.akhdari-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin:14px 0}.ak-choice{text-align:left}.ak-choice.correct{background:#e4f4e8;border-color:#3b9460}.ak-choice:disabled{cursor:default}.ak-feedback{min-height:26px;color:#176447;font-weight:650}.akhdari-note{font-size:.9rem;color:#617267;line-height:1.6}
 @media(max-width:640px){.akhdari-section{border-radius:18px;margin:18px 10px;padding:16px}.akhdari-toolbar label{min-width:100%}.akhdari-head{align-items:flex-start}}
+
+/* Arabic-first presentation for the complete Akhdari pathway */
+.akhdari-section{direction:rtl;text-align:right}
+.akhdari-section,.akhdari-section button,.akhdari-section select{font-family:"Noto Naskh Arabic","Amiri",serif}
+.akhdari-section h2,.akhdari-section h3,.akhdari-section h4{line-height:1.8}
+.akhdari-section p,.akhdari-section li{line-height:2}
+.akhdari-section .akhdari-toolbar label{font-weight:700}
+.akhdari-section .akhdari-choices{direction:rtl}
+.akhdari-section .ak-choice{text-align:right;line-height:1.8}
+.akhdari-section .akhdari-buttons{direction:rtl}
+.akhdari-section .akhdari-matn{margin:14px 0;padding:18px 20px;border-right:4px solid #b9964b;border-radius:12px;background:#fbfaf5;color:#263d31;font-family:"Noto Naskh Arabic","Amiri",serif;font-size:1.15rem;line-height:2.25}
+.akhdari-section .akhdari-note{line-height:2}
+.akhdari-section #akHistory p{padding:9px 12px;border-bottom:1px solid #e4eae4}
+@media(max-width:640px){.akhdari-section .akhdari-buttons button{flex:1 1 100%;min-height:46px}.akhdari-section .akhdari-matn{font-size:1.05rem;padding:14px}}
