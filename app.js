@@ -1416,53 +1416,51 @@ function tahaGoogleMeetLink(value){
  save.addEventListener('click',()=>{if(!canvas.width||!canvas.height){box.textContent='La zone d’écriture n’est pas prête.';return}const image=canvas.toDataURL('image/png');drawings.push({title:'Lettre '+(document.getElementById('ctLetterName')?.textContent||'arabe'),date:new Date().toISOString(),image});drawings=drawings.slice(-12);persist()});render();
 })();
 
-/* TAHA — strictly one-tap-one-sound reading for every diacritic lesson */
+/* TAHA — single, ordered, corrected Arabic diacritic curriculum */
 (function(){
  'use strict';
- const host=document.getElementById('ctReadingMastery');if(!host||host.dataset.tapReadingReady)return;host.dataset.tapReadingReady='1';
+ const host=document.getElementById('ctTapReadingContent');if(!host||host.dataset.ready)return;host.dataset.ready='1';
  const letters=['ا','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي'];
- const marks=[
-  ['Fatḥa','َ'],['Kasra','ِ'],['Ḍamma','ُ'],['Sukūn','ْ'],
-  ['Fatḥatayn','ً'],['Kasratayn','ٍ'],['Ḍammatayn','ٌ'],
-  ['Shadda + fatḥa','َّ'],['Shadda + kasra','ِّ'],['Shadda + ḍamma','ُّ']
+ const lessons=[
+  {name:'1. Fatḥa (ـَ)',desc:'Une fatḥa : son bref « a ». Exemple : بَ = ba.',mark:'َ',kind:'vowel',sample:['بَ','تَ','ثَ','جَ','دَ','رَ','سَ']},
+  {name:'2. Kasra (ـِ)',desc:'Une kasra sous la lettre : son bref « i ». Exemple : بِ = bi.',mark:'ِ',kind:'vowel',sample:['بِ','تِ','ثِ','جِ','دِ','رِ','سِ']},
+  {name:'3. Ḍamma (ـُ)',desc:'Une ḍamma au-dessus : son bref « ou ». Exemple : بُ = bou.',mark:'ُ',kind:'vowel',sample:['بُ','تُ','ثُ','جُ','دُ','رُ','سُ']},
+  {name:'4. Sukūn (ـْ)',desc:'Le sukūn signifie : pas de voyelle après la consonne. Pour bien entendre la consonne fermée, le bouton utilise une syllabe-support, par exemple أَبْ.',mark:'ْ',kind:'sukun',sample:['أَبْ','أَتْ','أَثْ','أَجْ','أَدْ','أَرْ','أَسْ']},
+  {name:'5. Fatḥatayn (ـً)',desc:'Deux fatḥas : tanwīn « an ». Le signe ً est bien composé de deux petites fatḥas. Exemple : بًا / بَيْتًا.',mark:'ً',kind:'tanwin',sample:['بًا','تًا','ثًا','جًا','دًا','رًا','سًا']},
+  {name:'6. Kasratayn (ـٍ)',desc:'Deux kasras sous la lettre : tanwīn « in ». Le signe ٍ comporte deux kasras. Exemple : بٍ / كِتَابٍ.',mark:'ٍ',kind:'tanwin',sample:['بٍ','تٍ','ثٍ','جٍ','دٍ','رٍ','سٍ']},
+  {name:'7. Ḍammatayn (ـٌ)',desc:'Deux ḍammas : tanwīn « oun ». Le signe ٌ comporte deux ḍammas. Exemple : بٌ / كِتَابٌ.',mark:'ٌ',kind:'tanwin',sample:['بٌ','تٌ','ثٌ','جٌ','دٌ','رٌ','سٌ']},
+  {name:'8. Shadda + fatḥa (ـَّ)',desc:'La shadda double la consonne ; la fatḥa donne le son « a ». Exemple : بَّ.',mark:'َّ',kind:'shadda',sample:['بَّ','تَّ','ثَّ','جَّ','دَّ','رَّ','سَّ']},
+  {name:'9. Shadda + kasra (ـِّ)',desc:'La shadda double la consonne ; la kasra donne le son « i ». Exemple : بِّ.',mark:'ِّ',kind:'shadda',sample:['بِّ','تِّ','ثِّ','جِّ','دِّ','رِّ','سِّ']},
+  {name:'10. Shadda + ḍamma (ـُّ)',desc:'La shadda double la consonne ; la ḍamma donne le son « ou ». Exemple : بُّ.',mark:'ُّ',kind:'shadda',sample:['بُّ','تُّ','ثُّ','جُّ','دُّ','رُّ','سُّ']}
+ ];
+ const words=[
+  ['كَتَبَ','Mot avec fatḥa : ka-ta-ba.'],['كِتَابٌ','Mot avec kasra, madd et tanwīn ḍamm.'],['يَكْتُبُ','Mot qui contient un sukūn sur ك.'],['مَكْتَبٌ','Le sukūn se trouve sur ك.'],['بِنْتٌ','Le sukūn se trouve sur ن.'],['كِتَابًا','Tanwīn fatḥ : an.'],['كِتَابٍ','Tanwīn kasr : in.'],['كِتَابٌ','Tanwīn ḍamm : oun.'],['مُعَلِّمٌ','Shadda et kasra sur ل.'],['الشَّمْسُ','Shadda sur ش et sukūn sur م.']
  ];
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- const speakOne=token=>{
-  if(!('speechSynthesis'in window)){const st=document.getElementById('ctTapReadStatus');if(st)st.textContent='La lecture vocale arabe n’est pas disponible sur cet appareil.';return}
+ const arabicVoice=()=>speechSynthesis.getVoices().find(v=>/^ar([-_]|$)/i.test(v.lang));
+ function play(token,kind){
+  if(!('speechSynthesis'in window)){status.textContent='La lecture vocale arabe n’est pas disponible sur cet appareil.';return}
   speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(token);u.lang='ar-SA';u.rate=.72;
-  const voice=speechSynthesis.getVoices().find(v=>/^ar([-_]|$)/i.test(v.lang));if(voice)u.voice=voice;
-  speechSynthesis.speak(u);
- };
- const status=document.createElement('p');status.id='ctTapReadStatus';status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.textContent='Appuie sur une lettre : une seule lettre sera prononcée.';
- const intro=document.createElement('div');intro.className='ct-tap-read-intro';intro.innerHTML='<h3>Lecture individuelle : les 28 lettres avec chaque signe</h3><p>Chaque bouton prononce uniquement la lettre affichée. Aucun enchaînement automatique. Pour écouter la suivante, appuie toi-même sur sa lettre.</p>';
- const library=document.createElement('div');library.className='ct-tap-read-library';
- marks.forEach(([name,mark],n)=>{
+  const spoken=kind==='sukun'?(token.startsWith('أَ')?token:'أَ'+token):token;
+  const u=new SpeechSynthesisUtterance(spoken);u.lang='ar-SA';u.rate=.68;const v=arabicVoice();if(v)u.voice=v;
+  speechSynthesis.speak(u);status.textContent='Lecture individuelle : '+token+(kind==='sukun'?' (avec syllabe-support pour entendre le sukūn)':'');
+ }
+ const status=document.createElement('p');status.id='ctTapReadStatus';status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.textContent='Appuie sur une seule lettre pour écouter son son.';
+ const intro=document.createElement('div');intro.className='ct-tap-read-intro';intro.innerHTML='<h3>Comment utiliser les leçons</h3><p>Les 28 lettres sont rangées dans le même ordre dans chaque leçon. Une pression lit une seule case. Aucun bouton ne lance une lecture en chaîne.</p>';
+ intro.append(status);host.append(intro);
+ lessons.forEach((lesson,index)=>{
   const card=document.createElement('article');card.className='ct-tap-read-card';
-  card.innerHTML='<h4>'+(n+1)+'. '+name+'</h4><div class="ct-tap-read-grid" lang="ar" dir="rtl">'+letters.map((l,i)=>'<button type="button" lang="ar" dir="rtl" data-single="'+esc(l+mark)+'" aria-label="Prononcer '+esc(l+mark)+'"><span>'+l+mark+'</span><small>'+String(i+1).padStart(2,'0')+'</small></button>').join('')+'</div>';
-  library.append(card);
+  const grid=letters.map((letter,i)=>{
+   const token=lesson.kind==='sukun'?(i===0?'اْ':letter+'ْ'):letter+lesson.mark;
+   const disabled=lesson.kind==='sukun'&&i===0;
+   return '<button type="button" lang="ar" dir="rtl" data-token="'+esc(token)+'" data-kind="'+lesson.kind+'" '+(disabled?'disabled aria-label="Alif ne porte pas le sukūn dans cet exercice"':'aria-label="Écouter '+esc(token)+'"')+'><span>'+token+'</span><small>'+(disabled?'non applicable':String(i+1).padStart(2,'0'))+'</small></button>';
+  }).join('');
+  card.innerHTML='<h4>'+lesson.name+'</h4><p>'+lesson.desc+'</p><div class="ct-tap-read-grid" lang="ar" dir="rtl">'+grid+'</div>';
+  host.append(card);
  });
- host.querySelectorAll('[data-ct-speak]').forEach(b=>b.remove());
- host.querySelectorAll('.ct-arabic-examples').forEach(el=>{
-  const card=el.closest('article');const title=card?.querySelector('h4')?.textContent||'Exemples';
-  const match=marks.find(([name])=>title.toLowerCase().includes(name.toLowerCase().replace('ḥ','h')));
-  const mark=match?.[1]||'َ';
-  el.innerHTML='<div class="ct-tap-read-grid" lang="ar" dir="rtl">'+letters.map((l,i)=>'<button type="button" lang="ar" dir="rtl" data-single="'+esc(l+mark)+'"><span>'+l+mark+'</span><small>'+String(i+1).padStart(2,'0')+'</small></button>').join('')+'</div>';
- });
- host.querySelectorAll('.ct-example-words').forEach(el=>{
-  const words=el.textContent.split('·').map(x=>x.trim()).filter(Boolean);
-  el.innerHTML='<div class="ct-tap-word-list" lang="ar" dir="rtl">'+words.map(w=>'<button type="button" lang="ar" dir="rtl" data-single="'+esc(w)+'">'+esc(w)+'</button>').join('')+'</div>';
- });
- host.querySelectorAll('.ct-diacritic-lessons article').forEach((card,i)=>{
-  const ex=card.querySelector('.ct-arabic-examples');
-  if(ex){const h=card.querySelector('h4');if(h)h.textContent=h.textContent.replace(/ـ[ًٌٍَُِّْ]+/,'');}
- });
- intro.append(status);host.append(intro,library);
- host.addEventListener('click',ev=>{
-  const b=ev.target.closest('[data-single]');if(!b||!host.contains(b))return;
-  speakOne(b.dataset.single);status.textContent='Lecture : '+b.dataset.single;
- });
- const style=document.createElement('style');
- style.textContent='.ct-tap-read-intro{margin:18px 0;padding:14px;border-radius:12px;background:#eef7f2}.ct-tap-read-intro h3{margin:0 0 8px}.ct-tap-read-intro p{margin:0 0 8px}.ct-tap-read-library{display:grid;gap:14px;margin:14px 0}.ct-tap-read-card{padding:14px;border:1px solid var(--line);border-radius:13px;background:#f9fbf8}.ct-tap-read-card h4{margin:0 0 12px}.ct-tap-read-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.ct-tap-read-grid button{min-width:0;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}.ct-tap-read-grid button span{font:29px/1.35 Amiri,serif;color:var(--deep)}.ct-tap-read-grid button small{font-size:10px;color:var(--muted)}.ct-tap-word-list{display:flex;flex-wrap:wrap;gap:8px}.ct-tap-word-list button{padding:8px 13px;border:1px solid var(--line);border-radius:9px;background:#fff;font:25px Amiri,serif;color:var(--deep);cursor:pointer}@media(max-width:600px){.ct-tap-read-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.ct-tap-read-grid button{min-height:61px}.ct-tap-read-grid button span{font-size:26px}}';
- document.head.appendChild(style);
+ const wordCard=document.createElement('article');wordCard.className='ct-tap-read-card ct-tap-word-card';
+ wordCard.innerHTML='<h4>11. Exemples de mots complets</h4><p>Ces mots se lisent en entier. Appuie sur un seul mot pour l’entendre ; les autres ne seront pas prononcés.</p><div class="ct-tap-word-list" lang="ar" dir="rtl">'+words.map(([w])=>'<button type="button" lang="ar" dir="rtl" data-token="'+esc(w)+'" data-kind="word">'+w+'</button>').join('')+'</div>';
+ host.append(wordCard);
+ host.addEventListener('click',ev=>{const b=ev.target.closest('[data-token]');if(!b||!host.contains(b)||b.disabled)return;play(b.dataset.token,b.dataset.kind)});
+ const style=document.createElement('style');style.textContent='.ct-tap-read-intro{margin:14px 0;padding:14px;border-radius:12px;background:#eef7f2}.ct-tap-read-intro h3{margin:0 0 7px}.ct-tap-read-intro p,.ct-tap-read-card p{font-size:13px;line-height:1.7;color:var(--muted)}.ct-tap-read-card{margin:14px 0;padding:15px;border:1px solid var(--line);border-radius:14px;background:#f9fbf8}.ct-tap-read-card h4{margin:0 0 7px;color:var(--deep)}.ct-tap-read-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.ct-tap-read-grid button{min-width:0;min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid var(--line);border-radius:10px;background:white;cursor:pointer}.ct-tap-read-grid button span{font:30px/1.5 Amiri,serif;color:var(--deep)}.ct-tap-read-grid button small{font-size:10px;color:var(--muted)}.ct-tap-read-grid button:disabled{opacity:.45;cursor:not-allowed}.ct-tap-word-list{display:flex;flex-wrap:wrap;gap:8px}.ct-tap-word-list button{padding:9px 13px;border:1px solid var(--line);border-radius:9px;background:white;font:25px Amiri,serif;color:var(--deep);cursor:pointer}@media(max-width:600px){.ct-tap-read-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.ct-tap-read-grid button{min-height:62px}.ct-tap-read-grid button span{font-size:27px}}';document.head.appendChild(style);
 })();
