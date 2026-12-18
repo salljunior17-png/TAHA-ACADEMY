@@ -412,7 +412,7 @@ async function tahaStudentPhotoUrl(path){
 }
 async function loadStudentDirectory(showArchived=false){
  const box=$('studentList');box.innerHTML='<p>Chargement des dossiers…</p>';
- let studentQuery=tahaClient.from('students').select('id,auth_user_id,full_name,first_name,last_name,address,city,region,country,email,login_email,student_code,phone,guardian_name,guardian_phone,start_date,status,registration_fee,registration_status,preferred_language,age,class_level,date_of_birth,monthly_fee,fee_currency,archived_at').order('full_name');studentQuery=showArchived?studentQuery.not('archived_at','is',null):studentQuery.is('archived_at',null);const {data,error}=await studentQuery;
+ let studentQuery=tahaClient.from('students').select('id,auth_user_id,full_name,first_name,last_name,address,city,region,country,email,login_email,student_code,phone,guardian_name,guardian_phone,start_date,status,registration_fee,registration_status,preferred_language,age,class_level,date_of_birth,monthly_fee,fee_currency,photo_path,archived_at').order('full_name');studentQuery=showArchived?studentQuery.not('archived_at','is',null):studentQuery.is('archived_at',null);const {data,error}=await studentQuery;
  if(error){box.textContent='Impossible de charger les élèves : '+error.message;return}
  const studentPhotoUrls=new Map(await Promise.all((data||[]).filter(s=>s.photo_path).map(async s=>[s.id,await tahaStudentPhotoUrl(s.photo_path)])));
  const folderCount=$('studentFolderCount');if(folderCount)folderCount.textContent=(data||[]).length+' dossier'+((data||[]).length===1?'':'s')+' élève'+((data||[]).length===1?'':'s');
