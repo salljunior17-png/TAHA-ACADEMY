@@ -14,7 +14,7 @@
   <meta name="description" content="TAHA ACADEMY — apprendre le Coran et les bases de l'islam.">
   <title>طه أكاديمية | TAHA ACADEMY</title>
   <meta name="application-name" content="طه أكاديمية">
-  <link rel="stylesheet" href="styles.css?v=31">
+  <link rel="stylesheet" href="styles.css?v=32">
   <script>
     window.tahaSupabaseReady = new Promise(resolve => {
       let settled = false;
@@ -43,10 +43,10 @@
       setTimeout(() => finish(!!window.supabase?.createClient), 6500);
     });
   </script>
-  <script src="app.js?v=39" defer></script>
+  <script src="app.js?v=40" defer></script>
   <script src="i18n.js?v=11" defer></script>
   <script src="prayer.js?v=15" defer></script>
-  <script src="pwa.js?v=37" defer></script>
+  <script src="pwa.js?v=38" defer></script>
   <script src="site-ui.js?v=11" defer></script>
 </head>
 <body>
@@ -86,6 +86,19 @@
       </div>
       <div class="ct-practice-grid"><article class="ct-card ct-exercise-card"><div class="ct-card-top"><span class="eyebrow">EXERCICES D’ENTRAÎNEMENT</span><span id="ctQuizCounter">Question 1</span></div><h3 id="ctQuizTitle">Quelle est cette lettre ?</h3><div class="ct-quiz-letter" id="ctQuizLetter" lang="ar" dir="rtl">ب</div><div class="ct-quiz-options" id="ctQuizOptions"></div><p id="ctQuizFeedback" class="ct-quiz-feedback" aria-live="polite">Choisis la bonne réponse.</p><div class="ct-actions"><button type="button" class="primary-btn" id="ctNewQuestion">Question suivante</button><button type="button" class="secondary-btn" id="ctFinishLesson">Valider cette étape</button></div></article>
         <article class="ct-card ct-exam-card"><div class="ct-card-top"><span class="eyebrow">EXAMEN DE L’ALPHABET</span><span id="ctExamStatus">Prêt à commencer</span></div><h3>Vérifier ce que j’ai appris</h3><p>Un examen de 10 questions sur les lettres, leurs formes et les sons. Le résultat et la date seront gardés dans le suivi de cet appareil.</p><div class="ct-exam-score" id="ctExamScore">—</div><div class="ct-actions"><button type="button" class="primary-btn" id="ctStartExam">Commencer l’examen</button><button type="button" class="secondary-btn" id="ctNextExam" hidden>Question suivante</button></div><div id="ctExamQuestion" class="ct-exam-question" hidden><p id="ctExamPrompt"></p><div id="ctExamOptions" class="ct-quiz-options"></div><p id="ctExamFeedback" role="status"></p></div><div id="ctExamHistory" class="ct-exam-history">Aucun résultat pour le moment.</div></article></div>
+      <section class="ct-card ct-exercise-library" id="ctExerciseLibrary">
+        <div class="ct-card-top"><span class="eyebrow">CENTRE D’ENTRAÎNEMENT</span><span>Entraînement illimité</span></div>
+        <h3>Exercices de l’alphabet — choisir son niveau</h3>
+        <p>Chaque séance propose plusieurs types de questions. Les réponses, notes et dates sont enregistrées sur cet appareil pour suivre les progrès de l’élève.</p>
+        <div class="ct-exercise-settings">
+          <label>Niveau de difficulté<select id="ctDifficulty"><option value="very-easy">Très facile</option><option value="easy">Facile</option><option value="medium" selected>Moyen</option><option value="hard">Difficile</option><option value="very-hard">Très très difficile</option></select></label>
+          <label>Type d’exercice<select id="ctExerciseType"><option value="mixed">Mélange de tous les exercices</option><option value="recognition">Reconnaître les lettres</option><option value="names">Noms et sons des lettres</option><option value="forms">Formes des lettres</option><option value="vowels">Voyelles et signes</option><option value="reading">Assembler et lire</option><option value="sequence">Ordre de l’alphabet</option></select></label>
+          <label>Questions par séance<select id="ctExerciseCount"><option value="10">10 questions</option><option value="15" selected>15 questions</option><option value="20">20 questions</option></select></label>
+        </div>
+        <div class="ct-exercise-actions"><button type="button" class="primary-btn" id="ctStartPractice">Commencer les exercices</button><span id="ctPracticeStatus" role="status">Prêt pour une nouvelle séance.</span></div>
+        <div id="ctPracticeArea" class="ct-practice-area" hidden><div class="ct-card-top"><span id="ctPracticeLevel">Niveau moyen</span><span id="ctPracticeCounter">Question 1/15</span></div><div id="ctPracticePrompt" class="ct-practice-prompt"></div><div id="ctPracticeChoices" class="ct-quiz-options"></div><p id="ctPracticeFeedback" role="status"></p><button type="button" class="primary-btn" id="ctPracticeNext" disabled>Question suivante</button></div>
+        <div class="ct-saved-exercises"><div class="ct-card-top"><b>Historique des exercices enregistrés</b><button type="button" class="secondary-btn" id="ctClearPracticeHistory">Effacer mon historique</button></div><div id="ctPracticeHistory">Aucune séance terminée pour le moment.</div></div>
+      </section>
       <article class="ct-card ct-syllable-panel"><div class="ct-card-top"><span class="eyebrow">ATELIER DE LECTURE</span><span>Voyelles et syllabes</span></div><h3>Lire avec les voyelles courtes</h3><div class="ct-syllable-grid"><button type="button" data-syllable="بَ">بَ <small>fatḥa</small></button><button type="button" data-syllable="بِ">بِ <small>kasra</small></button><button type="button" data-syllable="بُ">بُ <small>ḍamma</small></button><button type="button" data-syllable="بْ">بْ <small>sukūn</small></button><button type="button" data-syllable="بَا">بَا <small>madd</small></button><button type="button" data-syllable="بَّ">بَّ <small>shadda</small></button></div><p>Appuyez sur une syllabe pour écouter la voix arabe disponible sur votre appareil.</p></article>
       <p class="ct-note">Le suivi actuel est conservé dans le navigateur de cet appareil. La lecture audio utilise une voix arabe disponible sur le téléphone ; si aucune voix arabe n’est installée, le navigateur peut ne pas produire le son. L’écriture est entraînée visuellement et n’est pas notée automatiquement.</p>
     </section>
