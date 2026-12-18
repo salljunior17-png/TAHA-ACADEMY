@@ -341,7 +341,7 @@ async function loadTahaSession(){
   if(['admin'].includes(profile.role)){
    tahaSetStudentOnlyView(false);
    $('adminTools').hidden=false;$('studentFolder').hidden=true;
-   subscribeTahaMessages();const adminLoads=await Promise.allSettled([loadStudentDirectory(),loadCourseManager(),loadRegistrationRequests(),loadAdminMessages()]);const adminRoot=$('adminTools');if(adminRoot)[...adminRoot.children].forEach(child=>{child.hidden=!['studentDirectory','dashboardOverview','adminDataStatus'].includes(child.id)});
+   subscribeTahaMessages();const adminLoads=await Promise.allSettled([loadStudentDirectory(),loadCourseManager(),loadRegistrationRequests(),loadAdminMessages()]);const adminRoot=$('adminTools');if(adminRoot)[...adminRoot.children].forEach(child=>{child.hidden=!['studentDirectory','adminDataStatus'].includes(child.id)});
    if(adminLoads.some(x=>x.status==='rejected')){const status=$('adminDataStatus');if(status){status.textContent='Certaines rubriques n’ont pas pu être chargées. Vérifiez la connexion puis actualisez les données.';status.classList.add('has-errors')}}
    const requestedStudent=new URLSearchParams(window.location.search).get('student');
    if(requestedStudent){$('studentFolder').hidden=false;await loadStudentFolder(requestedStudent,true)}
