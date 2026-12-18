@@ -621,3 +621,7 @@ section[id]{scroll-margin-top:100px}
 #studentFolder .student-lesson-manager{margin-top:14px}
 #studentFolder .student-history-panel{margin-top:20px}
 @media(max-width:620px){#studentFolder{padding:12px;border-radius:16px}.student-file-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.student-file-nav a{width:100%;text-align:center}}
+
+/* Lesson attachments: private student photos and videos */
+.student-lesson-media{display:block;width:min(100%,560px);max-height:360px;object-fit:contain;margin:12px 0;border:1px solid #dce8df;border-radius:14px;background:#f5f8f5}.student-lesson-media-link{display:block;width:fit-content;max-width:100%}.student-lesson-media-link img{cursor:zoom-in}.student-lesson-manager input[type=file]{width:100%;padding:12px;border:1px dashed #91b6a0;border-radius:12px;background:#f7fbf8}.student-lesson-manager small{display:block;line-height:1.5;color:#587064}
+@media(max-width:620px){.student-lesson-media{max-height:260px}}
