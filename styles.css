@@ -891,3 +891,6 @@ section[id]{scroll-margin-top:100px}
 
 /* Nettoyage demandé : masquer les anciens blocs publics et la programmation de planning, sans effacer les données ni les fonctions de cours du tableau de bord. */
 #emploi-temps,#cours,#alphabet,#scheduleBroadcast,#allSchedules{display:none!important}
+
+/* Masquer temporairement les catalogues et listes publiques de cours, sans supprimer les leçons ni les données. */
+#cours,.lesson-list,.lecture-grid{display:none!important}
