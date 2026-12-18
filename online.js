@@ -43,6 +43,7 @@
       'Bonjour, voici votre invitation pour le cours ' + (room.title || 'TAHA ACADEMY Online') + '.',
       room.mode === 'audio' ? 'Appel audio TAHA ACADEMY.' : 'Appel vidéo et audio TAHA ACADEMY.',
       'Ouvrir la salle : ' + link,
+      'Code de la salle : ' + (room.room_password || 'aucun') ,
       'Connectez-vous à votre compte TAHA ACADEMY avant de rejoindre le cours.'
     ].join('\n');
     const phone = normalizePhone(student?.guardian_phone || student?.phone || '');
@@ -100,6 +101,7 @@
         '<div class="taha-call-room-top"><span>' + (room.mode === 'audio' ? '🎙️ Appel audio' : '🎥 Appel vidéo + audio') + '</span><span class="taha-call-status ' + (room.status === 'live' ? 'live' : room.status === 'ended' ? 'ended' : '') + '">' + state + '</span></div>' +
         '<h5>' + escapeHtml(room.title) + '</h5>' +
         '<p>Pour : ' + escapeHtml(audience) + '<br>Horaire : ' + escapeHtml(date) + '</p>' +
+        '<div class="taha-call-passcode"><span>Code de salle</span><b>' + escapeHtml(room.room_password || '—') + '</b></div>' +
         '<div class="taha-call-room-actions">' +
           '<button class="primary-btn" type="button" data-join-taha-room="' + escapeHtml(room.id) + '">Rejoindre la salle</button>' +
           '<button class="secondary-btn" type="button" data-copy-taha-room="' + escapeHtml(room.id) + '">Copier le lien</button>' +
@@ -134,7 +136,7 @@
     host.innerHTML = '<p class="taha-call-wait">Chargement des salles TAHA Online…</p>';
     const { data, error } = await tahaClient
       .from('taha_call_rooms')
-      .select('id,title,student_id,room_name,mode,status,scheduled_at,started_at,ended_at,created_by')
+      .select('id,title,student_id,room_name,room_password,mode,status,scheduled_at,started_at,ended_at,created_by')
       .order('created_at', { ascending: false })
       .limit(40);
     if (error) {
@@ -309,7 +311,7 @@
         try {
           const scheduled = values.get('scheduled_at');
           const created = await createRoom(values.get('student_id'), values.get('title'), scheduled ? new Date(scheduled).toISOString() : null, values.get('mode'));
-          output.innerHTML = 'Salle créée. <a class="primary-btn" href="' + escapeHtml(created.link) + '">Ouvrir la salle</a> <button class="secondary-btn" type="button" id="copyNewTahaCallLink">Copier le lien</button>';
+          const targetStudent = students.find((item) => item.id === created.room.student_id) || null;\n          const shareUrl = whatsappLink(created.room, targetStudent);\n          output.innerHTML = 'Salle créée. <a class="primary-btn" href="' + escapeHtml(created.link) + '">Ouvrir la salle</a> <a class="secondary-btn" target="_blank" rel="noopener noreferrer" href="' + escapeHtml(shareUrl) + '">Partager sur WhatsApp</a> <button class="secondary-btn" type="button" id="copyNewTahaCallLink">Copier le lien</button>';
           $('copyNewTahaCallLink')?.addEventListener('click', async () => {
             try { await navigator.clipboard.writeText(created.link); output.textContent = 'Lien TAHA Online copié.'; }
             catch (_) { output.textContent = 'Copiez le lien depuis le bouton Ouvrir la salle.'; }
