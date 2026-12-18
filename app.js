@@ -1853,23 +1853,90 @@ function tahaGoogleMeetLink(value){
  document.head.append(style);
 })();
 
-/* Top-of-page dashboard shortcut: always reachable without scrolling to the footer. */
+
+/* Reliable dashboard home, persistent side navigation and return navigation. */
 (function(){
- const topButton=document.getElementById('dashboardTopMenuToggle');
- const dashboard=document.getElementById('dashboardPanel');
- const drawer=document.getElementById('dashboardSidebar');
- const toggle=document.getElementById('dashboardMenuToggle');
- const backdrop=document.getElementById('dashboardSidebarBackdrop');
- const open=()=>{
-  if(!drawer||!dashboard||dashboard.hidden){document.getElementById('espace-eleves')?.scrollIntoView({behavior:'smooth',block:'start'});document.getElementById('loginEmail')?.focus({preventScroll:true});return}
-  drawer.hidden=false;if(backdrop)backdrop.hidden=false;toggle?.setAttribute('aria-expanded','true');topButton?.setAttribute('aria-expanded','true');
+ const $=id=>document.getElementById(id);
+ const topButton=$('dashboardTopMenuToggle');
+ const panel=$('dashboardPanel');
+ const admin=$('adminTools');
+ const drawer=$('dashboardSidebar');
+ const backdrop=$('dashboardSidebarBackdrop');
+ const menuToggle=$('dashboardMenuToggle');
+ const closeButton=$('dashboardMenuClose');
+ const showAllButton=$('dashboardShowAll');
+ if(!panel||!drawer||drawer.dataset.navigationReady)return;
+ drawer.dataset.navigationReady='1';
+ const setDrawer=open=>{
+  drawer.hidden=!open;
+  if(backdrop)backdrop.hidden=!open;
+  menuToggle?.setAttribute('aria-expanded',String(open));
+  topButton?.setAttribute('aria-expanded',String(open));
  };
- topButton?.addEventListener('click',open);
- const close=()=>topButton?.setAttribute('aria-expanded','false');
- document.getElementById('dashboardMenuClose')?.addEventListener('click',close);
- backdrop?.addEventListener('click',close);
- const role=document.getElementById('userRole');
- const update=()=>{if(topButton&&role)topButton.hidden=role.textContent.toLowerCase().includes('student')||role.textContent.toLowerCase().includes('élève')};
- if(role){new MutationObserver(update).observe(role,{childList:true,subtree:true,characterData:true});update()}
- if(dashboard){new MutationObserver(()=>{if(topButton&&dashboard.hidden)topButton.hidden=false;else update()}).observe(dashboard,{attributes:true,attributeFilter:['hidden']})}
+ const children=()=>admin?Array.from(admin.children):[];
+ const hideAdminChildren=except=>{
+  if(!admin)return;
+  admin.hidden=false;
+  children().forEach(node=>{node.hidden=!except.includes(node)});
+ };
+ const scrollToElement=el=>{
+  if(!el)return;
+  el.hidden=false;
+  el.scrollIntoView({behavior:'smooth',block:'start'});
+ };
+ const dashboardHome=()=>{
+  if(panel.hidden){
+   $('espace-eleves')?.scrollIntoView({behavior:'smooth',block:'start'});
+   $('loginEmail')?.focus({preventScroll:true});
+   return;
+  }
+  if(admin){
+   const home=['dashboardOverview','adminDataStatus','studentDirectory'].map($).filter(Boolean);
+   hideAdminChildren(home);
+  }
+  const homeTarget=$('studentDirectory')||$('dashboardOverview')||panel;
+  scrollToElement(homeTarget);
+ };
+ const openDashboardMenu=()=>{
+  if(panel.hidden){$('espace-eleves')?.scrollIntoView({behavior:'smooth',block:'start'});$('loginEmail')?.focus({preventScroll:true});return}
+  dashboardHome();
+  setDrawer(true);
+ };
+ topButton?.addEventListener('click',openDashboardMenu);
+ menuToggle?.addEventListener('click',()=>setDrawer(drawer.hidden));
+ closeButton?.addEventListener('click',()=>setDrawer(false));
+ backdrop?.addEventListener('click',()=>setDrawer(false));
+ $('dashboardHomeLink')?.addEventListener('click',()=>{
+  dashboardHome();setDrawer(false);
+  if(topButton)topButton.setAttribute('aria-expanded','false');
+ });
+ drawer.querySelectorAll('a[data-dashboard-link]').forEach(link=>{
+  link.addEventListener('click',event=>{
+   const id=link.dataset.dashboardLink;
+   const target=$(id);
+   if(!target){event.preventDefault();setDrawer(false);return}
+   event.preventDefault();
+   if(admin){
+    const parent=target.closest('#adminTools > *');
+    if(parent)hideAdminChildren([parent]);
+   }
+   target.hidden=false;
+   setDrawer(false);
+   history.replaceState(null,'','#'+encodeURIComponent(id));
+   requestAnimationFrame(()=>scrollToElement(target));
+  });
+ });
+ showAllButton?.addEventListener('click',()=>{
+  if(admin){admin.hidden=false;children().forEach(node=>{node.hidden=false})}
+  setDrawer(false);
+  scrollToElement($('dashboardOverview')||panel);
+ });
+ const role=$('userRole');
+ const updateTopVisibility=()=>{
+  if(!topButton)return;
+  const student=role&&/(student|élève)/i.test(role.textContent||'');
+  topButton.hidden=!!student;
+ };
+ if(role){new MutationObserver(updateTopVisibility).observe(role,{childList:true,subtree:true,characterData:true});updateTopVisibility()}
+ new MutationObserver(updateTopVisibility).observe(panel,{attributes:true,attributeFilter:['hidden']});
 })();
