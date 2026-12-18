@@ -750,3 +750,75 @@ section[id]{scroll-margin-top:100px}
  .spiritual-master-card .spiritual-card-head{gap:8px}
  .spiritual-master-card .spiritual-guide-section{padding-top:18px}
 }
+
+/* TAHA dashboard: compact, focused and mobile-first */
+.dashboard-home-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 18px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:#f7faf7}
+.dashboard-home-actions>span{font-size:12px;color:var(--muted)}
+.dashboard-drawer-toggle{border:0;border-radius:12px;padding:12px 17px;background:var(--green);color:#fff;font:700 13px inherit;cursor:pointer}
+.dashboard-sidebar-backdrop{position:fixed;inset:0;background:#10251f88;z-index:1190}
+.dashboard-sidebar{position:fixed;z-index:1200;inset:0 auto 0 0;width:min(330px,88vw);padding:20px 16px;overflow-y:auto;background:#fff;box-shadow:12px 0 40px #10251f24;display:flex;flex-direction:column;gap:7px}
+.dashboard-sidebar[hidden],.dashboard-sidebar-backdrop[hidden]{display:none!important}
+.dashboard-sidebar-head{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 16px;margin-bottom:8px;border-bottom:1px solid var(--line);color:var(--deep)}
+.dashboard-sidebar-head b{font-size:15px;letter-spacing:.06em}
+.dashboard-sidebar-head button{border:0;background:#f0f4f0;border-radius:10px;width:36px;height:36px;font-size:24px;cursor:pointer}
+.dashboard-sidebar>a{display:block;padding:13px 14px;border-radius:11px;background:#f7faf7;color:var(--deep);font-size:13px;font-weight:650;text-decoration:none}
+.dashboard-sidebar>a:hover,.dashboard-sidebar>a:focus{background:#e8f2eb;color:var(--green)}
+.dashboard-sidebar>button{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--green);font:600 12px inherit;cursor:pointer}
+.dashboard-quicklinks{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 0;margin:0 0 14px;border-bottom:1px solid var(--line)}
+.dashboard-quicklinks>b{width:100%;font-size:11px;color:var(--muted)}
+.dashboard-quicklinks a{padding:8px 12px;border-radius:20px;background:#eff6f0;color:var(--green);font-size:12px;text-decoration:none}
+#studentDirectory .student-folder-dashboard-heading p{max-width:720px;font-size:13px;line-height:1.7}
+#studentDirectory .student-list-heading{margin:14px 0}
+#studentDirectory .student-directory-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#studentDirectory .student-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin:12px 0}
+.student-card-clean{padding:0;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 4px 16px #163d2a08}
+.student-row-clean{display:flex;align-items:center;gap:12px;width:100%;padding:15px;text-align:left;border:0;background:#fff;cursor:pointer}
+.student-row-clean:hover{background:#f8fbf8}
+.student-card-main{display:grid;gap:4px;min-width:0;flex:1}
+.student-card-main strong{font-size:15px;color:var(--deep)}
+.student-card-main small{font-size:11px;color:var(--muted);line-height:1.5}
+.student-card-open{font-size:11px;font-weight:700;color:var(--green);white-space:nowrap}
+.student-row-photo{width:52px;height:52px;flex:0 0 52px;border-radius:50%;object-fit:cover}
+.student-card-clean-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:0 13px 13px}
+.student-card-clean-actions a,.student-card-clean-actions button{font-size:11px;padding:8px 10px}
+.student-folder{margin-top:18px}
+.student-folder>.folder-header{padding:18px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(135deg,#f7faf7,#fff)}
+.student-folder .student-progress-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.student-folder .student-progress-summary>div{padding:12px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.student-folder .student-progress-summary strong{font-size:21px;color:var(--green)}
+.student-folder .student-file-nav{position:sticky;top:8px;z-index:5;display:flex;gap:7px;flex-wrap:wrap;padding:9px;margin:12px 0;background:#ffffffed;border:1px solid var(--line);border-radius:13px;backdrop-filter:blur(8px)}
+.student-folder .student-file-nav a{padding:8px 11px;border-radius:18px;background:#eff6f0;color:var(--green);font-size:11px;font-weight:700;text-decoration:none}
+.student-folder .student-profile-actions,.student-folder .folder-wa-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.student-folder .folder-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.student-folder .folder-grid article,.student-folder .student-history-panel,.student-folder .student-exercise-panel{min-width:0;padding:17px;border:1px solid var(--line);border-radius:15px;background:#fff}
+.student-folder .folder-grid article h4,.student-folder .student-history-panel h3,.student-folder .student-exercise-panel h3{margin:0 0 10px;color:var(--deep);font-size:16px}
+.student-folder #studentIdentityCard p{margin:5px 0;font-size:12px;line-height:1.6;color:var(--muted)}
+.student-folder #studentScheduleCard{scroll-margin-top:18px}
+.student-folder #scheduleForm{display:grid;gap:9px;margin:14px 0 0;padding:14px;border:1px solid #dce8df;border-radius:13px;background:#f7faf7}
+.student-folder #scheduleForm>b{color:var(--green)}
+.student-folder #scheduleForm input,.student-folder #scheduleForm select{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff;font:inherit}
+.student-folder .student-schedule-number,.student-folder .student-lesson-sequence{display:inline-block;margin:0 0 8px;padding:5px 9px;border-radius:20px;background:#edf5ef;color:var(--green);font-size:10px;font-weight:800;letter-spacing:.04em}
+.student-folder .student-lesson-entry{padding:14px;margin:10px 0;border:1px solid var(--line);border-radius:13px;background:#fff}
+.student-folder .student-lesson-entry>div:first-child:not(.student-lesson-sequence){display:grid;gap:5px}
+.student-folder .student-lesson-entry small{font-size:11px;color:var(--muted)}
+.student-folder .student-lesson-manager{margin:12px 0}
+.student-folder .student-record-form{display:grid;gap:11px;padding:15px;border:1px solid var(--line);border-radius:14px;background:#f8faf8}
+.student-folder .student-record-form label{display:grid;gap:5px;font-size:12px}
+.student-folder .student-record-form input,.student-folder .student-record-form select,.student-folder .student-record-form textarea{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff;font:inherit}
+.student-folder .folder-admin-tools{margin-top:16px}
+.student-folder .folder-admin-tools>h4{font-size:14px}
+.student-folder .folder-admin-tools form:not(#scheduleForm){display:none}
+.student-folder .student-history-panel,.student-folder .student-exercise-panel{margin:14px 0;scroll-margin-top:18px}
+.student-folder .student-file-nav a:focus,.student-folder .student-file-nav a:hover{background:var(--green);color:#fff}
+#studentDirectory .class-management-panel,#studentDirectory .all-student-documents{display:none}
+@media(max-width:700px){
+ .dashboard-home-actions{align-items:stretch;flex-direction:column}
+ .dashboard-drawer-toggle{width:100%;min-height:46px}
+ #studentDirectory .student-list{grid-template-columns:1fr}
+ .student-card-clean-actions>*{flex:1 1 auto;text-align:center}
+ .student-folder .student-progress-summary{grid-template-columns:1fr 1fr}
+ .student-folder .folder-grid{grid-template-columns:1fr}
+ .student-folder .student-file-nav{top:4px;overflow-x:auto;flex-wrap:nowrap}
+ .student-folder .student-file-nav a{white-space:nowrap}
+ .student-folder .student-profile-actions>*{flex:1 1 100%}
+}
