@@ -499,3 +499,14 @@ section[id]{scroll-margin-top:100px}
 .student-profile-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
 .student-profile-actions a{display:inline-flex;align-items:center;justify-content:center}
 @media(max-width:680px){.student-registration-form{grid-template-columns:1fr}.student-progress-summary{grid-template-columns:1fr 1fr}.student-row{padding-left:82px!important}.student-row-photo{left:10px;width:58px;height:58px}}
+
+/* Professional, dated individual learning records */
+.student-record-form{padding:18px;margin:14px 0;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#fbfdfb,#f2f7f3);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.student-record-form>b,.student-record-form>label:nth-of-type(3),.student-record-form>label:nth-of-type(5),.student-record-form>button,.student-record-form>small{grid-column:1/-1}
+.student-record-form label{display:grid;gap:6px;font-size:13px;font-weight:600}
+.student-record-form input,.student-record-form select,.student-record-form textarea{width:100%;min-width:0}
+.student-lesson-entry{padding:16px;border:1px solid var(--line);border-radius:14px;background:#fff;margin:12px 0}
+.student-lesson-entry small{display:block;line-height:1.55}
+.student-lesson-entry p{margin:10px 0;font-size:13px;line-height:1.55}
+.student-lesson-entry .student-profile-actions{margin-top:12px}
+@media(max-width:680px){.student-record-form{grid-template-columns:1fr;padding:13px}.student-record-form>*{grid-column:1/-1}}
