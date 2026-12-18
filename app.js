@@ -1744,6 +1744,45 @@ let tahaAutoJoinCallHandled=false;
 function tahaCallEscape(value){
  return typeof escapeTaha==='function' ? escapeTaha(String(value??'')) : String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+
+let tahaLessonRecorder=null,tahaLessonChunks=[],tahaLessonStartedAt=null,tahaLessonCaptureStream=null;
+async function tahaToggleLessonRecording(){
+ const status=$('tahaCallStageStatus'),button=$('tahaLessonRecordButton');
+ if(!currentTahaProfile||currentTahaProfile.role!=='admin'||!tahaActiveCallRoom){alert('Seul le professeur peut enregistrer une séance active.');return}
+ if(tahaLessonRecorder&&tahaLessonRecorder.state==='recording'){button.disabled=true;button.textContent='Sauvegarde…';tahaLessonRecorder.stop();return}
+ if(!navigator.mediaDevices?.getDisplayMedia||!window.MediaRecorder){alert('Enregistrement d’écran non pris en charge. Utilisez Chrome ou Edge sur ordinateur.');return}
+ try{
+  if(!confirm('Informez les participants et obtenez leur accord. Pour enregistrer le son, choisissez l’onglet du cours et activez « Partager le son de l’onglet » si proposé. Continuer ?'))return;
+  tahaLessonCaptureStream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:20},audio:true});
+  const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported(x))||'';
+  tahaLessonChunks=[];tahaLessonStartedAt=new Date();
+  tahaLessonRecorder=new MediaRecorder(tahaLessonCaptureStream,mime?{mimeType:mime}:undefined);
+  tahaLessonRecorder.ondataavailable=e=>{if(e.data&&e.data.size)tahaLessonChunks.push(e.data)};
+  tahaLessonRecorder.onerror=()=>{if(status)status.textContent='Erreur pendant l’enregistrement.'};
+  tahaLessonRecorder.onstop=async()=>{
+   const room=tahaActiveCallRoom,started=tahaLessonStartedAt;
+   const blob=new Blob(tahaLessonChunks,{type:tahaLessonRecorder.mimeType||'video/webm'});
+   tahaLessonCaptureStream?.getTracks().forEach(t=>t.stop());tahaLessonCaptureStream=null;tahaLessonRecorder=null;tahaLessonChunks=[];
+   button.disabled=true;button.textContent='Sauvegarde…';
+   try{
+    if(!room)throw new Error('La séance est fermée.');
+    if(!room.student_id)throw new Error('Attribuez cette séance à un élève précis avant de sauvegarder son replay.');
+    const path=room.student_id+'/'+room.id+'/taha-'+Date.now()+'.webm';
+    const {error:upErr}=await tahaClient.storage.from('taha-course-recordings').upload(path,blob,{contentType:blob.type||'video/webm'});
+    if(upErr)throw upErr;
+    const {error:rowErr}=await tahaClient.from('taha_lesson_recordings').insert({call_room_id:room.id,student_id:room.student_id,title:room.title||'Cours TAHA ACADEMY',recorded_at:started.toISOString(),duration_seconds:Math.round((Date.now()-started.getTime())/1000),storage_path:path,mime_type:blob.type||'video/webm',file_size_bytes:blob.size,created_by:currentTahaUser.id});
+    if(rowErr){await tahaClient.storage.from('taha-course-recordings').remove([path]);throw rowErr}
+    if(status)status.textContent='Cours enregistré et sauvegardé dans le dossier de l’élève.';
+    await loadTahaCallRooms();
+   }catch(err){if(status)status.textContent='Sauvegarde impossible : '+(err.message||'erreur');alert('La vidéo n’a pas été sauvegardée : '+(err.message||''))}
+   finally{button.disabled=false;button.textContent='● Enregistrer le cours'}
+  };
+  tahaLessonRecorder.start(1000);button.textContent='■ Arrêter et sauvegarder';
+  if(status)status.textContent='Enregistrement actif. Partagez l’onglet du cours avec son audio si disponible.';
+  tahaLessonCaptureStream.getVideoTracks()[0]?.addEventListener('ended',()=>{if(tahaLessonRecorder?.state==='recording')tahaLessonRecorder.stop()},{once:true});
+ }catch(err){if(status)status.textContent='Enregistrement non démarré : '+(err.message||'autorisation refusée')}
+}
+
 function tahaLoadJitsiApi(){
  if(window.JitsiMeetExternalAPI)return Promise.resolve();
  if(tahaJitsiLoadPromise)return tahaJitsiLoadPromise;
@@ -1848,8 +1887,17 @@ async function loadTahaCallRooms(){
   .order('created_at',{ascending:false}).limit(60);
  if(error){list.innerHTML='<p class="taha-call-error">Impossible de charger les appels : '+tahaCallEscape(error.message)+'</p>';return}
  tahaCallRoomsCache=data||[];
+ const roomIds=tahaCallRoomsCache.map(r=>r.id);
+ let lessonRecordings=[];
+ if(roomIds.length){
+  const {data:recs}=await tahaClient.from('taha_lesson_recordings').select('id,call_room_id,student_id,title,recorded_at,storage_path').in('call_room_id',roomIds).order('recorded_at',{ascending:false});
+  lessonRecordings=recs||[];
+  for(const rec of lessonRecordings){const {data:signed}=await tahaClient.storage.from('taha-course-recordings').createSignedUrl(rec.storage_path,3600);rec.play_url=signed?.signedUrl||null}
+ }
+ const recordingsByRoom=new Map();
+ lessonRecordings.forEach(rec=>{if(!recordingsByRoom.has(rec.call_room_id))recordingsByRoom.set(rec.call_room_id,[]);recordingsByRoom.get(rec.call_room_id).push(rec)});
  const studentNames=new Map((window.tahaAdminStudents||[]).map(s=>[s.id,s.full_name]));
- const visible=isAdmin?tahaCallRoomsCache:tahaCallRoomsCache.filter(r=>r.status!=='ended');
+ const visible=isAdmin?tahaCallRoomsCache:tahaCallRoomsCache.filter(r=>r.status!=='ended'||(recordingsByRoom.get(r.id)||[]).length>0);
  if(!visible.length){list.innerHTML='<div class="taha-call-empty"><span>🎓</span><b>Aucun cours en direct pour le moment</b><p>Votre professeur publiera ici le lien d’accès à votre prochaine séance.</p></div>';return}
  list.innerHTML=visible.map(room=>{
   const date=room.scheduled_at?new Date(room.scheduled_at).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'}):'Date à définir';
@@ -1858,7 +1906,8 @@ async function loadTahaCallRooms(){
   const elapsed=Number(room.duration_seconds||0);
   const durationLabel=elapsed?Math.floor(elapsed/60)+' min '+(elapsed%60)+' s':'';
   const recordingLabel=room.recording_status==='available'&&room.recording_url?'Enregistrement disponible':room.recording_status==='failed'?'Enregistrement échoué':'Vidéo non configurée';
-  const recordingLink=room.recording_status==='available'&&room.recording_url?'<a class="secondary-btn" href="'+tahaCallEscape(room.recording_url)+'" target="_blank" rel="noopener noreferrer">Voir le cours enregistré</a>':'';
+  const savedRecordings=recordingsByRoom.get(room.id)||[];
+  const recordingLink=savedRecordings.map(rec=>rec.play_url?'<a class="secondary-btn" href="'+tahaCallEscape(rec.play_url)+'" target="_blank" rel="noopener noreferrer">▶ Réviser le cours ('+new Date(rec.recorded_at).toLocaleDateString('fr-FR')+')</a>':'').join('');
   const mode=room.mode==='audio'?'Appel audio':'Appel vidéo';
   const target=room.student_id?(studentNames.get(room.student_id)||'Cours individuel'):'Tous les élèves';
   const statusLabel=room.status==='live'?'En direct':room.status==='ended'?'Terminée':'Programmée';
@@ -1938,4 +1987,5 @@ loadTahaSession=async function(...args){
  if(currentTahaUser&&currentTahaProfile)await loadTahaCallRooms();
  else if($('tahaOnlineCalls'))$('tahaOnlineCalls').hidden=true;
 };
-window.addEventListener('beforeunload',tahaDisposeJitsi);
+$('tahaLessonRecordButton')?.addEventListener('click',tahaToggleLessonRecording);
+window.addEventListener('beforeunload',()=>{if(tahaLessonRecorder?.state==='recording')tahaLessonRecorder.stop();tahaDisposeJitsi()});
