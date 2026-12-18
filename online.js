@@ -311,7 +311,9 @@
         try {
           const scheduled = values.get('scheduled_at');
           const created = await createRoom(values.get('student_id'), values.get('title'), scheduled ? new Date(scheduled).toISOString() : null, values.get('mode'));
-          const targetStudent = students.find((item) => item.id === created.room.student_id) || null;\n          const shareUrl = whatsappLink(created.room, targetStudent);\n          output.innerHTML = 'Salle créée. <a class="primary-btn" href="' + escapeHtml(created.link) + '">Ouvrir la salle</a> <a class="secondary-btn" target="_blank" rel="noopener noreferrer" href="' + escapeHtml(shareUrl) + '">Partager sur WhatsApp</a> <button class="secondary-btn" type="button" id="copyNewTahaCallLink">Copier le lien</button>';
+          const targetStudent = students.find((item) => item.id === created.room.student_id) || null;
+          const shareUrl = whatsappLink(created.room, targetStudent);
+          output.innerHTML = 'Salle créée. <a class="primary-btn" href="' + escapeHtml(created.link) + '">Ouvrir la salle</a> <a class="secondary-btn" target="_blank" rel="noopener noreferrer" href="' + escapeHtml(shareUrl) + '">Partager sur WhatsApp</a> <button class="secondary-btn" type="button" id="copyNewTahaCallLink">Copier le lien</button>';
           $('copyNewTahaCallLink')?.addEventListener('click', async () => {
             try { await navigator.clipboard.writeText(created.link); output.textContent = 'Lien TAHA Online copié.'; }
             catch (_) { output.textContent = 'Copiez le lien depuis le bouton Ouvrir la salle.'; }
