@@ -74,7 +74,8 @@ function checkHourlyDhikrReminders(now){
  const key=now.toDateString()+'-hourly-dhikr-'+now.getHours();
  if(state.alerted.has(key))return;state.alerted.add(key);
  const item=hourlyDhikr[now.getHours()%hourlyDhikr.length];
- notify('Dhikr du moment · TAHA ACADEMY',item[0]+' — '+item[1],key);
+ let hasPush=false;try{const reg=await navigator.serviceWorker.ready;hasPush=!!(await reg.pushManager.getSubscription())}catch(e){}
+ if(!hasPush)notify('Dhikr du moment · TAHA ACADEMY',item[0]+' — '+item[1],key);
 }
 function scheduleCheck(){const now=new Date();checkAdhkarReminders(now);checkHourlyDhikrReminders(now);renderHourlyDhikr();if(!state.times)return;const lead=Number($('adhanLead')?.value||10);for(const key of ['Fajr','Dhuhr','Asr','Maghrib','Isha']){const d=timeDate(state.times[key]);const id=now.toDateString()+key;if(d.toDateString()!==now.toDateString())continue;const diff=d-now;const before=$('adhanReminderToggle')?.checked&&diff>0&&diff<=lead*60000;if(before&&!state.alerted.has(id+'-before')){state.alerted.add(id+'-before');notify('Rappel de prière','La prière de '+names[key]+' approche dans '+lead+' minutes.',id+'-before')}const at=$('adhanNotificationToggle')?.checked&&diff<=0&&diff>-20000;if(at&&!state.alerted.has(id+'-at')){state.alerted.add(id+'-at');notify('Entrée de l’heure de '+names[key],'حَانَ وَقْتُ الصَّلَاةِ',id+'-at');if($('adhanSoundToggle')?.checked&&document.visibilityState==='visible')playAdhan(false)}}}
 async function notify(title,body,tag){if(!('Notification'in window)||Notification.permission!=='granted')return;const options={body,tag:tag||'taha-'+Date.now(),icon:'/icons/taha-icon-192.svg',badge:'/icons/taha-icon-192.svg'};try{if('serviceWorker'in navigator){const reg=await navigator.serviceWorker.ready;await reg.showNotification(title,options)}else new Notification(title,options)}catch(e){try{new Notification(title,options)}catch(_){}}}
