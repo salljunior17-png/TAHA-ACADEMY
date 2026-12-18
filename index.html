@@ -55,7 +55,7 @@
     <a class="brand" href="#" aria-label="TAHA ACADEMY accueil"><span class="brand-mark">طه</span><span>TAHA <b>ACADEMY</b><small>Apprendre avec méthode</small></span></a>
     <button class="menu-toggle" id="menuToggle" aria-label="Ouvrir le menu">☰</button>
     <nav id="mainNav">
-      <a class="dashboard-nav-entry" href="#espace-eleves">📊 Tableau de bord</a><a href="#accueil">Accueil</a><a href="#fondateur-professeur">Le fondateur</a><a href="#vie-spirituelle">Vie spirituelle</a><a href="#guide-priere">Guide de la prière</a><a href="#cours">Parcours de cours</a><a href="#coran-teacher">Coran Teacher</a><a href="#coran-teacher">🎓 Parcours complet de l’alphabet</a><a href="#alphabet">Alphabet arabe</a><a href="#tajwid">Tajwīd</a><a href="#debutants">Bases islamiques</a><a href="#quran">Coran complet</a><a href="#emploi-temps">Emploi du temps</a><a href="#grand-groupe">Cours collectifs</a><a href="#assistant-ia">Assistant IA</a><a href="#espace-eleves">Espace élèves</a>
+      <a class="dashboard-nav-entry" href="#espace-eleves">📊 Tableau de bord</a><a href="#accueil">Accueil</a><a href="#fondateur-professeur">Le fondateur</a><a href="#vie-spirituelle">Vie spirituelle</a><a href="#cours">Parcours de cours</a><a href="#coran-teacher">Coran Teacher</a><a href="#coran-teacher">🎓 Parcours complet de l’alphabet</a><a href="#alphabet">Alphabet arabe</a><a href="#tajwid">Tajwīd</a><a href="#debutants">Bases islamiques</a><a href="#quran">Coran complet</a><a href="#emploi-temps">Emploi du temps</a><a href="#grand-groupe">Cours collectifs</a><a href="#assistant-ia">Assistant IA</a><a href="#espace-eleves">Espace élèves</a>
     </nav>
     <div class="header-controls"><label class="language-control"><span class="sr-only">Langue</span><select id="tahaLanguageSelect" aria-label="Choisir la langue"><option value="fr">🇫🇷 Français</option><option value="ar">🇸🇦 العربية</option><option value="en">🇬🇧 English</option><option value="wo">🇸🇳 Wolof</option></select></label><button class="header-auth-btn" id="headerAuthBtn" type="button">Se connecter</button><a class="contact-link" href="https://wa.me/221786070768" target="_blank" rel="noreferrer">Contacter le professeur</a></div>
   </header>
@@ -149,7 +149,8 @@
     <section class="stats" aria-label="Présentation"><div><strong>28</strong><span>lettres arabes</span></div><div><strong>27</strong><span>leçons islamiques</span></div><div><strong>4</strong><span>langues disponibles</span></div><div><strong>100%</strong><span>progression pas à pas</span></div></section>
 
     <section class="section spiritual-section" id="vie-spirituelle">
-      <div class="section-heading"><div><span class="eyebrow">عِبَادَةٌ وَذِكْرٌ</span><h2>Vie spirituelle</h2></div><p>Un espace quotidien pour connaître les horaires, vous orienter vers la Qibla et vous rappeler les adhkār.</p></div>
+      <div class="section-heading"><div><span class="eyebrow">عِبَادَةٌ وَذِكْرٌ</span><h2>Vie spirituelle</h2></div><p>Un espace quotidien unique : prières, adhan, rappels, Qibla, adhkār et sabha.</p></div>
+      <div class="spiritual-master-card">
       <div class="spiritual-intro"><span class="spiritual-ornament">۞</span><div><strong>بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيمِ</strong><p>« وَأَقِمِ الصَّلَاةَ لِذِكْرِي » — Sourate Ṭā-Hā, 14</p></div></div>
       <div class="prayer-dashboard">
         <article class="spiritual-card prayer-card">
@@ -199,8 +200,7 @@
         <div class="tasbih-phrases"><button type="button" data-tasbih-text="سُبْحَانَ اللَّهِ">سُبْحَانَ اللَّهِ</button><button type="button" data-tasbih-text="الْحَمْدُ لِلَّهِ">الْحَمْدُ لِلَّهِ</button><button type="button" data-tasbih-text="اللَّهُ أَكْبَرُ">اللَّهُ أَكْبَرُ</button><button type="button" data-tasbih-text="أَسْتَغْفِرُ اللَّهَ">أَسْتَغْفِرُ اللَّهَ</button></div>
         <p id="tasbihStatus" class="prayer-location-note" role="status">Chaque pression ajoute une seule récitation.</p>
       </article>
-    </section>
-    <section class="section prayer-guide-section" id="guide-priere">
+      <div class="spiritual-guide-section" id="guide-priere">
   <div class="section-heading"><div><span class="eyebrow">فِقْهُ الصَّلَاةِ · GUIDE PRATIQUE</span><h2>Apprendre les cinq prières pas à pas</h2></div><p>Un guide de révision structuré selon les repères de l’école mālikite. Il complète les cours avec les conditions, le nombre de rakʿāt et l’enchaînement général de la prière.</p></div>
   <div class="prayer-guide-alert"><strong>À retenir</strong><p>Les cinq prières obligatoires sont : Ṣubḥ (2 rakʿāt), Ẓuhr (4), ʿAṣr (4), Maghrib (3) et ʿIshāʾ (4). Les prières surérogatoires ne sont pas incluses dans ces nombres.</p></div>
   <div class="prayer-guide-grid">
@@ -211,7 +211,9 @@
   </div>
   <article class="prayer-guide-card prayer-aftercare"><span class="eyebrow">05 · APRÈS LA PRIÈRE</span><h3>Dhikr après les prières obligatoires</h3><p>Parmi les formules rapportées : demander pardon à Allah trois fois, puis dire :</p><p class="prayer-arabic" lang="ar" dir="rtl">اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ</p><p>« Ô Allah, Tu es la Paix et de Toi vient la paix. Béni sois-Tu, ô Détenteur de la majesté et de la générosité. » On peut ensuite réciter les adhkār authentiques après la prière, notamment le tasbīḥ, le taḥmīd et le takbīr.</p></article>
   <p class="prayer-guide-note">Ce guide est une trame d’apprentissage et non un remplacement du cours détaillé de fiqh. Les obligations, sunnas, actes recommandés, récitations complètes, qunūt du Ṣubḥ, erreurs, سجود السهو et règles de l’imamat doivent être étudiés avec un enseignant mālikite. Les détails de certaines postures et formules peuvent varier selon les transmissions reconnues.</p>
-</section>
+      </div>
+      </div>
+    </section>
 <section class="section" id="cours">
       <div class="section-heading"><div><span class="eyebrow">VOTRE PARCOURS</span><h2>Choisissez votre apprentissage</h2></div><p>Des cours organisés pour les débutants et les apprenants du Coran.</p></div>
       <div class="course-grid">
