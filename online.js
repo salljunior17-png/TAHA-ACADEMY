@@ -6,7 +6,7 @@
   const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[ch]));
-  const isAdmin = () => !!window.currentTahaUser && window.currentTahaProfile?.role === 'admin';
+  const isAdmin = () => !!currentTahaUser && currentTahaProfile?.role === 'admin';
   let activeApi = null;
   let activeRoom = null;
   let students = [];
@@ -67,7 +67,7 @@
     if (!isAdmin()) return;
     const select = $('tahaCallStudentTarget');
     if (!select) return;
-    const { data, error } = await window.tahaClient
+    const { data, error } = await tahaClient
       .from('students')
       .select('id,full_name,phone,guardian_phone,status,archived_at')
       .is('archived_at', null)
@@ -90,7 +90,7 @@
     }
     host.innerHTML = roomRows.map((room) => {
       const student = students.find((item) => item.id === room.student_id) ||
-        (window.currentTahaStudent?.id === room.student_id ? window.currentTahaStudent : null);
+        (currentTahaStudent?.id === room.student_id ? currentTahaStudent : null);
       const state = room.status === 'live' ? 'En direct' : room.status === 'ended' ? 'Terminée' : 'Programmée';
       const date = room.scheduled_at ? new Date(room.scheduled_at).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }) : 'Horaire libre';
       const audience = room.student_id ? (student?.full_name || 'Élève attribué') : 'Tous les élèves autorisés';
@@ -127,12 +127,12 @@
   async function loadRooms() {
     const host = $('tahaCallRoomList');
     if (!host) return;
-    if (!window.tahaClient || !window.currentTahaUser) {
+    if (!tahaClient || !currentTahaUser) {
       host.innerHTML = '<p class="taha-call-wait">Connectez-vous pour afficher les séances accessibles à votre compte.</p>';
       return;
     }
     host.innerHTML = '<p class="taha-call-wait">Chargement des salles TAHA Online…</p>';
-    const { data, error } = await window.tahaClient
+    const { data, error } = await tahaClient
       .from('taha_call_rooms')
       .select('id,title,student_id,room_name,mode,status,scheduled_at,started_at,ended_at,created_by')
       .order('created_at', { ascending: false })
@@ -146,7 +146,7 @@
   }
 
   async function createRoom(studentId, title, scheduledAt, mode) {
-    if (!window.tahaClient || !window.currentTahaUser || !isAdmin()) {
+    if (!tahaClient || !currentTahaUser || !isAdmin()) {
       throw new Error('Seul le professeur administrateur peut créer une salle.');
     }
     const room = {
@@ -157,11 +157,11 @@
       mode: mode === 'audio' ? 'audio' : 'video',
       status: 'scheduled',
       scheduled_at: scheduledAt || null,
-      created_by: window.currentTahaUser.id,
+      created_by: currentTahaUser.id,
       recording_consent_required: true
     };
     if (!room.title) throw new Error('Donnez un titre à la séance.');
-    const { data, error } = await window.tahaClient.from('taha_call_rooms').insert(room).select('*').single();
+    const { data, error } = await tahaClient.from('taha_call_rooms').insert(room).select('*').single();
     if (error) throw error;
     roomRows.unshift(data);
     renderRooms();
@@ -175,12 +175,12 @@
   window.tahaRefreshCallRooms = loadRooms;
 
   async function joinRoomById(id) {
-    if (!window.tahaClient || !window.currentTahaUser) {
+    if (!tahaClient || !currentTahaUser) {
       status('Connectez-vous à votre compte TAHA ACADEMY pour rejoindre cet appel.');
       $('authPanel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
-    const { data, error } = await window.tahaClient.from('taha_call_rooms').select('*').eq('id', id).single();
+    const { data, error } = await tahaClient.from('taha_call_rooms').select('*').eq('id', id).single();
     if (error || !data) {
       status('Cette salle n’est pas accessible à votre compte. Vérifiez que le professeur vous a envoyé le bon lien.');
       return;
@@ -215,10 +215,10 @@
       await loadJitsiApi();
       if (!activeRoom || activeRoom.id !== room.id) return;
       mount.innerHTML = '';
-      const displayName = window.currentTahaStudent?.full_name ||
-        window.currentTahaUser?.user_metadata?.full_name ||
-        window.currentTahaUser?.email || 'Participant TAHA';
-      const language = window.currentTahaStudent?.preferred_language || 'fr';
+      const displayName = currentTahaStudent?.full_name ||
+        currentTahaUser?.user_metadata?.full_name ||
+        currentTahaUser?.email || 'Participant TAHA';
+      const language = currentTahaStudent?.preferred_language || 'fr';
       activeApi = new window.JitsiMeetExternalAPI('meet.jit.si', {
         roomName: room.room_name,
         parentNode: mount,
@@ -246,7 +246,7 @@
         state.textContent = 'Vous êtes connecté à la séance.';
         try { activeApi.executeCommand('displayName', displayName); } catch (_) {}
         if (isAdmin()) {
-          const { error } = await window.tahaClient.from('taha_call_rooms')
+          const { error } = await tahaClient.from('taha_call_rooms')
             .update({ status: 'live', started_at: room.started_at || new Date().toISOString() })
             .eq('id', room.id);
           if (!error) room.status = 'live';
@@ -286,8 +286,8 @@
     if (stage) stage.hidden = true;
     const mount = $('tahaCallMount');
     if (mount) mount.innerHTML = '';
-    if (room && updateStatus && isAdmin() && window.tahaClient) {
-      await window.tahaClient.from('taha_call_rooms')
+    if (room && updateStatus && isAdmin() && tahaClient) {
+      await tahaClient.from('taha_call_rooms')
         .update({ status: 'ended', ended_at: new Date().toISOString() })
         .eq('id', room.id);
     }
@@ -340,7 +340,7 @@
   }
 
   async function initialize() {
-    if (!window.tahaClient || !window.currentTahaUser) {
+    if (!tahaClient || !currentTahaUser) {
       status('Connectez-vous à votre compte TAHA ACADEMY pour afficher vos salles et rejoindre un cours.');
       return;
     }
@@ -356,19 +356,19 @@
 
   async function boot() {
     try {
-      await window.tahaClientReady;
-      if (!window.tahaClient) {
+      await tahaClientReady;
+      if (!tahaClient) {
         status('Le service de connexion TAHA n’est pas disponible. Rechargez la page.');
         return;
       }
-      await window.loadTahaSession?.();
+      await loadTahaSession?.();
       await initialize();
       if (!window.tahaOnlineAuthBound) {
         window.tahaOnlineAuthBound = true;
-        window.tahaClient.auth.onAuthStateChange(() => {
+        tahaClient.auth.onAuthStateChange(() => {
           setTimeout(async () => {
             autoJoinStarted = false;
-            await window.loadTahaSession?.();
+            await loadTahaSession?.();
             await initialize();
           }, 250);
         });
