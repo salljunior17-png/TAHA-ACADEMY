@@ -399,3 +399,29 @@ section[id]{scroll-margin-top:100px}
 .student-folder-dashboard .attendance-quick{margin-top:10px}
 .student-folder-dashboard .student-list-heading{margin:10px 0}
 @media(max-width:620px){.student-folder-dashboard{margin:16px 10px;padding:14px}.student-folder-dashboard .student-list{grid-template-columns:1fr}.student-folder-dashboard .student-card-actions button{flex:1 1 100%}.student-folder-dashboard-heading{display:block}.student-folder-count{margin-top:8px}}
+
+
+/* TAHA ACADEMY — staged Arabic alphabet learning, practice and exam */
+.ct-level-picker{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.ct-level{border:1px solid #d5e2d8;background:#fff;color:var(--green);border-radius:999px;padding:10px 15px;font-size:12px;font-weight:800;cursor:pointer}
+.ct-level.active{background:var(--green);border-color:var(--green);color:#fff}
+.ct-step-guide{display:grid;gap:5px;margin:16px 0;padding:15px 18px;border:1px solid #dce8dd;border-left:4px solid var(--gold);border-radius:13px;background:#f8faf6}
+.ct-step-guide b{color:var(--deep);font-size:14px}.ct-step-guide span{color:var(--muted);font-size:13px;line-height:1.7}
+.ct-practice-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px;align-items:start}
+.ct-exam-card,.ct-syllable-panel{padding:22px;border:1px solid var(--line);border-radius:18px;background:#fff}
+.ct-exam-card h3,.ct-syllable-panel h3{margin:8px 0;color:var(--deep)}
+.ct-exam-card>p,.ct-syllable-panel>p{font-size:13px;line-height:1.7;color:var(--muted)}
+.ct-exam-score{font-size:32px;font-weight:850;color:var(--green);padding:12px 0}
+.ct-exam-question{padding:12px;border-radius:12px;background:#f7faf6}
+.ct-exam-question>p{font-size:13px;line-height:1.6}
+.ct-exam-history{margin-top:12px;padding:10px;border-radius:10px;background:#f5f8f4;color:var(--muted);font-size:12px;line-height:1.7}
+.ct-syllable-panel{margin-top:18px}
+.ct-syllable-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0}
+.ct-syllable-grid button{min-height:78px;border:1px solid var(--line);border-radius:12px;background:#f8faf6;color:var(--deep);font:30px Amiri;cursor:pointer}
+.ct-syllable-grid small{display:block;font:11px system-ui;color:var(--muted)}
+.ct-quiz-options button.correct,.ct-exam-question button.correct{background:#e5f5e9;border-color:#21834d;color:#145b32}
+.ct-quiz-options button.wrong,.ct-exam-question button.wrong{background:#fff0ed;border-color:#c75c4a;color:#8c2e22}
+.ct-letter-card .ct-actions{flex-wrap:wrap}
+.ct-letter-card .ct-actions button{flex:1 1 140px}
+.ct-writing-card canvas{touch-action:none}
+@media(max-width:720px){.ct-practice-grid{grid-template-columns:1fr}.ct-level-picker{display:grid;grid-template-columns:1fr}.ct-level{width:100%}.ct-syllable-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ct-exam-card,.ct-syllable-panel{padding:15px}}
