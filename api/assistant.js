@@ -10,7 +10,7 @@ module.exports = async function handler(req, res) {
   if (!auth.startsWith("Bearer ")) return send(401, { error: "Connectez-vous à votre espace TAHA ACADEMY pour poser une question." });
   const supabaseUrl = process.env.SUPABASE_URL;
   const supabaseKey = process.env.SUPABASE_ANON_KEY;
-  const gatewayToken = process.env.VERCEL_OIDC_TOKEN || process.env.AI_GATEWAY_API_KEY;
+  // Vercel injects the rotating OIDC token into the function request header at runtime.\n  // Keep the environment-variable fallbacks for local development and external hosting.\n  const requestOidcToken = req.headers["x-vercel-oidc-token"];\n  const gatewayToken = (typeof requestOidcToken === "string" ? requestOidcToken : "") || process.env.VERCEL_OIDC_TOKEN || process.env.AI_GATEWAY_API_KEY;
   if (!supabaseUrl || !supabaseKey) return send(503, { error: "La connexion sécurisée à TAHA ACADEMY n’est pas encore configurée." });
   if (!gatewayToken) return send(503, { error: "Le service d’intelligence artificielle n’est pas disponible sur ce déploiement. Vérifiez l’activation de l’accès sécurisé Vercel." });
   try {
