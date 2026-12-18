@@ -312,7 +312,7 @@ function subscribeTahaMessages(){
 
 function tahaSetStudentOnlyView(enabled){
  document.body.classList.toggle('taha-student-mode',!!enabled);
- const allowed=new Set(['cours','coran-teacher','ctExerciseLibrary','ctReadingMastery','ctAdvancedPractice','ctWritingNotebook','alphabet','debutants','quran','quranWritingPanel','grand-groupe','tahaOnlineCalls','espace-eleves']);
+ const allowed=new Set(['espace-eleves','cours']);
  document.querySelectorAll('main > section').forEach(section=>{section.hidden=!!enabled&&!allowed.has(section.id);if(!enabled)section.hidden=false});
  const header=document.querySelector('.topbar');if(header)header.hidden=!!enabled;
  document.querySelectorAll('.callout,.payment-contact-panel,.site-footer').forEach(el=>{el.hidden=!!enabled});
@@ -333,6 +333,11 @@ async function loadTahaSession(){
   if(profileResult.error)throw profileResult.error;
   const profile=profileResult.data;
   if(!profile){setAuthMessage('Profil non trouvé pour ce compte. Contactez l’administrateur TAHA.');if(authPanel)authPanel.hidden=false;if(dashboard)dashboard.hidden=true;return}
+  if(!['admin','student','parent'].includes(profile.role)){
+   await tahaClient.auth.signOut();currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;
+   tahaSetStudentOnlyView(false);if(authPanel)authPanel.hidden=false;if(dashboard)dashboard.hidden=true;
+   setAuthMessage('Accès non autorisé. Cet espace est réservé au fondateur et aux comptes élèves ou parents autorisés.');return;
+  }
   currentTahaProfile=profile;
   if(authPanel)authPanel.hidden=true;
   if(dashboard)dashboard.hidden=false;
