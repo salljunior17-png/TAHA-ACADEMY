@@ -69,7 +69,7 @@ function renderHourlyDhikr(){
  const arabic=$('hourlyDhikrText'),translation=$('hourlyDhikrTranslation');
  if(arabic)arabic.textContent=item[0];if(translation)translation.textContent=item[1];
 }
-function checkHourlyDhikrReminders(now){
+async function checkHourlyDhikrReminders(now){
  if(!$('hourlyDhikrToggle')?.checked||now.getHours()<8||now.getHours()>21||now.getMinutes()!==0||now.getSeconds()>44)return;
  const key=now.toDateString()+'-hourly-dhikr-'+now.getHours();
  if(state.alerted.has(key))return;state.alerted.add(key);
