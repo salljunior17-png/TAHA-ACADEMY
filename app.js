@@ -1816,10 +1816,10 @@ function tahaGoogleMeetLink(value){
   const summary=document.createElement('summary');summary.innerHTML='<span class="ct-folder-number">'+String(index+1).padStart(2,'0')+'</span><span class="ct-folder-title"><b>'+g.name+'</b><small lang="ar" dir="rtl">'+g.ar+' · '+g.sign+'</small></span><span class="ct-folder-open">Ouvrir</span>';
   const body=document.createElement('div');body.className='ct-folder-body';
   let content='<p class="ct-folder-explain">'+g.desc+'</p>';
-  if(g.subgroups){content+=g.subgroups.map(sub=>'<section class="ct-folder-subgroup"><h5>'+sub.label+'</h5>'+renderSamples(sub.samples)+ '<div class="ct-folder-word-row" lang="ar" dir="rtl">'+sub.words.map(w=>'<button type="button" data-play="'+esc(w)+'">'+esc(w)+' 🔊</button>').join('')+'</div></section>').join('')}
+  if(g.subgroups){content+=g.subgroups.map(sub=>{const mark=g.id==='madd'?(sub.mark==='ا'?'َا':sub.mark==='و'?'ُو':'ِي'):sub.mark;const tokens=letters.map(l=>l+mark);return '<section class="ct-folder-subgroup"><h5>'+sub.label+'</h5>'+renderSamples(tokens)+ '<div class="ct-folder-word-row" lang="ar" dir="rtl">'+sub.words.map(w=>'<button type="button" data-play="'+esc(w)+'">'+esc(w)+' 🔊</button>').join('')+'</div></section>'}).join('')}
   else if(g.kind==='madd'){content+=renderSamples(['بَا','تَا','بُو','تُو','بِي','تِي'])}
   else {const tokens=letters.map(l=>g.kind==='sukun'?(l==='ا'?'':l+'ْ'):l+(g.mark||'' )).filter(Boolean);content+='<h5>Les 28 lettres dans le même ordre</h5>'+renderSamples(tokens)}
-  content+='<div class="ct-folder-word-row" lang="ar" dir="rtl">'+g.words.map(w=>'<button type="button" data-play="'+esc(w)+'">'+esc(w)+' 🔊</button>').join('')+'</div>';
+  if(!g.subgroups)content+='<div class="ct-folder-word-row" lang="ar" dir="rtl">'+g.words.map(w=>'<button type="button" data-play="'+esc(w)+'">'+esc(w)+' 🔊</button>').join('')+'</div>';
   const exercise=document.createElement('div');exercise.className='ct-folder-exercise';exercise.innerHTML='<b>Exercice rapide</b><p>'+g.question+'</p><div class="ct-folder-choices">'+g.choices.map(choice=>'<button type="button" data-choice="'+esc(choice)+'">'+esc(choice)+'</button>').join('')+'</div><p class="ct-folder-feedback" role="status">Choisis une réponse.</p>';
   content+=exercise.outerHTML;body.innerHTML=content;details.append(summary,body);host.append(details);
  });
