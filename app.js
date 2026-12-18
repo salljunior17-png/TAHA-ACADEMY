@@ -1118,16 +1118,28 @@ document.addEventListener('click',async ev=>{
   ['ف','Fā','فاء','فـ','ـفـ','ـف'],['ق','Qāf','قاف','قـ','ـقـ','ـق'],['ك','Kāf','كاف','كـ','ـكـ','ـك'],['ل','Lām','لام','لـ','ـلـ','ـل'],
   ['م','Mīm','ميم','مـ','ـمـ','ـم'],['ن','Nūn','نون','نـ','ـنـ','ـن'],['ه','Hā','هاء','هـ','ـهـ','ـه'],['و','Wāw','واو','و','ـو','ـو'],['ي','Yā','ياء','يـ','ـيـ','ـي']
  ];
- const lessonNames=['Découvrir les lettres','Écouter et prononcer','Reconnaître les formes','Écrire les lettres','Les voyelles courtes','Former des syllabes','Lire des mots simples','Révision générale'];
+ const lessonNames=['Découvrir les lettres','Écouter les noms','Écouter les sons','Reconnaître les lettres','Distinguer les lettres proches','Reconnaître les points','Formes isolées','Formes au début','Formes au milieu','Formes à la fin','Écrire les lettres','Les voyelles courtes','Fatḥa, kasra et ḍamma','Sukūn et shadda','Allongements (madd)','Former des syllabes','Assembler les lettres','Lire des mots simples','Dictée et lecture','Révision générale et maîtrise'];
  const guides=[
-  ['Je regarde','Observe la lettre isolée, son nom et ses points. Répète lentement.'],
-  ['J’écoute','Écoute le nom puis le son. Répète trois fois sans te presser.'],
-  ['Je reconnais','Compare la forme isolée, au début, au milieu et à la fin du mot.'],
-  ['J’écris','Suis le sens du tracé avec ton doigt, puis écris la lettre toi-même.'],
-  ['Je découvre les voyelles','Apprends fatḥa, kasra, ḍamma, sukūn et shadda.'],
-  ['Je rassemble','Lis les lettres liées et prononce chaque syllabe.'],
-  ['Je lis','Lis des syllabes et de petits mots en respectant les voyelles.'],
-  ['Je révise','Reprends les 28 lettres puis passe l’examen de validation.']
+  ['Je découvre','Regarde les 28 lettres. Apprends leur nom une par une.'],
+  ['J’écoute les noms','Écoute le nom de chaque lettre et répète clairement.'],
+  ['J’écoute les sons','Écoute le son de la lettre sans ajouter de voyelle.'],
+  ['Je reconnais','Retrouve chaque lettre parmi plusieurs lettres proches.'],
+  ['Je distingue','Compare ب ت ث, ج ح خ, د ذ, ر ز, س ش et ص ض.'],
+  ['Je compte les points','Observe le nombre et la position des points au-dessus ou au-dessous.'],
+  ['La forme isolée','Apprends la lettre lorsqu’elle est seule.'],
+  ['La forme initiale','Observe comment la lettre s’écrit au début d’un mot.'],
+  ['La forme médiane','Observe comment elle s’attache des deux côtés.'],
+  ['La forme finale','Observe la lettre à la fin d’un mot.'],
+  ['J’écris','Reproduis les lettres en respectant leur forme et leur sens d’écriture.'],
+  ['Les voyelles courtes','Découvre fatḥa, kasra et ḍamma.'],
+  ['Je lis les voyelles','Lis بَ بِ بُ et les mêmes signes sur plusieurs lettres.'],
+  ['Sukūn et shadda','Apprends à lire les lettres sans voyelle et les lettres doublées.'],
+  ['Les allongements','Découvre les sons longs avec ا و ي.'],
+  ['Les syllabes','Lis des syllabes simples puis plus longues.'],
+  ['J’assemble','Relie les lettres qui peuvent s’attacher et respecte les lettres qui coupent la liaison.'],
+  ['Je lis des mots','Lis des mots vocalisés, lentement et correctement.'],
+  ['Dictée et lecture','Écoute un son, retrouve sa lettre puis lis la forme affichée.'],
+  ['Je maîtrise','Révise les 28 lettres et passe un examen complet.']
  ];
  const key='taha_coran_teacher_progress_v2';
  let progress={known:[],completed:[],order:'ordered',lesson:0,score:0,level:'starter',examHistory:[]};
@@ -1147,8 +1159,8 @@ document.addEventListener('click',async ev=>{
  function setupCanvas(){const c=$('ctWritingCanvas');if(!c)return;sizeCanvas();let drawing=false;const pos=e=>{const r=c.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};c.addEventListener('pointerdown',e=>{drawing=true;c.setPointerCapture(e.pointerId);const p=pos(e),x=c.getContext('2d');x.beginPath();x.moveTo(p.x,p.y)});c.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e),x=c.getContext('2d');x.lineTo(p.x,p.y);x.stroke()});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>c.addEventListener(ev,()=>drawing=false));window.addEventListener('resize',sizeCanvas)}
  function renderQuiz(){quiz=Math.floor(Math.random()*28);answered=false;$('ctQuizLetter').textContent=letters[quiz][0];$('ctQuizCounter').textContent='Question aléatoire';$('ctQuizFeedback').textContent='Choisis le nom correct.';const opts=shuffle([quiz,...shuffle(letters.map((_,i)=>i).filter(i=>i!==quiz)).slice(0,3)]);$('ctQuizOptions').innerHTML=opts.map(i=>'<button type="button" data-answer="'+i+'">'+letters[i][0]+'</button>').join('');$('ctQuizOptions').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{if(answered)return;answered=true;const ok=Number(b.dataset.answer)===quiz;if(ok){progress.score++;$('ctQuizFeedback').textContent='Bonne réponse ! '+letters[quiz][1]+'.';b.classList.add('correct')}else{$('ctQuizFeedback').textContent='Réponse à revoir : '+letters[quiz][1]+'.';b.classList.add('wrong');$('ctQuizOptions').querySelector('[data-answer="'+quiz+'"]')?.classList.add('correct')}save()}))}
  function move(n){index=Math.max(0,Math.min(27,n));renderLetter()}
- function setLevel(level){progress.level=level;document.querySelectorAll('[data-level]').forEach(b=>b.classList.toggle('active',b.dataset.level===level));const max=level==='starter'?4:level==='middle'?6:8;$('ctLessonSelect').value=String(Math.min(Number(progress.lesson)||0,max-1));progress.lesson=Number($('ctLessonSelect').value);renderGuide();save()}
- function renderGuide(){const n=Number($('ctLessonSelect').value)||0;$('ctStepGuide').innerHTML='<b>Étape '+(n+1)+' — '+guides[n][0]+'.</b><span>'+guides[n][1]+'</span>';const level=progress.level;const limit=level==='starter'?4:level==='middle'?6:8;$('ctLessonSelect').querySelectorAll('option').forEach(o=>o.disabled=Number(o.value)>=limit)}
+ function setLevel(level){progress.level=level;document.querySelectorAll('[data-level]').forEach(b=>b.classList.toggle('active',b.dataset.level===level));const max=level==='starter'?8:level==='middle'?14:20;$('ctLessonSelect').value=String(Math.min(Number(progress.lesson)||0,max-1));progress.lesson=Number($('ctLessonSelect').value);renderGuide();save()}
+ function renderGuide(){const n=Number($('ctLessonSelect').value)||0;$('ctStepGuide').innerHTML='<b>Étape '+(n+1)+' — '+guides[n][0]+'.</b><span>'+guides[n][1]+'</span>';const level=progress.level;const limit=level==='starter'?8:level==='middle'?14:20;$('ctLessonSelect').querySelectorAll('option').forEach(o=>o.disabled=Number(o.value)>=limit)}
  $('ctLessonSelect').addEventListener('change',e=>{progress.lesson=Number(e.target.value);renderGuide();save()});
  document.querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>setLevel(b.dataset.level)));
  $('ctOrdered').addEventListener('click',()=>{order=letters.map((_,i)=>i);progress.order='ordered';index=0;$('ctOrdered').classList.add('active');$('ctRandom').classList.remove('active');save();renderLetter()});
@@ -1159,7 +1171,67 @@ document.addEventListener('click',async ev=>{
  $('ctClearCanvas').addEventListener('click',clearCanvas);$('ctWritingDone').addEventListener('click',()=>{$('ctWritingFeedback').textContent='Bravo ! Compare ton tracé au modèle. Tu peux passer à la lettre suivante.';if(!progress.known.includes(current()[0]))progress.known.push(current()[0]);save();$('ctMarkKnown').textContent='Lettre étudiée ✓'});
  $('ctNewQuestion').addEventListener('click',renderQuiz);$('ctFinishLesson').addEventListener('click',()=>{const n=Number($('ctLessonSelect').value);if(!progress.completed.includes(n))progress.completed.push(n);$('ctQuizFeedback').textContent='Étape validée. Continue : '+(lessonNames[n+1]||'Examen final')+'.';save()});
  document.querySelectorAll('[data-syllable]').forEach(b=>b.addEventListener('click',()=>speak(b.dataset.syllable)));
- function examQuestion(){const q=exam[examIndex];examAnswered=false;$('ctExamStatus').textContent='Question '+(examIndex+1)+' / 10';$('ctExamPrompt').textContent=q.prompt;$('ctExamOptions').innerHTML=q.options.map((v,i)=>'<button type="button" data-exam-answer="'+i+'" lang="ar">'+v+'</button>').join('');$('ctExamOptions').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{if(examAnswered)return;examAnswered=true;const ok=Number(b.dataset.examAnswer)===q.answer;if(ok)examScore++;b.classList.add(ok?'correct':'wrong');$('ctExamFeedback').textContent=ok?'Bonne réponse !':'Réponse correcte : '+q.options[q.answer];$('ctNextExam').hidden=false;$('ctNextExam').textContent=examIndex===9?'Voir mon résultat':'Question suivante'}))}
+ 
+ const practiceKey='taha_alphabet_exercise_history_v1';
+ let practiceHistory=[];try{practiceHistory=JSON.parse(localStorage.getItem(practiceKey)||'[]');if(!Array.isArray(practiceHistory))practiceHistory=[]}catch(e){practiceHistory=[]}
+ let practiceSet=[],practiceIndex=0,practiceScore=0,practiceAnswered=false,practiceDifficulty='medium',practiceType='mixed',practiceCount=15;
+ const difficultyNames={'very-easy':'Très facile',easy:'Facile',medium:'Moyen',hard:'Difficile','very-hard':'Très très difficile'};
+ const signs=[{s:'َ',n:'fatḥa',sound:'a'},{s:'ِ',n:'kasra',sound:'i'},{s:'ُ',n:'ḍamma',sound:'ou'},{s:'ْ',n:'sukūn',sound:'sans voyelle'},{s:'ّ',n:'shadda',sound:'lettre doublée'}];
+ function makePracticeQuestion(type,diff){
+  const i=Math.floor(Math.random()*28),l=letters[i],other=shuffle(letters.map((x,j)=>j).filter(j=>j!==i));
+  const pick=(correct,wrong,prompt,extra={})=>{const vals=shuffle([correct,...shuffle(wrong.filter(x=>x!==correct)).slice(0,3)]);return {prompt,options:vals,answer:vals.indexOf(correct),...extra}};
+  if(type==='mixed')type=shuffle(['recognition','names','forms','vowels','reading','sequence'])[0];
+  if(type==='recognition')return pick(l[0],other.map(j=>letters[j][0]),diff==='very-hard'?'Identifie précisément cette lettre et ses points : '+l[0]:'Quelle est cette lettre ?',{detail:l[1]});
+  if(type==='names')return pick(l[2],other.map(j=>letters[j][2]),'Quel est le nom arabe de la lettre '+l[0]+' ?');
+  if(type==='forms'){const form=diff==='very-easy'?0:Math.floor(Math.random()*4),v=[l[0],l[3],l[4],l[5]][form],labels=['isolée','initiale','médiane','finale'];return pick(v,letters.map(x=>x[Math.min(3+form,5)]).filter(x=>x!==v),'Choisis la forme '+labels[form]+' de '+l[0]+'.')}
+  if(type==='vowels'){const sign=signs[Math.floor(Math.random()*signs.length)];return pick(sign.n,signs.map(x=>x.n),'Quel est le nom de ce signe : '+l[0]+sign.s+' ?')}
+  if(type==='reading'){const sign=signs[Math.floor(Math.random()*3)],shown=l[0]+sign.s;return pick(sign.sound,['a','i','ou'].filter(x=>x!==sign.sound),'Comment lit-on '+shown+' ?',{arabic:shown})}
+  const next=(i+1)%28;return pick(letters[next][0],other.map(j=>letters[j][0]),'Quelle lettre vient après '+l[0]+' dans l’alphabet ?');
+ }
+ function renderPracticeHistory(){
+  const box=$('ctPracticeHistory');if(!box)return;
+  if(!practiceHistory.length){box.textContent='Aucune séance terminée pour le moment.';return}
+  box.innerHTML=practiceHistory.slice(-12).reverse().map(x=>'<div class="ct-history-row"><span><b>'+x.level+'</b><small>'+new Date(x.date).toLocaleString('fr-FR')+' · '+x.type+'</small></span><strong>'+x.score+'/'+x.total+' · '+Math.round(x.score/x.total*100)+'%</strong></div>').join('');
+ }
+ function finishPractice(){
+  const record={date:new Date().toISOString(),level:difficultyNames[practiceDifficulty],type:practiceType==='mixed'?'Mélange':practiceType,total:practiceSet.length,score:practiceScore};
+  practiceHistory.push(record);practiceHistory=practiceHistory.slice(-100);
+  try{localStorage.setItem(practiceKey,JSON.stringify(practiceHistory))}catch(e){$('ctPracticeStatus').textContent='Impossible d’enregistrer : mémoire du navigateur pleine.'}
+  $('ctPracticeStatus').textContent='Séance terminée : '+practiceScore+'/'+practiceSet.length+'. Résultat enregistré.';
+  $('ctPracticePrompt').textContent='Bravo ! Séance terminée.';
+  $('ctPracticeChoices').innerHTML='';
+  $('ctPracticeFeedback').textContent='Ton résultat a été conservé dans l’historique de cet appareil.';
+  $('ctPracticeNext').textContent='Recommencer';$('ctPracticeNext').disabled=false;$('ctPracticeNext').dataset.restart='1';
+  renderPracticeHistory();
+ }
+ function renderPracticeQuestion(){
+  const q=practiceSet[practiceIndex];practiceAnswered=false;
+  $('ctPracticeCounter').textContent='Question '+(practiceIndex+1)+'/'+practiceSet.length;
+  $('ctPracticePrompt').textContent=q.prompt;
+  $('ctPracticeChoices').innerHTML=q.options.map((v,i)=>'<button type="button" data-practice-answer="'+i+'" lang="'+(/[\u0600-\u06FF]/.test(v)?'ar':'fr')+'">'+v+'</button>').join('');
+  $('ctPracticeFeedback').textContent='Choisis une réponse.';
+  $('ctPracticeNext').disabled=true;$('ctPracticeNext').textContent=practiceIndex===practiceSet.length-1?'Terminer la séance':'Question suivante';delete $('ctPracticeNext').dataset.restart;
+  $('ctPracticeChoices').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+   if(practiceAnswered)return;practiceAnswered=true;const ok=Number(b.dataset.practiceAnswer)===q.answer;
+   if(ok)practiceScore++;b.classList.add(ok?'correct':'wrong');
+   $('ctPracticeChoices').querySelector('[data-practice-answer="'+q.answer+'"]')?.classList.add('correct');
+   $('ctPracticeFeedback').textContent=ok?'Très bien ! Bonne réponse.':'À retenir : la bonne réponse est « '+q.options[q.answer]+' ».';
+   $('ctPracticeNext').disabled=false;
+  }));
+ }
+ function startPractice(){
+  practiceDifficulty=$('ctDifficulty').value;practiceType=$('ctExerciseType').value;practiceCount=Number($('ctExerciseCount').value)||15;
+  practiceSet=Array.from({length:practiceCount},()=>makePracticeQuestion(practiceType,practiceDifficulty));
+  practiceIndex=0;practiceScore=0;$('ctPracticeArea').hidden=false;
+  $('ctPracticeLevel').textContent='Niveau '+difficultyNames[practiceDifficulty]+' · '+(practiceType==='mixed'?'Tous les types':practiceType);
+  $('ctPracticeStatus').textContent='Séance en cours. Réponds à chaque question.';
+  $('ctPracticeNext').dataset.restart='';renderPracticeQuestion();
+ }
+ if($('ctStartPractice')){$('ctStartPractice').addEventListener('click',startPractice);
+ $('ctPracticeNext').addEventListener('click',()=>{if($('ctPracticeNext').dataset.restart==='1'){startPractice();return}if(!practiceAnswered)return;if(practiceIndex<practiceSet.length-1){practiceIndex++;renderPracticeQuestion()}else finishPractice()});
+ $('ctClearPracticeHistory').addEventListener('click',()=>{if(!confirm('Effacer tout l’historique des exercices sur cet appareil ?'))return;practiceHistory=[];try{localStorage.removeItem(practiceKey)}catch(e){}renderPracticeHistory();$('ctPracticeStatus').textContent='Historique effacé sur cet appareil.'});
+ renderPracticeHistory();}
+  function examQuestion(){const q=exam[examIndex];examAnswered=false;$('ctExamStatus').textContent='Question '+(examIndex+1)+' / 10';$('ctExamPrompt').textContent=q.prompt;$('ctExamOptions').innerHTML=q.options.map((v,i)=>'<button type="button" data-exam-answer="'+i+'" lang="ar">'+v+'</button>').join('');$('ctExamOptions').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{if(examAnswered)return;examAnswered=true;const ok=Number(b.dataset.examAnswer)===q.answer;if(ok)examScore++;b.classList.add(ok?'correct':'wrong');$('ctExamFeedback').textContent=ok?'Bonne réponse !':'Réponse correcte : '+q.options[q.answer];$('ctNextExam').hidden=false;$('ctNextExam').textContent=examIndex===9?'Voir mon résultat':'Question suivante'}))}
  $('ctStartExam').addEventListener('click',()=>{exam=shuffle(letters.map((l,i)=>{const options=shuffle([l[0],...shuffle(letters.filter((_,j)=>j!==i).map(x=>x[0])).slice(0,3)]);return {prompt:'Choisis la lettre '+l[1]+' ('+l[2]+').',options,answer:options.indexOf(l[0])}})).slice(0,10);examIndex=0;examScore=0;$('ctExamQuestion').hidden=false;$('ctNextExam').hidden=true;$('ctExamScore').textContent='Examen en cours';examQuestion()});
  $('ctNextExam').addEventListener('click',()=>{if(!examAnswered)return;if(examIndex<9){examIndex++;examQuestion();$('ctNextExam').hidden=true}else{const record={date:new Date().toISOString(),score:examScore,level:progress.level};progress.examHistory.push(record);$('ctExamScore').textContent=examScore+'/10';$('ctExamStatus').textContent=examScore>=8?'Réussi':'À réviser';$('ctExamFeedback').textContent=examScore>=8?'Félicitations ! Tu as réussi.':'Continue les révisions et recommence lorsque tu es prêt.';$('ctExamQuestion').hidden=true;$('ctNextExam').hidden=true;save()}});
  if(progress.order==='random'){$('ctRandom').classList.add('active');$('ctOrdered').classList.remove('active');order=shuffle(order)}else{$('ctOrdered').classList.add('active')}
