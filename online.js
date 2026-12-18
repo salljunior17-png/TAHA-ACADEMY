@@ -37,16 +37,16 @@
     return location.origin + '/?tahaCall=' + encodeURIComponent(room.id) + '#tahaOnlineCalls';
   }
 
-  function whatsappLink(room, student) {
+  function whatsappLink(room, student, phoneOverride) {
     const link = roomLink(room);
     const message = [
       'Bonjour, voici votre invitation pour le cours ' + (room.title || 'TAHA ACADEMY Online') + '.',
       room.mode === 'audio' ? 'Appel audio TAHA ACADEMY.' : 'Appel vidéo et audio TAHA ACADEMY.',
-      'Ouvrir la salle : ' + link,
-      'Code de la salle : ' + (room.room_password || 'aucun') ,
-      'Connectez-vous à votre compte TAHA ACADEMY avant de rejoindre le cours.'
+      'Ouvrir directement la salle : ' + link,
+      'Code de la salle : ' + (room.room_password || 'aucun'),
+      'Connectez-vous à votre compte TAHA ACADEMY avec votre code élève pour rejoindre le cours.'
     ].join('\n');
-    const phone = normalizePhone(student?.guardian_phone || student?.phone || '');
+    const phone = normalizePhone(phoneOverride || student?.guardian_phone || student?.phone || '');
     return 'https://wa.me/' + phone + '?text=' + encodeURIComponent(message);
   }
 
@@ -306,23 +306,38 @@
         const button = $('tahaCallCreateButton');
         const output = $('tahaCallCreateStatus');
         const values = new FormData(form);
+        if (!button || button.disabled) return;
+        // Open the WhatsApp tab during the direct click gesture so mobile browsers do not block it.
+        const whatsappTab = window.open('about:blank', '_blank');
         button.disabled = true;
+        button.textContent = 'Création de votre salle…';
         output.textContent = 'Création de la salle TAHA Online…';
         try {
           const scheduled = values.get('scheduled_at');
-          const created = await createRoom(values.get('student_id'), values.get('title'), scheduled ? new Date(scheduled).toISOString() : null, values.get('mode'));
+          const title = String(values.get('title') || '').trim() || 'Cours TAHA ACADEMY Online';
+          const created = await createRoom(values.get('student_id'), title, scheduled ? new Date(scheduled).toISOString() : null, values.get('mode'));
           const targetStudent = students.find((item) => item.id === created.room.student_id) || null;
-          const shareUrl = whatsappLink(created.room, targetStudent);
-          output.innerHTML = 'Salle créée. <a class="primary-btn" href="' + escapeHtml(created.link) + '">Ouvrir la salle</a> <a class="secondary-btn" target="_blank" rel="noopener noreferrer" href="' + escapeHtml(shareUrl) + '">Partager sur WhatsApp</a> <button class="secondary-btn" type="button" id="copyNewTahaCallLink">Copier le lien</button>';
+          const shareUrl = whatsappLink(created.room, targetStudent, values.get('whatsapp_phone'));
+          let copied = false;
+          try { await navigator.clipboard.writeText(created.link); copied = true; } catch (_) {}
+          if (whatsappTab && !whatsappTab.closed) whatsappTab.location.href = shareUrl;
+          const waAction = '<a class="secondary-btn" target="_blank" rel="noopener noreferrer" href="' + escapeHtml(shareUrl) + '">Ouvrir WhatsApp</a>';
+          output.innerHTML = '<strong>Votre salle est créée !</strong> ' +
+            (copied ? '<span>Lien copié ✓</span> ' : '') +
+            '<a class="primary-btn" href="' + escapeHtml(created.link) + '">Entrer dans la salle</a> ' +
+            waAction +
+            ' <button class="secondary-btn" type="button" id="copyNewTahaCallLink">Copier le lien</button>';
           $('copyNewTahaCallLink')?.addEventListener('click', async () => {
-            try { await navigator.clipboard.writeText(created.link); output.textContent = 'Lien TAHA Online copié.'; }
-            catch (_) { output.textContent = 'Copiez le lien depuis le bouton Ouvrir la salle.'; }
+            try { await navigator.clipboard.writeText(created.link); output.insertAdjacentText('beforeend', ' — Lien copié ✓'); }
+            catch (_) { output.insertAdjacentText('beforeend', ' — Sélectionnez et copiez le lien du bouton « Entrer dans la salle ».'); }
           });
           await loadRooms();
         } catch (error) {
-          output.textContent = 'Création impossible : ' + (error.message || 'erreur inconnue');
+          if (whatsappTab && !whatsappTab.closed) whatsappTab.close();
+          output.textContent = 'Création impossible : ' + (error.message || 'erreur inconnue') + '. Vérifiez que vous êtes connecté avec le compte administrateur TAHA.';
         } finally {
           button.disabled = false;
+          button.textContent = '📞 LANCER L’APPEL ET ENVOYER LE LIEN';
         }
       });
     }
