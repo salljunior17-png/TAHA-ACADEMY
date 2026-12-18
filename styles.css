@@ -851,3 +851,30 @@ section[id]{scroll-margin-top:100px}
  .dashboard-sidebar{top:0;bottom:0;height:100dvh;max-height:100dvh;width:min(330px,88vw)}
  .dashboard-sidebar-backdrop{inset:0}
 }
+
+
+/* Mes élèves — one clear document containing individual student folders. */
+.student-document-page{padding:clamp(16px,2.5vw,28px);border:1px solid #d8e6dc;border-radius:22px;background:linear-gradient(145deg,#f8fbf8,#fff);box-shadow:0 12px 34px rgba(20,65,43,.06)}
+.student-document-page .student-folder-dashboard-heading{align-items:center}
+.student-document-page .student-folder-dashboard-heading h3{font-size:clamp(25px,3vw,34px);color:var(--deep)}
+.student-document-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 18px;padding:12px;border-radius:14px;background:#edf5ef}
+.student-document-actions span{font-size:12px;color:var(--muted)}
+.student-card-clean{min-width:0}
+.student-card-clean .student-row-clean{min-height:116px}
+.student-card-clean .student-card-main{gap:5px}
+.student-card-clean .student-card-main small{overflow-wrap:anywhere}
+.student-card-clean .student-card-open{padding:8px 10px;border-radius:10px;background:#edf5ef;color:#145b43;font-size:11px;font-weight:850}
+.student-card-clean .student-card-clean-actions{padding:0 13px 13px}
+.student-card-clean .student-card-clean-actions a,.student-card-clean .student-card-clean-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;border-radius:9px;text-decoration:none}
+.student-folder-back{display:inline-flex;margin:0 0 14px;padding:9px 12px;border:1px solid #cbded0;border-radius:10px;background:#edf5ef;color:#145b43;font-size:12px;font-weight:800;text-decoration:none}
+.student-folder .student-profile-actions{align-items:center}
+.student-folder .student-profile-actions>*{min-height:40px}
+@media(max-width:700px){
+ .student-document-page{padding:13px;border-radius:16px}
+ .student-document-actions{align-items:stretch;flex-direction:column}
+ .student-document-actions .primary-btn{width:100%;text-align:center}
+ .student-card-clean .student-row-clean{align-items:flex-start;flex-wrap:wrap}
+ .student-card-clean .student-card-open{margin-left:64px}
+ .student-card-clean .student-card-clean-actions>*{flex:1 1 44%;min-width:0}
+ .student-folder .student-profile-actions>*{flex:1 1 100%;text-align:center}
+}
