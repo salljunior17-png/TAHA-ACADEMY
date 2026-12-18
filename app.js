@@ -1416,57 +1416,53 @@ function tahaGoogleMeetLink(value){
  save.addEventListener('click',()=>{if(!canvas.width||!canvas.height){box.textContent='La zone d’écriture n’est pas prête.';return}const image=canvas.toDataURL('image/png');drawings.push({title:'Lettre '+(document.getElementById('ctLetterName')?.textContent||'arabe'),date:new Date().toISOString(),image});drawings=drawings.slice(-12);persist()});render();
 })();
 
-/* TAHA — phoneme-by-phoneme alphabet reading for all 28 letters */
+/* TAHA — strictly one-tap-one-sound reading for every diacritic lesson */
 (function(){
  'use strict';
- const host=document.getElementById('ctReadingMastery');
- if(!host||host.dataset.letterwiseReady)return;
- host.dataset.letterwiseReady='1';
+ const host=document.getElementById('ctReadingMastery');if(!host||host.dataset.tapReadingReady)return;host.dataset.tapReadingReady='1';
  const letters=['ا','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي'];
- const lessons=[
-  ['Fatḥa','َ','بَ تَ ثَ جَ','a bref'],
-  ['Kasra','ِ','بِ تِ ثِ جِ','i bref'],
-  ['Ḍamma','ُ','بُ تُ ثُ جُ','ou bref'],
-  ['Sukūn','ْ','بْ تْ ثْ جْ','consonne sans voyelle brève'],
-  ['Fatḥatayn','ً','بً تً ثً جً','tanwīn an'],
-  ['Kasratayn','ٍ','بٍ تٍ ثٍ جٍ','tanwīn in'],
-  ['Ḍammatayn','ٌ','بٌ تٌ ثٌ جٌ','tanwīn oun'],
-  ['Shadda + fatḥa','َّ','بَّ تَّ ثَّ جَّ','consonne doublée avec a bref'],
-  ['Shadda + kasra','ِّ','بِّ تِّ ثِّ جِّ','consonne doublée avec i bref'],
-  ['Shadda + ḍamma','ُّ','بُّ تُّ ثُّ جُّ','consonne doublée avec ou bref']
+ const marks=[
+  ['Fatḥa','َ'],['Kasra','ِ'],['Ḍamma','ُ'],['Sukūn','ْ'],
+  ['Fatḥatayn','ً'],['Kasratayn','ٍ'],['Ḍammatayn','ٌ'],
+  ['Shadda + fatḥa','َّ'],['Shadda + kasra','ِّ'],['Shadda + ḍamma','ُّ']
  ];
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const speakOne=token=>{
-  if(!('speechSynthesis'in window)){const status=document.getElementById('ctLetterwiseStatus');if(status)status.textContent='La lecture vocale arabe n’est pas disponible sur cet appareil.';return}
+  if(!('speechSynthesis'in window)){const st=document.getElementById('ctTapReadStatus');if(st)st.textContent='La lecture vocale arabe n’est pas disponible sur cet appareil.';return}
+  speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(token);u.lang='ar-SA';u.rate=.72;
-  const v=speechSynthesis.getVoices().find(x=>/^ar([-_]|$)/i.test(x.lang));if(v)u.voice=v;
+  const voice=speechSynthesis.getVoices().find(v=>/^ar([-_]|$)/i.test(v.lang));if(voice)u.voice=voice;
   speechSynthesis.speak(u);
  };
- const speakSeries=tokens=>{
-  if(!('speechSynthesis'in window))return;
-  speechSynthesis.cancel();
-  tokens.forEach(token=>speakOne(token));
- };
- const section=document.createElement('section');
- section.className='ct-letterwise-library';
- section.innerHTML='<div class="ct-card-top"><span class="eyebrow">LECTURE LETTRE PAR LETTRE</span><span>28 lettres · chaque signe</span></div><h3>Lis chaque lettre séparément</h3><p>Appuie sur une lettre pour entendre uniquement cette lettre avec son signe. Le bouton « Écouter la ligne » prononce les éléments un par un, sans les fusionner en un seul mot.</p><p id="ctLetterwiseStatus" role="status" aria-live="polite">Choisis une lettre pour commencer.</p>';
- lessons.forEach(([name,mark,_,description],idx)=>{
-  const card=document.createElement('article');card.className='ct-letterwise-card';
-  const tokens=letters.map(l=>l+mark);
-  card.innerHTML='<div class="ct-letterwise-heading"><div><h4>'+(idx+1)+'. '+name+' ـ'+mark+'</h4><small>'+description+'</small></div><button type="button" class="secondary-btn" data-read-row="'+idx+'">▶ Écouter la ligne</button></div><div class="ct-letterwise-grid" lang="ar" dir="rtl">'+tokens.map((token,i)=>'<button type="button" lang="ar" dir="rtl" data-read-token="'+esc(token)+'" aria-label="Écouter la lettre '+esc(letters[i])+' avec '+name+'"><span>'+token+'</span><small>'+(i+1)+'</small></button>').join('')+'</div>';
-  section.append(card);
+ const status=document.createElement('p');status.id='ctTapReadStatus';status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.textContent='Appuie sur une lettre : une seule lettre sera prononcée.';
+ const intro=document.createElement('div');intro.className='ct-tap-read-intro';intro.innerHTML='<h3>Lecture individuelle : les 28 lettres avec chaque signe</h3><p>Chaque bouton prononce uniquement la lettre affichée. Aucun enchaînement automatique. Pour écouter la suivante, appuie toi-même sur sa lettre.</p>';
+ const library=document.createElement('div');library.className='ct-tap-read-library';
+ marks.forEach(([name,mark],n)=>{
+  const card=document.createElement('article');card.className='ct-tap-read-card';
+  card.innerHTML='<h4>'+(n+1)+'. '+name+'</h4><div class="ct-tap-read-grid" lang="ar" dir="rtl">'+letters.map((l,i)=>'<button type="button" lang="ar" dir="rtl" data-single="'+esc(l+mark)+'" aria-label="Prononcer '+esc(l+mark)+'"><span>'+l+mark+'</span><small>'+String(i+1).padStart(2,'0')+'</small></button>').join('')+'</div>';
+  library.append(card);
  });
- host.append(section);
- section.querySelectorAll('[data-read-token]').forEach(b=>b.addEventListener('click',()=>{
-  if('speechSynthesis'in window)speechSynthesis.cancel();
-  speakOne(b.dataset.readToken);
-  const status=document.getElementById('ctLetterwiseStatus');if(status)status.textContent='Lecture de : '+b.dataset.readToken;
- }));
- section.querySelectorAll('[data-read-row]').forEach(b=>b.addEventListener('click',()=>{
-  const row=Number(b.dataset.readRow),tokens=letters.map(l=>l+lessons[row][1]);speakSeries(tokens);
-  const status=document.getElementById('ctLetterwiseStatus');if(status)status.textContent='Lecture séparée des 28 lettres : '+lessons[row][0]+'.';
- }));
+ host.querySelectorAll('[data-ct-speak]').forEach(b=>b.remove());
+ host.querySelectorAll('.ct-arabic-examples').forEach(el=>{
+  const card=el.closest('article');const title=card?.querySelector('h4')?.textContent||'Exemples';
+  const match=marks.find(([name])=>title.toLowerCase().includes(name.toLowerCase().replace('ḥ','h')));
+  const mark=match?.[1]||'َ';
+  el.innerHTML='<div class="ct-tap-read-grid" lang="ar" dir="rtl">'+letters.map((l,i)=>'<button type="button" lang="ar" dir="rtl" data-single="'+esc(l+mark)+'"><span>'+l+mark+'</span><small>'+String(i+1).padStart(2,'0')+'</small></button>').join('')+'</div>';
+ });
+ host.querySelectorAll('.ct-example-words').forEach(el=>{
+  const words=el.textContent.split('·').map(x=>x.trim()).filter(Boolean);
+  el.innerHTML='<div class="ct-tap-word-list" lang="ar" dir="rtl">'+words.map(w=>'<button type="button" lang="ar" dir="rtl" data-single="'+esc(w)+'">'+esc(w)+'</button>').join('')+'</div>';
+ });
+ host.querySelectorAll('.ct-diacritic-lessons article').forEach((card,i)=>{
+  const ex=card.querySelector('.ct-arabic-examples');
+  if(ex){const h=card.querySelector('h4');if(h)h.textContent=h.textContent.replace(/ـ[ًٌٍَُِّْ]+/,'');}
+ });
+ intro.append(status);host.append(intro,library);
+ host.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-single]');if(!b||!host.contains(b))return;
+  speakOne(b.dataset.single);status.textContent='Lecture : '+b.dataset.single;
+ });
  const style=document.createElement('style');
- style.textContent='.ct-letterwise-library{margin-top:20px;padding:18px;border:1px solid var(--line);border-radius:16px;background:#fff}.ct-letterwise-card{margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:13px;background:#f9fbf8}.ct-letterwise-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.ct-letterwise-heading h4{margin:0 0 4px}.ct-letterwise-heading small{color:var(--muted)}.ct-letterwise-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:12px}.ct-letterwise-grid button{min-width:0;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid var(--line);border-radius:10px;background:white;cursor:pointer}.ct-letterwise-grid button span{font:30px/1.4 Amiri,serif;color:var(--deep)}.ct-letterwise-grid button small{font:10px system-ui;color:var(--muted)}#ctLetterwiseStatus{font-size:13px;color:var(--muted)}@media(max-width:600px){.ct-letterwise-library{padding:11px}.ct-letterwise-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.ct-letterwise-grid button{min-height:65px}.ct-letterwise-grid button span{font-size:27px}}';
+ style.textContent='.ct-tap-read-intro{margin:18px 0;padding:14px;border-radius:12px;background:#eef7f2}.ct-tap-read-intro h3{margin:0 0 8px}.ct-tap-read-intro p{margin:0 0 8px}.ct-tap-read-library{display:grid;gap:14px;margin:14px 0}.ct-tap-read-card{padding:14px;border:1px solid var(--line);border-radius:13px;background:#f9fbf8}.ct-tap-read-card h4{margin:0 0 12px}.ct-tap-read-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.ct-tap-read-grid button{min-width:0;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}.ct-tap-read-grid button span{font:29px/1.35 Amiri,serif;color:var(--deep)}.ct-tap-read-grid button small{font-size:10px;color:var(--muted)}.ct-tap-word-list{display:flex;flex-wrap:wrap;gap:8px}.ct-tap-word-list button{padding:8px 13px;border:1px solid var(--line);border-radius:9px;background:#fff;font:25px Amiri,serif;color:var(--deep);cursor:pointer}@media(max-width:600px){.ct-tap-read-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.ct-tap-read-grid button{min-height:61px}.ct-tap-read-grid button span{font-size:26px}}';
  document.head.appendChild(style);
 })();
