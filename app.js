@@ -1406,3 +1406,12 @@ function tahaGoogleMeetLink(value){
  $('ctNotebookSave')?.addEventListener('click',()=>{const value=$('ctNotebookText').value.trim();if(!value){$('ctNotebookStatus').textContent='Écris d’abord tes lettres ou tes mots.';return}notes.push({title:$('ctNotebookTitle').value.trim()||'Exercice sans titre',text:value,date:new Date().toISOString()});notes=notes.slice(-100);persist()});
  $('ctNotebookClear')?.addEventListener('click',()=>{$('ctNotebookText').value='';$('ctNotebookStatus').textContent='Zone effacée.'});renderNotes();
 })();
+/* Persist handwritten canvas drawings in the local alphabet notebook */
+(function(){
+ const canvas=document.getElementById('ctWritingCanvas'),save=document.getElementById('ctSaveDrawing'),box=document.getElementById('ctDrawingHistory');if(!canvas||!save||!box)return;
+ const key='taha_alphabet_drawing_history_v1';let drawings=[];try{drawings=JSON.parse(localStorage.getItem(key)||'[]')}catch(_){}if(!Array.isArray(drawings))drawings=[];
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ function render(){box.innerHTML=drawings.length?drawings.slice().reverse().map((d,i)=>'<article class="ct-drawing-entry"><b>'+esc(d.title)+'</b><small>'+new Date(d.date).toLocaleString('fr-FR')+'</small><img src="'+d.image+'" alt="Tracé arabe enregistré"><button type="button" data-remove-drawing="'+(drawings.length-1-i)+'">Supprimer</button></article>').join(''):'Aucun tracé enregistré.';box.querySelectorAll('[data-remove-drawing]').forEach(b=>b.addEventListener('click',()=>{drawings.splice(Number(b.dataset.removeDrawing),1);persist()}))}
+ function persist(){try{localStorage.setItem(key,JSON.stringify(drawings));render()}catch(_){box.textContent='Stockage insuffisant pour enregistrer ce tracé. Efface quelques anciens dessins.'}}
+ save.addEventListener('click',()=>{if(!canvas.width||!canvas.height){box.textContent='La zone d’écriture n’est pas prête.';return}const image=canvas.toDataURL('image/png');drawings.push({title:'Lettre '+(document.getElementById('ctLetterName')?.textContent||'arabe'),date:new Date().toISOString(),image});drawings=drawings.slice(-12);persist()});render();
+})();
