@@ -376,3 +376,6 @@ section[id]{scroll-margin-top:100px}
 
 /* Annual student folders */
 .student-year-picker{display:inline-flex;align-items:center;gap:9px;margin:10px 0;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:#f4f8f4;color:var(--deep);font-weight:700}.student-year-picker select{min-width:100px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit}.folder-header{flex-wrap:wrap}
+
+/* Accès rapide aux dossiers individuels des élèves */
+.student-card-actions [data-open-student-folder]{font-weight:800}
