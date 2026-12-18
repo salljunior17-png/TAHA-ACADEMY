@@ -41,7 +41,7 @@
   async function createInvite(roomId) {
     if (!tahaClient || !currentTahaUser || !isAdmin()) throw new Error('Seul le professeur peut créer un lien d’invitation.');
     const token = randomHex(32);
-    const expiresAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+    const expiresAt = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString();
     const { data, error } = await tahaClient.from('taha_call_invites')
       .insert({ call_room_id: roomId, invite_token: token, expires_at: expiresAt, created_by: currentTahaUser.id })
       .select('id,call_room_id,invite_token,expires_at')
@@ -108,7 +108,7 @@
       const state = room.status === 'live' ? 'En direct' : room.status === 'ended' ? 'Terminée' : 'Programmée';
       const date = room.scheduled_at ? new Date(room.scheduled_at).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }) : 'Horaire libre';
       const audience = room.student_id ? (student?.full_name || 'Élève attribué') : 'Tous les élèves autorisés';
-      const shareActions = isAdmin()
+      const shareActions = isAdmin() && room.status !== 'ended'
         ? '<button class="secondary-btn" type="button" data-copy-taha-room="' + escapeHtml(room.id) + '">Copier le lien invité</button><a class="secondary-btn" target="_blank" rel="noopener noreferrer" href="' + escapeHtml(whatsappLink(room, student)) + '">Partager sur WhatsApp</a>'
         : '';
       return '<article class="taha-call-room-card">' +
