@@ -1,0 +1,383 @@
+/* TAHA ACADEMY ONLINE — integrated audio/video rooms, sharing and WhatsApp invitations */
+(function () {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+  const isAdmin = () => !!window.currentTahaUser && window.currentTahaProfile?.role === 'admin';
+  let activeApi = null;
+  let activeRoom = null;
+  let students = [];
+  let roomRows = [];
+  let autoJoinStarted = false;
+  let closingCall = false;
+  let jitsiLoader = null;
+
+  function status(message) {
+    const node = $('tahaCallAccessStatus');
+    if (node) node.textContent = message;
+  }
+
+  function randomHex(bytes) {
+    const data = new Uint8Array(bytes);
+    crypto.getRandomValues(data);
+    return Array.from(data, (n) => n.toString(16).padStart(2, '0')).join('');
+  }
+
+  function normalizePhone(value) {
+    let number = String(value || '').replace(/\D/g, '');
+    if (number.startsWith('00')) number = number.slice(2);
+    if (number.length === 9 && /^[37]/.test(number)) number = '221' + number;
+    return number.startsWith('221') ? number : '';
+  }
+
+  function roomLink(room) {
+    return location.origin + '/?tahaCall=' + encodeURIComponent(room.id) + '#tahaOnlineCalls';
+  }
+
+  function whatsappLink(room, student) {
+    const link = roomLink(room);
+    const message = [
+      'Bonjour, voici votre invitation pour le cours ' + (room.title || 'TAHA ACADEMY Online') + '.',
+      room.mode === 'audio' ? 'Appel audio TAHA ACADEMY.' : 'Appel vidéo et audio TAHA ACADEMY.',
+      'Ouvrir la salle : ' + link,
+      'Connectez-vous à votre compte TAHA ACADEMY avant de rejoindre le cours.'
+    ].join('\n');
+    const phone = normalizePhone(student?.guardian_phone || student?.phone || '');
+    return 'https://wa.me/' + phone + '?text=' + encodeURIComponent(message);
+  }
+
+  function loadJitsiApi() {
+    if (window.JitsiMeetExternalAPI) return Promise.resolve();
+    if (jitsiLoader) return jitsiLoader;
+    jitsiLoader = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://meet.jit.si/external_api.js';
+      script.async = true;
+      script.onload = () => window.JitsiMeetExternalAPI ? resolve() : reject(new Error('L’API Jitsi n’a pas pu être initialisée.'));
+      script.onerror = () => reject(new Error('Impossible de charger le service de réunion. Vérifiez votre connexion.'));
+      document.head.appendChild(script);
+    });
+    return jitsiLoader;
+  }
+
+  async function loadStudents() {
+    if (!isAdmin()) return;
+    const select = $('tahaCallStudentTarget');
+    if (!select) return;
+    const { data, error } = await window.tahaClient
+      .from('students')
+      .select('id,full_name,phone,guardian_phone,status,archived_at')
+      .is('archived_at', null)
+      .order('full_name');
+    if (error) {
+      status('Impossible de charger les élèves pour les invitations : ' + error.message);
+      return;
+    }
+    students = (data || []).filter((student) => student.status === 'active');
+    select.innerHTML = '<option value="">Tous les élèves actifs</option>' +
+      students.map((student) => '<option value="' + escapeHtml(student.id) + '">' + escapeHtml(student.full_name) + '</option>').join('');
+  }
+
+  function renderRooms() {
+    const host = $('tahaCallRoomList');
+    if (!host) return;
+    if (!roomRows.length) {
+      host.innerHTML = '<div class="taha-call-empty"><span>🎥</span><b>Aucune séance disponible</b><p>Le professeur pourra créer ici un appel audio ou vidéo et partager son lien avec les élèves.</p></div>';
+      return;
+    }
+    host.innerHTML = roomRows.map((room) => {
+      const student = students.find((item) => item.id === room.student_id) ||
+        (window.currentTahaStudent?.id === room.student_id ? window.currentTahaStudent : null);
+      const state = room.status === 'live' ? 'En direct' : room.status === 'ended' ? 'Terminée' : 'Programmée';
+      const date = room.scheduled_at ? new Date(room.scheduled_at).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }) : 'Horaire libre';
+      const audience = room.student_id ? (student?.full_name || 'Élève attribué') : 'Tous les élèves autorisés';
+      const shareLink = roomLink(room);
+      const wa = whatsappLink(room, student);
+      return '<article class="taha-call-room-card">' +
+        '<div class="taha-call-room-top"><span>' + (room.mode === 'audio' ? '🎙️ Appel audio' : '🎥 Appel vidéo + audio') + '</span><span class="taha-call-status ' + (room.status === 'live' ? 'live' : room.status === 'ended' ? 'ended' : '') + '">' + state + '</span></div>' +
+        '<h5>' + escapeHtml(room.title) + '</h5>' +
+        '<p>Pour : ' + escapeHtml(audience) + '<br>Horaire : ' + escapeHtml(date) + '</p>' +
+        '<div class="taha-call-room-actions">' +
+          '<button class="primary-btn" type="button" data-join-taha-room="' + escapeHtml(room.id) + '">Rejoindre la salle</button>' +
+          '<button class="secondary-btn" type="button" data-copy-taha-room="' + escapeHtml(room.id) + '">Copier le lien</button>' +
+          '<a class="secondary-btn" target="_blank" rel="noopener noreferrer" href="' + escapeHtml(wa) + '">Partager sur WhatsApp</a>' +
+        '</div></article>';
+    }).join('');
+
+    host.querySelectorAll('[data-join-taha-room]').forEach((button) => {
+      button.addEventListener('click', () => joinRoomById(button.dataset.joinTahaRoom));
+    });
+    host.querySelectorAll('[data-copy-taha-room]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const room = roomRows.find((item) => item.id === button.dataset.copyTahaRoom);
+        if (!room) return;
+        try {
+          await navigator.clipboard.writeText(roomLink(room));
+          button.textContent = 'Lien copié ✓';
+        } catch (_) {
+          status('Copiez ce lien depuis la barre d’adresse après avoir ouvert la salle.');
+        }
+      });
+    });
+  }
+
+  async function loadRooms() {
+    const host = $('tahaCallRoomList');
+    if (!host) return;
+    if (!window.tahaClient || !window.currentTahaUser) {
+      host.innerHTML = '<p class="taha-call-wait">Connectez-vous pour afficher les séances accessibles à votre compte.</p>';
+      return;
+    }
+    host.innerHTML = '<p class="taha-call-wait">Chargement des salles TAHA Online…</p>';
+    const { data, error } = await window.tahaClient
+      .from('taha_call_rooms')
+      .select('id,title,student_id,room_name,mode,status,scheduled_at,started_at,ended_at,created_by')
+      .order('created_at', { ascending: false })
+      .limit(40);
+    if (error) {
+      host.innerHTML = '<p class="taha-call-error">Impossible de charger les salles : ' + escapeHtml(error.message) + '</p>';
+      return;
+    }
+    roomRows = data || [];
+    renderRooms();
+  }
+
+  async function createRoom(studentId, title, scheduledAt, mode) {
+    if (!window.tahaClient || !window.currentTahaUser || !isAdmin()) {
+      throw new Error('Seul le professeur administrateur peut créer une salle.');
+    }
+    const room = {
+      title: String(title || 'Cours TAHA ACADEMY Online').trim().slice(0, 140),
+      student_id: studentId || null,
+      room_name: 'taha-academy-' + randomHex(18),
+      room_password: randomHex(8),
+      mode: mode === 'audio' ? 'audio' : 'video',
+      status: 'scheduled',
+      scheduled_at: scheduledAt || null,
+      created_by: window.currentTahaUser.id,
+      recording_consent_required: true
+    };
+    if (!room.title) throw new Error('Donnez un titre à la séance.');
+    const { data, error } = await window.tahaClient.from('taha_call_rooms').insert(room).select('*').single();
+    if (error) throw error;
+    roomRows.unshift(data);
+    renderRooms();
+    return { room: data, link: roomLink(data) };
+  }
+
+  window.tahaCreateCallRoomForStudent = async function (studentId, title, scheduledAt) {
+    const created = await createRoom(studentId, title, scheduledAt, 'video');
+    return created;
+  };
+  window.tahaRefreshCallRooms = loadRooms;
+
+  async function joinRoomById(id) {
+    if (!window.tahaClient || !window.currentTahaUser) {
+      status('Connectez-vous à votre compte TAHA ACADEMY pour rejoindre cet appel.');
+      $('authPanel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    const { data, error } = await window.tahaClient.from('taha_call_rooms').select('*').eq('id', id).single();
+    if (error || !data) {
+      status('Cette salle n’est pas accessible à votre compte. Vérifiez que le professeur vous a envoyé le bon lien.');
+      return;
+    }
+    await joinRoom(data);
+  }
+
+  async function joinRoom(room) {
+    if (activeApi) await leaveCall(false);
+    const stage = $('tahaCallStage');
+    const mount = $('tahaCallMount');
+    const title = $('tahaCallStageTitle');
+    const state = $('tahaCallStageStatus');
+    const share = $('tahaCallShareScreen');
+    const record = $('tahaLessonRecordButton');
+    if (!stage || !mount) return;
+    activeRoom = room;
+    closingCall = false;
+    stage.hidden = false;
+    title.textContent = room.title || 'Salle TAHA ACADEMY Online';
+    state.textContent = 'Connexion à la salle audio / vidéo…';
+    mount.innerHTML = '<div class="taha-call-loading">Préparation de votre salle de cours…</div>';
+    if (share) {
+      const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      share.hidden = room.mode === 'audio' || mobile;
+      share.textContent = '▣ Partager mon écran';
+    }
+    if (record) record.hidden = true;
+    stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    try {
+      await loadJitsiApi();
+      if (!activeRoom || activeRoom.id !== room.id) return;
+      mount.innerHTML = '';
+      const displayName = window.currentTahaStudent?.full_name ||
+        window.currentTahaUser?.user_metadata?.full_name ||
+        window.currentTahaUser?.email || 'Participant TAHA';
+      const language = window.currentTahaStudent?.preferred_language || 'fr';
+      activeApi = new window.JitsiMeetExternalAPI('meet.jit.si', {
+        roomName: room.room_name,
+        parentNode: mount,
+        width: '100%',
+        height: '100%',
+        lang: language,
+        userInfo: { displayName },
+        configOverwrite: {
+          prejoinPageEnabled: true,
+          startWithAudioMuted: false,
+          startWithVideoMuted: room.mode === 'audio',
+          enableWelcomePage: false,
+          disableDeepLinking: true,
+          toolbarButtons: room.mode === 'audio'
+            ? ['microphone', 'chat', 'participants-pane', 'hangup', 'settings', 'raisehand']
+            : ['microphone', 'camera', 'desktop', 'chat', 'participants-pane', 'hangup', 'settings', 'raisehand', 'tileview', 'fullscreen']
+        },
+        interfaceConfigOverwrite: {
+          SHOW_JITSI_WATERMARK: true,
+          SHOW_WATERMARK_FOR_GUESTS: true
+        }
+      });
+      activeApi.addEventListener('videoConferenceJoined', async () => {
+        if (!activeApi || !activeRoom || activeRoom.id !== room.id) return;
+        state.textContent = 'Vous êtes connecté à la séance.';
+        try { activeApi.executeCommand('displayName', displayName); } catch (_) {}
+        if (isAdmin()) {
+          const { error } = await window.tahaClient.from('taha_call_rooms')
+            .update({ status: 'live', started_at: room.started_at || new Date().toISOString() })
+            .eq('id', room.id);
+          if (!error) room.status = 'live';
+        }
+      });
+      activeApi.addEventListener('participantRoleChanged', (event) => {
+        if (event?.role === 'moderator' && isAdmin() && room.room_password) {
+          try {
+            activeApi.executeCommand('password', room.room_password);
+            state.textContent = 'Salle ouverte. Le code de protection a été appliqué par le modérateur.';
+          } catch (_) {}
+        }
+      });
+      activeApi.addEventListener('videoConferenceLeft', () => leaveCall(true));
+      activeApi.addEventListener('readyToClose', () => leaveCall(true));
+      activeApi.addEventListener('micError', () => { state.textContent = 'Microphone indisponible : autorisez son accès dans le navigateur.'; });
+      activeApi.addEventListener('cameraError', () => { state.textContent = 'Caméra indisponible : autorisez son accès ou continuez en audio.'; });
+      activeApi.addEventListener('errorOccurred', () => { state.textContent = 'Une erreur est survenue dans la salle. Vérifiez le réseau, le micro et la caméra.'; });
+    } catch (error) {
+      mount.innerHTML = '<div class="taha-call-error">' + escapeHtml(error.message || 'Impossible de démarrer la salle.') + '</div>';
+      state.textContent = 'Connexion impossible.';
+    }
+  }
+
+  async function leaveCall(updateStatus = true) {
+    if (closingCall) return;
+    closingCall = true;
+    const room = activeRoom;
+    const api = activeApi;
+    activeApi = null;
+    activeRoom = null;
+    if (api) {
+      try { api.executeCommand('hangup'); } catch (_) {}
+      try { api.dispose(); } catch (_) {}
+    }
+    const stage = $('tahaCallStage');
+    if (stage) stage.hidden = true;
+    const mount = $('tahaCallMount');
+    if (mount) mount.innerHTML = '';
+    if (room && updateStatus && isAdmin() && window.tahaClient) {
+      await window.tahaClient.from('taha_call_rooms')
+        .update({ status: 'ended', ended_at: new Date().toISOString() })
+        .eq('id', room.id);
+    }
+    closingCall = false;
+    await loadRooms();
+  }
+
+  function bindUi() {
+    const form = $('tahaCallCreateForm');
+    if (form && !form.dataset.bound) {
+      form.dataset.bound = 'true';
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const button = $('tahaCallCreateButton');
+        const output = $('tahaCallCreateStatus');
+        const values = new FormData(form);
+        button.disabled = true;
+        output.textContent = 'Création de la salle TAHA Online…';
+        try {
+          const scheduled = values.get('scheduled_at');
+          const created = await createRoom(values.get('student_id'), values.get('title'), scheduled ? new Date(scheduled).toISOString() : null, values.get('mode'));
+          output.innerHTML = 'Salle créée. <a class="primary-btn" href="' + escapeHtml(created.link) + '">Ouvrir la salle</a> <button class="secondary-btn" type="button" id="copyNewTahaCallLink">Copier le lien</button>';
+          $('copyNewTahaCallLink')?.addEventListener('click', async () => {
+            try { await navigator.clipboard.writeText(created.link); output.textContent = 'Lien TAHA Online copié.'; }
+            catch (_) { output.textContent = 'Copiez le lien depuis le bouton Ouvrir la salle.'; }
+          });
+          await loadRooms();
+        } catch (error) {
+          output.textContent = 'Création impossible : ' + (error.message || 'erreur inconnue');
+        } finally {
+          button.disabled = false;
+        }
+      });
+    }
+    $('tahaCallRefresh')?.addEventListener('click', loadRooms);
+    $('tahaCallLeave')?.addEventListener('click', () => leaveCall(true));
+    $('tahaCallShareScreen')?.addEventListener('click', () => {
+      if (!activeApi) return;
+      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+        status('Le partage d’écran n’est généralement pas disponible dans les navigateurs mobiles. Utilisez Chrome ou Edge sur ordinateur.');
+        return;
+      }
+      try {
+        activeApi.executeCommand('toggleShareScreen');
+        $('tahaCallStageStatus').textContent = 'Choisissez la fenêtre, l’onglet ou l’écran à partager.';
+      } catch (_) {
+        status('Le partage d’écran n’est pas pris en charge par ce navigateur.');
+      }
+    });
+  }
+
+  async function initialize() {
+    if (!window.tahaClient || !window.currentTahaUser) {
+      status('Connectez-vous à votre compte TAHA ACADEMY pour afficher vos salles et rejoindre un cours.');
+      return;
+    }
+    bindUi();
+    if (isAdmin()) await loadStudents();
+    await loadRooms();
+    const roomId = new URLSearchParams(location.search).get('tahaCall');
+    if (roomId && !autoJoinStarted) {
+      autoJoinStarted = true;
+      await joinRoomById(roomId);
+    }
+  }
+
+  async function boot() {
+    try {
+      await window.tahaClientReady;
+      if (!window.tahaClient) {
+        status('Le service de connexion TAHA n’est pas disponible. Rechargez la page.');
+        return;
+      }
+      await window.loadTahaSession?.();
+      await initialize();
+      if (!window.tahaOnlineAuthBound) {
+        window.tahaOnlineAuthBound = true;
+        window.tahaClient.auth.onAuthStateChange(() => {
+          setTimeout(async () => {
+            autoJoinStarted = false;
+            await window.loadTahaSession?.();
+            await initialize();
+          }, 250);
+        });
+      }
+    } catch (error) {
+      status('TAHA Online n’a pas pu démarrer : ' + (error.message || 'erreur inconnue'));
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+  else boot();
+})();
