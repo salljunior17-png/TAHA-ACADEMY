@@ -188,7 +188,7 @@
       title: String(title || 'Cours TAHA ACADEMY Online').trim().slice(0, 140),
       student_id: studentId || null,
       room_name: 'taha-academy-' + randomHex(18),
-      room_password: randomHex(8),
+      room_password: '',
       mode: mode === 'audio' ? 'audio' : 'video',
       status: 'scheduled',
       scheduled_at: scheduledAt || null,
