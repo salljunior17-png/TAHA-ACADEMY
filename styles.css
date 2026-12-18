@@ -379,3 +379,23 @@ section[id]{scroll-margin-top:100px}
 
 /* Accès rapide aux dossiers individuels des élèves */
 .student-card-actions [data-open-student-folder]{font-weight:800}
+
+
+/* Tableau de bord : un dossier clairement séparé pour chaque élève */
+.student-folder-dashboard{margin:22px 0 30px;padding:clamp(16px,2.5vw,26px);border:1px solid #d9e6dc;border-radius:20px;background:linear-gradient(180deg,#f5faf6 0%,#fff 100%);scroll-margin-top:90px}
+.student-folder-dashboard-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.student-folder-dashboard-heading h3{margin:6px 0;color:var(--deep);font-size:clamp(20px,2.5vw,27px)}
+.student-folder-dashboard-heading p{max-width:720px;margin:5px 0;color:var(--muted);font-size:13px;line-height:1.75}
+.student-folder-count{display:inline-flex;align-items:center;justify-content:center;padding:9px 13px;border-radius:999px;background:#e8f2ea;color:var(--green);font-size:12px;font-weight:800}
+.student-folder-dashboard .student-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:13px;margin-top:14px}
+.student-folder-dashboard .student-row-card{min-width:0;padding:14px;border:1px solid #dce7df;border-radius:15px;background:#fff;box-shadow:0 5px 18px #173c2810}
+.student-folder-dashboard .student-row{width:100%;min-height:0;padding:13px;border:1px solid #e4ece5;border-radius:12px;background:#f9fbf9;text-align:left;display:grid;gap:6px}
+.student-folder-dashboard .student-row>strong{font-size:16px;color:var(--deep)}
+.student-folder-dashboard .student-row>span{font-weight:700;color:var(--green)}
+.student-folder-dashboard .student-row small{overflow-wrap:anywhere;line-height:1.5}
+.student-folder-dashboard .student-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.student-folder-dashboard .student-card-actions button{flex:1;min-width:125px;min-height:40px}
+.student-folder-dashboard .student-card-actions [data-open-student-folder]{background:var(--green);color:#fff;border-color:var(--green)}
+.student-folder-dashboard .attendance-quick{margin-top:10px}
+.student-folder-dashboard .student-list-heading{margin:10px 0}
+@media(max-width:620px){.student-folder-dashboard{margin:16px 10px;padding:14px}.student-folder-dashboard .student-list{grid-template-columns:1fr}.student-folder-dashboard .student-card-actions button{flex:1 1 100%}.student-folder-dashboard-heading{display:block}.student-folder-count{margin-top:8px}}
