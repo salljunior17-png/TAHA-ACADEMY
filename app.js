@@ -1180,8 +1180,11 @@ document.addEventListener('click',async ev=>{
  function makePracticeQuestion(type,diff){
   const i=Math.floor(Math.random()*28),l=letters[i],other=shuffle(letters.map((x,j)=>j).filter(j=>j!==i));
   const pick=(correct,wrong,prompt,extra={})=>{const vals=shuffle([correct,...shuffle(wrong.filter(x=>x!==correct)).slice(0,3)]);return {prompt,options:vals,answer:vals.indexOf(correct),...extra}};
-  if(type==='mixed')type=shuffle(['recognition','names','forms','vowels','reading','sequence'])[0];
-  if(type==='recognition')return pick(l[0],other.map(j=>letters[j][0]),diff==='very-hard'?'Identifie précisément cette lettre et ses points : '+l[0]:'Quelle est cette lettre ?',{detail:l[1]});
+  if(type==='mixed'){const pool=diff==='very-easy'?['recognition','names']:diff==='easy'?['recognition','names','forms']:diff==='medium'?['recognition','names','forms','vowels']:diff==='hard'?['forms','vowels','reading','sequence','names']:['forms','vowels','reading','sequence','recognition'];type=shuffle(pool)[0]}
+  if(type==='recognition'){
+  if(diff==='very-hard'){const groups=[['ب','ت','ث'],['ج','ح','خ'],['د','ذ'],['ر','ز'],['س','ش'],['ص','ض'],['ط','ظ'],['ع','غ'],['ف','ق']];const group=groups.find(g=>g.includes(l[0]));if(group)return pick(l[0],group.filter(x=>x!==l[0]),'Parmi les lettres de la même famille de forme, retrouve exactement : '+l[0]+' (observe les points).')}
+  return pick(l[0],other.map(j=>letters[j][0]),diff==='hard'||diff==='very-hard'?'Identifie précisément cette lettre et distingue ses points : '+l[0]:'Quelle est cette lettre ?',{detail:l[1]});
+ }
   if(type==='names')return pick(l[2],other.map(j=>letters[j][2]),'Quel est le nom arabe de la lettre '+l[0]+' ?');
   if(type==='forms'){const form=diff==='very-easy'?0:Math.floor(Math.random()*4),v=[l[0],l[3],l[4],l[5]][form],labels=['isolée','initiale','médiane','finale'];return pick(v,letters.map(x=>x[Math.min(3+form,5)]).filter(x=>x!==v),'Choisis la forme '+labels[form]+' de '+l[0]+'.')}
   if(type==='vowels'){const sign=signs[Math.floor(Math.random()*signs.length)];return pick(sign.n,signs.map(x=>x.n),'Quel est le nom de ce signe : '+l[0]+sign.s+' ?')}
