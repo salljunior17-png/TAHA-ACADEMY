@@ -22,33 +22,39 @@
   <link rel="stylesheet" href="akhdari.css?v=1">
   <script>
     window.tahaSupabaseReady = new Promise(resolve => {
-      let settled = false;
-      const finish = ok => {
-        if (settled) return;
-        settled = true;
-        resolve(ok);
-        window.dispatchEvent(new Event('taha-supabase-ready'));
-      };
+      let settled = false, sourceIndex = 0, sourceTimer = null;
       const sources = [
         'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0',
         'https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js'
       ];
-      let sourceIndex = 0;
+      const finish = ok => {
+        if (settled) return;
+        settled = true;
+        if (sourceTimer) clearTimeout(sourceTimer);
+        resolve(ok && !!window.supabase?.createClient);
+        window.dispatchEvent(new Event('taha-supabase-ready'));
+      };
       const loadNext = () => {
         if (window.supabase?.createClient) { finish(true); return; }
         if (sourceIndex >= sources.length) { finish(false); return; }
         const sdk = document.createElement('script');
-        sdk.src = sources[sourceIndex++];
+        const thisSource = sources[sourceIndex++];
+        let completed = false;
+        const next = () => { if (completed || settled) return; completed = true; if (sourceTimer) clearTimeout(sourceTimer); sdk.remove(); loadNext(); };
+        sourceTimer = setTimeout(next, 10000);
+        sdk.src = thisSource;
         sdk.async = true;
-        sdk.onload = () => finish(!!window.supabase?.createClient);
-        sdk.onerror = () => { sdk.remove(); loadNext(); };
+        sdk.onload = () => {
+          if (completed || settled) return;
+          completed = true; clearTimeout(sourceTimer);
+          if (window.supabase?.createClient) finish(true); else loadNext();
+        };
+        sdk.onerror = next;
         document.head.appendChild(sdk);
       };
       loadNext();
-      setTimeout(() => finish(!!window.supabase?.createClient), 6500);
     });
-  </script>
-  <script src="app.js?v=98" defer></script>
+  </script>  <script src="app.js?v=98" defer></script>
   <script src="online.js?v=9" defer></script>
   <script src="i18n.js?v=11" defer></script>
   <script src="prayer.js?v=21" defer></script>
