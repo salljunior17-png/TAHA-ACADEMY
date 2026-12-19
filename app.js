@@ -703,7 +703,7 @@ document.addEventListener('click',async ev=>{
   const dict=translations[current]||translations.fr;
   const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
   const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
-  nodes.forEach(node=>{const original=node.__tahaOriginal||(node.__tahaOriginal=node.nodeValue.trim());if(!original)return;const translated=dict[original];if(translated)node.nodeValue=node.nodeValue.replace(node.nodeValue.trim(),translated)});
+  nodes.forEach(node=>{const original=node.__tahaOriginal||(node.__tahaOriginal=node.nodeValue.trim());if(!original)return;const translated=dict[original];if(translated){const next=node.nodeValue.replace(node.nodeValue.trim(),translated);if(next!==node.nodeValue)node.nodeValue=next}});
   document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(el=>{if(!el.dataset.tahaOriginalPlaceholder)el.dataset.tahaOriginalPlaceholder=el.placeholder;const t=dict[el.dataset.tahaOriginalPlaceholder];if(t)el.placeholder=t});
   document.documentElement.lang=current;document.documentElement.dir=current==='ar'?'rtl':'ltr';
   const select=$('tahaLanguageSelect');if(select&&select.value!==current)select.value=current;
@@ -711,7 +711,7 @@ document.addEventListener('click',async ev=>{
  }
  function updateHeaderAuth(){
   const b=$('headerAuthBtn');if(!b)return;
-  const key=currentTahaUser?'Déconnexion':'Se connecter';b.textContent=(translations[current]||translations.fr)[key]||key;
+  const key=currentTahaUser?'Déconnexion':'Se connecter';const label=(translations[current]||translations.fr)[key]||key;if(b.textContent!==label)b.textContent=label;
   b.setAttribute('aria-label',b.textContent);
  }
  function setLanguage(lang){if(!translations[lang])return;current=lang;localStorage.setItem('tahaLanguage',lang);translate()}
