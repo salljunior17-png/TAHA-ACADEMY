@@ -982,3 +982,35 @@ body.taha-student-mode #cours .published-course-catalog { margin-top: 0; }
 #founderProfileStatus{font-size:13px;color:#0c604c}
 .dashboard-founder-badge img{object-position:center 28%}
 @media(max-width:560px){.founder-profile-heading{align-items:flex-start}.founder-profile-emblem{width:50px;height:50px;flex-basis:50px;border-radius:15px}.founder-profile-photo-preview{width:82px;height:82px}.founder-profile-actions .primary-btn{width:100%}}
+
+
+/* Tableau de bord TAHA — harmonie islamique et lisibilité mobile */
+.dashboard-panel{max-width:1440px;margin-inline:auto}
+.dashboard-top{position:relative;overflow:hidden;border:1px solid rgba(198,155,75,.32);box-shadow:0 12px 28px rgba(7,60,50,.13)}
+.dashboard-top:after{content:"۞";position:absolute;right:110px;top:-48px;color:rgba(245,223,157,.08);font-family:serif;font-size:180px;line-height:1;pointer-events:none}
+.dashboard-top>*{position:relative;z-index:1}
+.dashboard-overview article{position:relative;overflow:hidden;background:linear-gradient(145deg,#fff 0%,#f2f7f2 100%);border-color:#dce8de;box-shadow:0 7px 18px rgba(7,60,50,.045);transition:transform .18s ease,box-shadow .18s ease}
+.dashboard-overview article:after{content:"";position:absolute;inset:auto 0 0;height:3px;background:linear-gradient(90deg,#0c604c,#c69b4b)}
+.dashboard-overview article:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(7,60,50,.09)}
+.dashboard-overview b{font-variant-numeric:tabular-nums}
+.dashboard-sidebar{background:linear-gradient(180deg,#fbfdfb 0%,#f0f6f1 100%);border-right:3px solid #c69b4b}
+.dashboard-sidebar-head{color:#073c32}
+.dashboard-sidebar-head b{letter-spacing:.08em}
+.dashboard-sidebar>a{border:1px solid transparent;transition:background .16s,border-color .16s,transform .16s}
+.dashboard-sidebar>a:hover,.dashboard-sidebar>a:focus{border-color:rgba(198,155,75,.4);transform:translateX(2px)}
+.admin-tools>h3,.admin-tools>section h3{color:#073c32}
+.admin-tools>section,.admin-tools>.student-folder-dashboard{scroll-margin-top:18px}
+.admin-tools .student-form{border:1px solid #e1e9df;background:linear-gradient(135deg,#f7faf6,#fffdf7)}
+@media(max-width:700px){
+ .dashboard-panel{padding-inline:10px}
+ .dashboard-top{padding:16px;border-radius:16px;gap:12px;align-items:flex-start}
+ .dashboard-top .secondary-btn{min-height:42px}
+ .dashboard-overview{gap:9px}
+ .dashboard-overview article{min-width:0;padding:12px;border-radius:13px}
+ .dashboard-overview b{font-size:1.35rem}
+ .dashboard-overview span{font-size:.76rem;line-height:1.35}
+ .dashboard-quicklinks{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:8px}
+ .dashboard-quicklinks a{min-width:0;overflow-wrap:anywhere}
+ .dashboard-sidebar{width:min(350px,90vw)}
+}
+@media(prefers-reduced-motion:reduce){.dashboard-overview article,.dashboard-sidebar>a{transition:none}}
