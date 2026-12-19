@@ -46,3 +46,15 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}b
 .spiritual-note{font-size:11px;color:var(--muted);text-align:center}
 @media(max-width:850px){.prayer-grid{grid-template-columns:repeat(3,1fr)}.spiritual-columns{grid-template-columns:1fr}.asma-grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:420px){.spiritual-location input{width:100px}.spiritual-location span{width:100%;margin-left:0}.prayer-time-card{padding:13px 6px}.prayer-time-card strong{font-size:19px}.asma-grid{grid-template-columns:repeat(2,1fr)}.spiritual-actions>*{flex:1 1 100%}}
+
+/* Qibla compass and digital tasbih */
+.qibla-card,.tasbih-card{display:flex;flex-direction:column;align-items:flex-start}
+.qibla-compass{position:relative;display:grid;place-items:center;width:170px;height:170px;margin:10px auto 15px;border:8px solid #e4eadf;border-radius:50%;background:radial-gradient(circle,#fffefa 0 55%,#eef4eb 56% 100%);box-shadow:inset 0 0 0 1px #cbd9ca}
+.qibla-compass:before{content:"";position:absolute;inset:12px;border:1px dashed #b9c9b9;border-radius:50%}
+.qibla-compass>span{position:absolute;top:7px;color:var(--deep);font-size:12px;font-weight:900}
+.qibla-needle{font-size:54px;color:#b78d42;transform:rotate(0deg);transition:transform .25s;filter:drop-shadow(0 2px 3px #aaa)}
+#qiblaBearing{display:block;margin:auto;color:var(--green);font-size:22px}
+#qiblaStatus{width:100%;text-align:center}
+#locateQibla{align-self:center}
+.tasbih-card{gap:12px}.tasbih-card select{width:100%}.tasbih-count{display:grid;place-items:center;align-self:center;width:150px;height:150px;border-radius:50%;background:linear-gradient(145deg,#073d32,#167c61);color:#f0dca9;font-size:42px;font-variant-numeric:tabular-nums;box-shadow:0 12px 30px rgba(7,61,50,.2)}
+.tasbih-card .spiritual-actions{width:100%;justify-content:center}
