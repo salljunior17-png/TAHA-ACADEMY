@@ -379,11 +379,11 @@ async function loadStudentDirectory(){
  box.innerHTML=students.map(s=>{
   const wa=tahaWhatsAppNumber(s.guardian_phone||s.phone||'');
   return '<article class="student-row-card student-profile-card" data-student-card="'+escapeTaha(s.id)+'">'+
-   '<div class="student-profile-top"><div class="student-avatar" aria-hidden="true">'+escapeTaha((s.full_name||'É').trim().charAt(0).toLocaleUpperCase('fr'))+'</div><div class="student-profile-identity"><span class="student-profile-kicker">DOSSIER PÉDAGOGIQUE INDIVIDUEL</span><h4>'+escapeTaha(s.full_name)+'</h4><p>'+escapeTaha(s.class_level||'Classe à renseigner')+' · '+escapeTaha(s.age?s.age+' ans':'Âge à renseigner')+'</p></div><span class="student-profile-status '+(s.status==='active'?'is-active':'is-inactive')+'">'+(s.status==='active'?'Actif':'Archivé')+'</span></div>'+
+   '<div class="student-profile-top"><div class="student-avatar" aria-hidden="true">'+escapeTaha((s.full_name||'É').trim().charAt(0).toLocaleUpperCase('fr'))+'</div><div class="student-profile-identity"><span class="student-profile-kicker">BOÎTE PÉDAGOGIQUE · DOSSIER INDIVIDUEL</span><h4>'+escapeTaha(s.full_name)+'</h4><p>'+escapeTaha(s.class_level||'Classe à renseigner')+' · '+escapeTaha(s.age?s.age+' ans':'Âge à renseigner')+'</p></div><span class="student-profile-status '+(s.status==='active'?'is-active':'is-inactive')+'">'+(s.status==='active'?'Actif':'Archivé')+'</span></div>'+
    '<div class="student-profile-stats"><div><b data-stat="progress">—</b><small>Progression</small></div><div><b data-stat="attendance">—</b><small>Présence</small></div><div><b data-stat="schedules">—</b><small>Horaires</small></div><div><b data-stat="lessons">—</b><small>Leçons</small></div><div><b data-stat="payments">—</b><small>Paiements</small></div><div><b data-stat="media">—</b><small>Enregistrements</small></div></div>'+
    '<div class="student-profile-next"><b>Suivi du dossier</b><span data-student-next>Chargement du suivi…</span><small data-student-pending>Les détails se chargent en arrière-plan.</small></div>'+
    '<div class="student-profile-details"><span>Contact : '+escapeTaha(s.phone||s.email||'Non renseigné')+'</span><span>Parent : '+escapeTaha(s.guardian_name||'À renseigner')+' · '+escapeTaha(s.guardian_phone||'Non renseigné')+'</span><span>Code élève : '+escapeTaha(s.student_code||'Non attribué')+'</span></div>'+
-   '<div class="student-profile-contact">'+(wa?'<a class="student-wa" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(shortFr)+'">WhatsApp · FR</a><a class="student-wa" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(shortWo)+'">Wolof</a><a class="student-wa" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(shortAr)+'">العربية</a>':'<small>WhatsApp parent non renseigné</small>')+'</div><div class="student-profile-actions"><button type="button" class="primary-btn open-student-folder" data-student="'+escapeTaha(s.id)+'">Ouvrir sa boîte pédagogique →</button></div></article>';
+   '<div class="student-profile-contact">'+(wa?'<a class="student-wa" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(shortFr)+'">WhatsApp · FR</a><a class="student-wa" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(shortWo)+'">Wolof</a><a class="student-wa" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(shortAr)+'">العربية</a>':'<small>WhatsApp parent non renseigné</small>')+'</div><div class="student-profile-actions"><button type="button" class="primary-btn open-student-folder" data-student="'+escapeTaha(s.id)+'">Ouvrir la boîte pédagogique →</button></div></article>';
  }).join('')||'<p class="empty-state">Aucun élève enregistré. Utilisez « Créer un élève » pour ouvrir son dossier pédagogique.</p>';
  box.querySelectorAll('[data-student]').forEach(b=>b.addEventListener('click',async()=>{const folder=$('studentFolder');folder.hidden=false;await loadStudentFolder(b.dataset.student,true);folder.scrollIntoView({behavior:'smooth',block:'start'});}));
  if(!ids.length){renderProgressRegister([],[]);renderPaymentOverview([],[],null);return}
@@ -513,6 +513,26 @@ async function loadStudentFolder(studentId,adminView=false){
   await loadStudentFolder(studentId,adminView);
  }));
  const folderRoot=$('studentFolder'),folderGrid=folderRoot.querySelector('.folder-grid');
+ // Organiser la boîte de chaque élève en quatre rubriques intérieures clairement identifiées.
+ if(folderGrid&&!folderRoot.querySelector('.folder-section-nav')){
+  const sectionRules=[
+   {key:'info',label:'Informations',match:['Informations']},
+   {key:'schedule',label:'Emploi du temps',match:['Emploi du temps et cours en ligne']},
+   {key:'courses',label:'Cours et leçons',match:['Sourates et progression','Suivi mensuel des études','Leçons et observations','Historique des leçons','Exercices et évaluations','Enregistrements audio et vidéo']},
+   {key:'payments',label:'Paiements',match:['Suivi des paiements']}
+  ];
+  const nav=document.createElement('nav');nav.className='folder-section-nav';nav.setAttribute('aria-label','Rubriques de la boîte pédagogique');
+  nav.innerHTML=sectionRules.map(r=>'<a href="#student-box-'+r.key+'">'+r.label+'</a>').join('');
+  folderRoot.querySelector('.reminder-row')?.insertAdjacentElement('afterend',nav);
+  sectionRules.forEach(rule=>{
+   const target=[...folderGrid.children].find(el=>rule.match.includes(el.querySelector('h4')?.textContent?.trim()));
+   if(target){target.classList.add('student-box-section','student-box-'+rule.key);target.id='student-box-'+rule.key;}
+  });
+  [...folderGrid.children].forEach(el=>{
+   const heading=el.querySelector('h4')?.textContent?.trim()||'';
+   if(['Sourates et progression','Suivi mensuel des études','Leçons et observations','Historique des leçons','Exercices et évaluations','Enregistrements audio et vidéo'].includes(heading))el.classList.add('student-box-section','student-box-courses');
+  });
+ }
  // Admin timetable tracker: edit an existing lesson without recreating it.
  if(adminView){
   const tracker=document.createElement('section');tracker.className='student-timetable-tracker';
