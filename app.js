@@ -735,7 +735,8 @@ $id("saveSpiritualSettings")?.addEventListener("click",async()=>{try{if(await sa
  let tasbih=Number(localStorage.getItem("tahaTasbihCount")||0);if($id("tasbihCount"))$id("tasbihCount").textContent=String(tasbih);
  $id("tasbihAdd")?.addEventListener("click",()=>{$id("tasbihCount").textContent=String(++tasbih);localStorage.setItem("tahaTasbihCount",String(tasbih));});
  $id("tasbihReset")?.addEventListener("click",()=>{tasbih=0;$id("tasbihCount").textContent="0";localStorage.setItem("tahaTasbihCount","0");});
-\n let count=Number(localStorage.getItem("tahaSalawatCount")||0);$id("salawatCount").textContent=String(count);$id("salawatCounter")?.addEventListener("click",()=>{$id("salawatCount").textContent=String(++count);localStorage.setItem("tahaSalawatCount",String(count));});if(currentTahaUser)await loadPreferences();tahaClient?.auth.onAuthStateChange(async(_event,session)=>{if(session?.user){currentTahaUser=session.user;await loadPreferences();}else status("Connectez-vous pour gérer vos préférences. Les notifications déjà activées restent liées à votre appareil.");});}
+
+ let count=Number(localStorage.getItem("tahaSalawatCount")||0);$id("salawatCount").textContent=String(count);$id("salawatCounter")?.addEventListener("click",()=>{$id("salawatCount").textContent=String(++count);localStorage.setItem("tahaSalawatCount",String(count));});if(currentTahaUser)await loadPreferences();tahaClient?.auth.onAuthStateChange(async(_event,session)=>{if(session?.user){currentTahaUser=session.user;await loadPreferences();}else status("Connectez-vous pour gérer vos préférences. Les notifications déjà activées restent liées à votre appareil.");});}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
 
