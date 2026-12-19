@@ -377,7 +377,7 @@ $('studentForm')?.addEventListener('submit',async e=>{
  btn.disabled=false;
 });
 tahaClient?.auth.onAuthStateChange((_event,session)=>{if(!session){$('authPanel').hidden=false;$('dashboardPanel').hidden=true}});
-loadTahaSession();
+ensureTahaClient().then(()=>loadTahaSession()).catch(error=>{setAuthMessage('Le service de connexion ne répond pas encore. Vérifiez Internet puis réessayez.');console.error('TAHA Supabase init:',error);});
 
 const lessonTranslations = {
 fr:[
