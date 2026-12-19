@@ -516,10 +516,12 @@ async function loadStudentFolder(studentId,adminView=false){
  // Organiser la boîte de chaque élève en quatre rubriques intérieures clairement identifiées.
  if(folderGrid&&!folderRoot.querySelector('.folder-section-nav')){
   const sectionRules=[
-   {key:'info',label:'Informations',match:['Informations']},
+   {key:'info',label:'Inscription et informations',match:['Informations']},
    {key:'schedule',label:'Emploi du temps',match:['Emploi du temps et cours en ligne']},
-   {key:'courses',label:'Cours et leçons',match:['Sourates et progression','Suivi mensuel des études','Leçons et observations','Historique des leçons','Exercices et évaluations','Enregistrements audio et vidéo']},
-   {key:'payments',label:'Paiements',match:['Suivi des paiements']}
+   {key:'courses',label:'Cours et leçons',match:['Sourates et progression','Leçons et observations','Historique des leçons']},
+   {key:'exercises',label:'Exercices et notes',match:['Exercices et évaluations']},
+   {key:'media',label:'Audio et vidéo',match:['Enregistrements audio et vidéo']},
+   {key:'payments',label:'Paiements mensuels',match:['Suivi des paiements','Suivi mensuel des études']}
   ];
   const nav=document.createElement('nav');nav.className='folder-section-nav';nav.setAttribute('aria-label','Rubriques de la boîte pédagogique');
   nav.innerHTML=sectionRules.map(r=>'<a href="#student-box-'+r.key+'">'+r.label+'</a>').join('');
@@ -579,8 +581,17 @@ async function loadStudentFolder(studentId,adminView=false){
   const mediaSection=document.createElement('article');mediaSection.className='student-box-section';
   mediaSection.innerHTML='<h4>Enregistrements audio et vidéo</h4><div class="student-box-media-list">'+(mediaRows.length?mediaRows.map((x,i)=>'<div class="student-box-record"><b>'+escapeTaha(x.lesson_title||x.subject||'Enregistrement de cours')+'</b><small>'+safeDate(x.lesson_date)+' · '+escapeTaha(x.lesson_media_type||x.lesson_audio_type||'Média')+'</small><button class="secondary-btn" type="button" data-student-media="'+i+'">Ouvrir l’enregistrement</button></div>').join(''):'<p class="empty-state">Aucun enregistrement pour cet élève.</p>')+'</div>';
   folderGrid.appendChild(mediaSection);
+   // Les exercices et médias disposent de leurs propres sous-boîtes et ancres.
+   [...folderGrid.children].forEach(el=>{
+     const heading=el.querySelector('h4')?.textContent?.trim()||'';
+     const key=heading==='Informations'?'info':heading==='Emploi du temps et cours en ligne'?'schedule':heading==='Exercices et évaluations'?'exercises':heading==='Enregistrements audio et vidéo'?'media':heading==='Suivi des paiements'||heading==='Suivi mensuel des études'?'payments':(['Sourates et progression','Leçons et observations','Historique des leçons'].includes(heading)?'courses':null);
+     if(key){el.classList.add('student-box-section','student-box-'+key);if(!el.id)el.id='student-box-'+key;}
+     el.hidden=false;
+   });
+   const nav=folderRoot.querySelector('.folder-section-nav');
+   nav?.querySelectorAll('a').forEach(link=>{const key=link.getAttribute('href')?.replace('#student-box-','');if(key==='courses'||key==='exercises'||key==='media'||key==='payments')link.href='#student-box-'+key;});
    // Toutes les rubriques restent visibles dans la même boîte pédagogique.
-   [...folderGrid.children].forEach(el=>{el.classList.add('student-box-section');el.hidden=false;});
+   [...folderGrid.children].forEach(el=>{el.hidden=false;});
   mediaSection.querySelectorAll('[data-student-media]').forEach(btn=>btn.addEventListener('click',async()=>{const x=mediaRows[Number(btn.dataset.studentMedia)],path=x.lesson_media_path||x.lesson_audio_path;const {data,error}=await tahaClient.storage.from('taha-student-documents').createSignedUrl(path,300);if(error){btn.textContent='Média non accessible';return}window.open(data.signedUrl,'_blank','noopener')}));
   if(adminView){
    const tools=folderRoot.querySelector('.folder-admin-tools');
@@ -591,6 +602,43 @@ async function loadStudentFolder(studentId,adminView=false){
     const manager=document.createElement('section');manager.className='student-box-manager';
     manager.innerHTML='<h4>Ajouter une leçon au dossier</h4><form id="studentLessonRecordForm" class="student-box-form"><label>Date<input name="lesson_date" type="date" required></label><label>Titre<input name="lesson_title" required placeholder="Lecture du Coran, fiqh…"></label><label>Matière<input name="subject" placeholder="Coran, tajwīd, fiqh…"></label><label>Résumé<textarea name="lesson_notes"></textarea></label><div class="form-pair"><label>Présence<select name="attendance_status"><option value="present">Présent</option><option value="absent">Absent</option><option value="late">En retard</option><option value="excused">Excusé</option><option value="pause">En pause</option></select></label><label>Progression (%)<input name="progress_percent" type="number" min="0" max="100" value="0"></label></div><label>Fichier audio ou vidéo<input name="media_file" type="file" accept="audio/*,video/*"></label><button class="primary-btn" type="submit">Enregistrer la leçon</button><p id="studentLessonRecordStatus" role="status"></p></form><div class="student-box-recorder"><b>Enregistrement direct</b><p>Autorisez le micro ou la caméra sur votre appareil.</p><div class="form-pair"><button type="button" class="secondary-btn" id="studentRecordAudio">Enregistrer un audio</button><button type="button" class="secondary-btn" id="studentRecordVideo">Enregistrer une vidéo</button></div><button type="button" class="secondary-btn" id="studentStopRecording" disabled>Arrêter et sauvegarder</button><p id="studentRecorderStatus" role="status"></p></div><h4>Attribuer un exercice</h4><form id="studentExerciseForm" class="student-box-form"><label>Titre<input name="title" required></label><label>Matière<input name="subject"></label><label>Leçon liée<input name="lesson_title"></label><label>Consignes<textarea name="instructions" required></textarea></label><label>Date limite<input name="due_at" type="datetime-local"></label><label>Note maximale<input name="max_score" type="number" min="0" value="20"></label><button class="primary-btn" type="submit">Attribuer l’exercice</button><p id="studentExerciseStatus" role="status"></p></form>';
     tools.appendChild(manager);
+
+    // Sous-boîtes d'administration rangées dans le dossier individuel de l'élève.
+    const makeAdminBox=(key,title,description,selectors)=>{
+      const box=document.createElement('article');box.className='student-admin-inner-box student-admin-'+key;
+      box.innerHTML='<span class="eyebrow">GESTION INDIVIDUELLE</span><h5>'+title+'</h5><p>'+description+'</p>';
+      selectors.forEach(selector=>{const node=tools.querySelector(selector);if(node)box.appendChild(node)});
+      return box;
+    };
+    const registrationBox=makeAdminBox('registration','Inscription et dossier','Coordonnées, date d’inscription, niveau, code élève et état du dossier.',['#editStudentForm']);
+    const paymentBox=makeAdminBox('payments','Mensualités et programmation','Tarif, échéance et création des mensualités à venir.',['#feeForm','#paymentForm']);
+    const courseBox=makeAdminBox('courses','Leçons et enregistrements','Leçons datées, notes, progression, enregistrement audio et vidéo.',['#studentLessonRecordForm','.student-box-recorder','#progressForm','#monthlyRecordForm','#noteForm']);
+    const exerciseBox=makeAdminBox('exercises','Exercices préparés et corrections','Attribuez les exercices puis corrigez les réponses avec une note sur 100.',['#studentExerciseForm']);
+    const documentBox=makeAdminBox('documents','Documents de l’élève','Ajoutez les documents conservés dans ce dossier.',['#documentForm']);
+    const monthlyPlan=document.createElement('form');monthlyPlan.id='studentMonthlyPlanForm';monthlyPlan.className='student-box-form';
+    monthlyPlan.innerHTML='<b>Programmer les mensualités à venir</b><label>Premier mois<input name="first_month" type="month" required></label><label>Nombre de mois<input name="months" type="number" min="1" max="12" value="3" required></label><label>Montant par mois (FCFA)<input name="amount" type="number" min="0" step="1" value="'+escapeTaha(s.monthly_fee||0)+'" required></label><label>Jour limite de paiement<input name="due_day" type="number" min="1" max="28" value="'+escapeTaha(s.fee_due_day||5)+'" required></label><label>Moyen prévu<select name="payment_method"><option>Wave</option><option>Orange Money</option><option>Espèces</option><option>Virement</option></select></label><button class="secondary-btn" type="submit">Créer le calendrier mensuel</button><p role="status"></p>';
+    paymentBox.appendChild(monthlyPlan);
+    [registrationBox,paymentBox,courseBox,exerciseBox,documentBox].forEach(box=>tools.appendChild(box));
+    folderGrid.appendChild(tools);
+    monthlyPlan.addEventListener('submit',async ev=>{
+      ev.preventDefault();const fd=new FormData(monthlyPlan),button=monthlyPlan.querySelector('button'),status=monthlyPlan.querySelector('[role=status]');
+      const [year,month]=String(fd.get('first_month')||'').split('-').map(Number),count=Number(fd.get('months')),amount=Number(fd.get('amount')),dueDay=Number(fd.get('due_day'));
+      if(!year||!month||count<1||count>12||amount<0||dueDay<1||dueDay>28){status.textContent='Vérifiez le mois, le nombre de mois, le montant et le jour limite.';return}
+      button.disabled=true;status.textContent='Programmation des mensualités…';
+      try{
+        const created=[],existing=[];
+        for(let n=0;n<count;n++){
+          const d=new Date(year,month-1+n,1),ym=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),paymentMonth=ym+'-01',dueDate=ym+'-'+String(dueDay).padStart(2,'0');
+          const found=await tahaClient.from('payments').select('id').eq('student_id',studentId).eq('payment_month',paymentMonth).eq('payment_category','monthly').limit(1);
+          if(found.error)throw found.error;
+          if(found.data?.length){existing.push(ym);continue}
+          const saved=await tahaClient.from('payments').insert({student_id:studentId,amount,currency:'XOF',payment_month:paymentMonth,due_date:dueDate,payment_method:fd.get('payment_method'),payment_category:'monthly',provider:['Wave','Orange Money'].includes(fd.get('payment_method'))?fd.get('payment_method'):null,status:'unpaid',created_by:currentTahaUser.id});
+          if(saved.error)throw saved.error;created.push(ym);
+        }
+        status.textContent=created.length+' mensualité(s) programmée(s). '+(existing.length?existing.length+' mois déjà présents ont été conservés.':'');
+        await loadStudentFolder(studentId,true);await loadStudentDirectory();
+      }catch(err){status.textContent='Erreur : '+(err.message||'programmation impossible');button.disabled=false}
+    });
     const lessonForm=manager.querySelector('#studentLessonRecordForm');
     lessonForm.addEventListener('submit',async ev=>{ev.preventDefault();const fd=new FormData(lessonForm),btn=lessonForm.querySelector('[type=submit]'),st=manager.querySelector('#studentLessonRecordStatus');btn.disabled=true;st.textContent='Enregistrement…';try{let media={};const file=fd.get('media_file');if(file&&file.size){const path=studentId+'/lesson-media/'+Date.now()+'-'+file.name;const up=await tahaClient.storage.from('taha-student-documents').upload(path,file,{upsert:false});if(up.error)throw up.error;media={lesson_media_path:path,lesson_media_type:file.type,lesson_media_name:file.name,lesson_media_size:file.size};}const {error}=await tahaClient.from('student_lesson_records').insert({student_id:studentId,lesson_date:fd.get('lesson_date'),lesson_title:fd.get('lesson_title'),subject:fd.get('subject')||null,lesson_notes:fd.get('lesson_notes')||null,attendance_status:fd.get('attendance_status'),progress_percent:Number(fd.get('progress_percent')||0),created_by:currentTahaUser.id,...media});if(error)throw error;st.textContent='Leçon enregistrée.';await loadStudentFolder(studentId,true);await loadStudentDirectory();}catch(err){st.textContent='Erreur : '+err.message;btn.disabled=false;}});
     manager.querySelector('#studentExerciseForm').addEventListener('submit',async ev=>{ev.preventDefault();const fd=new FormData(ev.currentTarget),st=manager.querySelector('#studentExerciseStatus'),btn=ev.currentTarget.querySelector('[type=submit]');btn.disabled=true;try{const {error}=await tahaClient.from('student_exercise_assignments').insert({student_id:studentId,title:fd.get('title'),subject:fd.get('subject')||null,lesson_title:fd.get('lesson_title')||null,instructions:fd.get('instructions'),due_at:fd.get('due_at')?new Date(fd.get('due_at')).toISOString():null,max_score:Number(fd.get('max_score')||20),status:'published',exercise_type:'other',created_by:currentTahaUser.id});if(error)throw error;st.textContent='Exercice attribué.';await loadStudentFolder(studentId,true);}catch(err){st.textContent='Erreur : '+err.message;btn.disabled=false;}});
