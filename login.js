@@ -11,8 +11,9 @@
  const IDENTITY_KEY='tahaLoginIdentity';
  try{const remembered=localStorage.getItem(IDENTITY_KEY);if(field&&!field.value&&remembered)field.value=remembered}catch(_){}
  async function getClient(){
-  const ready=window.tahaSupabaseReady?await Promise.race([window.tahaSupabaseReady,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Le service sécurisé met trop de temps à répondre. Rechargez la page puis réessayez.')),20000))]):false;
-  if(!ready||!window.supabase?.createClient)throw new Error('Le service de connexion sécurisé ne se charge pas. Vérifiez Internet puis rechargez le site.');
+  const readyPromise=window.tahaSupabaseReady||Promise.resolve(!!window.supabase?.createClient);
+  const ready=await Promise.race([readyPromise,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Le service sécurisé met trop de temps à répondre. Rechargez l’application puis réessayez.')),20000))]);
+  if(!ready||!window.supabase?.createClient)throw new Error('Le service de connexion sécurisé ne se charge pas. Vérifiez Internet puis rechargez l’application.');
   if(window.tahaClientReady)await window.tahaClientReady;
   const client=window.tahaClient;
   if(!client)throw new Error('La connexion sécurisée n’est pas prête. Rechargez le site puis réessayez.');
