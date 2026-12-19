@@ -727,7 +727,7 @@ $('studentForm')?.addEventListener('submit',async e=>{
   if(photo&&photo.size){
    try{
     let studentRow=null;
-    if(data.login_email){const lookup=await tahaClient.from('students').select('id').eq('login_email',data.login_email).maybeSingle();if(lookup.error)throw lookup.error;studentRow=lookup.data;}
+    if(data.login_email){const lookup=await tahaClient.from('students').select('id').eq('login_email',data.login_email).maybeSingle();if(lookup.error)throw lookup.error;studentRow=lookup.data;}if(!studentRow&&data.student_code){const lookup=await tahaClient.from('students').select('id').eq('student_code',data.student_code).maybeSingle();if(lookup.error)throw lookup.error;studentRow=lookup.data;}
     if(!studentRow&&data.student_id)studentRow={id:data.student_id};
     if(!studentRow)throw new Error('Fiche créée, mais identifiant de dossier introuvable.');
     const path=studentRow.id+'/'+Date.now()+'-'+photo.name.replace(/[^a-zA-Z0-9._-]/g,'_');
