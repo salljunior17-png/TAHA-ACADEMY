@@ -1069,3 +1069,7 @@ main>#vie-spirituelle{order:4}
 main>#espace-eleves{order:5}
 main>#tahaPaymentContact{order:6}
 main>section:not(#accueil):not(#fondateur-professeur):not(#coran-teacher):not(#alphabet):not(#quran):not(#vie-spirituelle):not(#espace-eleves):not(#tahaPaymentContact){order:7}
+
+
+/* Single ordered reading curriculum replaces the duplicated legacy Tajwid sign panel. */
+#alphabet .tajweed-panel{display:none!important}
