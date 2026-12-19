@@ -357,8 +357,16 @@ async function loadTahaSession(){
  if(error||!profile){setAuthMessage('Profil non trouvé. Contactez l’administrateur TAHA.');return}
  currentTahaProfile=profile;$('authPanel').hidden=true;$('dashboardPanel').hidden=false;
  $('userRole').textContent='ESPACE '+profile.role.toUpperCase();$('welcomeName').textContent=session.user.email||'Bienvenue';
- if(['admin','director'].includes(profile.role)){ $('adminTools').hidden=false; $('studentFolder').hidden=true; await loadStudentDirectory(); await loadCourseInquiries(); subscribeCourseInquiryRealtime(); const requestedStudent=new URLSearchParams(window.location.search).get('student'); if(requestedStudent){$('studentFolder').hidden=false;await loadStudentFolder(requestedStudent,true)} }
- else { $('adminTools').hidden=true; $('studentFolder').hidden=false; await loadStudentFolder(profile.student_id); }
+ if(['admin','director'].includes(profile.role)){
+  $('adminTools').hidden=false;$('studentFolder').hidden=true;
+  try{await loadStudentDirectory()}catch(err){const list=$('studentList');if(list)list.innerHTML='<div class="folder-error" role="alert"><b>Le tableau de bord des élèves n’a pas pu se charger.</b><p>'+escapeTaha(err?.message||'Erreur inconnue')+'</p><button type="button" class="secondary-btn" onclick="location.reload()">Recharger le tableau de bord</button></div>';}
+  try{await loadCourseInquiries();subscribeCourseInquiryRealtime()}catch(err){const inbox=$('courseInquiryList');if(inbox)inbox.textContent='La boîte de réception est temporairement indisponible : '+(err?.message||'');}
+  const requestedStudent=new URLSearchParams(window.location.search).get('student');
+  if(requestedStudent){$('studentFolder').hidden=false;try{await loadStudentFolder(requestedStudent,true)}catch(err){$('studentFolder').innerHTML='<div class="folder-error" role="alert"><b>Impossible d’ouvrir le dossier.</b><p>'+escapeTaha(err?.message||'Erreur inconnue')+'</p><button type="button" class="secondary-btn" onclick="location.reload()">Réessayer</button></div>';}}
+ }else{
+  $('adminTools').hidden=true;$('studentFolder').hidden=false;
+  try{await loadStudentFolder(profile.student_id)}catch(err){$('studentFolder').innerHTML='<div class="folder-error" role="alert"><b>Votre dossier élève ne peut pas être chargé.</b><p>'+escapeTaha(err?.message||'Erreur inconnue')+'</p><button type="button" class="secondary-btn" onclick="location.reload()">Réessayer</button></div>';}
+ }
  window.initTahaOnlineCalls?.({client:tahaClient,profile,user:currentTahaUser,student:currentTahaStudent});
 }
 $('enableAdminCourseAlerts')?.addEventListener('click',()=>activateTahaBackgroundPush($('adminReminderStatus')));
@@ -731,7 +739,7 @@ $('studentForm')?.addEventListener('submit',async e=>{
  e.preventDefault();
  const f=new FormData(e.currentTarget),raw=Object.fromEntries(f.entries());
  const firstName=String(raw.first_name||'').trim(),lastName=String(raw.last_name||'').trim();
- const payload={full_name:[firstName,lastName].filter(Boolean).join(' '),first_name:firstName,last_name:lastName,contact_email:String(raw.email||'').trim()||null,age:raw.age?Number(raw.age):null,phone:String(raw.student_phone||'').replace(/[^0-9]/g,'')||null,guardian_phone:String(raw.guardian_phone||'').replace(/[^0-9]/g,''),guardian_name:String(raw.guardian_name||'').trim()||null,start_date:raw.start_date||null,preferred_language:raw.preferred_language||'fr',address:raw.address||null,city:raw.city||null,region:raw.region||null,country:raw.country||'Sénégal',emergency_contact_name:raw.emergency_contact_name||null,emergency_contact_phone:raw.emergency_contact_phone||null,registration_fee:Number(raw.registration_fee||0)};
+ const payload={full_name:[firstName,lastName].filter(Boolean).join(' '),first_name:firstName,last_name:lastName,contact_email:String(raw.email||'').trim()||null,age:raw.age?Number(raw.age):null,student_phone:String(raw.student_phone||'').replace(/[^0-9]/g,'')||null,guardian_phone:String(raw.guardian_phone||'').replace(/[^0-9]/g,''),guardian_name:String(raw.guardian_name||'').trim()||null,start_date:raw.start_date||null,preferred_language:raw.preferred_language||'fr',address:raw.address||null,city:raw.city||null,region:raw.region||null,country:raw.country||'Sénégal',emergency_contact_name:raw.emergency_contact_name||null,emergency_contact_phone:raw.emergency_contact_phone||null,registration_fee:Number(raw.registration_fee||0)};
  if(!payload.full_name) { $('studentCreateMessage').textContent='Saisissez le prénom et le nom de l’élève.'; return; }
  const photo=raw.student_photo;
  if(photo&&photo.size&&(!photo.type.startsWith('image/')||photo.size>5*1024*1024)){ $('studentCreateMessage').textContent='Choisissez une photo JPG, PNG ou WebP de 5 Mo maximum.'; return; }
@@ -757,7 +765,7 @@ $('studentForm')?.addEventListener('submit',async e=>{
     if(upload.error)throw upload.error;
     const saved=await tahaClient.from('students').update({photo_path:path}).eq('id',studentRow.id);
     if(saved.error)throw saved.error;
-   }catch(photoError){photoWarning='<p class="credential-warning">Le compte est créé, mais la photo n’a pas pu être enregistrée : '+escapeTaha(photoError.message||'ajoute-la depuis le dossier de l’élève.')+'</p>';}
+   }catch(photoError){photoWarning+='<p class="credential-warning">Le compte est créé, mais la photo n’a pas pu être enregistrée : '+escapeTaha(photoError.message||'ajoute-la depuis le dossier de l’élève.')+'</p>';}
   }
   const link=window.location.origin+'/#espace-eleves';
   const message='Bienvenue dans TAHA ACADEMY, '+data.full_name+' !\n\nLien : '+link+'\nAdresse de connexion : '+data.login_email+'\nCode élève : '+data.student_code+'\nMot de passe provisoire : '+data.temporary_password+'\n\nConnectez-vous puis conservez vos identifiants en sécurité.';
