@@ -212,3 +212,42 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}b
 @media(max-width:760px){.dashboard-action-launcher{grid-template-columns:1fr}.dashboard-action-card{padding:15px}}
 
 .public-schedule-edit-form{display:grid;gap:10px;padding:17px;margin-top:12px;border:1px solid #dce8dc;border-radius:15px;background:#f7faf5}.public-schedule-edit-form label{display:grid;gap:6px;font-size:12px;font-weight:800;color:var(--deep)}.public-schedule-edit-form input,.public-schedule-edit-form select,.public-schedule-edit-form textarea{width:100%;min-width:0}
+
+
+/* TAHA Academy Online — integrated audio/video classroom */
+.taha-call-module{margin:20px 0;padding:clamp(16px,3vw,26px);border:1px solid #d6e7dc;border-radius:22px;background:linear-gradient(145deg,#f8fcf8,#eef6f0);box-shadow:0 12px 32px rgba(17,72,51,.07);color:#153c2d}
+.taha-call-heading,.taha-call-subheading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.taha-call-heading h3{margin:5px 0;font-size:clamp(22px,3vw,30px);color:#0c604c}
+.taha-call-heading p,.taha-call-note{color:#64756c;font-size:13px;line-height:1.6}
+.taha-call-live-mark{padding:7px 11px;border-radius:999px;background:#dcefe3;color:#0c604c;font-size:10px;font-weight:900;letter-spacing:.08em;white-space:nowrap}
+.taha-call-admin-panel,.taha-call-student-panel,.taha-call-live-panel{margin-top:18px;padding:17px;border:1px solid #d9e7dd;border-radius:16px;background:#fff}
+.taha-call-admin-panel h4,.taha-call-student-panel h4,.taha-call-live-panel h4{margin:0;color:#0c604c}
+.taha-call-create-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.taha-call-create-form label,.taha-call-invite-actions label,.taha-call-student-panel label{display:grid;gap:6px;color:#315343;font-size:12px;font-weight:800}
+.taha-call-create-form input,.taha-call-create-form select,.taha-call-invite-actions input,.taha-call-student-panel input{width:100%;min-width:0;padding:11px;border:1px solid #cbded1;border-radius:10px;background:#fff;color:#153c2d;font:inherit}
+.taha-call-create-form button{align-self:end;min-height:42px}
+.taha-call-invite-actions{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:end;gap:10px;margin-top:14px;padding:13px;border-radius:12px;background:#f2f8f3}
+.taha-call-admin-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.taha-call-subheading{margin:12px 0}
+.taha-call-subheading h4{margin:0}
+.taha-call-room-card,.taha-call-request{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0;padding:12px;border:1px solid #e1ebe3;border-radius:12px;background:#fbfdfb}
+.taha-call-room-card div,.taha-call-request div:first-child{display:grid;gap:4px;min-width:0}
+.taha-call-room-card small,.taha-call-request small{color:#68796f;font-size:11px}
+.taha-call-room-card button,.taha-call-request-actions button{padding:8px 11px;border:0;border-radius:9px;background:#0c604c;color:#fff;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.taha-call-request-actions{display:flex;gap:6px;flex-wrap:wrap}
+.taha-call-request-actions button[data-call-decision="rejected"]{background:#8b3e3e}
+.taha-call-status{margin:12px 0 0;color:#315343;font-size:13px;line-height:1.5}
+.taha-call-student-panel>p{font-size:13px;line-height:1.6;color:#64756c}
+.taha-call-student-panel label{margin:12px 0}
+.taha-call-live-panel{overflow:hidden}
+.taha-call-jitsi{min-height:300px;overflow:hidden;border-radius:12px;background:#10251c}
+.taha-call-loading,.taha-call-ended,.taha-call-error{padding:30px;text-align:center;color:#fff}
+.taha-call-error{color:#8b3030;background:#fff1f1}
+.taha-call-note{margin:10px 0 0}
+@media(max-width:760px){
+ .taha-call-create-form,.taha-call-admin-columns{grid-template-columns:1fr}
+ .taha-call-invite-actions{grid-template-columns:1fr}
+ .taha-call-heading{align-items:flex-start;flex-direction:column}
+ .taha-call-room-card,.taha-call-request{align-items:flex-start;flex-direction:column}
+ .taha-call-jitsi{min-height:250px}
+}
