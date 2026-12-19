@@ -319,7 +319,8 @@ async function activateTahaBackgroundPush(statusNode){
   const a=$('adminReminderStatus'),i=$('courseInquiryNotificationStatus');
   if(a&&statusNode!==a)a.textContent='Notifications push activées. Rappels de cours programmés côté serveur.';
   if(i&&statusNode!==i)i.textContent='Notifications push activées sur cet appareil.';
- }catch(error){setStatus(error.message||'Activation des notifications impossible.');}
+ }catch(error){setStatus(error.message||'Activation des notifications impossible.');return false;}
+ return true;
 }
 $('enableCourseInquiryNotifications')?.addEventListener('click',()=>activateTahaBackgroundPush($('courseInquiryNotificationStatus')));
 $('enrollmentForm')?.addEventListener('submit',async e=>{
@@ -505,7 +506,6 @@ async function loadStudentFolder(studentId,adminView=false){
    try{
     const saved=await tahaClient.from('student_schedules').insert(personal).select('id').single();if(saved.error)throw saved.error;
     // Cet horaire appartient uniquement à cet élève; aucun doublon dans le planning général.
-    if(global.error)console.warn('Cours personnel enregistré; vue globale non actualisée:',global.error.message);
     let reminderMessage='';try{await refreshTahaCourseReminderJobs()}catch(pushError){reminderMessage=' Le cours est sauvegardé, mais le serveur n’a pas confirmé le recalcul des notifications : '+pushError.message}
     status.textContent='Cours enregistré dans la boîte de cet élève.'+(reminderMessage||' Les notifications avant le cours sont actualisées.');await loadStudentFolder(studentId,true);await loadStudentDirectory();
    }catch(err){status.textContent='Erreur : '+(err.message||'enregistrement impossible');button.disabled=false}
