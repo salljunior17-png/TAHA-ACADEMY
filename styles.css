@@ -947,3 +947,15 @@ body.taha-student-mode #cours .published-course-catalog { margin-top: 0; }
 .student-course-lesson>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px;cursor:pointer;font-weight:650;list-style:none}
 .student-course-lesson-content{padding:12px;border-top:1px solid #edf1ee;line-height:1.75;white-space:normal;overflow-wrap:anywhere}
 .student-course-lesson-content:empty{display:none}
+
+
+/* TAHA ACADEMY — identité administrateur et présentation premium */
+.dashboard-top-identity{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
+.dashboard-founder-badge{display:flex;align-items:center;gap:11px;padding:8px 13px 8px 8px;margin-bottom:8px;border:1px solid rgba(184,145,66,.42);border-radius:16px;background:linear-gradient(115deg,#f5faf6,#fffaf0);box-shadow:0 6px 20px rgba(8,64,46,.07)}
+.dashboard-founder-badge[hidden]{display:none!important}
+.dashboard-founder-badge img{width:54px;height:54px;flex:0 0 54px;object-fit:cover;object-position:center 28%;border:2px solid #c6a35d;border-radius:50%;background:#e9eee9}
+.dashboard-founder-badge span{display:grid;gap:3px}
+.dashboard-founder-badge b{color:#124f3e;font-size:14px}
+.dashboard-founder-badge small{color:#856a32;font-size:11px;font-weight:650}
+.dashboard-top-identity .eyebrow{margin-top:2px}
+@media(max-width:560px){.dashboard-founder-badge{padding:7px 10px 7px 7px}.dashboard-founder-badge img{width:48px;height:48px;flex-basis:48px}.dashboard-top-identity{width:100%}}
