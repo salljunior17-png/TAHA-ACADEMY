@@ -387,57 +387,20 @@ async function loadStudentDirectory(){
  box.innerHTML=(data||[]).map(s=>{
  const wa=tahaWhatsAppNumber(s.guardian_phone||s.phone||'');
  const studentSchedules=nextByStudent[s.id]||[],sch=studentSchedules[0];
- const weeklyScheduleText=studentSchedules.map(x=>'• '+x.lesson_day+' : '+String(x.start_at||'').slice(0,5)+'–'+String(x.end_at||'').slice(0,5)+' · '+(x.surah_name||x.title||'Cours')).join('\\n');
- const meta=sch?(studentSchedules.length+' cours programmé(s) · prochain : '+(sch.lesson_day||sch.class_date)+' à '+String(sch.start_at||'').slice(0,5)):'Aucun emploi du temps enregistré';
- const siteLink=window.location.origin+'/?student='+encodeURIComponent(s.id)+'#espace-eleves';
- const shortFr='Rappel TAHA ACADEMY : emploi du temps de '+s.full_name+'\\n'+(weeklyScheduleText||'Horaire à confirmer')+'\\nAccès TAHA : '+siteLink;
- const shortWo='TAHA ACADEMY: fàttali emploi du temps bu '+s.full_name+'\\n'+(weeklyScheduleText||'Horaire à confirmer')+'\\nEspace TAHA: '+siteLink;
- const shortAr='تذكير طه: جدول دروس '+s.full_name+'\\n'+(weeklyScheduleText||'الموعد قيد التحديد')+'\\nموقع الأكاديمية: '+siteLink;
  const pList=progressByStudent.get(s.id)||[],aList=attendanceByStudent.get(s.id)||[];
  const pPct=pList.length?Math.round(pList.filter(x=>x.progress_status==='completed').length/pList.length*100):0;
  const aPct=aList.length?Math.round(aList.filter(x=>['present','late'].includes(x.status)).length/aList.length*100):0;
  const searchExtra=(searchByStudent.get(s.id)||[]).join(' ');
- return '<article class="student-row-card student-profile-card" data-search="'+escapeTaha([s.full_name,s.email,s.login_email,s.student_code,s.guardian_name,s.guardian_phone,s.phone,meta,searchExtra].join(' ').toLocaleLowerCase('fr'))+'">'+
+ return '<article class="student-row-card student-profile-card" data-search="'+escapeTaha([s.full_name,s.email,s.login_email,s.student_code,s.guardian_name,s.guardian_phone,s.phone,searchExtra].join(' ').toLocaleLowerCase('fr'))+'">'+
  '<div class="student-profile-top"><div class="student-avatar" aria-hidden="true">'+escapeTaha((s.full_name||'É').trim().charAt(0).toLocaleUpperCase('fr'))+'</div><div class="student-profile-identity"><span class="student-profile-kicker">DOSSIER PÉDAGOGIQUE INDIVIDUEL</span><h4>'+escapeTaha(s.full_name)+'</h4><p>'+escapeTaha(s.class_level||'Classe à renseigner')+' · '+escapeTaha(s.age?s.age+' ans':'Âge à renseigner')+'</p></div><span class="student-profile-status '+(s.status==='active'?'is-active':'is-inactive')+'">'+(s.status==='active'?'Actif':'Archivé')+'</span></div>'+
- '<div class="student-profile-stats"><div><b>'+studentSchedules.length+'</b><small>Cours</small></div><div><b>'+pPct+'%</b><small>Progression</small></div><div><b>'+aPct+'%</b><small>Présence</small></div></div>'+
- '<div class="student-profile-next"><b>Emploi du temps</b><span>'+escapeTaha(meta)+'</span>'+(sch?'<small>'+escapeTaha(sch.title||sch.surah_name||'Cours')+' · '+escapeTaha(sch.lesson_day||sch.class_date||'')+' · '+escapeTaha(String(sch.start_at||'').slice(0,5))+'–'+escapeTaha(String(sch.end_at||'').slice(0,5))+'</small>':'<small>Ajoutez les cours dans la boîte personnelle de cet élève.</small>')+'</div>'+
+ '<div class="student-profile-stats"><div><b>'+pPct+'%</b><small>Progression</small></div><div><b>'+aPct+'%</b><small>Présence</small></div></div>'+
  '<div class="student-profile-details"><span>Contact : '+escapeTaha(s.phone||s.email||'Non renseigné')+'</span><span>Parent : '+escapeTaha(s.guardian_name||'À renseigner')+' · '+escapeTaha(s.guardian_phone||'Non renseigné')+'</span><span>Code élève : '+escapeTaha(s.student_code||'Non attribué')+'</span></div>'+
- '<div class="student-profile-actions"><button type="button" class="primary-btn" data-student="'+s.id+'">Ouvrir sa boîte pédagogique</button><button type="button" class="secondary-btn" data-student-schedule="'+s.id+'">▦ Emploi du temps</button></div>'+
  '<div class="student-profile-contact">'+(wa?'<a class="student-wa" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(shortFr)+'">WhatsApp · FR</a><a class="student-wa" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(shortWo)+'">Wolof</a><a class="student-wa" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(shortAr)+'">العربية</a>':'<small>WhatsApp parent non renseigné</small>')+'</div></article>';
  }).join('')||'<p class="empty-state">Aucun élève enregistré. Utilisez « Créer un élève » pour ouvrir son dossier pédagogique.</p>';
  box.querySelectorAll('[data-student]').forEach(b=>b.addEventListener('click',async()=>{const folder=$('studentFolder');folder.hidden=false;await loadStudentFolder(b.dataset.student,true);folder.scrollIntoView({behavior:'smooth',block:'start'});}));
-  box.querySelectorAll('[data-student-schedule]').forEach(btn=>btn.addEventListener('click',async()=>{const id=btn.dataset.studentSchedule;btn.disabled=true;const folder=$('studentFolder');folder.hidden=false;await loadStudentFolder(id,true);const tracker=folder.querySelector('.student-timetable-tracker');const tabs=[...(folder.querySelectorAll('.student-box-tab')||[])];const timetableTab=tabs.find(x=>/emploi du temps|horaires/i.test(x.textContent));if(timetableTab)timetableTab.click();else tracker?.scrollIntoView({behavior:'smooth',block:'start'});tracker?.scrollIntoView({behavior:'smooth',block:'start'});btn.disabled=false;}));
  box.querySelectorAll('[data-attendance-save]').forEach(btn=>btn.addEventListener('click',async()=>{const id=btn.dataset.attendanceSave,status=box.querySelector('[data-attendance-select="'+id+'"]').value;btn.disabled=true;const {error}=await tahaClient.from('attendance').insert({student_id:id,lesson_date:new Date().toISOString().slice(0,10),status,note:'Saisie depuis le tableau de bord TAHA'});if(error){alert('Présence non enregistrée : '+error.message);btn.disabled=false;return}await loadStudentDirectory()}));
-  const broadcast=$('scheduleBroadcastForm');
-  if(broadcast&&!broadcast.dataset.bound){broadcast.dataset.bound='yes';broadcast.addEventListener('submit',async ev=>{
-   ev.preventDefault();const fd=new FormData(broadcast),status=$('scheduleBroadcastStatus'),btn=broadcast.querySelector('button[type="submit"]');
-   const targets=fd.get('student_id')==='all'?(data||[]).filter(x=>x.status==='active'):(data||[]).filter(x=>x.id===fd.get('student_id'));
-   if(!targets.length){status.textContent='Choisissez un élève actif ou tous les élèves actifs.';return}
-   const sessions=[];for(let i=1;i<=3;i++){const title=String(fd.get('session_'+i+'_title')||'').trim(),subject=String(fd.get('session_'+i+'_subject')||'').trim(),day=String(fd.get('session_'+i+'_day')||''),startAt=String(fd.get('session_'+i+'_start')||''),rawEndAt=String(fd.get('session_'+i+'_end')||''),reminder=Number(fd.get('session_'+i+'_reminder')||15);
-    if(!title&&!subject&&!day&&!startAt&&!endAt)continue;
-    if(!title||!day||!startAt){status.textContent='Pour chaque séance commencée, renseignez au minimum le titre, le jour et l’heure de début.';return}
-    const startMinutes=Number(startAt.slice(0,2))*60+Number(startAt.slice(3,5)),endMinutes=rawEndAt?Number(rawEndAt.slice(0,2))*60+Number(rawEndAt.slice(3,5)):(startMinutes+60)%1440,duration=(endMinutes-startMinutes+1440)%1440;if(duration!==60){status.textContent='Chaque cours doit durer exactement une heure. Ajustez l’heure de fin.';return}const endAt=String(Math.floor(endMinutes/60)).padStart(2,'0')+':'+String(endMinutes%60).padStart(2,'0');
-    sessions.push({title,subject,day,startAt,endAt,reminder_minutes:reminder});
-   }
-   if(!sessions.length){status.textContent='Ajoutez au moins une séance dans l’emploi du temps.';return}
-   if(sessions.length>1&&fd.get('student_id')==='all'){status.textContent='Pour créer plusieurs séances différentes, choisissez un élève précis. Vous pourrez ensuite programmer les autres élèves séparément.';return}
-   btn.disabled=true;status.textContent='Enregistrement des '+sessions.length+' séance(s) hebdomadaire(s)…';
-   try{
-    const recurring=fd.get('is_recurring')==='on',date=fd.get('class_date')||null,common={is_recurring:recurring,recurrence_end_date:fd.get('recurrence_end_date')||null,notes:fd.get('notes')||null,meeting_url:null,meeting_provider:'taha_academy_online',created_by:currentTahaUser.id};
-    const globalRows=sessions.map(s=>({title:s.title,lesson_day:s.day,start_time:s.startAt,end_time:s.endAt,reminder_minutes:s.reminder_minutes,...common,class_name:targets[0].full_name,subject:s.subject||s.title}));
-    const personalRows=targets.flatMap(student=>sessions.map(s=>({student_id:student.id,title:s.title,lesson_day:s.day,class_date:date,start_at:s.startAt,end_at:s.endAt,reminder_minutes:s.reminder_minutes,is_recurring:recurring,recurrence_end_date:common.recurrence_end_date,surah_name:s.subject||null,ayah_start:null,ayah_end:null,meeting_url:null,notes:common.notes,created_by:currentTahaUser.id})));
-    const personalSave=await tahaClient.from('student_schedules').insert(personalRows);if(personalSave.error)throw personalSave.error;
-    const globalSave=await tahaClient.from('schedules').insert(globalRows);if(globalSave.error)throw globalSave.error;
-    status.textContent=sessions.length+' séance(s) '+(recurring?'hebdomadaire(s)':'ponctuelle(s)')+' enregistrée(s) dans le dossier de '+targets.length+' élève(s). Chaque rappel est réglé individuellement à 5 ou 15 minutes.';
-    try{const session=await tahaClient.auth.getSession(),token=session.data?.session?.access_token;if(token)await fetch(TAHA_SUPABASE_URL+'/functions/v1/taha-spiritual-push',{method:'POST',headers:{'Content-Type':'application/json','apikey':TAHA_SUPABASE_KEY,'Authorization':'Bearer '+token},body:JSON.stringify({action:'refresh'})});}catch(pushError){console.warn('Rafraîchissement des rappels push différé',pushError)}
-    broadcast.reset();await loadStudentDirectory();$('refreshPublicSchedule')?.click();
-   }catch(err){status.textContent='Erreur lors de la programmation : '+(err.message||'réessayez.')}
-   finally{btn.disabled=false}
-  });}
  const search=$('studentSearch');
  if(search){search.oninput=()=>{const q=search.value.toLocaleLowerCase('fr').trim();box.querySelectorAll('.student-row-card').forEach(card=>card.hidden=!(card.dataset.search||card.textContent.toLocaleLowerCase('fr')).includes(q))};}
- const scheduleBox=$('allSchedules');
- if(scheduleBox){scheduleBox.innerHTML=(schedules.data||[]).map(x=>{const student=(data||[]).find(s=>s.id===x.student_id);return '<button class="schedule-line" data-student="'+x.student_id+'"><b>'+escapeTaha(student?.full_name||'Élève')+'</b><span>'+escapeTaha(x.is_recurring?'Chaque '+x.lesson_day+' · sans fin':(x.class_date||x.lesson_day))+' · '+escapeTaha(x.start_at)+'–'+escapeTaha(x.end_at||'')+'</span><small>'+escapeTaha(x.surah_name||x.title)+' · versets '+escapeTaha(x.ayah_start||'—')+' à '+escapeTaha(x.ayah_end||'—')+'</small><small>Rappel : '+escapeTaha(x.reminder_minutes||15)+' min avant'+(x.is_recurring?' · répété chaque semaine':'')+'</small></button>'}).join('')||'<p class="empty-state">Aucun cours programmé.</p>';scheduleBox.querySelectorAll('[data-student]').forEach(b=>b.addEventListener('click',()=>loadStudentFolder(b.dataset.student,true)))}
 }
 function renderProgressRegister(students,progressRows){
  const body=$('progressRegisterRows');if(!body)return;
