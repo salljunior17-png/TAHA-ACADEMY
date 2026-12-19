@@ -13,9 +13,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="styles.css?v=95">
+  <link rel="stylesheet" href="styles.css?v=96">
     <script src="taha-online-calls.js?v=3" defer></script>
-    <script src="app.js?v=128" defer></script>
+    <script src="app.js?v=129" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -251,7 +251,7 @@
           </section>
 
           <section class="dashboard-overview" id="dashboardOverview" aria-label="Résumé de TAHA ACADEMY"><article><b id="statStudents">0</b><span>Élèves inscrits</span></article><article><b id="statActive">0</b><span>Élèves actifs</span></article><article><b id="statProgress">0%</b><span>Leçons terminées</span></article><article><b id="statAttendance">0%</b><span>Présence moyenne</span></article></section>
-          <section class="schedule-broadcast" id="scheduleBroadcast"><span class="eyebrow">ORGANISATION PÉDAGOGIQUE · TABLEAU DE BORD</span><h3>Emploi du temps des élèves</h3><p>Créez jusqu’à trois séances par semaine pour un élève. Chaque séance peut avoir son propre titre, sa matière, son jour, son heure et son rappel. Les séances hebdomadaires se répètent jusqu’à nouvel ordre.</p><form id="scheduleBroadcastForm" class="student-form">
+          <section class="schedule-broadcast" id="scheduleBroadcast" hidden><span class="eyebrow">ORGANISATION PÉDAGOGIQUE · TABLEAU DE BORD</span><h3>Emploi du temps des élèves</h3><p>Créez jusqu’à trois séances par semaine pour un élève. Chaque séance peut avoir son propre titre, sa matière, son jour, son heure et son rappel. Les séances hebdomadaires se répètent jusqu’à nouvel ordre.</p><form id="scheduleBroadcastForm" class="student-form">
             <label>Élève concerné<select name="student_id" id="scheduleStudentTarget" required><option value="">Choisir un élève</option><option value="all">Tous les élèves actifs</option></select></label><label>Date de début (facultative)<input name="class_date" type="date"></label>
             <div class="schedule-weekly-slots">
               <article class="schedule-slot"><h4>📘 Séance 1 · cours hebdomadaire</h4><div class="schedule-slot-grid"><label>Titre du cours<input name="session_1_title" placeholder="Ex. Lecture du Coran"></label><label>Leçon / matière<input name="session_1_subject" placeholder="Ex. Sourate Al-Fātiḥa"></label><label>Jour<select name="session_1_day"><option value="">Choisir le jour</option><option>Lundi</option><option>Mardi</option><option>Mercredi</option><option>Jeudi</option><option>Vendredi</option><option>Samedi</option><option>Dimanche</option></select></label><div class="form-pair"><label>Heure de début<input name="session_1_start" type="time"></label><label>Heure de fin · durée 1 h<input name="session_1_end" type="time"></label></div><label>Rappel avant le cours<select name="session_1_reminder"><option value="5">5 minutes</option><option value="15" selected>15 minutes</option></select></label></div></article>
