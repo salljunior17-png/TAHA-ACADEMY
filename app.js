@@ -496,7 +496,8 @@ function escapeTaha(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;',
 async function loadStudentFolder(studentId,adminView=false){
  if(!studentId){$('studentFolder').innerHTML='<p>Votre compte n’est pas encore associé à un dossier élève. Contactez le professeur.</p>';return}
  const {data:s,error}=await tahaClient.from('students').select('*').eq('id',studentId).maybeSingle();
- if(error||!s){$('studentFolder').textContent='Dossier non accessible.';return}
+ if(error)throw new Error('Lecture de la fiche élève impossible : '+error.message);
+ if(!s)throw new Error('Aucune fiche ne correspond à cet élève. Actualisez la liste et réessayez.');
  currentTahaStudent=s;
  let folderPhotoUrl='';
  if(s.photo_path){const photoResult=await tahaClient.storage.from('student-photos').createSignedUrl(s.photo_path,3600);if(!photoResult.error)folderPhotoUrl=photoResult.data?.signedUrl||'';}
@@ -512,6 +513,10 @@ async function loadStudentFolder(studentId,adminView=false){
   tahaClient.from('student_exercise_assignments').select('*').eq('student_id',studentId).order('created_at',{ascending:false}),
   tahaClient.from('student_exercise_submissions').select('*').eq('student_id',studentId).order('created_at',{ascending:false})
  ]);
+ const folderQueryErrors=[progress,notes,docs,payments,schedules,attendance,monthlyRecords,lessonRecords,exerciseAssignments,exerciseSubmissions].filter(result=>result?.error);
+ if(folderQueryErrors.length){
+  console.warn('TAHA dossier: certaines rubriques sont indisponibles',folderQueryErrors.map(result=>result.error.message));
+ }
  const wa=(s.guardian_phone||s.phone||'').replace(/[^0-9]/g,'');
  const nextSchedule=(schedules.data||[]).slice().sort((a,b)=>(tahaNextClass(a)?.getTime()??Infinity)-(tahaNextClass(b)?.getTime()??Infinity))[0];
  const courseLink=nextSchedule?.meeting_url&&tahaValidCallInviteUrl(nextSchedule.meeting_url)?nextSchedule.meeting_url:'';
@@ -733,8 +738,13 @@ $('studentForm')?.addEventListener('submit',async e=>{
  btn.disabled=true;out.textContent='Création du dossier et du compte sécurisé…';
  try{
   const {data,error}=await tahaClient.functions.invoke('create-student-account',{body:payload});
-  if(error)throw error;
-  if(!data?.success)throw new Error(data?.error||'La création du compte a échoué.');
+  if(error){
+   let detail=error.message||'Erreur du service de création.';
+   try{const response=error.context;if(response&&typeof response.json==='function'){const body=await response.clone().json();if(body?.error)detail=body.stage?body.stage+' : '+body.error:body.error;}}catch(_){}
+   throw new Error(detail);
+  }
+  if(!data?.success)throw new Error((data?.stage?data.stage+' : ':'')+(data?.error||'La création du compte a échoué.'));
+  if(data?.warning)out.textContent='Compte créé. Attention : '+data.warning;
   let photoWarning='';
   if(photo&&photo.size){
    try{
