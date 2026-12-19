@@ -619,8 +619,56 @@ async function loadStudentFolder(studentId,adminView=false){
   const lessonRows=lessonRecords.data||[],assignmentRows=exerciseAssignments.data||[],submissionRows=exerciseSubmissions.data||[];
   const safeDate=v=>v?escapeTaha(String(v).slice(0,10)):'—';
   const lessonSection=document.createElement('article');lessonSection.className='student-box-section';
-  lessonSection.innerHTML='<h4>Historique des leçons</h4>'+(lessonRows.length?'<div class="student-box-record-list">'+lessonRows.map(x=>'<div class="student-box-record"><b>'+escapeTaha(x.lesson_title||x.subject||'Leçon')+'</b><small>'+safeDate(x.lesson_date)+' · '+escapeTaha(x.subject||'Cours')+'</small><p>'+escapeTaha(x.lesson_notes||x.teacher_notes||'')+'</p><div class="student-box-progress"><span>Progression</span><b>'+Math.max(0,Math.min(100,Number(x.progress_percent)||0))+'%</b><i><em style="width:'+Math.max(0,Math.min(100,Number(x.progress_percent)||0))+'%"></em></i></div><small>Présence : '+escapeTaha(x.attendance_status||'Non renseignée')+'</small></div>').join('')+'</div>':'<p class="empty-state">Aucune leçon détaillée enregistrée.</p>');
+  lessonSection.innerHTML='<h4>Historique des leçons</h4>'+(lessonRows.length?'<div class="student-box-record-list">'+lessonRows.map(x=>'<div class="student-box-record" data-lesson-record="'+escapeTaha(x.id)+'"><b>'+escapeTaha(x.lesson_title||x.subject||'Leçon')+'</b><small>'+safeDate(x.lesson_date)+' · '+escapeTaha(x.subject||'Cours')+'</small><p>'+escapeTaha(x.lesson_notes||x.teacher_notes||'')+'</p><div class="student-box-progress"><span>Progression</span><b>'+Math.max(0,Math.min(100,Number(x.progress_percent)||0))+'%</b><i><em style="width:'+Math.max(0,Math.min(100,Number(x.progress_percent)||0))+'%"></em></i></div><small>Présence : '+escapeTaha(x.attendance_status||'Non renseignée')+'</small></div>').join('')+'</div>':'<p class="empty-state">Aucune leçon détaillée enregistrée.</p>');
   folderGrid.appendChild(lessonSection);
+  if(adminView&&lessonRows.length){
+   lessonSection.querySelectorAll('[data-lesson-record]').forEach(card=>{
+    const lesson=lessonRows.find(row=>String(row.id)===card.dataset.lessonRecord);if(!lesson)return;
+    const actions=document.createElement('div');actions.className='student-box-record-actions';
+    const editButton=document.createElement('button');editButton.type='button';editButton.className='secondary-btn';editButton.textContent='Modifier';
+    const deleteButton=document.createElement('button');deleteButton.type='button';deleteButton.className='student-lesson-delete-btn';deleteButton.textContent='Supprimer';
+    actions.append(editButton,deleteButton);card.appendChild(actions);
+    const editForm=document.createElement('form');editForm.className='student-box-form student-lesson-edit-form';editForm.hidden=true;
+    editForm.innerHTML='<label>Date<input name="lesson_date" type="date" required></label><label>Titre de la leçon<input name="lesson_title" required></label><label>Matière<input name="subject"></label><label>Résumé / notes<textarea name="lesson_notes"></textarea></label><label>Présence<select name="attendance_status"><option value="present">Présent</option><option value="absent">Absent</option><option value="late">En retard</option><option value="excused">Excusé</option><option value="pause">En pause</option></select></label><label>Progression (%)<input name="progress_percent" type="number" min="0" max="100" required></label><label>Remplacer le fichier audio / vidéo (facultatif)<input name="media_file" type="file" accept="audio/*,video/*"></label><div class="student-box-record-actions"><button class="primary-btn" type="submit">Enregistrer les modifications</button><button class="secondary-btn" type="button" data-cancel-edit>Annuler</button></div><p role="status"></p>';
+    editForm.elements.lesson_date.value=String(lesson.lesson_date||'').slice(0,10);
+    editForm.elements.lesson_title.value=lesson.lesson_title||'';
+    editForm.elements.subject.value=lesson.subject||'';
+    editForm.elements.lesson_notes.value=lesson.lesson_notes||lesson.teacher_notes||'';
+    editForm.elements.attendance_status.value=lesson.attendance_status||'present';
+    editForm.elements.progress_percent.value=String(Math.max(0,Math.min(100,Number(lesson.progress_percent)||0)));
+    card.appendChild(editForm);
+    editButton.addEventListener('click',()=>{editForm.hidden=!editForm.hidden;if(!editForm.hidden)editForm.scrollIntoView({behavior:'smooth',block:'nearest'});});
+    editForm.querySelector('[data-cancel-edit]').addEventListener('click',()=>{editForm.hidden=true;});
+    editForm.addEventListener('submit',async ev=>{
+     ev.preventDefault();const fd=new FormData(editForm),save=editForm.querySelector('[type=submit]'),status=editForm.querySelector('[role=status]');save.disabled=true;status.textContent='Enregistrement…';
+     let uploadedPath=null;
+     try{
+      const payload={lesson_date:fd.get('lesson_date'),lesson_title:String(fd.get('lesson_title')||'').trim(),subject:String(fd.get('subject')||'').trim()||null,lesson_notes:String(fd.get('lesson_notes')||'').trim()||null,attendance_status:fd.get('attendance_status'),progress_percent:Math.max(0,Math.min(100,Number(fd.get('progress_percent')||0)))};
+      const file=fd.get('media_file');
+      if(file&&file.size){
+       const path=studentId+'/lesson-media/'+Date.now()+'-'+file.name;
+       const upload=await tahaClient.storage.from('taha-student-documents').upload(path,file,{upsert:false});
+       if(upload.error)throw upload.error;uploadedPath=path;
+       if(file.type.startsWith('audio/'))Object.assign(payload,{lesson_audio_path:path,lesson_audio_type:file.type,lesson_audio_name:file.name,lesson_audio_size:file.size,lesson_media_path:null,lesson_media_type:null,lesson_media_name:null,lesson_media_size:null});
+       else Object.assign(payload,{lesson_media_path:path,lesson_media_type:file.type,lesson_media_name:file.name,lesson_media_size:file.size,lesson_audio_path:null,lesson_audio_type:null,lesson_audio_name:null,lesson_audio_size:null});
+      }
+      const saved=await tahaClient.from('student_lesson_records').update(payload).eq('id',lesson.id).eq('student_id',studentId).select('id');
+      if(saved.error)throw saved.error;if(!saved.data?.length)throw new Error('Aucune modification enregistrée. Vérifiez les droits administrateur.');
+      if(uploadedPath){const oldPaths=[lesson.lesson_media_path,lesson.lesson_audio_path].filter(Boolean);if(oldPaths.length){const removed=await tahaClient.storage.from('taha-student-documents').remove(oldPaths);if(removed.error)console.warn('TAHA ancien média non supprimé:',removed.error.message);}}
+      await loadStudentFolder(studentId,true);await loadStudentDirectory();alert('Leçon modifiée et enregistrée.');
+     }catch(err){if(uploadedPath)await tahaClient.storage.from('taha-student-documents').remove([uploadedPath]);status.textContent='Erreur : '+(err.message||'modification impossible');save.disabled=false;}
+    });
+    deleteButton.addEventListener('click',async()=>{
+     if(!confirm('Supprimer uniquement cette leçon de ce dossier élève ? Cette action ne supprimera pas les autres leçons.'))return;
+     deleteButton.disabled=true;deleteButton.textContent='Suppression…';
+     const removed=await tahaClient.from('student_lesson_records').delete().eq('id',lesson.id).eq('student_id',studentId).select('id');
+     if(removed.error||!removed.data?.length){alert('Suppression impossible : '+(removed.error?.message||'aucune ligne supprimée.'));deleteButton.disabled=false;deleteButton.textContent='Supprimer';return;}
+     const paths=[lesson.lesson_media_path,lesson.lesson_audio_path].filter(Boolean);
+     let mediaWarning='';if(paths.length){const storageResult=await tahaClient.storage.from('taha-student-documents').remove(paths);if(storageResult.error)mediaWarning=' La leçon est supprimée, mais son ancien fichier média n’a pas pu être retiré du stockage.';}
+     await loadStudentFolder(studentId,true);await loadStudentDirectory();alert('Leçon supprimée.'+mediaWarning);
+    });
+   });
+  }
   const exerciseSection=document.createElement('article');exerciseSection.className='student-box-section';
   exerciseSection.innerHTML='<h4>Exercices et évaluations</h4>'+(assignmentRows.length?'<div class="student-box-record-list">'+assignmentRows.map(a=>{const sub=submissionRows.find(x=>x.assignment_id===a.id);return '<div class="student-box-record"><b>'+escapeTaha(a.title)+'</b><small>'+escapeTaha(a.subject||'Matière non précisée')+' · '+escapeTaha(a.status||'Attribué')+'</small><p>'+escapeTaha(a.instructions||'')+'</p><small>Échéance : '+safeDate(a.due_at)+'</small>'+(sub?'<p>Réponse : '+escapeTaha(sub.answer||'Réponse audio')+'</p><p>Résultat : '+escapeTaha(sub.score??'En attente')+' · '+escapeTaha(sub.feedback||sub.status||'')+'</p>':'<p class="empty-state">En attente de la réponse de l’élève.</p>')+'</div>'}).join('')+'</div>':'<p class="empty-state">Aucun exercice attribué.</p>');
   if(adminView){exerciseSection.querySelectorAll('.student-box-record').forEach((card,index)=>{const assignment=assignmentRows[index],submission=submissionRows.find(x=>x.assignment_id===assignment?.id);if(!submission)return;const form=document.createElement('form');form.className='student-box-form';form.innerHTML='<label>Note obtenue<input name="score" type="number" min="0" max="'+Number(assignment.max_score||100)+'" step="0.5" value="'+escapeTaha(submission.score??'')+'"></label><label>Retour du professeur<textarea name="feedback">'+escapeTaha(submission.feedback||'')+'</textarea></label><button class="secondary-btn" type="submit">Valider la correction</button><p role="status"></p>';form.addEventListener('submit',async ev=>{ev.preventDefault();const fd=new FormData(form),button=form.querySelector('button'),status=form.querySelector('[role=status]');button.disabled=true;const {error}=await tahaClient.from('student_exercise_submissions').update({score:fd.get('score')===''?null:Number(fd.get('score')),feedback:fd.get('feedback')||null,reviewed_by:currentTahaUser.id,reviewed_at:new Date().toISOString()}).eq('id',submission.id).eq('student_id',studentId);if(error){status.textContent='Erreur : '+error.message;button.disabled=false;return}status.textContent='Correction validée et enregistrée.';});card.appendChild(form);});}
