@@ -403,7 +403,7 @@ async function loadStudentDirectory(){
    '<div class="student-profile-stats"><div><b data-stat="progress">—</b><small>Progression</small></div><div><b data-stat="attendance">—</b><small>Présence</small></div><div><b data-stat="lessons">—</b><small>Leçons</small></div><div><b data-stat="payments">—</b><small>Paiements</small></div></div>'+
    '<div class="student-profile-contact">'+(wa?'<a class="student-wa" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(shortFr)+'">Contacter le parent sur WhatsApp</a>':'<small>WhatsApp parent non renseigné</small>')+'</div>'+
    '<button type="button" class="primary-btn student-open-full" data-student="'+escapeTaha(s.id)+'" data-student-section="info">Ouvrir le dossier complet →</button>'+
-   '<details class="student-card-menu"><summary aria-label="Gérer la boîte de '+escapeTaha(s.full_name)+'" title="Gérer cette boîte">⋮</summary><div class="student-card-menu-panel"><button type="button" data-student-menu-add="'+escapeTaha(s.id)+'">Ajouter une leçon</button><button type="button" class="is-danger" data-student-menu-archive="'+escapeTaha(s.id)+'">Archiver ce doublon</button></div></details></article>';
+   '<details class="student-card-menu"><summary aria-label="Gérer la boîte de '+escapeTaha(s.full_name)+'" title="Gérer cette boîte">⋮</summary><div class="student-card-menu-panel"><button type="button" data-student-menu-add="'+escapeTaha(s.id)+'">Ajouter une leçon</button><button type="button" data-student-menu-pin="'+escapeTaha(s.id)+'"">Épingler</button><button type="button" class="is-danger" data-student-menu-archive="'+escapeTaha(s.id)+'">Archiver ce doublon</button><button type="button" class="is-danger" data-student-menu-delete="'+escapeTaha(s.id)+'"">Supprimer la fiche en double</button></div></details></article>';
  }).join('')||'<p class="empty-state">Aucun élève enregistré. Utilisez « Ajouter un élève » pour créer sa boîte pédagogique.</p>';
  const openStudentBox=async(studentId,section='info')=>{
   const folder=$('studentFolder');
@@ -427,6 +427,20 @@ async function loadStudentDirectory(){
   const id=btn.dataset.studentMenuAdd;btn.closest('.student-card-menu')?.removeAttribute('open');
   await openStudentBox(id,'lessons');
   const form=$('studentLessonRecordForm');if(form){form.scrollIntoView({behavior:'smooth',block:'center'});form.querySelector('[name=lesson_title]')?.focus();}
+ }));
+ box.querySelectorAll('[data-student-menu-pin]').forEach(btn=>btn.addEventListener('click',()=>{
+  const id=btn.dataset.studentMenuPin,key='tahaPinnedStudents',set=new Set(JSON.parse(localStorage.getItem(key)||'[]').map(String)),card=btn.closest('.student-card');
+  if(set.has(String(id))){set.delete(String(id));btn.textContent='Épingler';card?.classList.remove('is-pinned');}else{set.add(String(id));btn.textContent='Désépingler';card?.classList.add('is-pinned');}
+  localStorage.setItem(key,JSON.stringify([...set]));btn.closest('.student-card-menu')?.removeAttribute('open');
+ }));
+ box.querySelectorAll('[data-student-menu-delete]').forEach(btn=>btn.addEventListener('click',async()=>{
+  const id=btn.dataset.studentMenuDelete,student=students.find(x=>String(x.id)===String(id));if(!student)return;
+  if(!confirm('Supprimer définitivement uniquement la fiche « '+student.full_name+' » ? Les fiches avec des leçons, paiements, horaires ou documents liés seront protégées.'))return;
+  btn.disabled=true;btn.textContent='Vérification…';
+  const related=['attendance','class_memberships','enrollments','payments','student_documents','student_exercise_assignments','student_exercise_submissions','student_lesson_records','student_monthly_records','student_notes','student_pause_periods','student_progress','student_schedules','submissions','taha_call_rooms','taha_lesson_recordings'];
+  try{for(const table of related){const {count,error}=await tahaClient.from(table).select('id',{count:'exact',head:true}).eq('student_id',id);if(error)throw error;if((count||0)>0)throw new Error('Données liées détectées ('+table+'). Utilisez « Archiver ce doublon » pour les conserver.');}
+   const {error}=await tahaClient.from('students').delete().eq('id',id);if(error)throw error;await loadStudentDirectory();alert('Fiche en double supprimée. Aucune donnée liée n’a été supprimée.');
+  }catch(err){alert('Suppression protégée : '+(err.message||'Vérification impossible.'));btn.disabled=false;btn.textContent='Supprimer la fiche en double';}
  }));
  box.querySelectorAll('[data-student-menu-archive]').forEach(btn=>btn.addEventListener('click',async()=>{
   const id=btn.dataset.studentMenuArchive,student=students.find(x=>String(x.id)===String(id));if(!student)return;
