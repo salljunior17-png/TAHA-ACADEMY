@@ -1085,11 +1085,7 @@ main>section:not(#accueil):not(#fondateur-professeur):not(#coran-teacher):not(#a
 /* TAHA hotfix 2026-12-19: restore the real, working Arabic alphabet tools.
    Earlier cleanup rules hid the public alphabet and its interactive lesson panels. */
 #alphabet{display:block!important;visibility:visible!important}
-#alphabet .alphabet-legacy[hidden]{display:block!important;visibility:visible!important}
-#alphabet .alphabet-academy-box{display:none!important}
-#alphabet .alphabet-legacy .alphabet-layout{display:grid!important}
-#alphabet .alphabet-legacy .forms-panel{display:block!important}
-#alphabet .alphabet-legacy .exercise{display:grid!important}
+#alphabet .alphabet-academy-box{display:block!important;visibility:visible!important}
 #coran-teacher .ct-toolbar{display:flex!important}
 #coran-teacher .ct-step-guide{display:block!important}
 #coran-teacher .ct-workspace{display:grid!important}
