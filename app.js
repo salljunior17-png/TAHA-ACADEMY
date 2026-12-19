@@ -402,7 +402,8 @@ async function loadStudentDirectory(){
    '</div>'+
    '<div class="student-profile-stats"><div><b data-stat="progress">—</b><small>Progression</small></div><div><b data-stat="attendance">—</b><small>Présence</small></div><div><b data-stat="lessons">—</b><small>Leçons</small></div><div><b data-stat="payments">—</b><small>Paiements</small></div></div>'+
    '<div class="student-profile-contact">'+(wa?'<a class="student-wa" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(shortFr)+'">Contacter le parent sur WhatsApp</a>':'<small>WhatsApp parent non renseigné</small>')+'</div>'+
-   '<button type="button" class="primary-btn student-open-full" data-student="'+escapeTaha(s.id)+'" data-student-section="info">Ouvrir le dossier complet →</button></article>';
+   '<button type="button" class="primary-btn student-open-full" data-student="'+escapeTaha(s.id)+'" data-student-section="info">Ouvrir le dossier complet →</button>'+
+   '<details class="student-card-menu"><summary aria-label="Gérer la boîte de '+escapeTaha(s.full_name)+'" title="Gérer cette boîte">⋮</summary><div class="student-card-menu-panel"><button type="button" data-student-menu-add="'+escapeTaha(s.id)+'">Ajouter une leçon</button><button type="button" class="is-danger" data-student-menu-archive="'+escapeTaha(s.id)+'">Archiver ce doublon</button></div></details></article>';
  }).join('')||'<p class="empty-state">Aucun élève enregistré. Utilisez « Ajouter un élève » pour créer sa boîte pédagogique.</p>';
  const openStudentBox=async(studentId,section='info')=>{
   const folder=$('studentFolder');
@@ -421,6 +422,21 @@ async function loadStudentDirectory(){
  };
  box.querySelectorAll('[data-student]').forEach(btn=>btn.addEventListener('click',event=>{
   event.stopPropagation();openStudentBox(btn.dataset.student,btn.dataset.studentSection||'info');
+ }));
+ box.querySelectorAll('[data-student-menu-add]').forEach(btn=>btn.addEventListener('click',async()=>{
+  const id=btn.dataset.studentMenuAdd;btn.closest('.student-card-menu')?.removeAttribute('open');
+  await openStudentBox(id,'lessons');
+  const form=$('studentLessonRecordForm');if(form){form.scrollIntoView({behavior:'smooth',block:'center'});form.querySelector('[name=lesson_title]')?.focus();}
+ }));
+ box.querySelectorAll('[data-student-menu-archive]').forEach(btn=>btn.addEventListener('click',async()=>{
+  const id=btn.dataset.studentMenuArchive,student=students.find(x=>String(x.id)===String(id));if(!student)return;
+  if(!confirm('Archiver la boîte de '+student.full_name+' ? Elle sera retirée de la liste active, mais toutes ses leçons, paiements, horaires et documents seront conservés.'))return;
+  btn.disabled=true;btn.textContent='Archivage…';
+  const {error}=await tahaClient.from('students').update({status:'inactive',archived_at:new Date().toISOString(),archived_by:currentTahaUser.id}).eq('id',id);
+  if(error){alert('Archivage impossible : '+error.message);btn.disabled=false;btn.textContent='Archiver ce doublon';return;}
+  await loadStudentDirectory();
+  const folder=$('studentFolder');if(folder&&!folder.hidden){folder.hidden=true;folder.innerHTML='';}
+  alert('Boîte archivée. Toutes les données sont conservées.');
  }));
  students.filter(s=>s.photo_path).forEach(async s=>{
   try{const {data,error}=await tahaClient.storage.from('student-photos').createSignedUrl(s.photo_path,3600);if(error)throw error;const img=box.querySelector('[data-student-photo="'+s.id+'"]');if(img&&data?.signedUrl){img.src=data.signedUrl;img.hidden=false;img.nextElementSibling.hidden=true;}}catch(err){console.warn('Photo élève indisponible:',s.id,err);}
@@ -692,9 +708,6 @@ async function loadStudentFolder(studentId,adminView=false){
   if(adminView){
    const tools=folderRoot.querySelector('.folder-admin-tools');
    if(tools){
-    const archive=document.createElement('button');archive.type='button';archive.className='student-archive-btn';archive.textContent='Retirer cet élève du répertoire actif (conserver son dossier)';
-    archive.addEventListener('click',async()=>{if(!confirm('Retirer cet élève du répertoire actif ? Toutes ses données seront conservées et le dossier pourra être réactivé.'))return;archive.disabled=true;const {error}=await tahaClient.from('students').update({status:'inactive',archived_at:new Date().toISOString(),archived_by:currentTahaUser.id}).eq('id',studentId);if(error){alert('Erreur : '+error.message);archive.disabled=false;return}await loadStudentDirectory();folderRoot.innerHTML='<p>Dossier archivé. Les données sont conservées dans TAHA Academy.</p><button type="button" class="secondary-btn" id="backStudentList">Retour à Mes élèves</button>';folderRoot.querySelector('#backStudentList').onclick=()=>loadStudentDirectory()});
-    tools.insertBefore(archive,tools.firstChild);
     const manager=document.createElement('section');manager.className='student-box-manager';
     manager.innerHTML='<h4>Ajouter une leçon au dossier</h4><form id="studentLessonRecordForm" class="student-box-form"><label>Date<input name="lesson_date" type="date" required></label><label>Titre<input name="lesson_title" required placeholder="Lecture du Coran, fiqh…"></label><label>Matière<input name="subject" placeholder="Coran, tajwīd, fiqh…"></label><label>Résumé<textarea name="lesson_notes"></textarea></label><div class="form-pair"><label>Présence<select name="attendance_status"><option value="present">Présent</option><option value="absent">Absent</option><option value="late">En retard</option><option value="excused">Excusé</option><option value="pause">En pause</option></select></label><label>Progression (%)<input name="progress_percent" type="number" min="0" max="100" value="0"></label></div><label>Fichier audio ou vidéo<input name="media_file" type="file" accept="audio/*,video/*"></label><button class="primary-btn" type="submit">Enregistrer la leçon</button><p id="studentLessonRecordStatus" role="status"></p></form><div class="student-box-recorder"><b>Enregistrement direct</b><p>Autorisez le micro ou la caméra sur votre appareil.</p><div class="form-pair"><button type="button" class="secondary-btn" id="studentRecordAudio">Enregistrer un audio</button><button type="button" class="secondary-btn" id="studentRecordVideo">Enregistrer une vidéo</button></div><button type="button" class="secondary-btn" id="studentStopRecording" disabled>Arrêter et sauvegarder</button><p id="studentRecorderStatus" role="status"></p></div><h4>Attribuer un exercice</h4><form id="studentExerciseForm" class="student-box-form"><label>Titre<input name="title" required></label><label>Matière<input name="subject"></label><label>Leçon liée<input name="lesson_title"></label><label>Consignes<textarea name="instructions" required></textarea></label><label>Date limite<input name="due_at" type="datetime-local"></label><label>Note maximale<input name="max_score" type="number" min="1" max="100" value="100"></label><button class="primary-btn" type="submit">Attribuer l’exercice</button><p id="studentExerciseStatus" role="status"></p></form>';
     tools.appendChild(manager);
