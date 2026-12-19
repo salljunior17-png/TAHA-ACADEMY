@@ -314,7 +314,7 @@ function subscribeTahaMessages(){
 
 function tahaSetStudentOnlyView(enabled){
  document.body.classList.toggle('taha-student-mode',!!enabled);
- const allowed=new Set(['espace-eleves','cours']);
+ const allowed=new Set(['espace-eleves','cours','tahaOnlineCalls']);
  document.querySelectorAll('main > section').forEach(section=>{section.hidden=!!enabled&&!allowed.has(section.id);if(!enabled)section.hidden=false});
  const header=document.querySelector('.topbar');if(header)header.hidden=!!enabled;
  document.querySelectorAll('.callout,.payment-contact-panel,.site-footer').forEach(el=>{el.hidden=!!enabled});
