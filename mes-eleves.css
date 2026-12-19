@@ -1,0 +1,26 @@
+/* TAHA ACADEMY — Mes élèves: professional individual folders */
+#studentDirectory.student-document-page{border:1px solid #d8e5dc;border-radius:22px;padding:clamp(16px,3vw,28px);background:linear-gradient(145deg,#fbfefb,#f2f8f3);box-shadow:0 16px 42px rgba(17,70,45,.08)}
+#studentDirectory .student-folder-dashboard-heading h3{font-size:clamp(1.55rem,3vw,2.1rem);color:#124b35;letter-spacing:-.025em}
+#studentDirectory .student-folder-dashboard-heading p{max-width:760px;line-height:1.7}
+#studentDirectory .student-document-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0;padding:14px 16px;border:1px solid #dbe8df;border-radius:16px;background:#fff}
+#studentDirectory .student-directory-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;width:100%}
+#studentDirectory .student-directory-tools input{flex:1 1 260px;min-width:0;min-height:46px;border:1px solid #d5e2d9;border-radius:12px;padding:10px 14px;background:#fff}
+#studentDirectory .student-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin-top:16px}
+#studentDirectory .student-card-clean{min-width:0;border:1px solid #dce8df;border-radius:18px;background:#fff;overflow:hidden;box-shadow:0 8px 22px rgba(20,70,45,.055);transition:transform .18s ease,box-shadow .18s ease}
+#studentDirectory .student-card-clean:focus-within,#studentDirectory .student-card-clean:hover{box-shadow:0 13px 30px rgba(20,70,45,.11);transform:translateY(-2px)}
+#studentDirectory .student-row-clean{display:flex;align-items:flex-start;gap:13px;width:100%;padding:17px 16px;border:0;background:transparent;text-align:left;color:inherit;cursor:pointer}
+#studentDirectory .student-row-photo{width:62px;height:62px;flex:0 0 62px;border-radius:16px;object-fit:cover;background:#edf5ef}
+#studentDirectory .student-photo-placeholder{display:grid;place-items:center;font-size:28px}
+#studentDirectory .student-card-main{display:grid;gap:5px;min-width:0;flex:1}
+#studentDirectory .student-card-main strong{font-size:1.04rem;color:#164c36}
+#studentDirectory .student-card-main small{line-height:1.45;overflow-wrap:anywhere;color:#52665a}
+#studentDirectory .student-card-open{align-self:center;white-space:nowrap;color:#946b18;font-size:.83rem;font-weight:800}
+#studentDirectory .student-card-clean-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-top:1px solid #edf2ee;background:#fbfdfb}
+#studentDirectory .student-card-clean-actions button,#studentDirectory .student-card-clean-actions a{font-size:.8rem}
+#studentDirectory .attendance-quick{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid #edf2ee;flex-wrap:wrap}
+#studentDirectory .student-empty-state{grid-column:1/-1;padding:28px;border:1px dashed #b8cdbd;border-radius:18px;background:#fff;text-align:center}
+#studentDirectory .student-empty-state strong{display:block;color:#164c36;font-size:1.12rem;margin-bottom:8px}
+#studentDirectory .student-empty-state p{color:#586d60;line-height:1.6}
+#studentDirectory .student-folder-count{border-radius:999px;padding:7px 12px;background:#e8f3eb;color:#155337;font-weight:800}
+#studentFolder{scroll-margin-top:24px}
+@media(max-width:600px){#studentDirectory .student-row-clean{gap:10px;padding:14px 12px}#studentDirectory .student-row-photo{width:52px;height:52px;flex-basis:52px}#studentDirectory .student-card-open{font-size:.72rem;white-space:normal;text-align:right}#studentDirectory .student-card-clean-actions>*{flex:1 1 auto}}
