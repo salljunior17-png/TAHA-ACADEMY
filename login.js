@@ -1,4 +1,4 @@
-/* TAHA ACADEMY — isolated, reliable sign-in handler */
+/* TAHA ACADEMY — sign-in uses the same Supabase client as the dashboard */
 (()=>{'use strict';
  const form=document.getElementById('loginForm');
  if(!form||form.dataset.tahaLoginBound==='1')return;
@@ -8,16 +8,15 @@
  const status=document.getElementById('authMessage');
  const button=form.querySelector('button[type="submit"]');
  const say=message=>{if(status){status.textContent=message;status.setAttribute('aria-live','polite')}};
- const SUPABASE_URL='https://wtxuzsycptlhzezfdulr.supabase.co';
- const SUPABASE_KEY='sb_publishable__H6smlWB3TYFqg1pAAxUMg_zUmTOYY0';
- let clientPromise;
- function getClient(){
-  if(!clientPromise)clientPromise=(async()=>{
-   if(window.tahaSupabaseReady)await Promise.race([window.tahaSupabaseReady,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Le chargement sécurisé prend trop de temps. Rechargez la page puis réessayez.')),25000))]);
-   if(!window.supabase?.createClient)throw new Error('Le service de connexion sécurisé ne se charge pas. Vérifiez Internet puis rechargez la page.');
-   return window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-  })();
-  return clientPromise;
+ const IDENTITY_KEY='tahaLoginIdentity';
+ try{const remembered=localStorage.getItem(IDENTITY_KEY);if(field&&!field.value&&remembered)field.value=remembered}catch(_){}
+ async function getClient(){
+  const ready=window.tahaSupabaseReady?await Promise.race([window.tahaSupabaseReady,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Le service sécurisé met trop de temps à répondre. Rechargez la page puis réessayez.')),20000))]):false;
+  if(!ready||!window.supabase?.createClient)throw new Error('Le service de connexion sécurisé ne se charge pas. Vérifiez Internet puis rechargez le site.');
+  if(window.tahaClientReady)await window.tahaClientReady;
+  const client=window.tahaClient;
+  if(!client)throw new Error('La connexion sécurisée n’est pas prête. Rechargez le site puis réessayez.');
+  return client;
  }
  form.addEventListener('submit',async event=>{
   event.preventDefault();
@@ -38,9 +37,18 @@
     result=await client.auth.signInWithPassword({email:identity.toLowerCase(),password});
    }
    if(result.error)throw result.error;
-   say('Connexion réussie. Ouverture de votre espace…');
-   window.location.replace(window.location.pathname+window.location.search+'#espace-eleves');
-   window.setTimeout(()=>window.location.reload(),350);
+   try{localStorage.setItem(IDENTITY_KEY,identity)}catch(_){}
+   say('Connexion réussie. Ouverture de votre tableau de bord…');
+   if(typeof window.tahaLoadSession!=='function')throw new Error('Votre espace est en cours de préparation. Rechargez la page puis réessayez.');
+   await window.tahaLoadSession();
+   const dashboard=document.getElementById('dashboardPanel');
+   if(dashboard&&!dashboard.hidden){
+    if(passwordField)passwordField.value='';
+    say('Vous êtes connecté. Bienvenue dans votre espace TAHA ACADEMY.');
+    document.getElementById('dashboardPanel').scrollIntoView({behavior:'smooth',block:'start'});
+   }else{
+    if(button){button.disabled=false;button.textContent='Connexion'}
+   }
   }catch(error){
    console.error('TAHA login error:',error);
    say('Connexion impossible : '+(error?.message||'vérifiez vos identifiants et votre connexion Internet.'));
