@@ -73,7 +73,15 @@ function renderLessonList(){$('lessonList').innerHTML=lessons.map((l,i)=>'<butto
 function selectLesson(i){activeLesson=(i+lessons.length)%lessons.length;const l=lessons[activeLesson];$('lessonCategory').textContent='LEÇON · '+l.category.toUpperCase();$('lessonTitle').textContent=l.title;$('lessonIntro').textContent=l.intro;$('lessonSteps').innerHTML=l.steps.map(s=>'<li>'+s+'</li>').join('');$('lessonNote').textContent=l.note;document.querySelectorAll('.lesson-choice').forEach((b,n)=>b.classList.toggle('active',n===i))}
 $('prevLesson').addEventListener('click',()=>selectLesson(activeLesson-1));$('nextLesson').addEventListener('click',()=>selectLesson(activeLesson+1));
 document.querySelectorAll('[data-scroll]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.scroll).scrollIntoView({behavior:'smooth'})));
-$('menuToggle').addEventListener('click',()=>$('mainNav').classList.toggle('open'));
+$('menuToggle').addEventListener('click',()=>{
+ const nav=$('mainNav'),open=!nav.classList.contains('open');
+ nav.classList.toggle('open',open);
+ $('menuToggle').setAttribute('aria-expanded',String(open));
+});
+$('mainNav').querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{
+ $('mainNav').classList.remove('open');
+ $('menuToggle').setAttribute('aria-expanded','false');
+}));
 
 const tajweedLessons=[
  {key:'fatha',name:'Fatḥa ـَ',ar:'الْفَتْحَةُ',sample:'بَ تَ جَ',arExplain:'الفتحة علامة توضع فوق الحرف وتدل على صوت قصير قريب من الألف.',fr:'La fatḥa est une petite voyelle au-dessus de la lettre. Elle donne le son bref « a ».',wo:'Fat-ha mooy màndarga ci kaw mbind mi. Dafay joxe baat bu gàtt « a ».',say:'بَ تَ جَ',question:'Quel son bref donne la fatḥa ?',answer:'a',choices:['a','i','ou']},
@@ -115,22 +123,36 @@ let tahaClient=window.supabase?.createClient(TAHA_SUPABASE_URL,TAHA_SUPABASE_KEY
 let currentTahaUser=null,currentTahaProfile=null,currentTahaStudent=null;
 
 // Charge une seconde source du SDK si le CDN principal est bloqué sur le téléphone.
+let tahaClientPromise=null;
 async function ensureTahaClient(){
  if(tahaClient)return tahaClient;
- if(!window.supabase?.createClient){
-  await new Promise((resolve,reject)=>{
-   const script=document.createElement('script');
-   script.src='https://unpkg.com/@supabase/supabase-js@2';
-   script.async=true;
-   script.onload=()=>resolve();
-   script.onerror=()=>reject(new Error('Impossible de charger le module sécurisé. Vérifiez Internet puis réessayez.'));
-   document.head.appendChild(script);
-   setTimeout(()=>reject(new Error('Le module sécurisé met trop de temps à répondre. Réessayez avec une connexion stable.')),12000);
-  });
- }
- if(!window.supabase?.createClient)throw new Error('Le module sécurisé Supabase est indisponible.');
- tahaClient=window.supabase.createClient(TAHA_SUPABASE_URL,TAHA_SUPABASE_KEY);
- return tahaClient;
+ if(tahaClientPromise)return tahaClientPromise;
+ tahaClientPromise=(async()=>{
+  let lastError=null;
+  if(!window.supabase?.createClient){
+   const sources=[
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+    'https://unpkg.com/@supabase/supabase-js@2'
+   ];
+   for(const src of sources){
+    try{
+     await new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      let settled=false;
+      const finish=(fn,value)=>{if(settled)return;settled=true;clearTimeout(timer);fn(value)};
+      const timer=setTimeout(()=>{script.remove();finish(reject,new Error('Le module sécurisé met trop de temps à répondre.'))},7000);
+      script.src=src;script.async=true;script.onload=()=>finish(resolve);script.onerror=()=>finish(reject,new Error('Source Supabase indisponible.'));
+      document.head.appendChild(script);
+     });
+     if(window.supabase?.createClient)break;
+    }catch(error){lastError=error}
+   }
+  }
+  if(!window.supabase?.createClient)throw lastError||new Error('Le module sécurisé Supabase est indisponible. Vérifiez Internet puis réessayez.');
+  tahaClient=window.supabase.createClient(TAHA_SUPABASE_URL,TAHA_SUPABASE_KEY);
+  return tahaClient;
+ })();
+ try{return await tahaClientPromise}finally{tahaClientPromise=null}
 }
 
 let tahaReminderTimers=[];
