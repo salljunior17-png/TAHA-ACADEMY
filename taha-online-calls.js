@@ -1,0 +1,259 @@
+(() => {
+  const SUPABASE_URL = 'https://wtxuzsycptlhzezfdulr.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable__H6smlWB3TYFqg1pAAxUMg_zUmTOYY0';
+  const GATEWAY = SUPABASE_URL + '/functions/v1/call-join-gateway';
+  let ctx = null, activeApi = null, activeRoom = null, activeIsHost = false;
+  let initUserId = '', pollingTimer = null, jitsiLoader = null;
+
+  const byId = id => document.getElementById(id);
+  const status = (id, message) => { const node = byId(id); if (node) node.textContent = message; };
+  const randomHex = bytes => Array.from(crypto.getRandomValues(new Uint8Array(bytes)), b => b.toString(16).padStart(2, '0')).join('');
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const getToken = async () => {
+    const result = await ctx.client.auth.getSession();
+    const token = result.data?.session?.access_token;
+    if (!token) throw new Error('Votre session a expiré. Reconnectez-vous.');
+    return token;
+  };
+  async function gateway(body, needsAuth = true) {
+    const headers = {'Content-Type':'application/json','apikey':SUPABASE_KEY};
+    if (needsAuth) headers.Authorization = 'Bearer ' + await getToken();
+    const response = await fetch(GATEWAY, {method:'POST',headers,body:JSON.stringify(body)});
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.success) throw new Error(data.error || 'Le service de salle est indisponible.');
+    return data;
+  }
+  async function loadJitsi() {
+    if (window.JitsiMeetExternalAPI) return;
+    if (jitsiLoader) return jitsiLoader;
+    jitsiLoader = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://meet.jit.si/external_api.js';
+      script.async = true;
+      script.onload = () => window.JitsiMeetExternalAPI ? resolve() : reject(new Error('Le service vidéo n’a pas répondu.'));
+      script.onerror = () => reject(new Error('Impossible de charger le service vidéo. Vérifiez votre connexion.'));
+      document.head.appendChild(script);
+    });
+    return jitsiLoader;
+  }
+  function showRoom(room, isHost) {
+    activeRoom = room; activeIsHost = isHost;
+    const panel = byId('tahaCallLivePanel');
+    const mount = byId('tahaCallJitsi');
+    if (!panel || !mount) return;
+    panel.hidden = false;
+    mount.innerHTML = '<div class="taha-call-loading">Connexion à la salle TAHA Academy Online…</div>';
+    status('tahaCallLiveTitle', room.title || 'Cours en direct');
+    loadJitsi().then(() => {
+      mount.innerHTML = '';
+      if (activeApi) { try { activeApi.dispose(); } catch (_) {} activeApi = null; }
+      const buttons = room.mode === 'audio'
+        ? ['microphone','chat','raisehand','participants-pane','hangup']
+        : ['microphone','camera','desktop','chat','raisehand','participants-pane','tileview','hangup'];
+      activeApi = new window.JitsiMeetExternalAPI('meet.jit.si', {
+        roomName: room.room_name,
+        parentNode: mount,
+        width: '100%',
+        height: 560,
+        userInfo: {displayName: room.participant_name || ctx.student?.full_name || ctx.user?.email || 'TAHA Academy'},
+        configOverwrite: {
+          prejoinConfig: {enabled:false},
+          startWithAudioMuted:false,
+          startWithVideoMuted:room.mode === 'audio',
+          disableDeepLinking:true,
+          enableWelcomePage:false,
+          toolbarButtons:buttons
+        },
+        interfaceConfigOverwrite: {SHOW_JITSI_WATERMARK:false, SHOW_BRAND_WATERMARK:false, MOBILE_APP_PROMO:false}
+      });
+      activeApi.addEventListener('videoConferenceJoined', () => {
+        if (isHost && room.room_password) {
+          try { activeApi.executeCommand('password', room.room_password); } catch (_) {}
+        }
+      });
+      activeApi.addEventListener('passwordRequired', () => {
+        if (room.room_password) activeApi.executeCommand('password', room.room_password);
+      });
+      activeApi.addEventListener('readyToClose', () => {
+        if (activeApi) { try { activeApi.dispose(); } catch (_) {} activeApi = null; }
+        mount.innerHTML = '<p class="taha-call-ended">Vous avez quitté la salle.</p>';
+      });
+    }).catch(error => {
+      mount.innerHTML = '<p class="taha-call-error">' + escapeHtml(error.message) + '</p>';
+    });
+  }
+  async function createRoom(event) {
+    event.preventDefault();
+    const form = event.currentTarget, button = form.querySelector('button[type=submit]');
+    button.disabled = true;
+    try {
+      const values = new FormData(form);
+      const roomName = 'taha-academy-' + randomHex(24);
+      const password = randomHex(12);
+      const roomPayload = {
+        title:String(values.get('title') || '').trim(),
+        student_id:values.get('student_id') || null,
+        room_name:roomName,
+        room_password:password,
+        mode:values.get('mode') || 'video',
+        status:'scheduled',
+        scheduled_at:values.get('scheduled_at') || null,
+        created_by:ctx.user.id
+      };
+      if (!roomPayload.title) throw new Error('Donnez un titre au cours.');
+      const inserted = await ctx.client.from('taha_call_rooms').insert(roomPayload).select('id,title,room_name,room_password,mode,status,scheduled_at,student_id').single();
+      if (inserted.error || !inserted.data) throw inserted.error || new Error('Impossible de créer la salle.');
+      const token = randomHex(32);
+      const invite = await ctx.client.from('taha_call_invites').insert({
+        call_room_id:inserted.data.id, invite_token:token, created_by:ctx.user.id,
+        expires_at:new Date(Date.now() + 7*24*60*60*1000).toISOString()
+      });
+      if (invite.error) throw invite.error;
+      const link = location.origin + '/?call=' + token + '#espace-eleves';
+      byId('tahaCallInviteLink').value = link;
+      byId('tahaCallInviteActions').hidden = false;
+      byId('tahaCallInviteWhatsapp').href = 'https://wa.me/?text=' + encodeURIComponent('Bonjour, voici le lien de votre cours TAHA Academy Online : ' + link);
+      status('tahaCallAdminStatus','Salle créée. Partagez le lien avec l’élève. Les élèves devront se connecter à leur compte TAHA et demander l’accès.');
+      form.reset();
+      await loadAdminRooms();
+    } catch (error) {
+      status('tahaCallAdminStatus',error.message || 'Erreur lors de la création de la salle.');
+    } finally { button.disabled = false; }
+  }
+  async function startRoom(room) {
+    try {
+      const update = await ctx.client.from('taha_call_rooms').update({status:'live',started_at:new Date().toISOString()}).eq('id',room.id);
+      if (update.error) throw update.error;
+      room.status = 'live';
+      showRoom(room,true);
+      status('tahaCallAdminStatus','Cours lancé. Restez dans la salle pour accueillir les élèves.');
+      await loadAdminRooms();
+    } catch (error) { status('tahaCallAdminStatus',error.message || 'Impossible de lancer le cours.'); }
+  }
+  async function endRoom() {
+    if (!activeRoom || !activeIsHost) return;
+    if (!confirm('Terminer cette séance pour tous les participants ?')) return;
+    try {
+      const result = await ctx.client.from('taha_call_rooms').update({status:'ended',ended_at:new Date().toISOString()}).eq('id',activeRoom.id);
+      if (result.error) throw result.error;
+      if (activeApi) { try { activeApi.executeCommand('hangup'); activeApi.dispose(); } catch (_) {} activeApi = null; }
+      byId('tahaCallLivePanel').hidden = true;
+      status('tahaCallAdminStatus','Séance terminée. Le lien ne permet plus de rejoindre cette salle.');
+      await loadAdminRooms();
+    } catch (error) { status('tahaCallAdminStatus',error.message || 'Impossible de terminer la séance.'); }
+  }
+  async function loadAdminRooms() {
+    if (!ctx || !['admin','director'].includes(ctx.profile.role)) return;
+    const box = byId('tahaCallRoomList');
+    if (!box) return;
+    const result = await ctx.client.from('taha_call_rooms')
+      .select('id,title,room_name,room_password,mode,status,scheduled_at,student_id')
+      .neq('status','ended').order('created_at',{ascending:false}).limit(30);
+    if (result.error) { box.textContent = 'Impossible de charger les salles : ' + result.error.message; return; }
+    box.innerHTML = (result.data || []).map(room =>
+      '<article class="taha-call-room-card"><div><b>' + escapeHtml(room.title) + '</b><small>' +
+      (room.mode === 'audio' ? 'Audio' : 'Audio + vidéo') + ' · ' + escapeHtml(room.status) +
+      (room.scheduled_at ? ' · ' + escapeHtml(new Date(room.scheduled_at).toLocaleString()) : '') +
+      '</small></div><button type="button" data-call-start="' + room.id + '">Lancer / ouvrir</button></article>'
+    ).join('') || '<p>Aucune salle active. Créez votre première séance ci-dessus.</p>';
+    box.querySelectorAll('[data-call-start]').forEach(button => button.addEventListener('click',() => {
+      const room = (result.data || []).find(x => x.id === button.dataset.callStart);
+      if (room) startRoom(room);
+    }));
+  }
+  async function loadRequests() {
+    if (!ctx || !['admin','director'].includes(ctx.profile.role)) return;
+    const box = byId('tahaCallRequests');
+    if (!box) return;
+    try {
+      const result = await gateway({action:'list'});
+      box.innerHTML = (result.requests || []).map(request =>
+        '<article class="taha-call-request"><div><b>' + escapeHtml(request.participant_name) + '</b><small>' +
+        escapeHtml(request.taha_call_rooms?.title || 'Cours TAHA') + '</small></div><div class="taha-call-request-actions">' +
+        '<button type="button" data-call-decision="approved" data-request-id="' + request.id + '">Accepter</button>' +
+        '<button type="button" data-call-decision="rejected" data-request-id="' + request.id + '">Refuser</button></div></article>'
+      ).join('') || '<p>Aucune demande en attente.</p>';
+      box.querySelectorAll('[data-call-decision]').forEach(button => button.addEventListener('click',async() => {
+        button.disabled = true;
+        try {
+          await gateway({action:'decide',request_id:button.dataset.requestId,decision:button.dataset.callDecision});
+          await loadRequests();
+        } catch (error) { status('tahaCallAdminStatus',error.message); button.disabled = false; }
+      }));
+    } catch (error) { box.textContent = error.message; }
+  }
+  async function requestAccess(token) {
+    const button = byId('tahaCallRequestAccess');
+    button.disabled = true;
+    try {
+      const name = byId('tahaCallParticipantName').value.trim() || ctx.student?.full_name || ctx.user?.email || 'Élève TAHA';
+      const result = await gateway({action:'request',invite_token:token,participant_name:name});
+      status('tahaCallStudentStatus','Demande envoyée. Attendez que le professeur vous accepte.');
+      await pollDecision(result.request_id,result.request_token);
+    } catch (error) {
+      status('tahaCallStudentStatus',error.message || 'Impossible d’envoyer la demande.');
+      button.disabled = false;
+    }
+  }
+  async function pollDecision(requestId,requestToken) {
+    if (pollingTimer) clearTimeout(pollingTimer);
+    let attempts = 0;
+    const poll = async () => {
+      attempts++;
+      try {
+        const result = await gateway({action:'check',request_id:requestId,request_token:requestToken},false);
+        if (result.status === 'approved' && result.room) {
+          status('tahaCallStudentStatus','Accès accepté. Connexion à la salle…');
+          showRoom(result.room,false);
+          return;
+        }
+        if (result.status === 'rejected') {
+          status('tahaCallStudentStatus','Le professeur n’a pas accepté cette demande. Contactez-le pour plus d’informations.');
+          byId('tahaCallRequestAccess').disabled = false;
+          return;
+        }
+        if (attempts < 180) pollingTimer = setTimeout(poll,4000);
+        else status('tahaCallStudentStatus','La demande est toujours en attente. Rechargez la page ou contactez le professeur.');
+      } catch (error) { status('tahaCallStudentStatus',error.message); }
+    };
+    await poll();
+  }
+  function initInvite() {
+    const token = new URLSearchParams(location.search).get('call');
+    const box = byId('tahaCallStudentPanel');
+    if (!token || !box) return;
+    box.hidden = false;
+    if (!/^[a-f0-9]{64}$/i.test(token)) { status('tahaCallStudentStatus','Ce lien de cours est invalide.'); return; }
+    status('tahaCallStudentStatus','Lien reconnu. Appuyez pour demander à rejoindre la salle.');
+    byId('tahaCallRequestAccess')?.addEventListener('click',() => requestAccess(token),{once:true});
+  }
+  window.initTahaOnlineCalls = function (next) {
+    if (!next?.client || !next?.profile || !next?.user) return;
+    ctx = next;
+    if (initUserId === next.user.id) { loadAdminRooms(); loadRequests(); return; }
+    initUserId = next.user.id;
+    const admin = ['admin','director'].includes(next.profile.role);
+    const adminPanel = byId('tahaCallAdminPanel');
+    if (adminPanel) adminPanel.hidden = !admin;
+    const form = byId('tahaCallCreateForm');
+    if (admin && form && !form.dataset.bound) {
+      form.dataset.bound = 'yes';
+      form.addEventListener('submit',createRoom);
+      byId('tahaCallRefreshRequests')?.addEventListener('click',loadRequests);
+      byId('tahaCallEndRoom')?.addEventListener('click',endRoom);
+      byId('tahaCallCopyLink')?.addEventListener('click',async() => {
+        const input = byId('tahaCallInviteLink');
+        try { await navigator.clipboard.writeText(input.value); status('tahaCallAdminStatus','Lien copié. Vous pouvez l’envoyer à l’élève.'); }
+        catch (_) { input.select(); status('tahaCallAdminStatus','Sélectionnez et copiez le lien affiché.'); }
+      });
+      loadAdminRooms(); loadRequests();
+      window.setInterval(() => { if (ctx?.profile?.role === 'admin' || ctx?.profile?.role === 'director') loadRequests(); },5000);
+    }
+    const studentSelect = byId('tahaCallStudentTarget');
+    if (studentSelect && window.tahaAdminStudents) {
+      studentSelect.innerHTML = '<option value="">Cours collectif / aucun élève ciblé</option>' +
+        window.tahaAdminStudents.filter(x => x.status === 'active').map(x => '<option value="' + x.id + '">' + escapeHtml(x.full_name) + '</option>').join('');
+    }
+    initInvite();
+  };
+})();
