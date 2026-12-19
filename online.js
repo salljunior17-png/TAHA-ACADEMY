@@ -202,13 +202,14 @@
     data.invite_token = invite.invite_token;
     roomRows.unshift(data);
     renderRooms();
-    return { room: data, link: roomLink(data) };
+    return { room: data, link: roomLink(data), hostLink: location.origin + '/?tahaCall=' + encodeURIComponent(data.id) + '#tahaOnlineCalls' };
   }
 
   window.tahaCreateCallRoomForStudent = async function (studentId, title, scheduledAt) {
     const created = await createRoom(studentId, title, scheduledAt, 'video');
     return created;
   };
+  window.tahaJoinCallRoom = joinRoomById;
   window.tahaRefreshCallRooms = loadRooms;
 
   async function joinRoomById(id) {
@@ -231,9 +232,15 @@
       status('Lien de cours invalide. Demandez au professeur un nouveau lien.');
       return;
     }
-    const participantName = String(window.prompt('Entrez votre nom complet pour demander l’accès au cours collectif :') || '').trim();
+    if (!currentTahaUser || !currentTahaProfile || !['student', 'parent'].includes(currentTahaProfile.role)) {
+      status('Pour rejoindre ce cours, connectez-vous avec votre code élève TAHA et votre mot de passe.');
+      $('authPanel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      $('loginEmail')?.focus({ preventScroll: true });
+      return;
+    }
+    const participantName = String(currentTahaStudent?.full_name || currentTahaUser?.user_metadata?.full_name || '').trim();
     if (participantName.length < 2) {
-      status('Demande annulée. Saisissez votre nom pour demander l’autorisation.');
+      status('Votre dossier élève n’est pas associé à ce compte. Contactez le professeur.');
       return;
     }
     status('Envoi de votre demande d’autorisation au professeur…');
@@ -439,15 +446,18 @@
           if (whatsappTab && !whatsappTab.closed) whatsappTab.location.href = shareUrl;
           const waAction = '<a class="secondary-btn" target="_blank" rel="noopener noreferrer" href="' + escapeHtml(shareUrl) + '">Ouvrir WhatsApp</a>';
           output.innerHTML = '<strong>Votre salle est créée !</strong> ' +
-            (copied ? '<span>Lien copié ✓</span> ' : '') +
-            '<a class="primary-btn" href="' + escapeHtml(created.link) + '">Entrer dans la salle</a> ' +
+            '<p>Le professeur entre directement dans la salle. Le lien ci-dessous est celui à transmettre à l’élève : il se connecte avec son code et son mot de passe avant de demander l’accès.</p>' +
+            (copied ? '<span>Lien d’invitation copié ✓</span> ' : '') +
+            '<a class="primary-btn" href="' + escapeHtml(created.hostLink) + '">Ouvrir la salle du professeur</a> ' +
+            '<a class="secondary-btn" href="' + escapeHtml(created.link) + '" target="_blank" rel="noopener noreferrer">Lien d’invitation élève</a> ' +
             waAction +
-            ' <button class="secondary-btn" type="button" id="copyNewTahaCallLink">Copier le lien</button>';
+            ' <button class="secondary-btn" type="button" id="copyNewTahaCallLink">Copier le lien élève</button>';
           $('copyNewTahaCallLink')?.addEventListener('click', async () => {
             try { await navigator.clipboard.writeText(created.link); output.insertAdjacentText('beforeend', ' — Lien copié ✓'); }
-            catch (_) { output.insertAdjacentText('beforeend', ' — Sélectionnez et copiez le lien du bouton « Entrer dans la salle ».'); }
+            catch (_) { output.insertAdjacentText('beforeend', ' — Copiez le lien d’invitation depuis la barre d’adresse.'); }
           });
           await loadRooms();
+          await joinRoom(created.room);
         } catch (error) {
           if (whatsappTab && !whatsappTab.closed) whatsappTab.close();
           output.textContent = 'Création impossible : ' + (error.message || 'erreur inconnue') + '. Vérifiez que vous êtes connecté avec le compte administrateur TAHA.';
