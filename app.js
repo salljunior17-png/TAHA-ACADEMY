@@ -378,22 +378,41 @@ async function loadStudentDirectory(){
  if(scheduleTarget){const selected=scheduleTarget.value;scheduleTarget.innerHTML='<option value="all">Tous les élèves actifs</option>'+students.filter(x=>x.status==='active').map(x=>'<option value="'+x.id+'">'+escapeTaha(x.full_name)+'</option>').join('');if([...scheduleTarget.options].some(o=>o.value===selected))scheduleTarget.value=selected;}
  box.innerHTML=students.map(s=>{
   const wa=tahaWhatsAppNumber(s.guardian_phone||s.phone||'');
-  const initials=(s.full_name||'É').trim().split(/\\s+/).map(part=>part.charAt(0)).slice(0,2).join('').toLocaleUpperCase('fr');
-  return '<article class="student-row-card student-profile-card" data-student-card="'+escapeTaha(s.id)+'" tabindex="0" role="button" aria-label="Ouvrir la boîte pédagogique de '+escapeTaha(s.full_name)+'">'+
+  const initials=(s.full_name||'É').trim().split(/\s+/).map(part=>part.charAt(0)).slice(0,2).join('').toLocaleUpperCase('fr');
+  return '<article class="student-row-card student-profile-card" data-student-card="'+escapeTaha(s.id)+'">'+
    '<div class="student-card-photo"><img data-student-photo="'+escapeTaha(s.id)+'" alt="Photo de '+escapeTaha(s.full_name)+'" hidden><span class="student-avatar-fallback">'+escapeTaha(initials)+'</span><span class="student-profile-status '+(s.status==='active'?'is-active':'is-inactive')+'">'+(s.status==='active'?'Actif':'Archivé')+'</span></div>'+
-   '<div class="student-profile-identity"><span class="student-profile-kicker">BOÎTE INDIVIDUELLE</span><h4>'+escapeTaha(s.full_name)+'</h4><p>'+escapeTaha(s.class_level||'Classe à renseigner')+' · '+escapeTaha(s.age?s.age+' ans':'Âge à renseigner')+'</p></div>'+
-   '<div class="student-box-shortcuts"><span>Inscription</span><span>Emploi du temps</span><span>Cours & exercices</span><span>Paiements</span></div>'+
-   '<div class="student-profile-stats"><div><b data-stat="progress">—</b><small>Progression</small></div><div><b data-stat="attendance">—</b><small>Présence</small></div><div><b data-stat="schedules">—</b><small>Horaires</small></div><div><b data-stat="lessons">—</b><small>Leçons</small></div><div><b data-stat="payments">—</b><small>Paiements</small></div><div><b data-stat="media">—</b><small>Audio / vidéo</small></div></div>'+
-   '<div class="student-profile-next"><b>Suivi du dossier</b><span data-student-next>Chargement du suivi…</span><small data-student-pending>Les détails se chargent en arrière-plan.</small></div>'+
-   '<div class="student-profile-details"><span>Contact : '+escapeTaha(s.phone||s.email||'Non renseigné')+'</span><span>Parent : '+escapeTaha(s.guardian_name||'À renseigner')+' · '+escapeTaha(s.guardian_phone||'Non renseigné')+'</span><span>Code élève : '+escapeTaha(s.student_code||'Non attribué')+'</span></div>'+
-   '<div class="student-profile-contact">'+(wa?'<a class="student-wa" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(shortFr)+'">WhatsApp · FR</a>':'<small>WhatsApp parent non renseigné</small>')+'</div><div class="student-profile-actions"><button type="button" class="primary-btn open-student-folder" data-student="'+escapeTaha(s.id)+'">Ouvrir sa boîte →</button></div></article>';
- }).join('')||'<p class="empty-state">Aucun élève enregistré. Utilisez « Créer un élève » pour ouvrir son dossier pédagogique.</p>';
- box.querySelectorAll('.student-profile-card').forEach(card=>{
-  const open=async()=>{const folder=$('studentFolder');folder.hidden=false;await loadStudentFolder(card.dataset.studentCard,true);folder.scrollIntoView({behavior:'smooth',block:'start'});};
-  card.addEventListener('click',event=>{if(event.target.closest('a,button'))return;open()});
-  card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open()}});
- });
- box.querySelectorAll('[data-student]').forEach(b=>b.addEventListener('click',async event=>{event.stopPropagation();const folder=$('studentFolder');folder.hidden=false;await loadStudentFolder(b.dataset.student,true);folder.scrollIntoView({behavior:'smooth',block:'start'});}));
+   '<div class="student-profile-identity"><span class="student-profile-kicker">BOÎTE PÉDAGOGIQUE INDIVIDUELLE</span><h4>'+escapeTaha(s.full_name)+'</h4><p>'+escapeTaha(s.class_level||'Classe à renseigner')+' · '+escapeTaha(s.age?s.age+' ans':'Âge à renseigner')+'</p></div>'+
+   '<div class="student-profile-details"><span>Parent : '+escapeTaha(s.guardian_name||'À renseigner')+'</span><span>Contact : '+escapeTaha(s.guardian_phone||s.phone||s.email||'Non renseigné')+'</span><span>Code : '+escapeTaha(s.student_code||'Non attribué')+'</span></div>'+
+   '<div class="student-inner-boxes" aria-label="Sous-boîtes de '+escapeTaha(s.full_name)+'">'+
+    '<button type="button" class="student-inner-box student-inner-info" data-student="'+escapeTaha(s.id)+'" data-student-section="info"><span>01</span><b>Informations</b><small>Inscription et photo</small></button>'+
+    '<button type="button" class="student-inner-box student-inner-lessons" data-student="'+escapeTaha(s.id)+'" data-student-section="courses"><span>02</span><b>Leçons</b><small>Préparer et enregistrer</small></button>'+
+    '<button type="button" class="student-inner-box student-inner-schedule" data-student="'+escapeTaha(s.id)+'" data-student-section="schedule"><span>03</span><b>Emploi du temps</b><small>Horaires individuels</small></button>'+
+    '<button type="button" class="student-inner-box student-inner-exercises" data-student="'+escapeTaha(s.id)+'" data-student-section="exercises"><span>04</span><b>Exercices</b><small>Attribuer et corriger</small></button>'+
+    '<button type="button" class="student-inner-box student-inner-payments" data-student="'+escapeTaha(s.id)+'" data-student-section="payments"><span>05</span><b>Paiements</b><small>Inscription et mensualités</small></button>'+
+    '<button type="button" class="student-inner-box student-inner-media" data-student="'+escapeTaha(s.id)+'" data-student-section="media"><span>06</span><b>Audio / vidéo</b><small>Enregistrements du cours</small></button>'+
+   '</div>'+
+   '<div class="student-profile-stats"><div><b data-stat="progress">—</b><small>Progression</small></div><div><b data-stat="attendance">—</b><small>Présence</small></div><div><b data-stat="lessons">—</b><small>Leçons</small></div><div><b data-stat="payments">—</b><small>Paiements</small></div></div>'+
+   '<div class="student-profile-contact">'+(wa?'<a class="student-wa" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(shortFr)+'">Contacter le parent sur WhatsApp</a>':'<small>WhatsApp parent non renseigné</small>')+'</div>'+
+   '<button type="button" class="primary-btn student-open-full" data-student="'+escapeTaha(s.id)+'" data-student-section="info">Ouvrir le dossier complet →</button></article>';
+ }).join('')||'<p class="empty-state">Aucun élève enregistré. Utilisez « Ajouter un élève » pour créer sa boîte pédagogique.</p>';
+ const openStudentBox=async(studentId,section='info')=>{
+  const folder=$('studentFolder');
+  folder.hidden=false;
+  folder.innerHTML='<div class="folder-loading" role="status">Ouverture de la boîte de l’élève…</div>';
+  folder.scrollIntoView({behavior:'smooth',block:'start'});
+  try{
+   await loadStudentFolder(studentId,true);
+   const target=folder.querySelector('#student-box-'+section);
+   if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+   else if(!folder.querySelector('.folder-header'))throw new Error('La boîte ne contient pas son en-tête.');
+  }catch(err){
+   folder.innerHTML='<div class="folder-error" role="alert"><b>Impossible d’ouvrir cette boîte.</b><p>'+escapeTaha(err?.message||'Erreur de chargement')+'</p><button type="button" class="secondary-btn" id="retryStudentBox">Réessayer</button></div>';
+   folder.querySelector('#retryStudentBox')?.addEventListener('click',()=>openStudentBox(studentId,section));
+  }
+ };
+ box.querySelectorAll('[data-student]').forEach(btn=>btn.addEventListener('click',event=>{
+  event.stopPropagation();openStudentBox(btn.dataset.student,btn.dataset.studentSection||'info');
+ }));
  students.filter(s=>s.photo_path).forEach(async s=>{
   try{const {data,error}=await tahaClient.storage.from('student-photos').createSignedUrl(s.photo_path,3600);if(error)throw error;const img=box.querySelector('[data-student-photo="'+s.id+'"]');if(img&&data?.signedUrl){img.src=data.signedUrl;img.hidden=false;img.nextElementSibling.hidden=true;}}catch(err){console.warn('Photo élève indisponible:',s.id,err);}
  });
