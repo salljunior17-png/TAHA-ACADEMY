@@ -328,3 +328,12 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}b
 .student-timetable-edit-actions small{color:#286144}
 @media(max-width:760px){.student-timetable-edit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.student-timetable-edit-grid{grid-template-columns:1fr}.student-timetable-edit-grid .form-pair{grid-template-columns:repeat(2,minmax(0,1fr))}.student-timetable-edit{padding:12px}}
+
+
+/* Individual timetable entry from each student card */
+.student-timetable-quick{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:11px 13px;border:1px solid #cfe2d4;border-radius:12px;background:#eff7f0;color:#155b42;font:inherit;font-weight:800;text-align:left;cursor:pointer}
+.student-timetable-quick:hover,.student-timetable-quick:focus-visible{background:#e3f1e6;outline:2px solid #77a98a;outline-offset:2px}
+.student-timetable-quick:disabled{opacity:.65;cursor:wait}
+.student-folder-timetable{scroll-margin-top:24px;padding:16px;border:1px solid #d7e6da;border-radius:16px;background:#f8fbf8}
+.student-folder-timetable h4{color:#145b43}
+.student-folder-timetable.student-timetable-focus{outline:3px solid #80b594;outline-offset:3px}
