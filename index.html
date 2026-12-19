@@ -10,9 +10,9 @@
   <link rel="apple-touch-icon" href="/icons/taha-icon.svg">
   <meta name="description" content="TAHA ACADEMY — apprendre le Coran et les bases de l'islam.">
   <title>TAHA ACADEMY</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=71">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js" defer></script>
+  <script src="app.js?v=94" defer></script>
   <script src="i18n.js" defer></script>
 </head>
 <body>
@@ -20,7 +20,7 @@
     <a class="brand" href="#" aria-label="TAHA ACADEMY accueil"><span class="brand-mark">ط</span><span>TAHA <b>ACADEMY</b><small>Apprendre avec méthode</small></span></a>
     <button class="menu-toggle" id="menuToggle" aria-label="Ouvrir le menu">☰</button>
     <nav id="mainNav">
-      <a href="#accueil">Accueil</a><a href="#cours">Parcours de cours</a><a href="#alphabet">Alphabet arabe</a><a href="#tajwid">Tajwīd</a><a href="#debutants">Bases islamiques</a><a href="#quran">Coran complet</a><a href="#emploi-temps">Emploi du temps</a><a href="#grand-groupe">Cours collectifs</a><a href="#assistant-ia">Assistant IA</a><a href="#espace-eleves">Espace élèves</a>
+      <a href="#accueil">Accueil</a><a href="#cours">Parcours de cours</a><a href="#alphabet">Alphabet arabe</a><a href="#tajwid">Tajwīd</a><a href="#debutants">Bases islamiques</a><a href="#quran">Coran complet</a><a href="#vie-spirituelle">Vie spirituelle</a><a href="#emploi-temps">Emploi du temps</a><a href="#grand-groupe">Cours collectifs</a><a href="#assistant-ia">Assistant IA</a><a href="#espace-eleves">Espace élèves</a>
     </nav>
     <div class="header-controls"><label class="language-control"><span class="sr-only">Langue</span><select id="tahaLanguageSelect" aria-label="Choisir la langue"><option value="fr">🇫🇷 Français</option><option value="ar">🇸🇦 العربية</option><option value="en">🇬🇧 English</option><option value="wo">🇸🇳 Wolof</option></select></label><button class="header-auth-btn" id="headerAuthBtn" type="button">Se connecter</button><a class="contact-link" href="https://wa.me/221786070768" target="_blank" rel="noreferrer">Contacter le professeur</a></div>
   </header>
@@ -61,7 +61,33 @@
       <div class="quran-toolbar"><label for="surahSelect">Choisir une sourate</label><select id="surahSelect"><option>Chargement des sourates…</option></select><button class="secondary-btn" id="loadSurah">Afficher la sourate</button></div>
       <div class="quran-reader" id="quranReader" aria-live="polite"><p>Le texte du Coran sera chargé lorsque vous sélectionnerez une sourate.</p></div>
     </section>
-    <section class="section timetable-section" id="emploi-temps">
+    <section class="section spiritual-section" id="vie-spirituelle">
+  <div class="section-heading"><div><span class="eyebrow">RAPPEL D’ALLAH · عِبَادَةٌ وَذِكْرٌ</span><h2>Vie spirituelle</h2></div><p>Les horaires de prière, les invocations, les beaux noms d’Allah et les rappels quotidiens pour garder le cœur vivant.</p></div>
+  <div class="spiritual-location"><label for="spiritualCity">Ville</label><input id="spiritualCity" value="Rufisque" autocomplete="address-level2"><label for="spiritualCountry">Pays</label><input id="spiritualCountry" value="Senegal"><button class="secondary-btn" id="refreshPrayerTimes" type="button">Actualiser les horaires</button><span id="prayerDateLabel">Horaires du jour</span></div>
+  <div class="prayer-grid" id="prayerTimesGrid" aria-live="polite"><p>Chargement des horaires de prière…</p></div>
+  <div class="spiritual-columns">
+   <article class="spiritual-card"><span class="eyebrow">RAPPELS ET NOTIFICATIONS</span><h3>Ne manquez pas les heures de prière</h3><p>Activez les notifications sur cet appareil. Après activation, les rappels programmés peuvent arriver même si vous êtes déconnecté de TAHA ACADEMY, lorsque le téléphone dispose d’Internet.</p>
+    <div class="spiritual-settings">
+     <label><input type="checkbox" id="spiritualPrayerNotifications" checked> Notification à l’heure des cinq prières</label>
+     <label><input type="checkbox" id="spiritualPrayerBefore" checked> Rappel avant la prière</label>
+     <label><input type="checkbox" id="spiritualAdhanEnabled" checked> Notification de l’heure de prière (son du téléphone)</label>
+     <label><input type="checkbox" id="spiritualAdhkarEnabled" checked> Adhkār du matin et du soir</label>
+     <label><input type="checkbox" id="spiritualHourlyEnabled" checked> Un rappel de dhikr chaque heure</label>
+     <label for="spiritualLeadMinutes">Rappel avant la prière</label><select id="spiritualLeadMinutes"><option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option></select>
+     <div class="spiritual-time-row"><label for="spiritualMorningTime">Adhkār du matin</label><input id="spiritualMorningTime" type="time" value="07:00"></div>
+     <div class="spiritual-time-row"><label for="spiritualEveningTime">Adhkār du soir</label><input id="spiritualEveningTime" type="time" value="17:00"></div>
+    </div>
+    <div class="spiritual-actions"><button class="primary-btn" id="enableSpiritualPush" type="button">Activer les notifications automatiques</button><button class="secondary-btn" id="saveSpiritualSettings" type="button">Enregistrer mes réglages</button><button class="secondary-btn" id="testSpiritualAlarm" type="button">Tester la sonnerie</button></div>
+    <p id="spiritualPushStatus" class="spiritual-status" role="status">Connectez-vous à votre compte pour enregistrer vos réglages et activer les notifications en arrière-plan.</p>
+   </article>
+   <article class="spiritual-card"><span class="eyebrow">أَذْكَارٌ وَأَدْعِيَةٌ</span><h3>Invocation du moment</h3><div class="dua-feature"><p class="dua-arabic" id="spiritualDuaArabic" lang="ar" dir="rtl">رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ</p><p id="spiritualDuaTranslation">Seigneur, accorde-nous une belle part ici-bas et dans l’au-delà, et protège-nous du châtiment du Feu.</p><small id="spiritualDuaSource">Sourate Al-Baqara, 2:201</small></div>
+    <div class="sunrise-dua"><b>Au lever du soleil</b><p lang="ar" dir="rtl">رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ</p><span>Rappel quotidien programmé au lever du soleil, si les notifications sont activées.</span></div>
+   </article>
+  </div>
+  <article class="spiritual-card names-card"><div class="section-heading"><div><span class="eyebrow">أَسْمَاءُ اللَّهِ الْحُسْنَى</span><h3>Les 99 beaux noms d’Allah</h3></div><p>Lis, médite et invoque Allah par Ses beaux noms.</p></div><div class="names-search"><input id="asmaSearch" type="search" placeholder="Rechercher un nom d’Allah…"></div><div class="asma-grid" id="asmaAllahGrid"></div></article>
+  <article class="spiritual-card"><div class="section-heading"><div><span class="eyebrow">الصَّلَاةُ عَلَى النَّبِيِّ ﷺ</span><h3>Prières sur le Prophète ﷺ</h3></div><p>Un rappel doux pour multiplier les ṣalawāt.</p></div><div class="salawat-box"><p lang="ar" dir="rtl">اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى سَيِّدِنَا مُحَمَّدٍ</p><p>Allāhumma ṣalli wa sallim wa bārik ʿalā Sayyidinā Muḥammad.</p><button class="secondary-btn" id="salawatCounter" type="button">J’ai récité — <span id="salawatCount">0</span></button></div></article>
+  <p class="spiritual-note">Les horaires sont calculés pour la ville sélectionnée selon la méthode utilisée par le service de prière. Les heures peuvent varier légèrement selon les réglages locaux et l’autorité religieuse suivie.</p>
+ </section>\n    <section class="section timetable-section" id="emploi-temps">
       <div class="section-heading"><div><span class="eyebrow">ORGANISATION DES COURS</span><h2>Emploi du temps</h2></div><p>Retrouvez les cours collectifs, les horaires et les séances publiées par l’administration.</p></div>
       <div class="schedule-toolbar"><div><b>Planning de TAHA ACADEMY</b><p>Les horaires affichés sont ceux enregistrés dans l’espace de gestion.</p></div><button class="secondary-btn" id="refreshPublicSchedule">Actualiser le planning</button></div>
       <div id="publicSchedule" class="public-schedule"><p>Connectez-vous pour consulter les horaires qui vous sont accessibles.</p></div><div class="live-class-actions"><a class="primary-btn" id="openMeetNow" href="https://meet.google.com/new" target="_blank" rel="noopener noreferrer">🎥 Démarrer un cours audio / vidéo</a><p>Créez la réunion dans Google Meet, puis copiez son lien dans le formulaire pour inviter les élèves.</p></div><div class="online-admin-card" id="onlineClassAdmin" hidden><h3>Programmer un cours en ligne</h3><form id="onlineClassForm" class="student-form"><label>Titre du cours<input name="title" required placeholder="Lecture du Coran — groupe débutant"></label><label>Classe / groupe<input name="class_name" placeholder="Grand groupe TAHA"></label><label>Matière<input name="subject" placeholder="Coran, tajwīd, fiqh…"></label><label>Jour<select name="lesson_day"><option>Lundi</option><option>Mardi</option><option>Mercredi</option><option>Jeudi</option><option>Vendredi</option><option>Samedi</option><option>Dimanche</option></select></label><label>Heure de début<input name="start_time" type="time" required></label><label>Heure de fin<input name="end_time" type="time"></label><label>Lien Google Meet (facultatif)<input name="meeting_url" type="url" placeholder="https://meet.google.com/..."></label><label>Notes<textarea name="notes" placeholder="Sourate, versets, consignes…"></textarea></label><button class="primary-btn" type="submit">Publier le cours</button><a class="secondary-btn" href="https://meet.google.com/new" target="_blank" rel="noreferrer">Créer une réunion Google Meet</a></form><p id="onlineClassMessage" role="status"></p></div>
