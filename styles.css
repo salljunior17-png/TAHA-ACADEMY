@@ -69,3 +69,31 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}b
 .adhan-player-controls small a{color:var(--green,#12634c);text-decoration:underline}
 
 .install-app-btn{border:1px solid #c7d8c9;border-radius:10px;padding:10px 13px;background:#f0f6ee;color:#0c604c;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap}.install-app-btn:active{transform:scale(.98)}@media(max-width:760px){.install-app-btn{flex:1 1 100%;min-height:42px}}
+
+
+/* TAHA MOBILE REPAIR v1 — keep every learning section reachable on phones.
+   These rules intentionally come last so desktop defaults cannot override them. */
+@media (max-width:1100px) {
+  .menu-toggle { display:inline-flex !important; align-items:center; justify-content:center; min-width:44px; min-height:44px; }
+  #mainNav { display:none !important; width:100%; flex-basis:100%; }
+  #mainNav.open, #mainNav.active { display:flex !important; }
+  .topbar { flex-wrap:wrap; }
+}
+@media (max-width:760px) {
+  html, body { width:100%; max-width:100%; overflow-x:hidden; }
+  main { display:block; width:100%; overflow:visible; }
+  main > section { display:block !important; visibility:visible !important; width:100%; max-width:100%; }
+  .topbar { position:relative; width:100%; }
+  .menu-toggle { display:inline-flex !important; }
+  #mainNav.open { display:flex !important; flex-direction:column; align-items:stretch; max-height:65vh; overflow-y:auto; }
+  #mainNav.open a { display:block; width:100%; padding:11px 12px; }
+  .header-controls { display:flex; flex-wrap:wrap; width:100%; min-width:0; }
+  .header-controls > * { min-width:0; }
+  .section, .hero, .stats, .callout { visibility:visible !important; }
+  .section { padding-left:14px; padding-right:14px; }
+  .section-heading, .course-grid, .alphabet-layout, .lesson-layout,
+  .spiritual-columns, .prayer-grid, .student-form, .dashboard-overview {
+    min-width:0; max-width:100%;
+  }
+  img, video, iframe, table { max-width:100%; }
+}
