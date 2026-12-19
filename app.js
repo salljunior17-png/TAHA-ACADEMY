@@ -771,3 +771,23 @@ $id("saveSpiritualSettings")?.addEventListener("click",async()=>{try{if(await sa
 for (const [name, init] of [['alphabet',renderLetters],['quiz',renderQuiz],['formes',renderShapeQuiz],['leçons',renderLessonList],['leçon initiale',()=>selectLesson(0)],['tajwid',renderTajweed]]) {
   try { init(); } catch (error) { console.error('TAHA initialisation '+name, error); }
 }
+
+/* PWA installation: real install action plus iPhone fallback. */
+(()=>{
+ let installPrompt=null;
+ function setupInstall(){
+  const button=document.getElementById('installAppBtn');if(!button)return;
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(standalone){button.hidden=true;return;}
+  button.hidden=false;
+  window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;button.textContent='Installer TAHA ACADEMY';});
+  window.addEventListener('appinstalled',()=>{installPrompt=null;button.hidden=true;});
+  button.addEventListener('click',async()=>{
+   if(installPrompt){button.disabled=true;try{installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;}catch(error){console.error('TAHA install:',error);}finally{button.disabled=false;}}
+   else if(isIOS){alert('Pour installer TAHA ACADEMY sur iPhone : appuyez sur Partager dans Safari, choisissez « Sur l’écran d’accueil », puis « Ajouter ». Ouvrez ensuite l’icône TAHA ACADEMY depuis votre écran d’accueil.');}
+   else{alert('Ouvrez le menu du navigateur (⋮ ou Partager), puis choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ». Si l’option n’apparaît pas, rechargez la page.');}
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setupInstall,{once:true});else setupInstall();
+})();
