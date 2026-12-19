@@ -477,27 +477,6 @@ async function loadTahaSession(){
   }
  }
 }
-$('loginForm')?.addEventListener('submit',async e=>{
- e.preventDefault();const btn=e.currentTarget.querySelector('button[type="submit"]');if(btn)btn.disabled=true;
- setAuthMessage('Connexion sécurisée…');
- try{
-  await tahaClientReady;initializeTahaClient();if(!tahaClient)throw new Error('Le service de connexion ne répond pas. Vérifiez Internet puis réessayez.');
-  const rawIdentity=$('loginEmail').value.trim(),password=$('loginPassword').value;
-  const digits=rawIdentity.replace(/\\D/g,'');
-  const nationalPhone=digits.startsWith('00221')?digits.slice(5):digits.startsWith('221')?digits.slice(3):digits;
-  // Le numéro public du fondateur sert d’alias de connexion ; le mot de passe Supabase reste obligatoire.
-  const identity=nationalPhone==='786070768'?'salljunior17@gmail.com':rawIdentity;
-  let result;
-  if(/^TAHA-[A-Z0-9]{8}$/i.test(identity)){
-   const {data,error}=await tahaClient.functions.invoke('student-code-login',{body:{student_code:identity.toUpperCase(),password}});
-   if(error)throw error;if(!data?.session?.access_token||!data?.session?.refresh_token)throw new Error(data?.error||'Code élève ou mot de passe incorrect.');
-   result=await tahaClient.auth.setSession({access_token:data.session.access_token,refresh_token:data.session.refresh_token});
-  }else result=await tahaClient.auth.signInWithPassword({email:identity.toLowerCase(),password});
-  if(result.error)throw result.error;await loadTahaSession();
- }catch(err){setAuthMessage('Connexion impossible : '+(err?.message||'vérifiez votre code ou votre mot de passe.'))}
- finally{if(btn)btn.disabled=false}
-});
-
 $('clearAdminNotifications')?.addEventListener('click',async()=>{
  const button=$('clearAdminNotifications'),status=$('adminReminderStatus');
  if(currentTahaProfile?.role!=='admin'){alert('Action réservée à l’administrateur.');return}
