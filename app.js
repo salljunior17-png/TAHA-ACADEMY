@@ -654,7 +654,7 @@ async function loadStudentFolder(studentId,adminView=false){
       }
       const saved=await tahaClient.from('student_lesson_records').update(payload).eq('id',lesson.id).eq('student_id',studentId).select('id');
       if(saved.error)throw saved.error;if(!saved.data?.length)throw new Error('Aucune modification enregistrée. Vérifiez les droits administrateur.');
-      if(uploadedPath){const oldPaths=[lesson.lesson_media_path,lesson.lesson_audio_path].filter(Boolean);if(oldPaths.length){const removed=await tahaClient.storage.from('taha-student-documents').remove(oldPaths);if(removed.error)console.warn('TAHA ancien média non supprimé:',removed.error.message);}}
+      if(uploadedPath){const oldPaths=[lesson.lesson_media_path,lesson.lesson_audio_path].filter(Boolean);if(oldPaths.length){const removed=await tahaClient.storage.from('taha-student-documents').remove(oldPaths);if(removed.error)console.warn('TAHA ancien média non supprimé:',removed.error.message);}uploadedPath=null;}
       await loadStudentFolder(studentId,true);await loadStudentDirectory();alert('Leçon modifiée et enregistrée.');
      }catch(err){if(uploadedPath)await tahaClient.storage.from('taha-student-documents').remove([uploadedPath]);status.textContent='Erreur : '+(err.message||'modification impossible');save.disabled=false;}
     });
