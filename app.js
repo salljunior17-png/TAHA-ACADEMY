@@ -618,7 +618,7 @@ async function loadStudentFolder(studentId,adminView=false){
     const monthlyPlan=document.createElement('form');monthlyPlan.id='studentMonthlyPlanForm';monthlyPlan.className='student-box-form';
     monthlyPlan.innerHTML='<b>Programmer les mensualités à venir</b><label>Premier mois<input name="first_month" type="month" required></label><label>Nombre de mois<input name="months" type="number" min="1" max="12" value="3" required></label><label>Montant par mois (FCFA)<input name="amount" type="number" min="0" step="1" value="'+escapeTaha(s.monthly_fee||0)+'" required></label><label>Jour limite de paiement<input name="due_day" type="number" min="1" max="28" value="'+escapeTaha(s.fee_due_day||5)+'" required></label><label>Moyen prévu<select name="payment_method"><option>Wave</option><option>Orange Money</option><option>Espèces</option><option>Virement</option></select></label><button class="secondary-btn" type="submit">Créer le calendrier mensuel</button><p role="status"></p>';
     paymentBox.appendChild(monthlyPlan);
-    [registrationBox,paymentBox,courseBox,exerciseBox,documentBox].forEach(box=>tools.appendChild(box));
+    [registrationBox,paymentBox,courseBox,exerciseBox,documentBox].forEach(box=>manager.appendChild(box));
     folderGrid.appendChild(tools);
     monthlyPlan.addEventListener('submit',async ev=>{
       ev.preventDefault();const fd=new FormData(monthlyPlan),button=monthlyPlan.querySelector('button'),status=monthlyPlan.querySelector('[role=status]');
