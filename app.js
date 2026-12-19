@@ -364,46 +364,66 @@ async function loadTahaSession(){
 $('enableAdminCourseAlerts')?.addEventListener('click',()=>activateTahaBackgroundPush($('adminReminderStatus')));
 $('logoutBtn')?.addEventListener('click',async()=>{await tahaClient.auth.signOut();currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;$('dashboardPanel').hidden=true;$('authPanel').hidden=false;setAuthMessage('Vous êtes déconnecté.')});
 async function loadStudentDirectory(){
- const box=$('studentList');box.innerHTML='<p>Chargement des dossiers…</p>';
- const {data,error}=await tahaClient.from('students').select('id,full_name,email,login_email,student_code,phone,guardian_name,guardian_phone,start_date,status,preferred_language,age,class_level,date_of_birth,monthly_fee,fee_currency').order('full_name');
+ const box=$('studentList');
+ if(!box||!tahaClient)return;
+ box.innerHTML='<p>Chargement des dossiers…</p>';
+ const {data,error}=await tahaClient.from('students').select('id,full_name,email,login_email,student_code,phone,guardian_name,guardian_phone,start_date,status,preferred_language,age,class_level,date_of_birth,monthly_fee,fee_currency').order('full_name').limit(200);
  if(error){box.textContent='Impossible de charger les élèves : '+error.message;return}
- const [schedules,attendanceResult,progressResult,docsResult,lessonCountResult]=await Promise.all([tahaClient.from('student_schedules').select('id,student_id,title,lesson_day,class_date,start_at,end_at,reminder_minutes,is_recurring,recurrence_end_date,surah_name,ayah_start,ayah_end,meeting_url').order('class_date',{ascending:true}).order('start_at',{ascending:true}),tahaClient.from('attendance').select('student_id,status,lesson_date'),tahaClient.from('student_progress').select('student_id,subject,surah_number,surah_name,ayah_start,ayah_end,lesson_title,progress_status,updated_at'),tahaClient.from('student_documents').select('student_id,title,file_type'),tahaClient.from('student_lesson_records').select('id,student_id,lesson_media_path,lesson_audio_path')]);
- window.tahaAdminSchedules=schedules.data||[];window.tahaAdminStudents=data||[];
- if(localStorage.getItem('tahaAdminRemindersEnabled')==='yes'&&typeof Notification!=='undefined'&&Notification.permission==='granted')scheduleTahaCourseAlerts(window.tahaAdminSchedules,data||[]);
- const paymentsResult=await tahaClient.from('payments').select('*').order('created_at',{ascending:false});
- renderPaymentOverview(data||[],paymentsResult.data||[],paymentsResult.error);
-  const allProgress=progressResult.data||[],allAttendance=attendanceResult.data||[],allDocs=docsResult.data||[],allLessonRecords=lessonCountResult.data||[],allPayments=paymentsResult.data||[];
-  const completed=allProgress.filter(x=>x.progress_status==='completed').length;
-  const attendanceTotal=allAttendance.length,attendanceGood=allAttendance.filter(x=>['present','late'].includes(x.status)).length;
-  $('statStudents').textContent=(data||[]).length;$('statActive').textContent=(data||[]).filter(x=>x.status==='active').length;
-  $('statProgress').textContent=(allProgress.length?Math.round(completed/allProgress.length*100):0)+'%';
-  $('statAttendance').textContent=(attendanceTotal?Math.round(attendanceGood/attendanceTotal*100):0)+'%';
-  renderProgressRegister(data||[],allProgress);
-  const scheduleTarget=$('scheduleStudentTarget');
-  if(scheduleTarget){const selected=scheduleTarget.value;scheduleTarget.innerHTML='<option value="all">Tous les élèves actifs</option>'+(data||[]).filter(x=>x.status==='active').map(x=>'<option value="'+x.id+'">'+escapeTaha(x.full_name)+'</option>').join('');if([...scheduleTarget.options].some(o=>o.value===selected))scheduleTarget.value=selected;}
-  const progressByStudent=new Map(),attendanceByStudent=new Map(),lessonsByStudent=new Map(),paymentsByStudent=new Map(),searchByStudent=new Map();
-  allProgress.forEach(x=>{progressByStudent.set(x.student_id,[...(progressByStudent.get(x.student_id)||[]),x]);searchByStudent.set(x.student_id,[...(searchByStudent.get(x.student_id)||[]),x.subject,x.surah_name,x.lesson_title].filter(Boolean));});
-  allAttendance.forEach(x=>attendanceByStudent.set(x.student_id,[...(attendanceByStudent.get(x.student_id)||[]),x]));
-  allDocs.forEach(x=>searchByStudent.set(x.student_id,[...(searchByStudent.get(x.student_id)||[]),x.title,x.file_type].filter(Boolean)));
-  allLessonRecords.forEach(x=>lessonsByStudent.set(x.student_id,[...(lessonsByStudent.get(x.student_id)||[]),x]));
-  allPayments.forEach(x=>paymentsByStudent.set(x.student_id,[...(paymentsByStudent.get(x.student_id)||[]),x]));
- const nextByStudent={};(schedules.data||[]).forEach(x=>(nextByStudent[x.student_id]??=[]).push(x));Object.values(nextByStudent).forEach(list=>list.sort((a,b)=>(tahaNextClass(a)?.getTime()??Infinity)-(tahaNextClass(b)?.getTime()??Infinity)));
- box.innerHTML=(data||[]).map(s=>{
- const wa=tahaWhatsAppNumber(s.guardian_phone||s.phone||'');
- const studentSchedules=nextByStudent[s.id]||[],sch=studentSchedules[0];
- const pList=progressByStudent.get(s.id)||[],aList=attendanceByStudent.get(s.id)||[],lessonList=lessonsByStudent.get(s.id)||[],paymentList=paymentsByStudent.get(s.id)||[];
- const pPct=pList.length?Math.round(pList.filter(x=>x.progress_status==='completed').length/pList.length*100):0;
- const aPct=aList.length?Math.round(aList.filter(x=>['present','late'].includes(x.status)).length/aList.length*100):0;
- const savedMediaCount=lessonList.filter(x=>x.lesson_media_path||x.lesson_audio_path).length;
- const pendingPayments=paymentList.filter(x=>x.status==='pending').length;
- return '<article class="student-row-card student-profile-card">'+
- '<div class="student-profile-top"><div class="student-avatar" aria-hidden="true">'+escapeTaha((s.full_name||'É').trim().charAt(0).toLocaleUpperCase('fr'))+'</div><div class="student-profile-identity"><span class="student-profile-kicker">DOSSIER PÉDAGOGIQUE INDIVIDUEL</span><h4>'+escapeTaha(s.full_name)+'</h4><p>'+escapeTaha(s.class_level||'Classe à renseigner')+' · '+escapeTaha(s.age?s.age+' ans':'Âge à renseigner')+'</p></div><span class="student-profile-status '+(s.status==='active'?'is-active':'is-inactive')+'">'+(s.status==='active'?'Actif':'Archivé')+'</span></div>'+
- '<div class="student-profile-stats"><div><b>'+pPct+'%</b><small>Progression</small></div><div><b>'+aPct+'%</b><small>Présence</small></div><div><b>'+studentSchedules.length+'</b><small>Horaires</small></div><div><b>'+lessonList.length+'</b><small>Leçons</small></div><div><b>'+paymentList.length+'</b><small>Paiements</small></div><div><b>'+savedMediaCount+'</b><small>Enregistrements</small></div></div>'+
- '<div class="student-profile-next"><b>Suivi du dossier</b><span>'+(sch?escapeTaha(sch.title||sch.surah_name||'Cours programmé')+' · '+escapeTaha(sch.lesson_day||sch.class_date||'')+' · '+escapeTaha(sch.start_at||''):'Aucun cours programmé pour le moment')+'</span><small>'+pendingPayments+' paiement(s) à vérifier · '+savedMediaCount+' enregistrement(s) disponible(s)</small></div>'+
- '<div class="student-profile-details"><span>Contact : '+escapeTaha(s.phone||s.email||'Non renseigné')+'</span><span>Parent : '+escapeTaha(s.guardian_name||'À renseigner')+' · '+escapeTaha(s.guardian_phone||'Non renseigné')+'</span><span>Code élève : '+escapeTaha(s.student_code||'Non attribué')+'</span></div>'+
- '<div class="student-profile-contact">'+(wa?'<a class="student-wa" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(shortFr)+'">WhatsApp · FR</a><a class="student-wa" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(shortWo)+'">Wolof</a><a class="student-wa" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(shortAr)+'">العربية</a>':'<small>WhatsApp parent non renseigné</small>')+'</div><div class="student-profile-actions"><button type="button" class="primary-btn open-student-folder" data-student="'+escapeTaha(s.id)+'">Ouvrir sa boîte pédagogique →</button></div></article>';
+ const students=data||[],ids=students.map(s=>s.id);
+ window.tahaAdminStudents=students;
+ window.tahaAdminSchedules=window.tahaAdminSchedules||[];
+ $('statStudents').textContent=students.length;
+ $('statActive').textContent=students.filter(x=>x.status==='active').length;
+ const scheduleTarget=$('scheduleStudentTarget');
+ if(scheduleTarget){const selected=scheduleTarget.value;scheduleTarget.innerHTML='<option value="all">Tous les élèves actifs</option>'+students.filter(x=>x.status==='active').map(x=>'<option value="'+x.id+'">'+escapeTaha(x.full_name)+'</option>').join('');if([...scheduleTarget.options].some(o=>o.value===selected))scheduleTarget.value=selected;}
+ box.innerHTML=students.map(s=>{
+  const wa=tahaWhatsAppNumber(s.guardian_phone||s.phone||'');
+  return '<article class="student-row-card student-profile-card" data-student-card="'+escapeTaha(s.id)+'">'+
+   '<div class="student-profile-top"><div class="student-avatar" aria-hidden="true">'+escapeTaha((s.full_name||'É').trim().charAt(0).toLocaleUpperCase('fr'))+'</div><div class="student-profile-identity"><span class="student-profile-kicker">DOSSIER PÉDAGOGIQUE INDIVIDUEL</span><h4>'+escapeTaha(s.full_name)+'</h4><p>'+escapeTaha(s.class_level||'Classe à renseigner')+' · '+escapeTaha(s.age?s.age+' ans':'Âge à renseigner')+'</p></div><span class="student-profile-status '+(s.status==='active'?'is-active':'is-inactive')+'">'+(s.status==='active'?'Actif':'Archivé')+'</span></div>'+
+   '<div class="student-profile-stats"><div><b data-stat="progress">—</b><small>Progression</small></div><div><b data-stat="attendance">—</b><small>Présence</small></div><div><b data-stat="schedules">—</b><small>Horaires</small></div><div><b data-stat="lessons">—</b><small>Leçons</small></div><div><b data-stat="payments">—</b><small>Paiements</small></div><div><b data-stat="media">—</b><small>Enregistrements</small></div></div>'+
+   '<div class="student-profile-next"><b>Suivi du dossier</b><span data-student-next>Chargement du suivi…</span><small data-student-pending>Les détails se chargent en arrière-plan.</small></div>'+
+   '<div class="student-profile-details"><span>Contact : '+escapeTaha(s.phone||s.email||'Non renseigné')+'</span><span>Parent : '+escapeTaha(s.guardian_name||'À renseigner')+' · '+escapeTaha(s.guardian_phone||'Non renseigné')+'</span><span>Code élève : '+escapeTaha(s.student_code||'Non attribué')+'</span></div>'+
+   '<div class="student-profile-contact">'+(wa?'<a class="student-wa" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(shortFr)+'">WhatsApp · FR</a><a class="student-wa" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(shortWo)+'">Wolof</a><a class="student-wa" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(shortAr)+'">العربية</a>':'<small>WhatsApp parent non renseigné</small>')+'</div><div class="student-profile-actions"><button type="button" class="primary-btn open-student-folder" data-student="'+escapeTaha(s.id)+'">Ouvrir sa boîte pédagogique →</button></div></article>';
  }).join('')||'<p class="empty-state">Aucun élève enregistré. Utilisez « Créer un élève » pour ouvrir son dossier pédagogique.</p>';
  box.querySelectorAll('[data-student]').forEach(b=>b.addEventListener('click',async()=>{const folder=$('studentFolder');folder.hidden=false;await loadStudentFolder(b.dataset.student,true);folder.scrollIntoView({behavior:'smooth',block:'start'});}));
+ if(!ids.length){renderProgressRegister([],[]);renderPaymentOverview([],[],null);return}
+ // Les cartes sont déjà visibles. Les statistiques secondaires sont chargées en parallèle.
+ Promise.all([
+  tahaClient.from('student_schedules').select('id,student_id,title,lesson_day,class_date,start_at,end_at,reminder_minutes,is_recurring,recurrence_end_date,surah_name,ayah_start,ayah_end,meeting_url').in('student_id',ids).order('class_date',{ascending:true}).order('start_at',{ascending:true}),
+  tahaClient.from('attendance').select('student_id,status,lesson_date').in('student_id',ids),
+  tahaClient.from('student_progress').select('student_id,subject,surah_number,surah_name,ayah_start,ayah_end,lesson_title,progress_status,updated_at').in('student_id',ids),
+  tahaClient.from('student_documents').select('student_id,title,file_type').in('student_id',ids),
+  tahaClient.from('student_lesson_records').select('id,student_id,lesson_media_path,lesson_audio_path').in('student_id',ids),
+  tahaClient.from('payments').select('id,student_id,status,amount,payment_month,payment_method,transaction_reference,created_at').in('student_id',ids).order('created_at',{ascending:false})
+ ]).then(results=>{
+  const [schedules,attendanceResult,progressResult,docsResult,lessonCountResult,paymentsResult]=results;
+  const failed=results.find(r=>r.error);
+  if(failed)console.warn('TAHA student summary partially unavailable:',failed.error);
+  const allProgress=progressResult.data||[],allAttendance=attendanceResult.data||[],allDocs=docsResult.data||[],allLessonRecords=lessonCountResult.data||[],allPayments=paymentsResult.data||[];
+  window.tahaAdminSchedules=schedules.data||[];
+  if(localStorage.getItem('tahaAdminRemindersEnabled')==='yes'&&typeof Notification!=='undefined'&&Notification.permission==='granted')scheduleTahaCourseAlerts(window.tahaAdminSchedules,students);
+  const completed=allProgress.filter(x=>x.progress_status==='completed').length;
+  $('statProgress').textContent=(allProgress.length?Math.round(completed/allProgress.length*100):0)+'%';
+  const attendanceGood=allAttendance.filter(x=>['present','late'].includes(x.status)).length;
+  $('statAttendance').textContent=(allAttendance.length?Math.round(attendanceGood/allAttendance.length*100):0)+'%';
+  renderProgressRegister(students,allProgress);
+  renderPaymentOverview(students,allPayments,paymentsResult.error);
+  const by=(rows)=>{const m=new Map();(rows||[]).forEach(x=>m.set(x.student_id,[...(m.get(x.student_id)||[]),x]));return m};
+  const progressBy=by(allProgress),attendanceBy=by(allAttendance),scheduleBy=by(schedules.data),lessonBy=by(allLessonRecords),paymentBy=by(allPayments);
+  students.forEach(s=>{
+   const card=box.querySelector('[data-student-card="'+CSS.escape(String(s.id))+'"]');if(!card)return;
+   const p=progressBy.get(s.id)||[],a=attendanceBy.get(s.id)||[],sc=scheduleBy.get(s.id)||[],lr=lessonBy.get(s.id)||[],pay=paymentBy.get(s.id)||[];
+   const media=lr.filter(x=>x.lesson_media_path||x.lesson_audio_path).length;
+   const set=(key,value)=>{const el=card.querySelector('[data-stat="'+key+'"]');if(el)el.textContent=value};
+   set('progress',(p.length?Math.round(p.filter(x=>x.progress_status==='completed').length/p.length*100):0)+'%');
+   set('attendance',(a.length?Math.round(a.filter(x=>['present','late'].includes(x.status)).length/a.length*100):0)+'%');
+   set('schedules',sc.length);set('lessons',lr.length);set('payments',pay.length);set('media',media);
+   sc.sort((x,y)=>(tahaNextClass(x)?.getTime()??Infinity)-(tahaNextClass(y)?.getTime()??Infinity));
+   const next=card.querySelector('[data-student-next]'),pending=card.querySelector('[data-student-pending]');
+   if(next)next.textContent=sc[0]?(sc[0].title||sc[0].surah_name||'Cours programmé')+' · '+(sc[0].lesson_day||sc[0].class_date||'')+' · '+(sc[0].start_at||''):'Aucun cours programmé pour le moment';
+   if(pending)pending.textContent=pay.filter(x=>x.status==='pending').length+' paiement(s) à vérifier · '+media+' enregistrement(s) disponible(s)';
+  });
+ }).catch(err=>console.error('TAHA student summaries:',err));
  box.querySelectorAll('[data-attendance-save]').forEach(btn=>btn.addEventListener('click',async()=>{const id=btn.dataset.attendanceSave,status=box.querySelector('[data-attendance-select="'+id+'"]').value;btn.disabled=true;const {error}=await tahaClient.from('attendance').insert({student_id:id,lesson_date:new Date().toISOString().slice(0,10),status,note:'Saisie depuis le tableau de bord TAHA'});if(error){alert('Présence non enregistrée : '+error.message);btn.disabled=false;return}await loadStudentDirectory()}));
 }
 function renderProgressRegister(students,progressRows){
