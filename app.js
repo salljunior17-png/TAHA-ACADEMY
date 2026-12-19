@@ -405,6 +405,8 @@ async function loadStudentDirectory(){
    '<button type="button" class="primary-btn student-open-full" data-student="'+escapeTaha(s.id)+'" data-student-section="info">Ouvrir le dossier complet →</button>'+
    '<details class="student-card-menu"><summary aria-label="Gérer la boîte de '+escapeTaha(s.full_name)+'" title="Gérer cette boîte">⋮</summary><div class="student-card-menu-panel"><button type="button" data-student-menu-add="'+escapeTaha(s.id)+'">Ajouter une leçon</button><button type="button" data-student-menu-pin="'+escapeTaha(s.id)+'"">Épingler</button><button type="button" class="is-danger" data-student-menu-archive="'+escapeTaha(s.id)+'">Archiver ce doublon</button><button type="button" class="is-danger" data-student-menu-delete="'+escapeTaha(s.id)+'"">Supprimer la fiche en double</button></div></details></article>';
  }).join('')||'<p class="empty-state">Aucun élève enregistré. Utilisez « Ajouter un élève » pour créer sa boîte pédagogique.</p>';
+ const pinnedIds=new Set(JSON.parse(localStorage.getItem('tahaPinnedStudents')||'[]').map(String));
+ box.querySelectorAll('.student-card').forEach(card=>{const pin=card.querySelector('[data-student-menu-pin]');if(pin&&pinnedIds.has(String(pin.dataset.studentMenuPin))){card.classList.add('is-pinned');pin.textContent='Désépingler';}});
  const openStudentBox=async(studentId,section='info')=>{
   const folder=$('studentFolder');
   folder.hidden=false;
