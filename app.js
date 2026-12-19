@@ -277,12 +277,28 @@ function subscribeCourseInquiryRealtime(){
 $('refreshCourseInquiries')?.addEventListener('click',loadCourseInquiries);
 $('enableCourseInquiryNotifications')?.addEventListener('click',async()=>{
  const status=$('courseInquiryNotificationStatus');
- if(!('Notification'in window)){if(status)status.textContent='Les notifications ne sont pas prises en charge par ce navigateur.';return;}
  try{
-  const permission=await Notification.requestPermission();
-  if(permission==='granted'){if(status)status.textContent='Notifications autorisées sur cet appareil. Les nouvelles demandes signaleront leur arrivée lorsque votre espace administrateur est ouvert et connecté.';if(tahaServiceWorkerRegistration)await tahaServiceWorkerRegistration.showNotification('TAHA ACADEMY',{body:'Notifications de nouvelles demandes activées.',icon:'/icons/taha-icon.svg'});}
-  else if(status)status.textContent='Autorisation refusée. Modifiez les réglages de notifications du navigateur pour TAHA ACADEMY.';
- }catch(error){if(status)status.textContent='Activation impossible sur cet appareil : '+(error.message||'');}
+  if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window))throw new Error('Les notifications push ne sont pas prises en charge par ce navigateur.');
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent),installed=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(isIOS&&!installed)throw new Error('Sur iPhone : ajoutez TAHA ACADEMY à l’écran d’accueil depuis Safari, ouvrez l’icône installée, puis activez les notifications ici.');
+  if(!currentTahaUser)throw new Error('Connectez-vous avec votre compte administrateur.');
+  let permission=Notification.permission;if(permission!=='granted')permission=await Notification.requestPermission();
+  if(permission!=='granted')throw new Error('Autorisation refusée. Activez les notifications dans les réglages du téléphone.');
+  tahaServiceWorkerRegistration=await navigator.serviceWorker.register('/service-worker.js');
+  const ready=await navigator.serviceWorker.ready;
+  const edge=TAHA_SUPABASE_URL+'/functions/v1/taha-spiritual-push';
+  const keyResponse=await fetch(edge+'?action=public-key',{headers:{apikey:TAHA_SUPABASE_KEY}});
+  const keyData=await keyResponse.json();if(!keyResponse.ok||!keyData.publicKey)throw new Error('Clé de notification indisponible.');
+  const b64=keyData.publicKey,pad='='.repeat((4-b64.length%4)%4),raw=atob(b64.replace(/-/g,'+').replace(/_/g,'/')+pad);
+  const applicationServerKey=Uint8Array.from(raw,c=>c.charCodeAt(0));
+  let subscription=await ready.pushManager.getSubscription();
+  if(!subscription)subscription=await ready.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});
+  const session=await tahaClient.auth.getSession(),token=session.data?.session?.access_token;
+  if(!token)throw new Error('Session administrateur expirée. Reconnectez-vous.');
+  const saved=await fetch(edge,{method:'POST',headers:{'Content-Type':'application/json','apikey':TAHA_SUPABASE_KEY,'Authorization':'Bearer '+token},body:JSON.stringify({action:'subscribe',subscription:subscription.toJSON()})});
+  const result=await saved.json().catch(()=>({}));if(!saved.ok||!result.subscribed)throw new Error(result.error||'Impossible d’enregistrer cet appareil.');
+  if(status)status.textContent='Notifications push activées sur cet appareil. Les nouvelles demandes pourront vous être signalées même lorsque le site est fermé.';
+ }catch(error){if(status)status.textContent=error.message||'Activation des notifications impossible.';}
 });
 $('enrollmentForm')?.addEventListener('submit',async e=>{
  e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),feedback=$('enrollmentFeedback');
@@ -291,9 +307,12 @@ $('enrollmentForm')?.addEventListener('submit',async e=>{
  if(!values.get('consent')){if(feedback)feedback.textContent='Veuillez accepter l’utilisation de ces informations pour recevoir une réponse.';return;}
  if(button)button.disabled=true;if(feedback)feedback.textContent='Envoi de votre demande…';
  try{
-  await ensureTahaClient();
-  const {error}=await tahaClient.from('course_inquiries').insert(payload);
-  if(error)throw error;
+  const response=await fetch(TAHA_SUPABASE_URL+'/functions/v1/taha-spiritual-push',{
+   method:'POST',headers:{'Content-Type':'application/json','apikey':TAHA_SUPABASE_KEY},
+   body:JSON.stringify({action:'submit_inquiry',full_name:payload.full_name,phone:payload.phone,course_mode:payload.course_mode,courses_per_week:payload.courses_per_week,hours_per_week:payload.hours_per_week,message:payload.message})
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||!result.ok)throw new Error(result.error||'Impossible d’enregistrer votre demande.');
   form.reset();if(feedback)feedback.textContent='Votre demande a bien été enregistrée. TAHA ACADEMY pourra vous répondre au numéro indiqué. Merci !';
  }catch(error){if(feedback)feedback.textContent='Votre demande n’a pas pu être enregistrée : '+(error.message||'Vérifiez votre connexion puis réessayez.');}
  finally{if(button)button.disabled=false;}
@@ -897,77 +916,3 @@ for (const [name, init] of [['alphabet',renderLetters],['quiz',renderQuiz],['for
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setupInstall,{once:true});else setupInstall();
 })();
-
-
-/* TAHA ACADEMY — secure public inquiry inbox and admin push alerts */
-async function initTahaInquiryInbox(){
- const section=document.getElementById('adminInquiryInbox');
- if(!section||!currentTahaProfile||!['admin','director'].includes(currentTahaProfile.role)||!tahaClient)return;
- if(window.__tahaInquiryInboxInitialized)return;
- window.__tahaInquiryInboxInitialized=true;
- const list=document.getElementById('inquiryInboxList'),count=document.getElementById('inquiryUnreadCount'),status=document.getElementById('inquiryPushStatus');
- const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const fmt=value=>{try{return new Date(value).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'});}catch(_){return String(value||'')}};
- async function refresh(){
-  if(!list||!currentTahaProfile||!['admin','director'].includes(currentTahaProfile.role))return;
-  const {data,error}=await tahaClient.from('student_registration_requests').select('id,full_name,student_phone,requested_program,notes,status,created_at,read_at,admin_reply,replied_at').order('created_at',{ascending:false}).limit(100);
-  if(error){list.innerHTML='<p class="inquiry-error">Impossible de charger les demandes : '+escapeHtml(error.message)+'</p>';return;}
-  const rows=data||[],unread=rows.filter(x=>!x.read_at).length;
-  if(count)count.textContent=unread+' nouvelle'+(unread>1?'s':'');
-  if(!rows.length){list.innerHTML='<p>Aucune demande reçue pour le moment.</p>';return;}
-  list.innerHTML=rows.map(row=>{
-   const phone=String(row.student_phone||'').replace(/[^0-9]/g,'');
-   const label=row.status==='pending'?'Nouvelle':row.status==='converted'?'Inscription créée':row.status==='rejected'?'Clôturée':row.admin_reply?'Réponse enregistrée':'Consultée';
-   return '<article class="inquiry-card '+(!row.read_at?'is-unread':'')+'"><div class="inquiry-card-head"><div><h4>'+escapeHtml(row.full_name)+'</h4><small>'+escapeHtml(fmt(row.created_at))+'</small></div><span class="inquiry-status">'+label+'</span></div>'+
-    '<p><b>Téléphone :</b> <a href="tel:'+escapeHtml(phone)+'">'+escapeHtml(row.student_phone)+'</a> · <a href="https://wa.me/'+escapeHtml(phone.length===9?'221'+phone:phone)+'" target="_blank" rel="noopener">WhatsApp</a></p>'+
-    '<p><b>Formule :</b> '+escapeHtml(row.requested_program||'Non précisée')+'</p>'+(row.notes?'<p><b>Précisions :</b> '+escapeHtml(row.notes)+'</p>':'')+
-    (row.admin_reply?'<div class="inquiry-saved-reply"><b>Votre réponse enregistrée · '+escapeHtml(fmt(row.replied_at))+'</b><p>'+escapeHtml(row.admin_reply)+'</p></div>':'')+
-    '<label for="inquiryReply-'+escapeHtml(row.id)+'">Votre réponse</label><textarea id="inquiryReply-'+escapeHtml(row.id)+'" rows="3" data-inquiry-reply="'+escapeHtml(row.id)+'" placeholder="Écrivez votre réponse…">'+escapeHtml(row.admin_reply||'')+'</textarea>'+
-    '<div class="inquiry-card-actions">'+(!row.read_at?'<button type="button" class="secondary-btn" data-inquiry-read="'+escapeHtml(row.id)+'">Marquer comme lu</button>':'')+
-    '<button type="button" class="primary-btn" data-inquiry-send="'+escapeHtml(row.id)+'" data-inquiry-phone="'+escapeHtml(phone)+'">Enregistrer et répondre sur WhatsApp</button></div></article>';
-  }).join('');
- }
- async function enablePush(){
-  try{
-   if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))throw new Error('Ce navigateur ne prend pas en charge les notifications push.');
-   const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent),installed=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-   if(isIOS&&!installed)throw new Error('Sur iPhone : ajoutez d’abord TAHA ACADEMY à l’écran d’accueil depuis Safari, ouvrez l’icône installée, puis activez les notifications ici.');
-   if(!currentTahaUser)throw new Error('Connectez-vous avec votre compte administrateur.');
-   let permission=Notification.permission;if(permission!=='granted')permission=await Notification.requestPermission();
-   if(permission!=='granted')throw new Error('Autorisation refusée. Autorisez les notifications dans les réglages du téléphone.');
-   await navigator.serviceWorker.register('/service-worker.js');const ready=await navigator.serviceWorker.ready;
-   const edge='https://wtxuzsycptlhzezfdulr.supabase.co/functions/v1/taha-spiritual-push';
-   const keyResponse=await fetch(edge+'?action=public-key',{headers:{apikey:TAHA_SUPABASE_KEY}});
-   const keyData=await keyResponse.json();if(!keyResponse.ok||!keyData.publicKey)throw new Error('Clé de notification indisponible.');
-   const b64=keyData.publicKey,pad='='.repeat((4-b64.length%4)%4),raw=atob(b64.replace(/-/g,'+').replace(/_/g,'/')+pad);
-   const applicationServerKey=Uint8Array.from(raw,c=>c.charCodeAt(0));
-   let subscription=await ready.pushManager.getSubscription();if(!subscription)subscription=await ready.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});
-   const session=await tahaClient.auth.getSession(),token=session.data?.session?.access_token;if(!token)throw new Error('Session administrateur expirée. Reconnectez-vous.');
-   const saved=await fetch(edge,{method:'POST',headers:{'Content-Type':'application/json','apikey':TAHA_SUPABASE_KEY,'Authorization':'Bearer '+token},body:JSON.stringify({action:'subscribe',subscription:subscription.toJSON()})});
-   const result=await saved.json().catch(()=>({}));if(!saved.ok||!result.subscribed)throw new Error(result.error||'Impossible d’enregistrer cet appareil.');
-   status.textContent='Notifications activées sur cet appareil. Les nouvelles demandes pourront vous être signalées même lorsque TAHA ACADEMY est fermé.';
-  }catch(error){status.textContent=error.message||'Activation des notifications impossible.';}
- }
- document.getElementById('refreshInquiryInbox')?.addEventListener('click',refresh);
- document.getElementById('enableInquiryPush')?.addEventListener('click',enablePush);
- list?.addEventListener('click',async event=>{
-  const readButton=event.target.closest('[data-inquiry-read]');
-  if(readButton){readButton.disabled=true;const {error}=await tahaClient.from('student_registration_requests').update({read_at:new Date().toISOString()}).eq('id',readButton.dataset.inquiryRead);if(error){readButton.disabled=false;status.textContent='Impossible de marquer cette demande comme lue : '+error.message;}else await refresh();return;}
-  const sendButton=event.target.closest('[data-inquiry-send]');
-  if(sendButton){
-   const id=sendButton.dataset.inquirySend,phone=sendButton.dataset.inquiryPhone||'',field=document.querySelector('[data-inquiry-reply="'+CSS.escape(id)+'"]'),reply=String(field?.value||'').trim();
-   if(!reply){status.textContent='Écrivez votre réponse avant de continuer.';return;}
-   const popup=window.open('about:blank','_blank');sendButton.disabled=true;sendButton.textContent='Enregistrement…';
-   const now=new Date().toISOString(),{error}=await tahaClient.from('student_registration_requests').update({admin_reply:reply,replied_at:now,read_at:now,status:'reviewed'}).eq('id',id);
-   if(error){if(popup)popup.close();sendButton.disabled=false;sendButton.textContent='Enregistrer et répondre sur WhatsApp';status.textContent='La réponse n’a pas été enregistrée : '+error.message;return;}
-   const digits=phone.length===9?'221'+phone:phone,message='السلام عليكم ورحمة الله وبركاته\nBonjour, suite à votre demande de renseignements auprès de TAHA ACADEMY :\n\n'+reply+'\n\nالحاج مالك صال · TAHA ACADEMY';
-   if(popup)popup.location.href='https://wa.me/'+digits+'?text='+encodeURIComponent(message);
-   status.textContent='Réponse enregistrée dans la boîte de réception. WhatsApp s’ouvre pour envoyer le message à la personne.';
-   await refresh();
-  }
- });
- await refresh();window.tahaInquiryRefresh=refresh;
- window.setInterval(()=>{if(!document.hidden)refresh();},30000);
-}
-const tahaPreviousSessionLoaderForInbox=loadTahaSession;
-loadTahaSession=async function(){await tahaPreviousSessionLoaderForInbox();await initTahaInquiryInbox();};
