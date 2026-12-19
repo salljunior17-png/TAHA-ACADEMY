@@ -66,7 +66,7 @@ function renderTajweed(){
  $('tajweedAnswers').querySelectorAll('[data-taj-answer]').forEach(b=>b.addEventListener('click',()=>{$('tajweedFeedback').textContent=b.dataset.tajAnswer===x.answer?'Bonne réponse !':'Réessayez en observant l’exemple.';$('tajweedFeedback').style.color=b.dataset.tajAnswer===x.answer?'#0c604c':'#9b573b'}));
 }
 
-renderLetters();renderQuiz();renderShapeQuiz();renderLessonList();selectLesson(0);renderTajweed();
+/* Initialisation déplacée en fin de fichier pour que l'authentification soit toujours enregistrée avant le rendu des leçons. */
 
 
 /* TAHA Academy: secure student workspace, Qur'an reader and multilingual learning */
@@ -735,3 +735,8 @@ $id("saveSpiritualSettings")?.addEventListener("click",async()=>{try{if(await sa
 \n let count=Number(localStorage.getItem("tahaSalawatCount")||0);$id("salawatCount").textContent=String(count);$id("salawatCounter")?.addEventListener("click",()=>{$id("salawatCount").textContent=String(++count);localStorage.setItem("tahaSalawatCount",String(count));});if(currentTahaUser)await loadPreferences();tahaClient?.auth.onAuthStateChange(async(_event,session)=>{if(session?.user){currentTahaUser=session.user;await loadPreferences();}else status("Connectez-vous pour gérer vos préférences. Les notifications déjà activées restent liées à votre appareil.");});}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
+
+// Initialisation de l'interface après l'enregistrement des gestionnaires de connexion.
+for (const [name, init] of [['alphabet',renderLetters],['quiz',renderQuiz],['formes',renderShapeQuiz],['leçons',renderLessonList],['leçon initiale',()=>selectLesson(0)],['tajwid',renderTajweed]]) {
+  try { init(); } catch (error) { console.error('TAHA initialisation '+name, error); }
+}
