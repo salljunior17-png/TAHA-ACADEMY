@@ -319,6 +319,8 @@ function tahaSetStudentOnlyView(enabled){
  const header=document.querySelector('.topbar');if(header)header.hidden=!!enabled;
  document.querySelectorAll('.callout,.payment-contact-panel,.site-footer').forEach(el=>{el.hidden=!!enabled});
  const registration=$('inscription-eleve');if(registration)registration.hidden=!!enabled;
+ let guardStyle=document.getElementById('taha-student-readonly-style');
+ if(!guardStyle){guardStyle=document.createElement('style');guardStyle.id='taha-student-readonly-style';guardStyle.textContent="body.taha-student-mode #studentFolder .student-folder-back,\nbody.taha-student-mode #studentFolder .folder-link,\nbody.taha-student-mode #studentFolder .student-profile-actions,\nbody.taha-student-mode #studentFolder .student-file-nav,\nbody.taha-student-mode #studentFolder .folder-wa-actions,\nbody.taha-student-mode #studentFolder .reminder-row,\nbody.taha-student-mode #studentFolder #studentDocumentsCard,\nbody.taha-student-mode #studentFolder .folder-admin-tools{display:none!important}\nbody.taha-student-mode #studentFolder .folder-grid>article:not(#studentIdentityCard):not(#studentScheduleCard):not(#studentPaymentsCard){display:none!important}";document.head.appendChild(guardStyle)}
 }
 async function loadTahaSession(){
  const authPanel=$('authPanel'),dashboard=$('dashboardPanel');
@@ -705,6 +707,10 @@ function escapeTaha(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;',
 async function loadStudentFolder(studentId,adminView=false,folderYear=new Date().getFullYear()){
  const folderRoot=$('studentFolder');if(folderRoot)folderRoot.hidden=false;
  folderYear=Number(folderYear)||new Date().getFullYear();const inYear=(query,column)=>query;
+ if(!adminView&&currentTahaProfile&&['student','parent'].includes(currentTahaProfile.role)&&String(studentId)!==String(currentTahaProfile.student_id||'')){
+  if(folderRoot)folderRoot.textContent='Accès refusé : vous pouvez consulter uniquement votre propre dossier.';
+  return;
+ }
  if(!studentId){$('studentFolder').innerHTML='<p>Votre compte n’est pas encore associé à un dossier élève. Contactez le professeur.</p>';return}
  const {data:s,error}=await tahaClient.from('students').select('*').eq('id',studentId).maybeSingle();
  if(error||!s){$('studentFolder').textContent='Dossier non accessible.';return}
