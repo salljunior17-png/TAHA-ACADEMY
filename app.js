@@ -226,23 +226,42 @@ async function playAyah(surah,ayah,button){
   if(button){button.disabled=true;button.textContent='Chargement…'}
   const r=await fetch(quranApi+'/ayah/'+surah+':'+ayah+'/ar.alafasy');if(!r.ok)throw Error('Audio');
   const j=await r.json();if(!j.data?.audio)throw Error('Audio indisponible');
-  quranAudio.src=j.data.audio;await quranAudio.play();
+  quranAudio.src=j.data.audio;
+  try{await quranAudio.play()}catch(primaryError){const backup=j.data.audioSecondary?.[0];if(!backup)throw primaryError;quranAudio.src=backup;await quranAudio.play()}
   if(button){button.textContent='▶ Lecture en cours';quranAudio.onended=()=>{button.disabled=false;button.textContent='▶ Écouter ce verset'}}
   $('quranAudioStatus').textContent='Lecture du verset '+ayah+' de la sourate '+surah+'.';
- }catch(e){if(button){button.disabled=false;button.textContent='Audio indisponible'}$('quranAudioStatus').textContent='Audio momentanément indisponible. Réessayez.'}
+ }catch(e){if(button){button.disabled=false;button.textContent='Réessayer l’audio'}$('quranAudioStatus').textContent='Audio indisponible pour le moment. Vérifiez Internet et réessayez.'}
 }
+
 $('loadSurah')?.addEventListener('click',showSurah);
 $('surahSelect')?.addEventListener('change',()=>{if(quranFullAudio){quranFullAudio.pause();quranFullAudio.removeAttribute('src')}});
+async function playSurahSequentially(){
+ const ayahs=currentQuranSurah?.ayahs||[];if(!ayahs.length)throw Error('Versets non chargés');
+ quranFullAudio.pause();let position=0;
+ const next=async()=>{
+  if(position>=ayahs.length){$('quranAudioStatus').textContent='Récitation complète terminée.';return}
+  const ayah=ayahs[position++];
+  const response=await fetch(quranApi+'/ayah/'+ayah.number+'/ar.alafasy');if(!response.ok)throw Error('Audio');
+  const data=await response.json();if(!data.data?.audio)throw Error('Audio');
+  quranAudio.src=data.data.audio;quranAudio.onended=()=>{next().catch(()=>{$('quranAudioStatus').textContent='La lecture s’est interrompue. Touchez à nouveau Lecture.'})};
+  try{await quranAudio.play()}catch(e){const backup=data.data.audioSecondary?.[0];if(!backup)throw e;quranAudio.src=backup;await quranAudio.play()}
+  $('quranAudioStatus').textContent='Récitation complète · verset '+ayah.numberInSurah+' / '+ayahs.length+'.';
+ };
+ await next();
+}
 $('playFullSurah')?.addEventListener('click',async()=>{
  const n=Number($('surahSelect')?.value);if(!n)return;
  const status=$('quranAudioStatus');status.textContent='Préparation de la récitation complète…';
  try{
-  quranAudio.pause();
+  quranAudio.pause();quranAudio.onended=null;
   quranFullAudio.src='https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/'+n+'.mp3';
   quranFullAudio.load();await quranFullAudio.play();
   status.textContent='Récitation complète en cours — Mishary Alafasy.';
- }catch(e){status.textContent='La récitation complète n’a pas pu démarrer. Vérifiez Internet et touchez Lecture sur le lecteur audio.'}
+ }catch(e){
+  try{await playSurahSequentially()}catch(fallbackError){status.textContent='La récitation n’a pas pu démarrer. Vérifiez Internet, puis réessayez.'}
+ }
 });
+
 $('stopQuranAudio')?.addEventListener('click',()=>{quranAudio.pause();quranFullAudio?.pause();$('quranAudioStatus').textContent='Lecture arrêtée.'});
 $('goQuranAyah')?.addEventListener('click',()=>{
  const n=Number($('quranAyahSearch')?.value),a=currentQuranSurah?.ayahs?.[n-1];
