@@ -42,6 +42,7 @@
     const mount = byId('tahaCallJitsi');
     if (!panel || !mount) return;
     panel.hidden = false;
+    byId('tahaCallEndRoom').hidden = !isHost;
     mount.innerHTML = '<div class="taha-call-loading">Connexion à la salle TAHA Academy Online…</div>';
     status('tahaCallLiveTitle', room.title || 'Cours en direct');
     loadJitsi().then(() => {
@@ -225,11 +226,13 @@
     box.hidden = false;
     if (!/^[a-f0-9]{64}$/i.test(token)) { status('tahaCallStudentStatus','Ce lien de cours est invalide.'); return; }
     status('tahaCallStudentStatus','Lien reconnu. Appuyez pour demander à rejoindre la salle.');
-    byId('tahaCallRequestAccess')?.addEventListener('click',() => requestAccess(token),{once:true});
+    const requestButton = byId('tahaCallRequestAccess');
+    if (requestButton && requestButton.dataset.bound !== 'yes') { requestButton.dataset.bound = 'yes'; requestButton.addEventListener('click',() => requestAccess(token)); }
   }
   window.initTahaOnlineCalls = function (next) {
     if (!next?.client || !next?.profile || !next?.user) return;
     ctx = next;
+    window.tahaCallContext = next;
     if (initUserId === next.user.id) { loadAdminRooms(); loadRequests(); return; }
     initUserId = next.user.id;
     const admin = ['admin','director'].includes(next.profile.role);
@@ -240,6 +243,7 @@
       form.dataset.bound = 'yes';
       form.addEventListener('submit',createRoom);
       byId('tahaCallRefreshRequests')?.addEventListener('click',loadRequests);
+      byId('tahaCallRefreshRooms')?.addEventListener('click',loadAdminRooms);
       byId('tahaCallEndRoom')?.addEventListener('click',endRoom);
       byId('tahaCallCopyLink')?.addEventListener('click',async() => {
         const input = byId('tahaCallInviteLink');
