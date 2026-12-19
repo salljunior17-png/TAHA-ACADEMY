@@ -14,6 +14,7 @@ const APP_SHELL=[
  '/akhdari.css?v=1',
  '/akhdari.js?v=1',
  '/alphabet-tools.js?v=1',
+ '/alphabet-tools.js?v=1',
  '/manifest.webmanifest',
  '/icons/taha-icon.svg',
  '/icons/taha-icon-192.svg',
