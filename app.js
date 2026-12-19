@@ -215,6 +215,90 @@ async function showSurah(){
 $('loadSurah')?.addEventListener('click',showSurah);loadSurahList();
 
 function setAuthMessage(t){const el=$('authMessage');if(el)el.textContent=t}
+
+/* Demandes publiques de renseignements et boîte de réception administrateur. */
+let tahaCourseInquiryChannel=null;
+let tahaCourseInquiryItems=[];
+let tahaSelectedInquiryId=null;
+function tahaEscapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function tahaFormatInquiryDate(value){try{return new Date(value).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'});}catch(e){return '';}}
+function renderCourseInquiryList(){
+ const list=$('courseInquiryList');if(!list)return;
+ const unread=tahaCourseInquiryItems.filter(x=>x.status==='new').length;
+ const count=$('courseInquiryCount');if(count)count.textContent=unread+' nouvelle'+(unread>1?'s':'')+' demande'+(unread>1?'s':'');
+ if(!tahaCourseInquiryItems.length){list.innerHTML='<p>Aucune demande reçue pour le moment.</p>';return;}
+ list.innerHTML=tahaCourseInquiryItems.map(x=>'<button type="button" class="course-inquiry-item '+(x.id===tahaSelectedInquiryId?'active':'')+'" data-inquiry-open="'+tahaEscapeHtml(x.id)+'"><span class="course-inquiry-item-top"><strong>'+tahaEscapeHtml(x.full_name)+'</strong><em class="inquiry-status '+tahaEscapeHtml(x.status)+'">'+(x.status==='new'?'Nouveau':x.status==='read'?'Lu':'Répondu')+'</em></span><small>'+tahaEscapeHtml(tahaFormatInquiryDate(x.created_at))+'</small><span>'+tahaEscapeHtml(x.course_mode)+' · '+tahaEscapeHtml(x.courses_per_week)+' / semaine</span><p>'+tahaEscapeHtml(x.message||'Demande de renseignements sur les cours.')+'</p></button>').join('');
+ list.querySelectorAll('[data-inquiry-open]').forEach(btn=>btn.addEventListener('click',()=>openCourseInquiry(btn.dataset.inquiryOpen)));
+}
+function openCourseInquiry(id){
+ const item=tahaCourseInquiryItems.find(x=>x.id===id);if(!item)return;
+ tahaSelectedInquiryId=id;renderCourseInquiryList();
+ const detail=$('courseInquiryDetail');if(!detail)return;
+ const digits=String(item.phone||'').replace(/\D/g,'');
+ detail.innerHTML='<div class="inquiry-detail-top"><div><span class="eyebrow">DEMANDE REÇUE</span><h4>'+tahaEscapeHtml(item.full_name)+'</h4><p>'+tahaEscapeHtml(tahaFormatInquiryDate(item.created_at))+'</p></div><span class="inquiry-status '+tahaEscapeHtml(item.status)+'">'+(item.status==='new'?'Nouveau':item.status==='read'?'Lu':'Répondu')+'</span></div><dl class="inquiry-facts"><div><dt>Téléphone</dt><dd>'+tahaEscapeHtml(item.phone)+'</dd></div><div><dt>Formule</dt><dd>'+tahaEscapeHtml(item.course_mode)+'</dd></div><div><dt>Rythme</dt><dd>'+tahaEscapeHtml(item.courses_per_week)+' · '+tahaEscapeHtml(item.hours_per_week)+'</dd></div></dl><div class="inquiry-message"><b>Message / précisions</b><p>'+tahaEscapeHtml(item.message||'Aucune précision supplémentaire.')+'</p></div><form id="courseInquiryReplyForm" class="inquiry-reply-form"><label for="courseInquiryReply">Votre réponse</label><textarea id="courseInquiryReply" rows="4" maxlength="4000" placeholder="Écrivez votre réponse au demandeur…">'+tahaEscapeHtml(item.admin_reply||'')+'</textarea><button class="primary-btn" type="submit">Enregistrer la réponse</button><p id="courseInquiryReplyFeedback" role="status"></p></form>'+(item.admin_reply?'<div class="saved-inquiry-reply"><b>Réponse enregistrée</b><p>'+tahaEscapeHtml(item.admin_reply)+'</p><a class="primary-btn" target="_blank" rel="noopener" href="https://wa.me/'+digits+'?text='+encodeURIComponent(item.admin_reply)+'">Ouvrir WhatsApp pour envoyer la réponse</a></div>':'');
+ const form=$('courseInquiryReplyForm');
+ form?.addEventListener('submit',async e=>{
+  e.preventDefault();const reply=$('courseInquiryReply').value.trim();const feedback=$('courseInquiryReplyFeedback');
+  if(!reply){feedback.textContent='Écrivez votre réponse avant de l’enregistrer.';return;}
+  const btn=form.querySelector('button[type="submit"]');btn.disabled=true;feedback.textContent='Enregistrement…';
+  const {error}=await tahaClient.from('course_inquiries').update({admin_reply:reply,status:'replied',replied_at:new Date().toISOString()}).eq('id',id);
+  btn.disabled=false;
+  if(error){feedback.textContent='Impossible d’enregistrer la réponse : '+error.message;return;}
+  await loadCourseInquiries();openCourseInquiry(id);
+ });
+ if(item.status==='new'){
+  tahaClient.from('course_inquiries').update({status:'read',read_at:new Date().toISOString()}).eq('id',id).then(({error})=>{if(!error){const row=tahaCourseInquiryItems.find(x=>x.id===id);if(row)row.status='read';renderCourseInquiryList();}});
+ }
+}
+async function loadCourseInquiries(){
+ const list=$('courseInquiryList');if(list)list.innerHTML='<p>Chargement des demandes…</p>';
+ const {data,error}=await tahaClient.from('course_inquiries').select('*').order('created_at',{ascending:false}).limit(100);
+ if(error){if(list)list.textContent='Impossible de charger les demandes : '+error.message;return;}
+ tahaCourseInquiryItems=data||[];renderCourseInquiryList();
+ if(tahaSelectedInquiryId&&tahaCourseInquiryItems.some(x=>x.id===tahaSelectedInquiryId))openCourseInquiry(tahaSelectedInquiryId);
+ else if(tahaCourseInquiryItems.length)openCourseInquiry(tahaCourseInquiryItems[0].id);
+ else if($('courseInquiryDetail'))$('courseInquiryDetail').innerHTML='<p>Sélectionnez une demande pour lire le message et préparer une réponse.</p>';
+}
+function notifyNewCourseInquiry(row){
+ if(typeof Notification==='undefined'||Notification.permission!=='granted')return;
+ const title='Nouvelle demande · TAHA ACADEMY';
+ const body=(row.full_name||'Un visiteur')+' : '+(row.course_mode||'Renseignements sur les cours');
+ const options={body,icon:'/icons/taha-icon.svg',badge:'/icons/taha-icon.svg',tag:'taha-inquiry-'+row.id,data:{url:'/#courseInquiryInbox'}};
+ if(tahaServiceWorkerRegistration?.showNotification)tahaServiceWorkerRegistration.showNotification(title,options).catch(()=>{});
+ else {try{const n=new Notification(title,options);n.onclick=()=>{window.focus();location.hash='courseInquiryInbox';n.close();};}catch(e){}}
+}
+function subscribeCourseInquiryRealtime(){
+ if(!tahaClient||tahaCourseInquiryChannel)return;
+ tahaCourseInquiryChannel=tahaClient.channel('taha-course-inquiries-admin').on('postgres_changes',{event:'INSERT',schema:'public',table:'course_inquiries'},payload=>{
+  loadCourseInquiries();
+  notifyNewCourseInquiry(payload.new||{});
+ }).subscribe();
+}
+$('refreshCourseInquiries')?.addEventListener('click',loadCourseInquiries);
+$('enableCourseInquiryNotifications')?.addEventListener('click',async()=>{
+ const status=$('courseInquiryNotificationStatus');
+ if(!('Notification'in window)){if(status)status.textContent='Les notifications ne sont pas prises en charge par ce navigateur.';return;}
+ try{
+  const permission=await Notification.requestPermission();
+  if(permission==='granted'){if(status)status.textContent='Notifications autorisées sur cet appareil. Les nouvelles demandes signaleront leur arrivée lorsque votre espace administrateur est ouvert et connecté.';if(tahaServiceWorkerRegistration)await tahaServiceWorkerRegistration.showNotification('TAHA ACADEMY',{body:'Notifications de nouvelles demandes activées.',icon:'/icons/taha-icon.svg'});}
+  else if(status)status.textContent='Autorisation refusée. Modifiez les réglages de notifications du navigateur pour TAHA ACADEMY.';
+ }catch(error){if(status)status.textContent='Activation impossible sur cet appareil : '+(error.message||'');}
+});
+$('enrollmentForm')?.addEventListener('submit',async e=>{
+ e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),feedback=$('enrollmentFeedback');
+ const values=new FormData(form);
+ const payload={full_name:String(values.get('name')||'').trim(),phone:String(values.get('phone')||'').trim(),course_mode:String(values.get('mode')||''),courses_per_week:String(values.get('frequency')||''),hours_per_week:String(values.get('hours')||''),message:String(values.get('note')||'').trim()||null};
+ if(!values.get('consent')){if(feedback)feedback.textContent='Veuillez accepter l’utilisation de ces informations pour recevoir une réponse.';return;}
+ if(button)button.disabled=true;if(feedback)feedback.textContent='Envoi de votre demande…';
+ try{
+  await ensureTahaClient();
+  const {error}=await tahaClient.from('course_inquiries').insert(payload);
+  if(error)throw error;
+  form.reset();if(feedback)feedback.textContent='Votre demande a bien été enregistrée. TAHA ACADEMY pourra vous répondre au numéro indiqué. Merci !';
+ }catch(error){if(feedback)feedback.textContent='Votre demande n’a pas pu être enregistrée : '+(error.message||'Vérifiez votre connexion puis réessayez.');}
+ finally{if(button)button.disabled=false;}
+});
+
 async function loadTahaSession(){
  if(!tahaClient)return;
  const {data,error:sessionError}=await tahaClient.auth.getSession();
@@ -232,7 +316,7 @@ async function loadTahaSession(){
  if(error||!profile){setAuthMessage('Profil non trouvé. Contactez l’administrateur TAHA.');return}
  currentTahaProfile=profile;$('authPanel').hidden=true;$('dashboardPanel').hidden=false;
  $('userRole').textContent='ESPACE '+profile.role.toUpperCase();$('welcomeName').textContent=session.user.email||'Bienvenue';
- if(['admin','director'].includes(profile.role)){ $('adminTools').hidden=false; $('studentFolder').hidden=true; await loadStudentDirectory(); const requestedStudent=new URLSearchParams(window.location.search).get('student'); if(requestedStudent){$('studentFolder').hidden=false;await loadStudentFolder(requestedStudent,true)} }
+ if(['admin','director'].includes(profile.role)){ $('adminTools').hidden=false; $('studentFolder').hidden=true; await loadStudentDirectory(); await loadCourseInquiries(); subscribeCourseInquiryRealtime(); const requestedStudent=new URLSearchParams(window.location.search).get('student'); if(requestedStudent){$('studentFolder').hidden=false;await loadStudentFolder(requestedStudent,true)} }
  else { $('adminTools').hidden=true; $('studentFolder').hidden=false; await loadStudentFolder(profile.student_id); }
 }
 $('enableAdminCourseAlerts')?.addEventListener('click',async()=>{localStorage.setItem('tahaAdminRemindersEnabled','yes');await activateTahaNotifications(window.tahaAdminSchedules||[],window.tahaAdminStudents||[],$('adminReminderStatus'))});
