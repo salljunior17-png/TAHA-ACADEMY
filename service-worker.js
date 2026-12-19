@@ -1,5 +1,5 @@
-const CACHE_NAME = "taha-academy-shell-v2";
-const APP_SHELL = ["/", "/index.html", "/styles.css?v=76", "/app.js?v=110", "/manifest.webmanifest", "/icons/taha-icon.svg"];
+const CACHE_NAME = "taha-academy-shell-v3";
+const APP_SHELL = ["/", "/index.html", "/styles.css?v=77", "/app.js?v=111", "/manifest.webmanifest", "/icons/taha-icon.svg"];
 self.addEventListener("install", event => { event.waitUntil((async () => { const cache=await caches.open(CACHE_NAME); await cache.addAll(APP_SHELL); await self.skipWaiting(); })()); });
 self.addEventListener("activate", event => { event.waitUntil((async () => { const keys=await caches.keys(); await Promise.all(keys.filter(key=>key.startsWith("taha-academy-")&&key!==CACHE_NAME).map(key=>caches.delete(key))); await self.clients.claim(); })()); });
 self.addEventListener("fetch", event => {
