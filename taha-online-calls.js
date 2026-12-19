@@ -215,6 +215,15 @@
   }
   async function requestAccess(token) {
     const button = byId('tahaCallRequestAccess');
+    if (!token) {
+      let raw = byId('tahaCallInviteToken')?.value.trim() || '';
+      try { if (raw.includes('://')) raw = new URL(raw).searchParams.get('call') || ''; } catch (_) {}
+      token = raw;
+    }
+    if (!/^[a-f0-9]{64}$/i.test(token || '')) {
+      status('tahaCallStudentStatus','Lien ou code TAHA invalide. Collez le lien complet reçu du professeur.');
+      return;
+    }
     button.disabled = true;
     try {
       const name = byId('tahaCallParticipantName').value.trim() || ctx.student?.full_name || ctx.user?.email || 'Élève TAHA';
@@ -256,8 +265,8 @@
     box.hidden = false;
     if (!/^[a-f0-9]{64}$/i.test(token)) { status('tahaCallStudentStatus','Ce lien de cours est invalide.'); return; }
     status('tahaCallStudentStatus','Lien reconnu. Appuyez pour demander à rejoindre la salle.');
-    const requestButton = byId('tahaCallRequestAccess');
-    if (requestButton && requestButton.dataset.bound !== 'yes') { requestButton.dataset.bound = 'yes'; requestButton.addEventListener('click',() => requestAccess(token)); }
+    const inviteInput = byId('tahaCallInviteToken');
+    if (inviteInput) inviteInput.value = token;
   }
   window.initTahaOnlineCalls = function (next) {
     if (!next?.client || !next?.profile || !next?.user) return;
@@ -268,6 +277,13 @@
     const admin = ['admin','director'].includes(next.profile.role);
     const adminPanel = byId('tahaCallAdminPanel');
     if (adminPanel) adminPanel.hidden = !admin;
+    const studentPanel = byId('tahaCallStudentPanel');
+    if (studentPanel) studentPanel.hidden = admin;
+    const studentButton = byId('tahaCallRequestAccess');
+    if (!admin && studentButton && !studentButton.dataset.bound) {
+      studentButton.dataset.bound = 'yes';
+      studentButton.addEventListener('click', () => requestAccess());
+    }
     const form = byId('tahaCallCreateForm');
     if (admin && form && !form.dataset.bound) {
       form.dataset.bound = 'yes';
