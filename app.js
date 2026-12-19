@@ -710,17 +710,35 @@ function listTaha(rows,fn){return rows?.length?'<ul>'+rows.map(x=>'<li>'+escapeT
 $('studentForm')?.addEventListener('submit',async e=>{
  e.preventDefault();
  const f=new FormData(e.currentTarget),raw=Object.fromEntries(f.entries());
- const payload={full_name:String(raw.full_name||'').trim(),contact_email:String(raw.email||'').trim()||null,age:raw.age?Number(raw.age):null,guardian_phone:String(raw.guardian_phone||'').replace(/[^0-9]/g,''),guardian_name:String(raw.guardian_name||'').trim()||null,start_date:raw.start_date||null,preferred_language:raw.preferred_language||'fr'};
+ const firstName=String(raw.first_name||'').trim(),lastName=String(raw.last_name||'').trim();
+ const payload={full_name:[firstName,lastName].filter(Boolean).join(' '),first_name:firstName,last_name:lastName,contact_email:String(raw.email||'').trim()||null,age:raw.age?Number(raw.age):null,phone:String(raw.student_phone||'').replace(/[^0-9]/g,'')||null,guardian_phone:String(raw.guardian_phone||'').replace(/[^0-9]/g,''),guardian_name:String(raw.guardian_name||'').trim()||null,start_date:raw.start_date||null,preferred_language:raw.preferred_language||'fr',address:raw.address||null,city:raw.city||null,region:raw.region||null,country:raw.country||'Sénégal',emergency_contact_name:raw.emergency_contact_name||null,emergency_contact_phone:raw.emergency_contact_phone||null,registration_fee:Number(raw.registration_fee||0)};
+ if(!payload.full_name) { $('studentCreateMessage').textContent='Saisissez le prénom et le nom de l’élève.'; return; }
+ const photo=raw.student_photo;
+ if(photo&&photo.size&&(!photo.type.startsWith('image/')||photo.size>5*1024*1024)){ $('studentCreateMessage').textContent='Choisissez une photo JPG, PNG ou WebP de 5 Mo maximum.'; return; }
  const out=$('studentCreateMessage'),btn=e.currentTarget.querySelector('button[type="submit"]');
  btn.disabled=true;out.textContent='Création du dossier et du compte sécurisé…';
  try{
   const {data,error}=await tahaClient.functions.invoke('create-student-account',{body:payload});
   if(error)throw error;
   if(!data?.success)throw new Error(data?.error||'La création du compte a échoué.');
+  let photoWarning='';
+  if(photo&&photo.size){
+   try{
+    let studentRow=null;
+    if(data.login_email){const lookup=await tahaClient.from('students').select('id').eq('login_email',data.login_email).maybeSingle();if(lookup.error)throw lookup.error;studentRow=lookup.data;}
+    if(!studentRow&&data.student_id)studentRow={id:data.student_id};
+    if(!studentRow)throw new Error('Fiche créée, mais identifiant de dossier introuvable.');
+    const path=studentRow.id+'/'+Date.now()+'-'+photo.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+    const upload=await tahaClient.storage.from('student-photos').upload(path,photo,{upsert:false,contentType:photo.type});
+    if(upload.error)throw upload.error;
+    const saved=await tahaClient.from('students').update({photo_path:path}).eq('id',studentRow.id);
+    if(saved.error)throw saved.error;
+   }catch(photoError){photoWarning='<p class="credential-warning">Le compte est créé, mais la photo n’a pas pu être enregistrée : '+escapeTaha(photoError.message||'ajoute-la depuis le dossier de l’élève.')+'</p>';}
+  }
   const link=window.location.origin+'/#espace-eleves';
   const message='Bienvenue dans TAHA ACADEMY, '+data.full_name+' !\n\nLien : '+link+'\nAdresse de connexion : '+data.login_email+'\nCode élève : '+data.student_code+'\nMot de passe provisoire : '+data.temporary_password+'\n\nConnectez-vous puis conservez vos identifiants en sécurité.';
   const phone=payload.guardian_phone;
-  out.innerHTML='<div class="credential-result"><h4>Compte élève créé avec succès</h4><p><b>Nom :</b> '+escapeTaha(data.full_name)+'</p><p><b>Adresse de connexion :</b> <code>'+escapeTaha(data.login_email)+'</code></p><p><b>Code élève :</b> <code>'+escapeTaha(data.student_code)+'</code></p><p><b>Mot de passe provisoire :</b> <code>'+escapeTaha(data.temporary_password)+'</code></p><p class="credential-warning">Copiez et transmettez le mot de passe maintenant : il ne sera plus affiché après avoir quitté cet écran.</p><div class="credential-actions"><button type="button" class="secondary-btn" id="copyStudentCredentials">Copier les identifiants</button>'+(phone?'<a class="primary-btn" id="sendStudentCredentials" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+phone+'?text='+encodeURIComponent(message)+'">Envoyer par WhatsApp</a>':'')+'</div></div>';
+  out.innerHTML='<div class="credential-result"><h4>Compte élève créé avec succès</h4>'+photoWarning+<p><b>Nom :</b> '+escapeTaha(data.full_name)+'</p><p><b>Adresse de connexion :</b> <code>'+escapeTaha(data.login_email)+'</code></p><p><b>Code élève :</b> <code>'+escapeTaha(data.student_code)+'</code></p><p><b>Mot de passe provisoire :</b> <code>'+escapeTaha(data.temporary_password)+'</code></p><p class="credential-warning">Copiez et transmettez le mot de passe maintenant : il ne sera plus affiché après avoir quitté cet écran.</p><div class="credential-actions"><button type="button" class="secondary-btn" id="copyStudentCredentials">Copier les identifiants</button>'+(phone?'<a class="primary-btn" id="sendStudentCredentials" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+phone+'?text='+encodeURIComponent(message)+'">Envoyer par WhatsApp</a>':'')+'</div></div>';
   $('copyStudentCredentials')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(message);$('copyStudentCredentials').textContent='Identifiants copiés';}catch(_){$('copyStudentCredentials').textContent='Copie indisponible';}});
   e.currentTarget.reset();await loadStudentDirectory();
  }catch(err){out.textContent='Erreur : '+(err?.message||'Impossible de créer le compte.');}
