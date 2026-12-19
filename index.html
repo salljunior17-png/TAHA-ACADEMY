@@ -10,9 +10,9 @@
   <link rel="apple-touch-icon" href="/icons/taha-icon.svg">
   <meta name="description" content="TAHA ACADEMY — apprendre le Coran et les bases de l'islam.">
   <title>TAHA ACADEMY</title>
-  <link rel="stylesheet" href="styles.css?v=72">
+  <link rel="stylesheet" href="styles.css?v=73">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=95" defer></script>
+  <script src="app.js?v=96" defer></script>
   <script src="i18n.js" defer></script>
 </head>
 <body>
@@ -84,6 +84,18 @@
     <div class="sunrise-dua"><b>Au lever du soleil</b><p lang="ar" dir="rtl">رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ</p><span>Rappel quotidien programmé au lever du soleil, si les notifications sont activées.</span></div>
    </article>
   </div>
+  <article class="spiritual-card adhan-player-card">
+    <div class="section-heading"><div><span class="eyebrow">الأَذَانُ · الصَّلَاةُ</span><h3>Adhan complet · Makkah et Médine</h3></div><p>Écoutez l’appel complet à la prière, choisissez la voix et testez le volume.</p></div>
+    <div class="adhan-player-controls">
+      <label for="adhanVoice">Récitation</label>
+      <select id="adhanVoice"><option value="madinah">Médine · Mosquée du Prophète ﷺ</option><option value="makkah">Makkah · Grande Mosquée</option></select>
+      <audio id="tahaAdhanAudio" controls preload="none" playsinline></audio>
+      <div class="spiritual-actions"><button class="primary-btn" id="playFullAdhan" type="button">▶ Écouter l’adhan complet</button><button class="secondary-btn" id="stopFullAdhan" type="button">Arrêter</button></div>
+      <label class="adhan-autoplay"><input type="checkbox" id="autoAdhanForeground"> Jouer l’adhan automatiquement à l’heure de prière lorsque cette page reste ouverte</label>
+      <p id="adhanPlayerStatus" role="status">Choisissez une récitation puis appuyez sur Écouter. Le téléphone doit autoriser le son.</p>
+      <small>Sources audio : Médine, enregistrement partagé par ejaz215 ; Makkah, enregistrement partagé par Seyfula Islam. Licences Creative Commons Attribution 3.0. <a href="https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg" target="_blank" rel="noopener">Source Médine</a> · <a href="https://commons.wikimedia.org/wiki/File:Adhan,_Great_Mosque_of_Mecca_-_Jan_21,_2013.webm" target="_blank" rel="noopener">Source Makkah</a>.</small>
+    </div>
+  </article>
   <article class="spiritual-card names-card"><div class="section-heading"><div><span class="eyebrow">أَسْمَاءُ اللَّهِ الْحُسْنَى</span><h3>Les 99 beaux noms d’Allah</h3></div><p>Lis, médite et invoque Allah par Ses beaux noms.</p></div><div class="names-search"><input id="asmaSearch" type="search" placeholder="Rechercher un nom d’Allah…"></div><div class="asma-grid" id="asmaAllahGrid"></div></article>
   <div class="spiritual-columns">
    <article class="spiritual-card qibla-card"><span class="eyebrow">الْقِبْلَةُ</span><h3>Direction de la Qibla</h3><p>Orientez-vous vers la Kaaba. Autorisez la position pour un calcul plus précis.</p><div class="qibla-compass"><div class="qibla-needle" id="qiblaNeedle">▲</div><span>N</span></div><strong id="qiblaBearing">Calcul en attente</strong><p id="qiblaStatus">Direction calculée depuis Rufisque, Sénégal.</p><button class="secondary-btn" id="locateQibla" type="button">Utiliser ma position et ma boussole</button></article>
