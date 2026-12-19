@@ -147,7 +147,23 @@ async function loadTahaSession(){
  if(['admin','director'].includes(profile.role)){ $('adminTools').hidden=false; $('studentFolder').hidden=true; await loadStudentDirectory(); const requestedStudent=new URLSearchParams(window.location.search).get('student'); if(requestedStudent){$('studentFolder').hidden=false;await loadStudentFolder(requestedStudent,true)} }
  else { $('adminTools').hidden=true; $('studentFolder').hidden=false; await loadStudentFolder(profile.student_id); }
 }
-$('loginForm')?.addEventListener('submit',async e=>{e.preventDefault();setAuthMessage('Connexion…');const {error}=await tahaClient.auth.signInWithPassword({email:$('loginEmail').value,password:$('loginPassword').value});if(error){setAuthMessage('Connexion impossible : vérifiez votre e-mail et votre mot de passe.');return}await loadTahaSession()});
+$('loginForm')?.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const form=e.currentTarget,button=form.querySelector('button[type="submit"]');
+ if(button)button.disabled=true;
+ setAuthMessage('Connexion sécurisée en cours…');
+ try{
+  if(!tahaClient)throw new Error('Le service de connexion est indisponible. Rechargez la page et réessayez.');
+  const {data,error}=await tahaClient.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});
+  if(error)throw error;
+  if(!data?.session)throw new Error('Aucune session n’a été créée. Réessayez.');
+  await loadTahaSession();
+  if(!currentTahaProfile)setAuthMessage('Connexion reçue, mais votre profil TAHA n’est pas associé. Contactez l’administrateur.');
+ }catch(err){
+  const message=String(err?.message||'Erreur inconnue');
+  setAuthMessage('Connexion impossible : '+message);
+ }finally{if(button)button.disabled=false}
+});
 $('enableAdminCourseAlerts')?.addEventListener('click',async()=>{localStorage.setItem('tahaAdminRemindersEnabled','yes');await activateTahaNotifications(window.tahaAdminSchedules||[],window.tahaAdminStudents||[],$('adminReminderStatus'))});
 $('logoutBtn')?.addEventListener('click',async()=>{await tahaClient.auth.signOut();currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;$('dashboardPanel').hidden=true;$('authPanel').hidden=false;setAuthMessage('Vous êtes déconnecté.')});
 async function loadStudentDirectory(){
