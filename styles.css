@@ -378,3 +378,51 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}b
 .student-timetable-edit-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .student-timetable-edit-actions small{color:#41634f;font-size:12px}
 @media(max-width:640px){.student-timetable-create .student-timetable-edit-grid{grid-template-columns:1fr}.student-timetable-tracker{padding:13px}}
+
+
+/* Restauration visuelle de la boîte pédagogique individuelle */
+.student-folder{padding:clamp(14px,2.5vw,26px);margin-top:22px;border:1px solid #d9e5da;border-radius:24px;background:linear-gradient(180deg,#fffefa 0%,#f7faf5 100%);box-shadow:0 18px 44px rgba(10,49,39,.09);overflow:hidden}
+.student-folder:empty{display:none}
+.folder-header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:clamp(18px,3vw,28px);margin:-2px -2px 16px;border:1px solid rgba(201,164,92,.35);border-radius:19px;background:radial-gradient(circle at 90% 15%,rgba(201,164,92,.2),transparent 30%),linear-gradient(125deg,#073d32,#0c604c 72%,#16745a);color:#fff}
+.folder-header .eyebrow{color:#e8ce91}
+.folder-header h3{margin:6px 0;color:#fff;font-size:clamp(22px,3vw,30px);line-height:1.2}
+.folder-header p{margin:6px 0;color:rgba(255,255,255,.78);font-size:13px}
+.folder-header .folder-link{display:inline-flex;margin-top:8px;color:#f0d99f;font-size:12px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.folder-wa-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.folder-wa-actions .primary-btn,.folder-wa-actions .secondary-btn{font-size:11px;padding:10px 12px}
+.reminder-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 15px;margin:0 0 18px;border:1px solid #dce8df;border-radius:14px;background:#f1f7f0}
+.reminder-row span{color:#5c7063;font-size:12px;line-height:1.5}
+.folder-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
+.folder-grid>article,.folder-grid>.student-box-section{min-width:0;padding:17px;border:1px solid #e0e9df;border-radius:17px;background:#fff;box-shadow:0 5px 18px rgba(10,49,39,.035)}
+.folder-grid>article h4,.folder-grid>.student-box-section h4{margin:0 0 12px;padding-bottom:9px;border-bottom:1px solid #edf1e9;color:#174638;font-size:15px;line-height:1.4}
+.folder-grid>article p,.folder-grid>article li{color:#52665a;font-size:12px;line-height:1.65;overflow-wrap:anywhere}
+.folder-grid>article ul{padding-left:19px;margin:8px 0}
+.folder-grid>article li{padding:7px 0;border-bottom:1px solid #f0f3ed}
+.folder-grid>article li:last-child{border-bottom:0}
+.folder-grid>article a:not(.primary-btn){color:#176044;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.folder-grid .wave-payment-box,.folder-grid .orange-money-payment-box{padding:13px;margin:10px 0;border:1px solid #e0e9df;border-radius:13px;background:#f9fbf7}
+.folder-grid .student-payment-declaration{display:grid;gap:10px;padding:14px;margin:12px 0;border:1px solid #dce8df;border-radius:13px;background:#f7faf6}
+.folder-grid .student-payment-declaration label{display:grid;gap:5px;color:#4d6256;font-size:12px;font-weight:700}
+.folder-grid .student-payment-declaration input,.folder-grid .student-payment-declaration select{width:100%;min-width:0}
+.folder-grid .folder-meet-btn{margin:5px 0;font-size:11px;padding:9px 12px}
+.folder-admin-tools{display:grid;gap:13px;margin-top:18px;padding:clamp(14px,2.5vw,22px);border:1px solid #d8e5da;border-radius:18px;background:linear-gradient(145deg,#f1f7f0,#fffefa)}
+.folder-admin-tools>h4{margin:0;color:#174638;font-size:19px}
+.folder-admin-tools form{display:grid;gap:10px;padding:15px;border:1px solid #e0e9df;border-radius:14px;background:#fff}
+.folder-admin-tools form>b{color:#174638}
+.folder-admin-tools form label{display:grid;gap:5px;color:#52665a;font-size:12px;font-weight:700}
+.folder-admin-tools form input,.folder-admin-tools form select,.folder-admin-tools form textarea{width:100%;min-width:0}
+.folder-admin-tools .form-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.folder-admin-tools #folderAdminMessage{color:#176044;font-size:12px;font-weight:700}
+.student-folder>#backStudentList{margin-top:16px}
+.student-folder .student-timetable-tracker{grid-column:1/-1;margin:0}
+.student-folder .student-box-manager{grid-column:1/-1}
+.student-folder .student-box-section{min-width:0}
+@media(max-width:760px){
+ .folder-header{align-items:flex-start;flex-direction:column;padding:18px}
+ .folder-wa-actions{justify-content:flex-start}
+ .folder-grid{grid-template-columns:1fr;gap:11px}
+ .folder-grid>article,.folder-grid>.student-box-section{padding:14px}
+ .folder-admin-tools .form-pair{grid-template-columns:1fr}
+ .reminder-row{align-items:flex-start;flex-direction:column}
+ .student-folder{padding:12px;border-radius:17px}
+}
