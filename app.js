@@ -154,9 +154,24 @@ $('loginForm')?.addEventListener('submit',async e=>{
  setAuthMessage('Connexion sécurisée en cours…');
  try{
   if(!tahaClient)throw new Error('Le service de connexion est indisponible. Rechargez la page et réessayez.');
-  const {data,error}=await tahaClient.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});
-  if(error)throw error;
-  if(!data?.session)throw new Error('Aucune session n’a été créée. Réessayez.');
+  const identifier=$('loginEmail').value.trim();
+  const password=$('loginPassword').value;
+  if(/^TAHA-[A-Z0-9]{8}$/i.test(identifier)){
+   const response=await fetch(TAHA_SUPABASE_URL+'/functions/v1/student-code-login',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','apikey':TAHA_SUPABASE_KEY},
+    body:JSON.stringify({student_code:identifier.toUpperCase(),password})
+   });
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok||!result.success||!result.session)throw new Error(result.error||'Code TAHA ou mot de passe incorrect.');
+   const {data,error}=await tahaClient.auth.setSession({access_token:result.session.access_token,refresh_token:result.session.refresh_token});
+   if(error)throw error;
+   if(!data?.session)throw new Error('La session élève n’a pas pu être ouverte. Réessayez.');
+  }else{
+   const {data,error}=await tahaClient.auth.signInWithPassword({email:identifier,password});
+   if(error)throw error;
+   if(!data?.session)throw new Error('Aucune session n’a été créée. Réessayez.');
+  }
   await loadTahaSession();
   if(!currentTahaProfile)setAuthMessage('Connexion reçue, mais votre profil TAHA n’est pas associé. Contactez l’administrateur.');
  }catch(err){
