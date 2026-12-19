@@ -632,15 +632,22 @@ function nextTahaClass(day,time,minutes=15,classDate=null){
   };
   if($('refreshPublicSchedule'))$('refreshPublicSchedule').addEventListener('click',loadPublicSchedule);
   async function loadPublicSchedule(){
-    const box=$('publicSchedule');if(!box)return;
-    if(!tahaClient||!currentTahaUser){box.innerHTML='<p>Connectez-vous pour consulter les horaires accessibles à votre compte.</p>';return}
-    box.innerHTML='<p>Chargement du planning…</p>';
-    const {data,error}=await tahaClient.from('schedules').select('title,class_name,subject,lesson_day,start_time,end_time,notes,meeting_url,meeting_provider').order('lesson_day',{ascending:true}).order('start_time',{ascending:true});
-    if(error){box.innerHTML='<p>Le planning n’est pas accessible pour le moment. Vérifiez les autorisations de votre compte.</p>';return}
-    if(!data?.length){box.innerHTML='<p>Aucun cours collectif n’a encore été publié dans le planning.</p>';return}
-    box.innerHTML=data.map(s=>'<article class="public-schedule-card"><span>'+escapeTahaText(s.lesson_day||'Jour à préciser')+'</span><h3>'+escapeTahaText(s.title)+'</h3><b>'+escapeTahaText(s.class_name||s.subject||'Cours collectif')+'</b><p>'+(s.start_time||'')+(s.end_time?' – '+s.end_time:'')+'</p>'+(s.notes?'<small>'+escapeTahaText(s.notes)+'</small>':'')+(s.meeting_url?'<p><a class="primary-btn" href="'+escapeTahaText(s.meeting_url)+'" target="_blank" rel="noreferrer">Rejoindre le cours en direct</a></p>':'')+'</article>').join('');
-  }
-  function escapeTahaText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+     const box=$('publicSchedule');if(!box)return;
+     if(!tahaClient||!currentTahaUser){box.innerHTML='<p>Connectez-vous pour consulter les horaires accessibles à votre compte.</p>';return}
+     box.innerHTML='<p>Chargement du planning…</p>';
+     const {data,error}=await tahaClient.from('schedules').select('id,title,class_name,subject,lesson_day,start_time,end_time,notes,meeting_url,meeting_provider').is('archived_at',null).order('lesson_day',{ascending:true}).order('start_time',{ascending:true});
+     if(error){box.innerHTML='<p>Le planning n’est pas accessible pour le moment. Vérifiez les autorisations de votre compte.</p>';return}
+     if(!data?.length){box.innerHTML='<p>Aucun cours collectif n’a encore été publié dans le planning. Utilisez le formulaire de création dans le tableau de bord.</p>';return}
+     const admin=['admin','director'].includes(currentTahaProfile?.role),days=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+     box.innerHTML=data.map(s=>'<article class="public-schedule-card"><span>'+escapeTahaText(s.lesson_day||'Jour à préciser')+'</span><h3>'+escapeTahaText(s.title)+'</h3><b>'+escapeTahaText(s.class_name||s.subject||'Cours collectif')+'</b><p>'+(s.start_time||'')+(s.end_time?' – '+s.end_time:'')+'</p>'+(s.notes?'<small>'+escapeTahaText(s.notes)+'</small>':'')+(s.meeting_url?'<p><a class="primary-btn" href="'+escapeTahaText(s.meeting_url)+'" target="_blank" rel="noreferrer">Rejoindre le cours en direct</a></p>':'')+(admin?'<button type="button" class="secondary-btn" data-edit-public-schedule="'+s.id+'">Modifier cet horaire</button>':'')+'</article>').join('');
+     if(admin)box.querySelectorAll('[data-edit-public-schedule]').forEach(button=>button.addEventListener('click',()=>{
+       const row=data.find(item=>item.id===button.dataset.editPublicSchedule),card=button.closest('.public-schedule-card');if(!row||!card)return;
+       card.innerHTML='<form class="public-schedule-edit-form"><h3>Modifier le planning</h3><label>Titre<input name="title" required value="'+escapeTahaText(row.title)+'"></label><label>Classe / groupe<input name="class_name" value="'+escapeTahaText(row.class_name||'')+'"></label><label>Matière<input name="subject" value="'+escapeTahaText(row.subject||'')+'"></label><label>Jour<select name="lesson_day">'+days.map(day=>'<option '+(row.lesson_day===day?'selected':'')+'>'+day+'</option>').join('')+'</select></label><div class="form-pair"><label>Début<input name="start_time" type="time" required value="'+String(row.start_time||'').slice(0,5)+'"></label><label>Fin<input name="end_time" type="time" value="'+String(row.end_time||'').slice(0,5)+'"></label></div><label>Lien Google Meet<input name="meeting_url" type="url" value="'+escapeTahaText(row.meeting_url||'')+'"></label><label>Notes<textarea name="notes">'+escapeTahaText(row.notes||'')+'</textarea></label><button class="primary-btn" type="submit">Enregistrer les modifications</button><button class="secondary-btn" type="button" data-cancel-edit>Annuler</button><p role="status"></p></form>';
+       const form=card.querySelector('form');form.addEventListener('submit',async ev=>{ev.preventDefault();const fd=new FormData(form),status=form.querySelector('[role=status]'),save=form.querySelector('[type=submit]'),url=String(fd.get('meeting_url')||'').trim();if(url&&!/^https:\/\/meet\.google\.com\/[A-Za-z0-9-]+/i.test(url)){status.textContent='Lien Google Meet invalide.';return}save.disabled=true;status.textContent='Enregistrement…';const {error}=await tahaClient.from('schedules').update({title:String(fd.get('title')).trim(),class_name:String(fd.get('class_name')||'').trim()||null,subject:String(fd.get('subject')||'').trim()||null,lesson_day:fd.get('lesson_day'),start_time:fd.get('start_time'),end_time:fd.get('end_time')||null,meeting_url:url||null,notes:String(fd.get('notes')||'').trim()||null}).eq('id',row.id);if(error){status.textContent='Modification impossible : '+error.message;save.disabled=false;return}await loadPublicSchedule();});
+       form.querySelector('[data-cancel-edit]').addEventListener('click',loadPublicSchedule);
+     }));
+   }
+   function escapeTahaText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
   const oldSessionLoader=loadTahaSession;
   loadTahaSession=async function(){await oldSessionLoader();await loadPublicSchedule()};
   loadPublicSchedule();
