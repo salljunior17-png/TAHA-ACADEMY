@@ -526,9 +526,22 @@ $('clearAdminNotifications')?.addEventListener('click',async()=>{
 });
 
 $('enableAdminCourseAlerts')?.addEventListener('click',async()=>{localStorage.setItem('tahaAdminRemindersEnabled','yes');await activateTahaNotifications(window.tahaAdminSchedules||[],window.tahaAdminStudents||[],$('adminReminderStatus'));if(window.tahaActivatePushNotifications)await window.tahaActivatePushNotifications()});
+async function performTahaSignOut(){
+ if(!tahaClient)await tahaClientReady;
+ initializeTahaClient();
+ if(!tahaClient)throw new Error('Service de connexion indisponible. Vérifiez Internet puis rechargez l’application.');
+ const {error}=await tahaClient.auth.signOut({scope:'local'});
+ if(error)throw error;
+ currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;
+ if($('dashboardPanel'))$('dashboardPanel').hidden=true;
+ if($('authPanel'))$('authPanel').hidden=false;
+ setAuthMessage('Vous êtes déconnecté. Vous pouvez vous reconnecter quand vous le souhaitez.');
+ window.dispatchEvent(new Event('taha-auth-updated'));
+}
+window.tahaSignOut=performTahaSignOut;
 $('logoutBtn')?.addEventListener('click',async()=>{
  const btn=$('logoutBtn');if(btn)btn.disabled=true;
- try{if(!tahaClient)throw new Error('Service de connexion indisponible.');const {error}=await tahaClient.auth.signOut();if(error)throw error;currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;$('dashboardPanel').hidden=true;$('authPanel').hidden=false;setAuthMessage('Vous êtes déconnecté.')}
+ try{await performTahaSignOut()}
  catch(err){setAuthMessage('Déconnexion impossible : '+(err?.message||'réessayez.'))}
  finally{if(btn)btn.disabled=false}
 });
@@ -1466,10 +1479,10 @@ async function uploadStudentVoice(studentId,kind,file){
  function setLanguage(lang){if(!translations[lang])return;current=lang;localStorage.setItem('tahaLanguage',lang);translate()}
  const select=$('tahaLanguageSelect');if(select){select.value=current;select.addEventListener('change',()=>setLanguage(select.value))}
  const auth=$('headerAuthBtn');auth?.addEventListener('click',async()=>{
-  if(currentTahaUser){const {error}=await tahaClient.auth.signOut();if(error){alert('Impossible de fermer la session. Réessayez.');return}currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;$('dashboardPanel').hidden=true;$('authPanel').hidden=false;setAuthMessage('Vous êtes déconnecté.');updateHeaderAuth()}
+  if(currentTahaUser){auth.disabled=true;try{await window.tahaSignOut?.();updateHeaderAuth()}catch(error){alert('Impossible de fermer la session : '+(error?.message||'réessayez.'))}finally{auth.disabled=false}}
   else{$('espace-eleves').scrollIntoView({behavior:'smooth'});$('loginEmail')?.focus({preventScroll:true})}
  });
- document.addEventListener('click',ev=>{if(ev.target.closest('#logoutBtn'))setTimeout(updateHeaderAuth,0)});
+ document.addEventListener('click',ev=>{if(ev.target.closest('#logoutBtn'))setTimeout(updateHeaderAuth,0)});window.addEventListener('taha-auth-updated',updateHeaderAuth);
  const oldLoad=loadTahaSession;
  loadTahaSession=async function(){await oldLoad();updateHeaderAuth()};
  tahaClient?.auth.onAuthStateChange((_event,session)=>{currentTahaUser=session?.user||null;updateHeaderAuth()});
