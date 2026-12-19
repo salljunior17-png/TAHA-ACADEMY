@@ -35,6 +35,31 @@
       </div>
       <div class="hero-art" aria-label="Décoration islamique"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="book" role="img" aria-label="Illustration décorative d’un Mushaf du Noble Coran"><span class="book-ornament">۞</span><span class="book-title">الْقُرْآنُ<br><small>الْكَرِيمُ</small></span><span class="book-caption">مُصْحَفٌ شَرِيفٌ</span></div><span class="star star-one">✦</span><span class="star star-two">✧</span></div>
     </section>
+
+    <section class="section enrollment-section" id="renseignements">
+      <div class="section-heading"><div><span class="eyebrow">INSCRIPTIONS · TAHA ACADEMY</span><h2>Renseignements et inscription aux cours</h2></div><p>Vous souhaitez apprendre à lire le Coran ? Choisissez votre formule et votre rythme. Nous recevrons votre demande directement sur WhatsApp.</p></div>
+      <div class="enrollment-layout">
+        <div class="enrollment-info">
+          <span class="enrollment-symbol" aria-hidden="true">۞</span>
+          <h3>Apprenez le Coran à votre rythme</h3>
+          <p><strong>Cours à domicile</strong> ou <strong>cours en ligne</strong>, selon votre préférence.</p>
+          <ul><li>Cours en ligne par Google Meet</li><li>Apprentissage et suivi avec TAHA ACADEMY Online</li><li>Vous choisissez le nombre de cours et le nombre d’heures par semaine</li></ul>
+          <a class="enrollment-call" href="tel:+221786070768">Appeler : 78 607 07 68</a>
+        </div>
+        <form class="enrollment-form" id="enrollmentForm">
+          <h3>Votre demande de renseignements</h3>
+          <label for="enrollName">Votre nom</label><input id="enrollName" name="name" autocomplete="name" placeholder="Votre nom et prénom" required>
+          <label for="enrollMode">Formule souhaitée</label><select id="enrollMode" name="mode" required><option value="">Choisir une formule</option><option value="Cours à domicile">Cours à domicile</option><option value="Cours en ligne par Google Meet">Cours en ligne par Google Meet</option><option value="Cours en ligne via TAHA ACADEMY Online">Cours en ligne via TAHA ACADEMY Online</option></select>
+          <div class="enrollment-fields">
+            <div><label for="enrollFrequency">Nombre de cours par semaine</label><select id="enrollFrequency" name="frequency" required><option value="">Choisir</option><option>1 cours</option><option>2 cours</option><option>3 cours</option><option>4 cours</option><option>5 cours</option><option>6 cours</option><option>7 cours</option></select></div>
+            <div><label for="enrollHours">Nombre d’heures par semaine</label><select id="enrollHours" name="hours" required><option value="">Choisir</option><option>1 heure</option><option>2 heures</option><option>3 heures</option><option>4 heures</option><option>5 heures</option><option>6 heures</option><option>7 heures</option><option>8 heures</option><option>Plus de 8 heures</option></select></div>
+          </div>
+          <label for="enrollNote">Autres précisions (facultatif)</label><textarea id="enrollNote" name="note" rows="3" placeholder="Votre niveau, vos disponibilités ou vos questions…"></textarea>
+          <button class="primary-btn enrollment-submit" type="submit">Envoyer ma demande sur WhatsApp</button>
+          <p class="enrollment-privacy">Le bouton ouvre WhatsApp avec votre demande préremplie. Vous pourrez la vérifier et l’envoyer.</p>
+        </form>
+      </div>
+    </section>
     <section class="founder-section" id="fondateur" aria-label="Fondateur et administration de TAHA ACADEMY">
       <article class="founder-card">
         <div class="founder-seal" aria-hidden="true">م</div>
@@ -191,5 +216,29 @@
 
   </main>
   <footer><a class="brand footer-brand" href="#"><span class="brand-mark">ط</span><span>TAHA <b>ACADEMY</b><small>Apprendre avec méthode</small></span></a><p>© 2026 TAHA ACADEMY · Dakar, Sénégal</p><a href="https://wa.me/221786070768">Contact</a></footer>
+
+  <script>
+    (function () {
+      const form = document.getElementById('enrollmentForm');
+      if (!form) return;
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        const data = new FormData(form);
+        const message = [
+          'السلام عليكم ورحمة الله وبركاته',
+          'Bonjour, je souhaite obtenir des renseignements et m’inscrire aux cours de Coran de TAHA ACADEMY.',
+          'Nom : ' + data.get('name'),
+          'Formule : ' + data.get('mode'),
+          'Nombre de cours par semaine : ' + data.get('frequency'),
+          'Nombre d’heures par semaine : ' + data.get('hours'),
+          data.get('note') ? 'Précisions : ' + data.get('note') : '',
+          'Merci de me communiquer les informations nécessaires.'
+        ].filter(Boolean).join('\n');
+        window.open('https://wa.me/221786070768?text=' + encodeURIComponent(message), '_blank', 'noopener,noreferrer');
+      });
+    })();
+  </script>
+
 </body>
 </html>
