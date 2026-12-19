@@ -62,7 +62,6 @@
   <script src="pwa.js?v=48" defer></script>
   <script src="site-ui.js?v=12" defer></script>
   <script src="akhdari.js?v=1" defer></script>
-  <script src="alphabet-tools.js?v=1" defer></script>
 </head>
 <body>
   <div id="pageLoadingBar" class="page-loading-bar" role="progressbar" aria-label="Chargement de TAHA ACADEMY"><span></span></div>
@@ -377,7 +376,7 @@
   <div class="alphabet-legacy" hidden>      <div class="alphabet-layout"><div class="letter-grid" id="letterGrid" aria-label="Alphabet arabe"></div><div class="letter-detail" aria-live="polite"><span class="eyebrow">LETTRE SÉLECTIONNÉE</span><div class="big-letter" id="bigLetter">ا</div><h3 id="letterName">Alif</h3><p id="letterHint">La lettre Alif. Observez sa forme et répétez son nom.</p><button class="primary-btn" id="speakLetter">▶ Écouter la lettre</button></div></div>
       <div class="forms-panel"><div class="forms-heading"><div><span class="eyebrow">APPRENDRE LES FORMES</span><h3>La lettre selon sa position</h3><p>Une lettre peut changer de forme au début, au milieu ou à la fin du mot.</p></div></div><div class="forms-grid" id="letterForms"></div></div>
       <div class="exercise"><div><span class="eyebrow">EXERCICE 01</span><h3>Reconnaissez la lettre</h3><p id="quizPrompt">Quelle lettre correspond au nom « Bā » ?</p></div><div class="quiz-options" id="quizOptions"></div><p class="quiz-feedback" id="quizFeedback" aria-live="polite"></p></div>
-      <div class="exercise shape-exercise"><div><span class="eyebrow">EXERCICE 02</span><h3>Reconnaissez la forme</h3><p id="shapePrompt">Quelle lettre est représentée par cette forme ?</p><div class="shape-question" id="shapeQuestion">ـبـ</div></div><div class="quiz-options" id="shapeOptions"></div><p class="quiz-feedback" id="shapeFeedback" aria-live="polite"></p></div><section class="alphabet-writing-panel" aria-labelledby="alphabetWritingTitle"><span class="eyebrow">خَطُّ الْحُرُوفِ · ATELIER D’ÉCRITURE</span><h3 id="alphabetWritingTitle">Écrire les lettres arabes</h3><p>Écrivez avec votre doigt sur téléphone ou avec la souris sur ordinateur. Le tracé peut être conservé sur cet appareil.</p><canvas id="alphabetWritingCanvas" width="1200" height="300" aria-label="Zone pour écrire les lettres arabes"></canvas><div class="alphabet-writing-actions"><button class="secondary-btn" type="button" id="alphabetWritingClear">Effacer</button><button class="primary-btn" type="button" id="alphabetWritingSave">Enregistrer mon tracé</button></div><p id="alphabetWritingStatus" role="status" aria-live="polite">Choisissez une lettre, observez-la, puis entraînez-vous à l’écrire.</p></section>
+      <div class="exercise shape-exercise"><div><span class="eyebrow">EXERCICE 02</span><h3>Reconnaissez la forme</h3><p id="shapePrompt">Quelle lettre est représentée par cette forme ?</p><div class="shape-question" id="shapeQuestion">ـبـ</div></div><div class="quiz-options" id="shapeOptions"></div><p class="quiz-feedback" id="shapeFeedback" aria-live="polite"></p></div>
     </div>
 </section>
     <section class="section beginner-section" id="debutants">
@@ -406,7 +405,7 @@
         <div class="quran-writing-model" id="quranWritingModel" lang="ar" dir="rtl">اختر آية من القرآن الكريم</div>
         <div class="quran-writing-controls"><button class="secondary-btn" id="listenWritingAyah" type="button">▶ Écouter le verset choisi</button><button class="secondary-btn" id="clearQuranWriting" type="button">Effacer l’écriture</button></div>
         <canvas id="quranWritingCanvas" width="1200" height="300" aria-label="Zone pour écrire le verset avec le doigt ou la souris"></canvas>
-        <p class="quran-status">Zone d’entraînement libre : le site ne note pas automatiquement l’écriture manuscrite.</p>
+        <p class="quran-status" id="quranWritingStatus" role="status">Votre entraînement est sauvegardé séparément pour chaque verset sur cet appareil.</p>
       </section>
     </section>
     <section class="section timetable-section" id="emploi-temps">
