@@ -595,7 +595,7 @@ document.addEventListener('click',async ev=>{
   add(question,'user');history.push({role:'user',content:question});input.value='';send.disabled=true;send.textContent='Réponse en cours…';const pending=add('Je prépare une réponse pédagogique…','assistant');
   try{
    const session=await tahaClient.auth.getSession();const token=session.data?.session?.access_token;if(!token)throw new Error('Votre session a expiré. Reconnectez-vous.');
-   const res=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({messages:history.slice(-10)})});
+   const res=await fetch(TAHA_SUPABASE_URL+'/functions/v1/taha-assistant',{method:'POST',headers:{'Content-Type':'application/json','apikey':TAHA_SUPABASE_KEY,'Authorization':'Bearer '+token},body:JSON.stringify({question})});
    const data=await res.json();if(!res.ok)throw new Error(data.error||'Le service IA est momentanément indisponible.');
    pending.textContent=data.answer;history.push({role:'assistant',content:data.answer});
   }catch(err){pending.textContent=err.message||'Erreur de connexion. Réessayez.'}
