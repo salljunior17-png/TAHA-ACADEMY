@@ -456,3 +456,41 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}b
 .folder-grid>.student-box-payments{border-top:4px solid #bd9850;background:linear-gradient(180deg,#fffbf1,#fff)}
 .folder-grid>.student-box-section{scroll-margin-top:18px}
 @media(max-width:760px){.folder-section-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.folder-section-nav a{padding:11px 7px;text-align:center}.student-box-dashboard-launch{order:-1}}
+
+
+/* Sous-boîtes individuelles de chaque dossier élève */
+.folder-section-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 20px}
+.folder-section-nav a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:10px 12px;border:1px solid #dfe8dc;border-radius:13px;background:linear-gradient(145deg,#fffefa,#f1f6ef);color:var(--deep);font-size:12px;font-weight:800;text-align:center;box-shadow:0 5px 14px rgba(10,49,39,.045)}
+.folder-section-nav a:hover{border-color:var(--gold);background:#f8f3e6}
+.student-box-section{min-width:0;padding:20px;border:1px solid #e2e9de;border-radius:18px;background:linear-gradient(155deg,#fffefa,#f8faf5);box-shadow:0 8px 22px rgba(10,49,39,.045)}
+.student-box-section h4{margin:0 0 12px;color:var(--deep);font-size:17px}
+.student-box-info{border-left:4px solid #c9a45c}
+.student-box-schedule{border-left:4px solid #167c61}
+.student-box-courses{border-left:4px solid #527a9b}
+.student-box-exercises{border-left:4px solid #b18a4d}
+.student-box-media{border-left:4px solid #8b72a8}
+.student-box-payments{border-left:4px solid #4c9277}
+.student-box-admin-section{grid-column:1/-1}
+.folder-admin-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;min-width:0}
+.folder-admin-tools>h4,.folder-admin-tools>#folderAdminMessage,.folder-admin-tools>.student-archive-btn{grid-column:1/-1}
+.student-box-manager{display:contents}
+.student-admin-inner-box{min-width:0;padding:18px;border:1px solid #e1e9df;border-radius:17px;background:#fffefa;box-shadow:0 6px 18px rgba(10,49,39,.04)}
+.student-admin-inner-box h5{margin:5px 0 8px;color:var(--deep);font-size:16px}
+.student-admin-inner-box>p{margin:0 0 14px;color:var(--muted);font-size:12px}
+.student-admin-inner-box form{display:grid;gap:10px;margin:12px 0 0;padding:13px;border:1px solid #edf0e8;border-radius:13px;background:#fbfcf8}
+.student-admin-inner-box form>b{color:var(--deep)}
+.student-admin-inner-box label{display:grid;gap:5px;color:#40564e;font-size:12px;font-weight:700}
+.student-admin-inner-box input,.student-admin-inner-box select,.student-admin-inner-box textarea{width:100%;min-width:0}
+.student-admin-inner-box .student-box-recorder{margin-top:12px;padding:14px;border:1px dashed #d7dfd3;border-radius:13px;background:#f6f8f2}
+.student-admin-inner-box .student-box-recorder .form-pair{display:flex;gap:8px;flex-wrap:wrap}
+.student-admin-payments{border-top:3px solid #4c9277}
+.student-admin-registration{border-top:3px solid #c9a45c}
+.student-admin-courses{border-top:3px solid #527a9b}
+.student-admin-exercises{border-top:3px solid #b18a4d}
+.student-admin-documents{border-top:3px solid #8b72a8}
+.student-box-record{padding:14px;border:1px solid #e6ece3;border-radius:13px;background:#fffefa}
+.student-box-record small{display:block;color:var(--muted)}
+.student-box-progress{display:flex;align-items:center;gap:10px}
+.student-box-progress i{flex:1;height:7px;overflow:hidden;border-radius:20px;background:#e8eee5}
+.student-box-progress em{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#0c604c,#c9a45c)}
+@media(max-width:760px){.folder-section-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.folder-section-nav a{font-size:11px;min-height:44px;padding:8px}.folder-admin-tools{grid-template-columns:1fr}.folder-admin-tools>h4,.folder-admin-tools>#folderAdminMessage,.folder-admin-tools>.student-archive-btn{grid-column:auto}.student-admin-inner-box{padding:13px}.student-box-section{padding:15px}}
