@@ -313,6 +313,8 @@ function subscribeTahaMessages(){
 }
 
 function tahaSetStudentOnlyView(enabled){
+ const adminBadge=$('adminFounderBadge');
+ if(adminBadge)adminBadge.hidden=!!enabled||currentTahaProfile?.role!=='admin';
  document.body.classList.toggle('taha-student-mode',!!enabled);
  const allowed=new Set(['espace-eleves','cours','tahaOnlineCalls']);
  document.querySelectorAll('main > section').forEach(section=>{section.hidden=!!enabled&&!allowed.has(section.id);if(!enabled)section.hidden=false});
