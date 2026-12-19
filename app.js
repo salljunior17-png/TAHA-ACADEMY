@@ -155,7 +155,10 @@ $('loginForm')?.addEventListener('submit',async e=>{
  try{
   if(!tahaClient)throw new Error('Le service de connexion est indisponible. Rechargez la page et réessayez.');
   const rawIdentifier=$('loginEmail').value.trim();
-  const identifier=/^TAHA-[A-Z0-9]{8}$/i.test(rawIdentifier)?rawIdentifier.toUpperCase():rawIdentifier.toLowerCase();
+  const phoneDigits=rawIdentifier.replace(/\\D/g,'');
+  const normalizedPhone=phoneDigits.startsWith('221')?phoneDigits.slice(3):phoneDigits;
+  const isFounderPhone=normalizedPhone==='786070768';
+  const identifier=isFounderPhone?'salljunior17@gmail.com':(/^TAHA-[A-Z0-9]{8}$/i.test(rawIdentifier)?rawIdentifier.toUpperCase():rawIdentifier.toLowerCase());
   const password=$('loginPassword').value;
   if(/^TAHA-[A-Z0-9]{8}$/i.test(identifier)){
    const response=await fetch(TAHA_SUPABASE_URL+'/functions/v1/student-code-login',{
