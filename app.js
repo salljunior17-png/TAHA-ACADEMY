@@ -176,7 +176,15 @@ $('loadSurah')?.addEventListener('click',showSurah);loadSurahList();
 function setAuthMessage(t){const el=$('authMessage');if(el)el.textContent=t}
 async function loadTahaSession(){
  if(!tahaClient)return;
- const {data:{session}}=await tahaClient.auth.getSession();
+ const {data,error:sessionError}=await tahaClient.auth.getSession();
+ if(sessionError){
+  await tahaClient.auth.signOut({scope:'local'}).catch(()=>{});
+  currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;
+  $('authPanel').hidden=false;$('dashboardPanel').hidden=true;
+  setAuthMessage('Votre ancienne session a expiré. Connectez-vous à nouveau avec vos identifiants habituels.');
+  return;
+ }
+ const session=data?.session;
  if(!session){$('authPanel').hidden=false;$('dashboardPanel').hidden=true;return}
  currentTahaUser=session.user;
  const {data:profile,error}=await tahaClient.from('profiles').select('user_id,email,role,student_id').eq('user_id',session.user.id).maybeSingle();
