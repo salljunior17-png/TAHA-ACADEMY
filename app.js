@@ -31,7 +31,7 @@ $('loginForm')?.addEventListener('submit',async e=>{
  if(button)button.disabled=true;
  setAuthMessage('Connexion sécurisée en cours…');
  try{
-  if(!tahaClient)throw new Error('Le service de connexion est indisponible. Rechargez la page et réessayez.');
+  await ensureTahaClient();
   const rawIdentifier=$('loginEmail').value.trim();
   const phoneDigits=rawIdentifier.replace(/\D/g,'');
   const normalizedPhone=phoneDigits.startsWith('221')?phoneDigits.slice(3):phoneDigits;
@@ -111,8 +111,27 @@ function renderTajweed(){
 /* TAHA Academy: secure student workspace, Qur'an reader and multilingual learning */
 const TAHA_SUPABASE_URL='https://wtxuzsycptlhzezfdulr.supabase.co';
 const TAHA_SUPABASE_KEY='sb_publishable__H6smlWB3TYFqg1pAAxUMg_zUmTOYY0';
-const tahaClient=window.supabase?.createClient(TAHA_SUPABASE_URL,TAHA_SUPABASE_KEY);
+let tahaClient=window.supabase?.createClient(TAHA_SUPABASE_URL,TAHA_SUPABASE_KEY);
 let currentTahaUser=null,currentTahaProfile=null,currentTahaStudent=null;
+
+// Charge une seconde source du SDK si le CDN principal est bloqué sur le téléphone.
+async function ensureTahaClient(){
+ if(tahaClient)return tahaClient;
+ if(!window.supabase?.createClient){
+  await new Promise((resolve,reject)=>{
+   const script=document.createElement('script');
+   script.src='https://unpkg.com/@supabase/supabase-js@2';
+   script.async=true;
+   script.onload=()=>resolve();
+   script.onerror=()=>reject(new Error('Impossible de charger le module sécurisé. Vérifiez Internet puis réessayez.'));
+   document.head.appendChild(script);
+   setTimeout(()=>reject(new Error('Le module sécurisé met trop de temps à répondre. Réessayez avec une connexion stable.')),12000);
+  });
+ }
+ if(!window.supabase?.createClient)throw new Error('Le module sécurisé Supabase est indisponible.');
+ tahaClient=window.supabase.createClient(TAHA_SUPABASE_URL,TAHA_SUPABASE_KEY);
+ return tahaClient;
+}
 
 let tahaReminderTimers=[];
 let tahaAlarmAudioContext=null;
