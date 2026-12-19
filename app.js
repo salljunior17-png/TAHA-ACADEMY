@@ -398,6 +398,19 @@ async function loadAdminAuditLog(){
  }
 }
 $('refreshAdminAudit')?.addEventListener('click',loadAdminAuditLog);
+$('clearAdminAudit')?.addEventListener('click',async()=>{
+ const button=$('clearAdminAudit');
+ if(currentTahaProfile?.role!=='admin'){alert('Action réservée à l’administrateur.');return}
+ if(!confirm('Effacer définitivement tout le journal des modifications ? Cette action ne supprimera aucune donnée élève, leçon, paiement ou document.'))return;
+ button.disabled=true;button.textContent='Suppression…';
+ try{
+  const {error}=await tahaClient.from('audit_logs').delete().not('id','is',null);
+  if(error)throw error;
+  await loadAdminAuditLog();
+  alert('Le journal des modifications a été vidé. Les autres données du site sont conservées.');
+ }catch(error){alert('Impossible de vider le journal : '+(error?.message||'erreur inconnue'))}
+ finally{button.disabled=false;button.textContent='Supprimer le journal'}
+});
 
 async function loadTahaSession(){
  const authPanel=$('authPanel'),dashboard=$('dashboardPanel');
