@@ -111,13 +111,12 @@ function initializeTahaClient(){
  }
  return tahaClient;
 }
-let tahaClientWaitExpired=false;
-const tahaClientReady=Promise.race([window.tahaSupabaseReady||Promise.resolve(false),new Promise(resolve=>setTimeout(()=>resolve(false),7000))]).then(()=>{
+const tahaClientReady=Promise.resolve(window.tahaSupabaseReady||false).then(()=>{
  const client=initializeTahaClient();
- if(!client)tahaClientWaitExpired=true;
+ if(!client)throw new Error('Le module de connexion sécurisé n’a pas pu être chargé. Vérifiez votre connexion Internet puis actualisez la page.');
  return client;
 });
-window.addEventListener('taha-supabase-ready',()=>{if(tahaClientWaitExpired&&initializeTahaClient())loadTahaSession()});
+window.addEventListener('taha-supabase-ready',()=>{if(initializeTahaClient())loadTahaSession()});
 initializeTahaClient();
 let tahaReminderTimers=[];
 let tahaDisplayedNotifications=[];
