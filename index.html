@@ -11,10 +11,10 @@
   <link rel="preconnect" href="https://wtxuzsycptlhzezfdulr.supabase.co" crossorigin>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/icons/taha-icon.svg">
-  <meta name="description" content="TAHA ACADEMY — apprendre le Coran et les bases de l'islam.">
+  <meta name="description" content="TAHA ACADEMY, plateforme d’apprentissage du Coran, du tajwid et des sciences islamiques. Cours en ligne, suivi pédagogique et espace élèves sécurisé à Dakar, Sénégal.">\n  <meta property="og:title" content="TAHA ACADEMY | Apprendre le Coran et les sciences islamiques">\n  <meta property="og:description" content="Cours de Coran, tajwid et sciences islamiques en ligne. Une académie accessible depuis Dakar et partout ailleurs.">\n  <meta property="og:type" content="website">\n  <meta property="og:locale" content="fr_SN">
   <title>طه أكاديمية | TAHA ACADEMY</title>
   <meta name="application-name" content="طه أكاديمية">
-  <link rel="stylesheet" href="styles.css?v=64">\n  <link rel="stylesheet" href="akhdari.css?v=1">
+  <link rel="stylesheet" href="styles.css?v=65">\n  <link rel="stylesheet" href="akhdari.css?v=1">
   <script>
     window.tahaSupabaseReady = new Promise(resolve => {
       let settled = false;
@@ -43,7 +43,7 @@
       setTimeout(() => finish(!!window.supabase?.createClient), 6500);
     });
   </script>
-  <script src="app.js?v=88" defer></script>
+  <script src="app.js?v=89" defer></script>
   <script src="online.js?v=7" defer></script>
   <script src="i18n.js?v=11" defer></script>
   <script src="prayer.js?v=21" defer></script>
@@ -100,7 +100,7 @@
         <form id="loginForm" class="login-card"><h3>Se connecter</h3><label>Adresse e-mail ou code élève<input id="loginEmail" type="text" placeholder="Adresse e-mail ou code élève (TAHA-XXXXXXXX)" required autocomplete="username" inputmode="text" autocapitalize="characters" spellcheck="false"></label><label>Mot de passe<input id="loginPassword" type="password" required autocomplete="current-password"></label><button class="primary-btn" type="submit">Connexion</button><p id="authMessage" role="status"></p></form>
       </div>
       <div class="dashboard-panel" id="dashboardPanel" hidden>
-        <div class="dashboard-top"><div><span class="eyebrow" id="userRole">ESPACE PERSONNEL</span><h3 id="welcomeName">Bienvenue</h3></div><button class="secondary-btn" id="logoutBtn">Déconnexion</button></div>
+        <div class="dashboard-top"><div class="dashboard-top-identity"><div class="dashboard-founder-badge" id="adminFounderBadge" hidden><img src="/assets/fondateur-malick.jpg" alt="Photo réelle du fondateur El Hadji Malick Sall"><span><b>El Hadji Malick Sall</b><small>Fondateur · Administrateur</small></span></div><span class="eyebrow" id="userRole">ESPACE PERSONNEL</span><h3 id="welcomeName">Bienvenue</h3></div><button class="secondary-btn" id="logoutBtn">Déconnexion</button></div>
         <div class="dashboard-home-actions"><button type="button" class="dashboard-drawer-toggle" id="dashboardMenuToggle" aria-expanded="false" aria-controls="dashboardSidebar">☰ Ouvrir le menu du tableau de bord</button><span>Accès rapide aux fonctions essentielles</span></div><aside class="dashboard-sidebar" id="dashboardSidebar" aria-label="Menu du tableau de bord" hidden><div class="dashboard-sidebar-head"><b>TAHA ACADEMY</b><button type="button" id="dashboardMenuClose" aria-label="Fermer le menu">×</button></div><button type="button" class="dashboard-sidebar-home" id="dashboardHomeLink">⌂ Tableau de bord · Accueil</button><a href="#dashboardOverview" data-dashboard-link="dashboardOverview">📊 Vue générale</a><a href="#studentDirectory" data-dashboard-link="studentDirectory">👥 Mes élèves</a><a href="#studentForm" data-dashboard-link="studentForm">＋ Ajouter un élève</a><a href="#scheduleBroadcast" data-dashboard-link="scheduleBroadcast">🗓️ Planning des cours</a><a href="#courseAdminManager" data-dashboard-link="courseAdminManager">📘 Cours et leçons</a><a href="#tahaOnlineCalls" data-dashboard-link="tahaOnlineCalls">🎥 TAHA Academy Online</a><a href="#adminMessages" data-dashboard-link="adminMessages">✉️ Messages</a><a href="#studentRegistrationRequests" data-dashboard-link="studentRegistrationRequests">📝 Inscriptions reçues</a><a href="#paymentDashboard" data-dashboard-link="paymentDashboard">💳 Paiements</a><a href="#courseAlerts" data-dashboard-link="courseAlerts">🔔 Rappels</a><a href="#allStudentDocuments" data-dashboard-link="allStudentDocuments">📂 Documents des élèves</a><a href="#progressRegister" data-dashboard-link="progressRegister">📈 Progression du Coran</a><a href="#grand-groupe" data-dashboard-link="grand-groupe">👨‍👩‍👧‍👦 Grand groupe</a><a href="#assistant-ia" data-dashboard-link="assistant-ia">✦ Assistant IA</a><a href="#coran-teacher" data-dashboard-link="coran-teacher">📖 Coran Teacher</a><a href="#alphabet" data-dashboard-link="alphabet">ا ب ت Alphabet</a><a href="#tajwid" data-dashboard-link="tajwid">🎧 Tajwīd</a><a href="#quran" data-dashboard-link="quran">📚 Coran complet</a><a href="#akhdari-course" data-dashboard-link="akhdari-course">📘 مختصر الأخضري</a><button type="button" id="dashboardShowAll">Afficher tout le tableau de bord</button></aside><div class="dashboard-sidebar-backdrop" id="dashboardSidebarBackdrop" hidden></div><div class="dashboard-quicklinks"><b>Accès essentiels</b><a class="dashboard-primary-link" href="#dashboardOverview">📊 Vue générale</a><a href="#studentDirectory">👥 Mes élèves</a><a href="#scheduleBroadcast">🗓️ Planning</a><a href="#courseAdminManager">📘 Cours et leçons</a><a href="#tahaOnlineCalls">🎥 TAHA Academy Online</a></div>
 <section class="taha-online-calls" id="tahaOnlineCalls" aria-labelledby="tahaCallsTitle">
  <div class="taha-calls-heading">
