@@ -324,6 +324,25 @@ function tahaSetStudentOnlyView(enabled){
  let guardStyle=document.getElementById('taha-student-readonly-style');
  if(!guardStyle){guardStyle=document.createElement('style');guardStyle.id='taha-student-readonly-style';guardStyle.textContent="body.taha-student-mode #studentFolder .student-folder-back,\nbody.taha-student-mode #studentFolder .folder-link,\nbody.taha-student-mode #studentFolder .student-profile-actions,\nbody.taha-student-mode #studentFolder .student-file-nav,\nbody.taha-student-mode #studentFolder .folder-wa-actions,\nbody.taha-student-mode #studentFolder .reminder-row,\nbody.taha-student-mode #studentFolder #studentDocumentsCard,\nbody.taha-student-mode #studentFolder .folder-admin-tools{display:none!important}\nbody.taha-student-mode #studentFolder .folder-grid>article:not(#studentIdentityCard):not(#studentScheduleCard):not(#studentPaymentsCard){display:none!important}";document.head.appendChild(guardStyle)}
 }
+async function loadAdminAuditLog(){
+ const box=$('adminAuditList');if(!box||currentTahaProfile?.role!=='admin')return;
+ box.textContent='Chargement du journal…';
+ const {data,error}=await tahaClient.from('audit_logs').select('id,table_name,record_id,action,changed_at').order('changed_at',{ascending:false}).limit(40);
+ if(error){box.textContent='Le journal n’a pas pu être chargé. Vérifiez les droits administrateur.';return}
+ if(!data?.length){box.textContent='Aucune modification enregistrée pour le moment.';return}
+ box.replaceChildren();
+ for(const entry of data){
+  const row=document.createElement('article');row.className='admin-audit-row';
+  const detail=document.createElement('div');
+  const title=document.createElement('b');title.textContent=(entry.table_name||'Donnée').replaceAll('_',' ')+' · '+(entry.action||'ACTION');
+  const sub=document.createElement('small');sub.textContent='Référence : '+(entry.record_id||'—');
+  detail.append(title,sub);
+  const time=document.createElement('time');time.className='admin-audit-time';time.dateTime=entry.changed_at||'';time.textContent=entry.changed_at?new Date(entry.changed_at).toLocaleString('fr-SN'):'Date inconnue';
+  row.append(detail,time);box.append(row);
+ }
+}
+$('refreshAdminAudit')?.addEventListener('click',loadAdminAuditLog);
+
 async function loadTahaSession(){
  const authPanel=$('authPanel'),dashboard=$('dashboardPanel');
  if(!tahaClient)await tahaClientReady;
@@ -352,7 +371,7 @@ async function loadTahaSession(){
   if(['admin'].includes(profile.role)){
    tahaSetStudentOnlyView(false);
    $('adminTools').hidden=false;$('studentFolder').hidden=true;
-   subscribeTahaMessages();const adminLoads=await Promise.allSettled([loadStudentDirectory(),loadCourseManager(),loadRegistrationRequests(),loadAdminMessages()]);
+   subscribeTahaMessages();const adminLoads=await Promise.allSettled([loadStudentDirectory(),loadCourseManager(),loadRegistrationRequests(),loadAdminMessages(),loadAdminAuditLog()]);
    if(adminLoads.some(x=>x.status==='rejected')){const status=$('adminDataStatus');if(status){status.textContent='Certaines rubriques n’ont pas pu être chargées. Vérifiez la connexion puis actualisez les données.';status.classList.add('has-errors')}}
    const requestedStudent=new URLSearchParams(window.location.search).get('student');
    if(requestedStudent){$('studentFolder').hidden=false;await loadStudentFolder(requestedStudent,true)}
