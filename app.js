@@ -154,7 +154,8 @@ $('loginForm')?.addEventListener('submit',async e=>{
  setAuthMessage('Connexion sécurisée en cours…');
  try{
   if(!tahaClient)throw new Error('Le service de connexion est indisponible. Rechargez la page et réessayez.');
-  const identifier=$('loginEmail').value.trim();
+  const rawIdentifier=$('loginEmail').value.trim();
+  const identifier=/^TAHA-[A-Z0-9]{8}$/i.test(rawIdentifier)?rawIdentifier.toUpperCase():rawIdentifier.toLowerCase();
   const password=$('loginPassword').value;
   if(/^TAHA-[A-Z0-9]{8}$/i.test(identifier)){
    const response=await fetch(TAHA_SUPABASE_URL+'/functions/v1/student-code-login',{
