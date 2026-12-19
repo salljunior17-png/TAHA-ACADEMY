@@ -120,6 +120,7 @@ const tahaClientReady=Promise.race([window.tahaSupabaseReady||Promise.resolve(fa
 window.addEventListener('taha-supabase-ready',()=>{if(tahaClientWaitExpired&&initializeTahaClient())loadTahaSession()});
 initializeTahaClient();
 let tahaReminderTimers=[];
+let tahaDisplayedNotifications=[];
 let tahaAlarmAudioContext=null;
 let tahaServiceWorkerRegistration=null;
 // Le service worker est enregistré une seule fois par pwa.js afin d’éviter les versions concurrentes.
@@ -155,7 +156,7 @@ function scheduleTahaCourseAlerts(items,students){
     playTahaAlarm();
     try{
      if(tahaServiceWorkerRegistration)await tahaServiceWorkerRegistration.showNotification(title,{body,tag:'taha-'+item.id+'-'+minutes,requireInteraction:true,data:{url:'/#tahaOnlineCalls'}});
-     else if('Notification'in window&&Notification.permission==='granted')new Notification(title,{body,tag:'taha-'+item.id+'-'+minutes});
+     else if('Notification'in window&&Notification.permission==='granted'){const notification=new Notification(title,{body,tag:'taha-'+item.id+'-'+minutes});tahaDisplayedNotifications.push(notification);}
     }catch(e){}
    },delay);
    tahaReminderTimers.push(timer);count++;
@@ -498,6 +499,23 @@ $('loginForm')?.addEventListener('submit',async e=>{
  }catch(err){setAuthMessage('Connexion impossible : '+(err?.message||'vérifiez votre code ou votre mot de passe.'))}
  finally{if(btn)btn.disabled=false}
 });
+
+$('clearAdminNotifications')?.addEventListener('click',async()=>{
+ const button=$('clearAdminNotifications'),status=$('adminReminderStatus');
+ if(currentTahaProfile?.role!=='admin'){alert('Action réservée à l’administrateur.');return}
+ if(!confirm('Supprimer les notifications TAHA affichées sur cet appareil et annuler les rappels programmés ? Cela ne supprimera aucun cours, élève, paiement ou document.'))return;
+ button.disabled=true;button.textContent='Suppression…';
+ try{
+  tahaReminderTimers.forEach(clearTimeout);tahaReminderTimers=[];
+  tahaDisplayedNotifications.forEach(notification=>{try{notification.close()}catch(e){}});tahaDisplayedNotifications=[];
+  try{if('serviceWorker'in navigator){const registration=tahaServiceWorkerRegistration||await navigator.serviceWorker.ready;(await registration.getNotifications()).forEach(notification=>notification.close())}}catch(e){}
+  if(tahaAlarmAudioContext&&tahaAlarmAudioContext.state!=='closed'){try{await tahaAlarmAudioContext.suspend()}catch(e){}}
+  if(status)status.textContent='Notifications affichées fermées et rappels programmés annulés sur cet appareil.';
+  alert('Notifications TAHA effacées et rappels programmés annulés sur cet appareil. Les cours et les dossiers restent intacts.');
+ }catch(error){alert('Impossible de supprimer les notifications : '+(error?.message||'erreur inconnue'))}
+ finally{button.disabled=false;button.textContent='Supprimer les notifications'}
+});
+
 $('enableAdminCourseAlerts')?.addEventListener('click',async()=>{localStorage.setItem('tahaAdminRemindersEnabled','yes');await activateTahaNotifications(window.tahaAdminSchedules||[],window.tahaAdminStudents||[],$('adminReminderStatus'));if(window.tahaActivatePushNotifications)await window.tahaActivatePushNotifications()});
 $('logoutBtn')?.addEventListener('click',async()=>{
  const btn=$('logoutBtn');if(btn)btn.disabled=true;
