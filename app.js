@@ -385,7 +385,7 @@ async function loadStudentDirectory(){
    '<div class="student-profile-details"><span>Parent : '+escapeTaha(s.guardian_name||'À renseigner')+'</span><span>Contact : '+escapeTaha(s.guardian_phone||s.phone||s.email||'Non renseigné')+'</span><span>Code : '+escapeTaha(s.student_code||'Non attribué')+'</span></div>'+
    '<div class="student-inner-boxes" aria-label="Sous-boîtes de '+escapeTaha(s.full_name)+'">'+
     '<button type="button" class="student-inner-box student-inner-info" data-student="'+escapeTaha(s.id)+'" data-student-section="info"><span>01</span><b>Informations</b><small>Inscription et photo</small></button>'+
-    '<button type="button" class="student-inner-box student-inner-lessons" data-student="'+escapeTaha(s.id)+'" data-student-section="courses"><span>02</span><b>Leçons</b><small>Préparer et enregistrer</small></button>'+
+    '<button type="button" class="student-inner-box student-inner-lessons" data-student="'+escapeTaha(s.id)+'" data-student-section="lessons"><span>02</span><b>Leçons</b><small>Préparer et enregistrer</small></button>'+
     '<button type="button" class="student-inner-box student-inner-schedule" data-student="'+escapeTaha(s.id)+'" data-student-section="schedule"><span>03</span><b>Emploi du temps</b><small>Horaires individuels</small></button>'+
     '<button type="button" class="student-inner-box student-inner-exercises" data-student="'+escapeTaha(s.id)+'" data-student-section="exercises"><span>04</span><b>Exercices</b><small>Attribuer et corriger</small></button>'+
     '<button type="button" class="student-inner-box student-inner-payments" data-student="'+escapeTaha(s.id)+'" data-student-section="payments"><span>05</span><b>Paiements</b><small>Inscription et mensualités</small></button>'+
@@ -550,7 +550,8 @@ async function loadStudentFolder(studentId,adminView=false){
   const sectionRules=[
    {key:'info',label:'Inscription et informations',match:['Informations']},
    {key:'schedule',label:'Emploi du temps',match:['Emploi du temps et cours en ligne']},
-   {key:'courses',label:'Cours et leçons',match:['Sourates et progression','Suivi mensuel des études','Leçons et observations','Historique des leçons']},
+   {key:'courses',label:'Cours et progression',match:['Sourates et progression','Suivi mensuel des études','Leçons et observations']},
+   {key:'lessons',label:'Leçons préparées et enregistrées',match:['Historique des leçons']},
    {key:'exercises',label:'Exercices et notes',match:['Exercices et évaluations']},
    {key:'media',label:'Audio et vidéo',match:['Enregistrements audio et vidéo']},
    {key:'payments',label:'Paiements mensuels',match:['Suivi des paiements']}
@@ -616,7 +617,7 @@ async function loadStudentFolder(studentId,adminView=false){
    // Les exercices et médias disposent de leurs propres sous-boîtes et ancres.
    [...folderGrid.children].forEach(el=>{
      const heading=el.querySelector('h4')?.textContent?.trim()||'';
-     const key=heading==='Informations'?'info':heading==='Emploi du temps et cours en ligne'?'schedule':heading==='Suivi mensuel des études'?'courses':heading==='Exercices et évaluations'?'exercises':heading==='Enregistrements audio et vidéo'?'media':heading==='Suivi des paiements'?'payments':(['Sourates et progression','Leçons et observations','Historique des leçons'].includes(heading)?'courses':null);
+     const key=heading==='Informations'?'info':heading==='Emploi du temps et cours en ligne'?'schedule':heading==='Historique des leçons'?'lessons':heading==='Suivi mensuel des études'?'courses':heading==='Exercices et évaluations'?'exercises':heading==='Enregistrements audio et vidéo'?'media':heading==='Suivi des paiements'?'payments':(['Sourates et progression','Leçons et observations'].includes(heading)?'courses':null);
      if(key){el.classList.add('student-box-section','student-box-'+key);if(!el.id)el.id='student-box-'+key;}
      el.hidden=false;
    });
@@ -637,7 +638,7 @@ async function loadStudentFolder(studentId,adminView=false){
 
     // Sous-boîtes d'administration rangées dans le dossier individuel de l'élève.
     const makeAdminBox=(key,title,description,selectors)=>{
-      const box=document.createElement('article');box.className='student-admin-inner-box student-admin-'+key;
+      const box=document.createElement('article');box.className='student-admin-inner-box student-admin-'+key;box.id='student-admin-'+key;
       box.innerHTML='<span class="eyebrow">GESTION INDIVIDUELLE</span><h5>'+title+'</h5><p>'+description+'</p>';
       selectors.forEach(selector=>{const node=tools.querySelector(selector);if(node)box.appendChild(node)});
       return box;
@@ -652,6 +653,17 @@ async function loadStudentFolder(studentId,adminView=false){
     paymentBox.appendChild(monthlyPlan);
     [registrationBox,paymentBox,courseBox,exerciseBox,documentBox].forEach(box=>manager.appendChild(box));
     folderGrid.appendChild(tools);
+    const addManageShortcut=(sectionId,adminId,label)=>{
+      const section=folderGrid.querySelector('#'+sectionId),target=folderRoot.querySelector('#'+adminId);
+      if(!section||!target)return;
+      const shortcut=document.createElement('button');shortcut.type='button';shortcut.className='secondary-btn student-manage-shortcut';shortcut.textContent=label;
+      shortcut.addEventListener('click',()=>target.scrollIntoView({behavior:'smooth',block:'start'}));
+      section.appendChild(shortcut);
+    };
+    addManageShortcut('student-box-info','student-admin-registration','Modifier les informations et la photo');
+    addManageShortcut('student-box-lessons','student-admin-courses','Préparer / enregistrer une leçon');
+    addManageShortcut('student-box-exercises','student-admin-exercises','Préparer un exercice / corriger');
+    addManageShortcut('student-box-payments','student-admin-payments','Gérer les mensualités');
     monthlyPlan.addEventListener('submit',async ev=>{
       ev.preventDefault();const fd=new FormData(monthlyPlan),button=monthlyPlan.querySelector('button'),status=monthlyPlan.querySelector('[role=status]');
       const [year,month]=String(fd.get('first_month')||'').split('-').map(Number),count=Number(fd.get('months')),amount=Number(fd.get('amount')),dueDay=Number(fd.get('due_day'));
