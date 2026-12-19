@@ -384,6 +384,7 @@ async function loadStudentDirectory(){
  $('statActive').textContent=students.filter(x=>x.status==='active').length;
  const scheduleTarget=$('scheduleStudentTarget');
  if(scheduleTarget){const selected=scheduleTarget.value;scheduleTarget.innerHTML='<option value="all">Tous les élèves actifs</option>'+students.filter(x=>x.status==='active').map(x=>'<option value="'+x.id+'">'+escapeTaha(x.full_name)+'</option>').join('');if([...scheduleTarget.options].some(o=>o.value===selected))scheduleTarget.value=selected;}
+ const shortFr='Bonjour, je vous contacte au sujet du suivi pédagogique de votre enfant à TAHA ACADEMY.';
  box.innerHTML=students.map(s=>{
   const wa=tahaWhatsAppNumber(s.guardian_phone||s.phone||'');
   const initials=(s.full_name||'É').trim().split(/\s+/).map(part=>part.charAt(0)).slice(0,2).join('').toLocaleUpperCase('fr');
