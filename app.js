@@ -363,7 +363,7 @@ async function loadTahaSession(){
 }
 $('enableAdminCourseAlerts')?.addEventListener('click',()=>activateTahaBackgroundPush($('adminReminderStatus')));
 $('logoutBtn')?.addEventListener('click',async()=>{await tahaClient.auth.signOut();currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;$('dashboardPanel').hidden=true;$('authPanel').hidden=false;setAuthMessage('Vous êtes déconnecté.')});
-async function loadStudentDirectory(){
+async async function loadStudentDirectory(){
  const box=$('studentList');box.innerHTML='<p>Chargement des dossiers…</p>';
  const {data,error}=await tahaClient.from('students').select('id,full_name,email,login_email,student_code,phone,guardian_name,guardian_phone,start_date,status,preferred_language,age,class_level,date_of_birth,monthly_fee,fee_currency').order('full_name');
  if(error){box.textContent='Impossible de charger les élèves : '+error.message;return}
