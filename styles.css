@@ -67,3 +67,5 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}b
 .adhan-autoplay{display:flex;align-items:flex-start;gap:9px;line-height:1.5}
 .adhan-player-controls small{line-height:1.6;color:var(--muted,#64748b)}
 .adhan-player-controls small a{color:var(--green,#12634c);text-decoration:underline}
+
+.install-app-btn{border:1px solid #c7d8c9;border-radius:10px;padding:10px 13px;background:#f0f6ee;color:#0c604c;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap}.install-app-btn:active{transform:scale(.98)}@media(max-width:760px){.install-app-btn{flex:1 1 100%;min-height:42px}}
