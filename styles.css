@@ -1056,3 +1056,16 @@ footer{background:#082f28;color:#dfe9df;border:0}.footer-brand{color:white}
 .dashboard-sidebar-group-label{display:block;margin:14px 12px 5px;padding:9px 10px 7px;border-top:1px solid rgba(201,164,92,.45);color:#987638;font-size:10px;font-weight:900;letter-spacing:.13em;text-transform:uppercase}
 #mainNav a,.quick-access a{white-space:normal;line-height:1.35}
 @media(max-width:760px){#mainNav a,.quick-access a{flex:1 1 100%;min-width:0}.dashboard-sidebar-group-label{margin-top:10px}}
+
+
+/* Accueil : même ordre prioritaire que le tableau de bord */
+main{display:flex;flex-direction:column}
+main>#accueil{order:0}
+main>#fondateur-professeur{order:1}
+main>#coran-teacher{order:2}
+main>#alphabet{order:2}
+main>#quran{order:3}
+main>#vie-spirituelle{order:4}
+main>#espace-eleves{order:5}
+main>#tahaPaymentContact{order:6}
+main>section:not(#accueil):not(#fondateur-professeur):not(#coran-teacher):not(#alphabet):not(#quran):not(#vie-spirituelle):not(#espace-eleves):not(#tahaPaymentContact){order:7}
