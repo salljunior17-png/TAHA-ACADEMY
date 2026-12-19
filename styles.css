@@ -566,3 +566,10 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}b
 
 /* TAHA dashboard diagnostics: visible, non-destructive recovery messages */
 .folder-query-warning,.folder-error{margin:12px 0;padding:14px 16px;border:1px solid #e5c98a;border-radius:12px;background:#fffaf0;color:#6f5120;font-size:13px;line-height:1.55;overflow-wrap:anywhere}.folder-query-warning b,.folder-error b{display:block;margin-bottom:5px;color:#624615}.folder-error p{margin:6px 0 10px;color:#725d39}.folder-error button{margin-top:6px}
+
+/* Individual lesson record actions */
+.student-box-record-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.student-box-record-actions button{min-height:38px}
+.student-lesson-delete-btn{border:1px solid #e5c5bb;border-radius:10px;padding:9px 13px;background:#fff7f4;color:#963f2b;font-weight:700;cursor:pointer}
+.student-lesson-edit-form[hidden]{display:none}
+@media(max-width:640px){.student-box-record-actions{display:grid;grid-template-columns:1fr 1fr}.student-box-record-actions button{width:100%}}
