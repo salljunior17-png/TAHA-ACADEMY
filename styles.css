@@ -215,6 +215,8 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}b
 
 
 /* TAHA Academy Online — integrated audio/video classroom */
+.taha-call-dashboard-card{border-color:#c8d8c9;background:linear-gradient(145deg,#eaf4ec,#fffefa)}.taha-call-dashboard-card>span{background:#0c604c;color:#f0d99f}.taha-call-dashboard-card>b,.taha-call-dashboard-card>strong{color:#0c604c}
+
 .taha-call-module{margin:20px 0;padding:clamp(16px,3vw,26px);border:1px solid #d6e7dc;border-radius:22px;background:linear-gradient(145deg,#f8fcf8,#eef6f0);box-shadow:0 12px 32px rgba(17,72,51,.07);color:#153c2d}
 .taha-call-heading,.taha-call-subheading{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .taha-call-heading h3{margin:5px 0;font-size:clamp(22px,3vw,30px);color:#0c604c}
