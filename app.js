@@ -23,6 +23,45 @@ const letterForms=[
 ['ك','كـ','ـكـ','ـك'],['ل','لـ','ـلـ','ـل'],['م','مـ','ـمـ','ـم'],['ن','نـ','ـنـ','ـن'],['ه','هـ','ـهـ','ـه'],['و','و','ـو','ـو'],['ي','يـ','ـيـ','ـي']
 ];
 const $=id=>document.getElementById(id);
+
+// Connexion prioritaire : enregistrée avant les autres initialisations de la page.
+$('loginForm')?.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const form=e.currentTarget,button=form.querySelector('button[type="submit"]');
+ if(button)button.disabled=true;
+ setAuthMessage('Connexion sécurisée en cours…');
+ try{
+  if(!tahaClient)throw new Error('Le service de connexion est indisponible. Rechargez la page et réessayez.');
+  const rawIdentifier=$('loginEmail').value.trim();
+  const phoneDigits=rawIdentifier.replace(/\D/g,'');
+  const normalizedPhone=phoneDigits.startsWith('221')?phoneDigits.slice(3):phoneDigits;
+  const isFounderPhone=normalizedPhone==='786070768';
+  const identifier=isFounderPhone?'salljunior17@gmail.com':(/^TAHA-[A-Z0-9]{8}$/i.test(rawIdentifier)?rawIdentifier.toUpperCase():rawIdentifier.toLowerCase());
+  const password=$('loginPassword').value;
+  if(/^TAHA-[A-Z0-9]{8}$/i.test(identifier)){
+   const response=await fetch(TAHA_SUPABASE_URL+'/functions/v1/student-code-login',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','apikey':TAHA_SUPABASE_KEY},
+    body:JSON.stringify({student_code:identifier.toUpperCase(),password})
+   });
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok||!result.success||!result.session)throw new Error(result.error||'Code TAHA ou mot de passe incorrect.');
+   const {data,error}=await tahaClient.auth.setSession({access_token:result.session.access_token,refresh_token:result.session.refresh_token});
+   if(error)throw error;
+   if(!data?.session)throw new Error('La session élève n’a pas pu être ouverte. Réessayez.');
+  }else{
+   const {data,error}=await tahaClient.auth.signInWithPassword({email:identifier,password});
+   if(error)throw error;
+   if(!data?.session)throw new Error('Aucune session n’a été créée. Réessayez.');
+  }
+  await loadTahaSession();
+  if(!currentTahaProfile)setAuthMessage('Connexion reçue, mais votre profil TAHA n’est pas associé. Contactez l’administrateur.');
+ }catch(err){
+  const message=String(err?.message||'Erreur inconnue');
+  setAuthMessage('Connexion impossible : '+message);
+ }finally{if(button)button.disabled=false}
+});
+
 function tahaWhatsAppNumber(value){let n=String(value||'').replace(/[^0-9]/g,'');if(n.startsWith('00'))n=n.slice(2);if(n.length===9&&/^[37]/.test(n))n='221'+n;return n.length>=11&&n.startsWith('221')?n:n;}
 function renderLetters(){ $('letterGrid').innerHTML=letters.map((l,i)=>'<button class="letter '+(i===activeLetter?'active':'')+'" data-letter="'+i+'" aria-label="'+l[1]+'">'+l[0]+'</button>').join('');document.querySelectorAll('[data-letter]').forEach(b=>b.addEventListener('click',()=>selectLetter(+b.dataset.letter)));selectLetter(activeLetter)}
 function selectLetter(i){activeLetter=i;const l=letters[i],f=letterForms[i];$('bigLetter').textContent=l[0];$('letterName').textContent=l[1];$('letterHint').textContent='La lettre '+l[1]+'. Écoutez son nom, observez ses quatre formes et entraînez-vous à les reconnaître.';document.querySelectorAll('.letter').forEach((b,n)=>b.classList.toggle('active',n===i));$('letterForms').innerHTML=[['Isolée',f[0]],['Début',f[1]],['Milieu',f[2]],['Fin',f[3]]].map(x=>'<div class="form-card"><span>'+x[0]+'</span><strong>'+x[1]+'</strong><button data-say="'+x[1]+'" aria-label="Écouter la forme">🔊 Écouter</button></div>').join('');document.querySelectorAll('[data-say]').forEach(b=>b.addEventListener('click',()=>speak(b.dataset.say)))}
@@ -147,42 +186,6 @@ async function loadTahaSession(){
  if(['admin','director'].includes(profile.role)){ $('adminTools').hidden=false; $('studentFolder').hidden=true; await loadStudentDirectory(); const requestedStudent=new URLSearchParams(window.location.search).get('student'); if(requestedStudent){$('studentFolder').hidden=false;await loadStudentFolder(requestedStudent,true)} }
  else { $('adminTools').hidden=true; $('studentFolder').hidden=false; await loadStudentFolder(profile.student_id); }
 }
-$('loginForm')?.addEventListener('submit',async e=>{
- e.preventDefault();
- const form=e.currentTarget,button=form.querySelector('button[type="submit"]');
- if(button)button.disabled=true;
- setAuthMessage('Connexion sécurisée en cours…');
- try{
-  if(!tahaClient)throw new Error('Le service de connexion est indisponible. Rechargez la page et réessayez.');
-  const rawIdentifier=$('loginEmail').value.trim();
-  const phoneDigits=rawIdentifier.replace(/\D/g,'');
-  const normalizedPhone=phoneDigits.startsWith('221')?phoneDigits.slice(3):phoneDigits;
-  const isFounderPhone=normalizedPhone==='786070768';
-  const identifier=isFounderPhone?'salljunior17@gmail.com':(/^TAHA-[A-Z0-9]{8}$/i.test(rawIdentifier)?rawIdentifier.toUpperCase():rawIdentifier.toLowerCase());
-  const password=$('loginPassword').value;
-  if(/^TAHA-[A-Z0-9]{8}$/i.test(identifier)){
-   const response=await fetch(TAHA_SUPABASE_URL+'/functions/v1/student-code-login',{
-    method:'POST',
-    headers:{'Content-Type':'application/json','apikey':TAHA_SUPABASE_KEY},
-    body:JSON.stringify({student_code:identifier.toUpperCase(),password})
-   });
-   const result=await response.json().catch(()=>({}));
-   if(!response.ok||!result.success||!result.session)throw new Error(result.error||'Code TAHA ou mot de passe incorrect.');
-   const {data,error}=await tahaClient.auth.setSession({access_token:result.session.access_token,refresh_token:result.session.refresh_token});
-   if(error)throw error;
-   if(!data?.session)throw new Error('La session élève n’a pas pu être ouverte. Réessayez.');
-  }else{
-   const {data,error}=await tahaClient.auth.signInWithPassword({email:identifier,password});
-   if(error)throw error;
-   if(!data?.session)throw new Error('Aucune session n’a été créée. Réessayez.');
-  }
-  await loadTahaSession();
-  if(!currentTahaProfile)setAuthMessage('Connexion reçue, mais votre profil TAHA n’est pas associé. Contactez l’administrateur.');
- }catch(err){
-  const message=String(err?.message||'Erreur inconnue');
-  setAuthMessage('Connexion impossible : '+message);
- }finally{if(button)button.disabled=false}
-});
 $('enableAdminCourseAlerts')?.addEventListener('click',async()=>{localStorage.setItem('tahaAdminRemindersEnabled','yes');await activateTahaNotifications(window.tahaAdminSchedules||[],window.tahaAdminStudents||[],$('adminReminderStatus'))});
 $('logoutBtn')?.addEventListener('click',async()=>{await tahaClient.auth.signOut();currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;$('dashboardPanel').hidden=true;$('authPanel').hidden=false;setAuthMessage('Vous êtes déconnecté.')});
 async function loadStudentDirectory(){
