@@ -585,3 +585,8 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}b
 .student-card-menu-panel button.is-danger{background:#fff5f1;color:#98452f}
 .student-card-menu-panel button:disabled{opacity:.6;cursor:wait}
 @media(max-width:640px){.student-card-menu{right:8px;top:8px}.student-card-menu>summary{width:42px;height:42px}.student-profile-identity{padding-right:40px}}
+
+
+/* Student card pin state */
+.student-card.is-pinned{outline:2px solid #c79b35;outline-offset:2px;}
+.student-card.is-pinned:before{content:'ÉPINGLÉ';display:inline-block;margin:0 0 8px;padding:3px 8px;border-radius:12px;background:#f3e5bd;color:#654a0b;font-size:10px;font-weight:800;letter-spacing:.06em;}
