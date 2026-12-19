@@ -55,9 +55,10 @@
     const message = [
       'Bonjour, voici votre invitation pour le cours ' + (room.title || 'TAHA ACADEMY Online') + '.',
       room.mode === 'audio' ? 'Appel audio TAHA ACADEMY.' : 'Appel vidéo et audio TAHA ACADEMY.',
-      'Ouvrez ce lien pour demander l’autorisation de rejoindre la séance : ' + link,
-      'Code de salle : ' + (room.room_password || 'aucun'),
-      'Aucun mot de passe de salle à saisir. Votre entrée sera autorisée individuellement par le professeur.'
+      'Lien commun TAHA ACADEMY : ' + location.origin + '/#espace-eleves',
+      'Connectez-vous avec votre code élève et votre mot de passe personnels.',
+      'Lien de cette séance : ' + link,
+      'Après connexion, demandez l’autorisation d’entrée. Le professeur validera votre accès.'
     ].join('\n');
     const phone = normalizePhone(phoneOverride || student?.guardian_phone || student?.phone || '');
     return 'https://wa.me/' + phone + '?text=' + encodeURIComponent(message);
