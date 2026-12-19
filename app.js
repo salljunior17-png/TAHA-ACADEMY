@@ -403,11 +403,11 @@ async function loadStudentDirectory(){
    ev.preventDefault();const fd=new FormData(broadcast),status=$('scheduleBroadcastStatus'),btn=broadcast.querySelector('button[type="submit"]');
    const targets=fd.get('student_id')==='all'?(data||[]).filter(x=>x.status==='active'):(data||[]).filter(x=>x.id===fd.get('student_id'));
    if(!targets.length){status.textContent='Choisissez un élève actif ou tous les élèves actifs.';return}
-   const sessions=[];for(let i=1;i<=3;i++){const title=String(fd.get('session_'+i+'_title')||'').trim(),subject=String(fd.get('session_'+i+'_subject')||'').trim(),day=String(fd.get('session_'+i+'_day')||''),startAt=String(fd.get('session_'+i+'_start')||''),endAt=String(fd.get('session_'+i+'_end')||''),reminder=Number(fd.get('session_'+i+'_reminder')||15);
+   const sessions=[];for(let i=1;i<=3;i++){const title=String(fd.get('session_'+i+'_title')||'').trim(),subject=String(fd.get('session_'+i+'_subject')||'').trim(),day=String(fd.get('session_'+i+'_day')||''),startAt=String(fd.get('session_'+i+'_start')||''),rawEndAt=String(fd.get('session_'+i+'_end')||''),reminder=Number(fd.get('session_'+i+'_reminder')||15);
     if(!title&&!subject&&!day&&!startAt&&!endAt)continue;
     if(!title||!day||!startAt){status.textContent='Pour chaque séance commencée, renseignez au minimum le titre, le jour et l’heure de début.';return}
-    if(endAt&&endAt<=startAt){status.textContent='L’heure de fin doit être postérieure à l’heure de début.';return}
-    sessions.push({title,subject,day,startAt,endAt:endAt||null,reminder_minutes:reminder});
+    const startMinutes=Number(startAt.slice(0,2))*60+Number(startAt.slice(3,5)),endMinutes=rawEndAt?Number(rawEndAt.slice(0,2))*60+Number(rawEndAt.slice(3,5)):(startMinutes+60)%1440,duration=(endMinutes-startMinutes+1440)%1440;if(duration!==60){status.textContent='Chaque cours doit durer exactement une heure. Ajustez l’heure de fin.';return}const endAt=String(Math.floor(endMinutes/60)).padStart(2,'0')+':'+String(endMinutes%60).padStart(2,'0');
+    sessions.push({title,subject,day,startAt,endAt,reminder_minutes:reminder});
    }
    if(!sessions.length){status.textContent='Ajoutez au moins une séance dans l’emploi du temps.';return}
    if(sessions.length>1&&fd.get('student_id')==='all'){status.textContent='Pour créer plusieurs séances différentes, choisissez un élève précis. Vous pourrez ensuite programmer les autres élèves séparément.';return}
