@@ -324,6 +324,62 @@ function tahaSetStudentOnlyView(enabled){
  let guardStyle=document.getElementById('taha-student-readonly-style');
  if(!guardStyle){guardStyle=document.createElement('style');guardStyle.id='taha-student-readonly-style';guardStyle.textContent="body.taha-student-mode #studentFolder .student-folder-back,\nbody.taha-student-mode #studentFolder .folder-link,\nbody.taha-student-mode #studentFolder .student-profile-actions,\nbody.taha-student-mode #studentFolder .student-file-nav,\nbody.taha-student-mode #studentFolder .folder-wa-actions,\nbody.taha-student-mode #studentFolder .reminder-row,\nbody.taha-student-mode #studentFolder #studentDocumentsCard,\nbody.taha-student-mode #studentFolder .folder-admin-tools{display:none!important}\nbody.taha-student-mode #studentFolder .folder-grid>article:not(#studentIdentityCard):not(#studentScheduleCard):not(#studentPaymentsCard){display:none!important}";document.head.appendChild(guardStyle)}
 }
+async function loadFounderProfile(){
+ const status=$('founderProfileStatus'),form=$('founderProfileForm');
+ if(!form||currentTahaProfile?.role!=='admin')return;
+ const {data,error}=await tahaClient.from('taha_founder_profiles').select('user_id,full_name,display_title,biography,photo_path,updated_at').eq('user_id',currentTahaUser.id).maybeSingle();
+ if(error){if(status)status.textContent='Chargement du profil impossible : '+error.message;return}
+ const profile=data||{};
+ $('founderProfileName').value=profile.full_name||'El Hadji Malick Sall';
+ $('founderProfileTitle').value=profile.display_title||'Fondateur · Administrateur';
+ $('founderProfileBio').value=profile.biography||'';
+ let photoUrl='/assets/fondateur-malick.jpg';
+ if(profile.photo_path){const signed=await tahaStudentPhotoUrl(profile.photo_path);if(signed)photoUrl=signed}
+ const preview=$('founderProfilePhotoImage');if(preview)preview.src=photoUrl;
+ const badge=$('adminFounderBadge');
+ if(badge){
+  badge.hidden=false;
+  const badgeImg=badge.querySelector('img');if(badgeImg)badgeImg.src=photoUrl;
+  const badgeName=badge.querySelector('b');if(badgeName)badgeName.textContent=profile.full_name||'El Hadji Malick Sall';
+  const badgeTitle=badge.querySelector('small');if(badgeTitle)badgeTitle.textContent=profile.display_title||'Fondateur · Administrateur';
+ }
+}
+$('founderProfilePhotoInput')?.addEventListener('change',event=>{
+ const file=event.target.files?.[0],status=$('founderProfileStatus');
+ if(!file)return;
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){event.target.value='';if(status)status.textContent='Photo refusée : JPG, PNG ou WebP, 5 Mo maximum.';return}
+ const reader=new FileReader();reader.onload=()=>{const img=$('founderProfilePhotoImage');if(img)img.src=reader.result};reader.readAsDataURL(file);
+});
+$('founderProfileForm')?.addEventListener('submit',async event=>{
+ event.preventDefault();
+ if(currentTahaProfile?.role!=='admin'||!currentTahaUser?.id)return;
+ const form=event.currentTarget,button=$('saveFounderProfile'),status=$('founderProfileStatus');
+ const fullName=String($('founderProfileName').value||'').trim(),displayTitle=String($('founderProfileTitle').value||'').trim(),biography=String($('founderProfileBio').value||'').trim(),file=$('founderProfilePhotoInput')?.files?.[0];
+ if(!fullName||!displayTitle){if(status)status.textContent='Le nom et la fonction sont obligatoires.';return}
+ if(button)button.disabled=true;if(status)status.textContent='Enregistrement du profil…';
+ try{
+  let photoPath;
+  const existing=await tahaClient.from('taha_founder_profiles').select('photo_path').eq('user_id',currentTahaUser.id).maybeSingle();
+  if(existing.error)throw existing.error;
+  photoPath=existing.data?.photo_path||null;
+  if(file){
+   if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)throw new Error('Photo invalide : JPG, PNG ou WebP, 5 Mo maximum.');
+   const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+   const path='founder/'+currentTahaUser.id+'/profile.'+ext;
+   const {error:uploadError}=await tahaClient.storage.from('student-photos').upload(path,file,{upsert:true,contentType:file.type});
+   if(uploadError)throw uploadError;
+   photoPath=path;
+  }
+  const payload={user_id:currentTahaUser.id,full_name:fullName,display_title:displayTitle,biography:biography||null,photo_path:photoPath,updated_at:new Date().toISOString()};
+  const {error:saveError}=await tahaClient.from('taha_founder_profiles').upsert(payload,{onConflict:'user_id'});
+  if(saveError)throw saveError;
+  if(status)status.textContent='Profil du fondateur enregistré avec succès.';
+  $('founderProfilePhotoInput').value='';
+  await loadFounderProfile();
+ }catch(error){if(status)status.textContent='Enregistrement impossible : '+(error?.message||'erreur inconnue');}
+ finally{if(button)button.disabled=false}
+});
+
 async function loadAdminAuditLog(){
  const box=$('adminAuditList');if(!box||currentTahaProfile?.role!=='admin')return;
  box.textContent='Chargement du journal…';
@@ -371,7 +427,7 @@ async function loadTahaSession(){
   if(['admin'].includes(profile.role)){
    tahaSetStudentOnlyView(false);
    $('adminTools').hidden=false;$('studentFolder').hidden=true;
-   subscribeTahaMessages();const adminLoads=await Promise.allSettled([loadStudentDirectory(),loadCourseManager(),loadRegistrationRequests(),loadAdminMessages(),loadAdminAuditLog()]);
+   subscribeTahaMessages();const adminLoads=await Promise.allSettled([loadFounderProfile(),loadStudentDirectory(),loadCourseManager(),loadRegistrationRequests(),loadAdminMessages(),loadAdminAuditLog()]);
    if(adminLoads.some(x=>x.status==='rejected')){const status=$('adminDataStatus');if(status){status.textContent='Certaines rubriques n’ont pas pu être chargées. Vérifiez la connexion puis actualisez les données.';status.classList.add('has-errors')}}
    const requestedStudent=new URLSearchParams(window.location.search).get('student');
    if(requestedStudent){$('studentFolder').hidden=false;await loadStudentFolder(requestedStudent,true)}
