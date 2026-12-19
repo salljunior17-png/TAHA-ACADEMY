@@ -13,8 +13,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="styles.css?v=88">
-    <script src="app.js?v=119" defer></script>
+  <link rel="stylesheet" href="styles.css?v=89">
+    <script src="taha-online-calls.js?v=1" defer></script>
+    <script src="app.js?v=120" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -199,7 +200,42 @@
       </div>
       <div class="dashboard-panel" id="dashboardPanel" hidden>
         <div class="dashboard-top"><div><span class="eyebrow" id="userRole">ESPACE PERSONNEL</span><h3 id="welcomeName">Bienvenue</h3></div><button class="secondary-btn" id="logoutBtn">Déconnexion</button></div>
-        <div class="dashboard-quicklinks"><b>Navigation du tableau de bord</b><a href="#dashboardOverview">Vue générale</a><a href="#dashboardEnrollment">Renseignements et inscription aux cours</a><a href="#courseInquiryInbox">Boîte de réception des demandes</a><a href="#scheduleBroadcast">Planning des cours</a><a href="#studentCreate">Créer un élève</a><a href="#studentDirectory">Dossiers des élèves</a><a href="#progressRegister">Registre des sourates et pourcentages</a><a href="#paymentDashboard">Paiements</a><a href="#courseAlerts">Rappels</a><a href="#allSchedules">Tous les horaires</a><a href="#assistant-ia">Assistant IA</a><a href="#emploi-temps">Planning public</a><a href="#grand-groupe">Grand groupe</a><a href="#alphabet">Alphabet arabe</a><a href="#tajwid">Tajwīd</a><a href="#quran">Coran complet</a></div><div class="admin-tools" id="adminTools" hidden>
+        <section class="taha-call-module" id="tahaCallModule">
+          <div class="taha-call-heading"><div><span class="eyebrow">CLASSE VIRTUELLE · TAHA ACADEMY</span><h3>TAHA Academy Online</h3><p>Appels audio et vidéo pour les cours, directement dans votre espace TAHA.</p></div><span class="taha-call-live-mark">SALLE DE COURS</span></div>
+          <section class="taha-call-admin-panel" id="tahaCallAdminPanel" hidden>
+            <h4>Créer une salle de cours</h4>
+            <form id="tahaCallCreateForm" class="taha-call-create-form">
+              <label>Nom du cours<input name="title" required maxlength="120" placeholder="Cours de Coran — lecture et tajwīd"></label>
+              <label>Élève concerné<select name="student_id" id="tahaCallStudentTarget"><option value="">Cours collectif / aucun élève ciblé</option></select></label>
+              <label>Type de séance<select name="mode"><option value="video">Audio et vidéo</option><option value="audio">Audio uniquement</option></select></label>
+              <label>Date et heure prévues<input name="scheduled_at" type="datetime-local"></label>
+              <button class="primary-btn" type="submit">Créer la salle et le lien sécurisé</button>
+            </form>
+            <div class="taha-call-invite-actions" id="tahaCallInviteActions" hidden>
+              <label>Lien individuel à envoyer à l’élève<input id="tahaCallInviteLink" type="url" readonly></label>
+              <button class="secondary-btn" type="button" id="tahaCallCopyLink">Copier le lien</button>
+              <a class="primary-btn" id="tahaCallInviteWhatsapp" href="#" target="_blank" rel="noreferrer">Envoyer sur WhatsApp</a>
+            </div>
+            <p class="taha-call-status" id="tahaCallAdminStatus" role="status">Créez une salle, partagez son lien, puis lancez le cours.</p>
+            <div class="taha-call-admin-columns">
+              <div><div class="taha-call-subheading"><h4>Salles de cours</h4><button type="button" class="secondary-btn" id="tahaCallRefreshRooms" onclick="window.initTahaOnlineCalls && window.initTahaOnlineCalls(window.tahaCallContext)">Actualiser</button></div><div id="tahaCallRoomList"><p>Chargement des salles…</p></div></div>
+              <div><div class="taha-call-subheading"><h4>Demandes d’accès</h4><button type="button" class="secondary-btn" id="tahaCallRefreshRequests">Actualiser</button></div><div id="tahaCallRequests"><p>Aucune demande chargée.</p></div></div>
+            </div>
+          </section>
+          <section class="taha-call-student-panel" id="tahaCallStudentPanel" hidden>
+            <h4>Rejoindre votre cours</h4>
+            <p>Connectez-vous à votre compte TAHA, puis demandez au professeur l’autorisation d’entrer dans la salle.</p>
+            <label>Nom affiché (facultatif)<input id="tahaCallParticipantName" maxlength="100" placeholder="Votre nom"></label>
+            <button class="primary-btn" type="button" id="tahaCallRequestAccess">Demander à rejoindre le cours</button>
+            <p class="taha-call-status" id="tahaCallStudentStatus" role="status"></p>
+          </section>
+          <section class="taha-call-live-panel" id="tahaCallLivePanel" hidden>
+            <div class="taha-call-subheading"><h4 id="tahaCallLiveTitle">Cours en direct</h4><button class="secondary-btn" type="button" id="tahaCallEndRoom">Terminer la séance</button></div>
+            <div id="tahaCallJitsi" class="taha-call-jitsi"></div>
+            <p class="taha-call-note">Autorisez le micro et la caméra dans votre navigateur. Utilisez les commandes de la salle pour couper le son, la caméra ou partager votre écran.</p>
+          </section>
+        </section>
+        <div class="dashboard-quicklinks"><b>Navigation du tableau de bord</b><a href="#dashboardOverview">Vue générale</a><a href="#dashboardEnrollment">Renseignements et inscription aux cours</a><a href="#courseInquiryInbox">Boîte de réception des demandes</a><a href="#scheduleBroadcast">Planning des cours</a><a href="#studentCreate">Créer un élève</a><a href="#studentDirectory">Dossiers des élèves</a><a href="#progressRegister">Registre des sourates et pourcentages</a><a href="#paymentDashboard">Paiements</a><a href="#courseAlerts">Rappels</a><a href="#tahaCallModule">TAHA Academy Online</a><a href="#allSchedules">Tous les horaires</a><a href="#assistant-ia">Assistant IA</a><a href="#emploi-temps">Planning public</a><a href="#grand-groupe">Grand groupe</a><a href="#alphabet">Alphabet arabe</a><a href="#tajwid">Tajwīd</a><a href="#quran">Coran complet</a></div><div class="admin-tools" id="adminTools" hidden>
           <section class="dashboard-action-launcher" aria-label="Actions rapides du tableau de bord">
             <a class="dashboard-action-card" href="#studentCreate"><span>＋</span><b>Créer un élève</b><small>Ajouter une nouvelle fiche et un dossier individuel.</small><strong>Ouvrir le formulaire →</strong></a>
             <a class="dashboard-action-card" href="#scheduleBroadcast"><span>▦</span><b>Créer un planning</b><small>Programmer un cours pour un élève ou tous les élèves actifs.</small><strong>Programmer un cours →</strong></a>
