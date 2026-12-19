@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="styles.css?v=84">
-    <script src="app.js?v=116" defer></script>
+  <link rel="stylesheet" href="styles.css?v=85">
+    <script src="app.js?v=117" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -50,7 +50,6 @@
           <h3>Votre demande de renseignements</h3>
           <label for="enrollName">Votre nom</label><input id="enrollName" name="name" autocomplete="name" placeholder="Votre nom et prénom" required>
           <label for="enrollPhone">Votre numéro WhatsApp / téléphone</label><input id="enrollPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+221 78 607 07 68" required>
-          <label for="enrollPhone">Votre numéro de téléphone / WhatsApp</label><input id="enrollPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+221 78 000 00 00" required>
           <label for="enrollMode">Formule souhaitée</label><select id="enrollMode" name="mode" required><option value="">Choisir une formule</option><option value="Cours à domicile">Cours à domicile</option><option value="Cours en ligne par Google Meet">Cours en ligne par Google Meet</option><option value="Cours en ligne via TAHA ACADEMY Online">Cours en ligne via TAHA ACADEMY Online</option></select>
           <div class="enrollment-fields">
             <div><label for="enrollFrequency">Nombre de cours par semaine</label><select id="enrollFrequency" name="frequency" required><option value="">Choisir</option><option>1 cours</option><option>2 cours</option><option>3 cours</option><option>4 cours</option><option>5 cours</option><option>6 cours</option><option>7 cours</option></select></div>
@@ -200,17 +199,13 @@
       </div>
       <div class="dashboard-panel" id="dashboardPanel" hidden>
         <div class="dashboard-top"><div><span class="eyebrow" id="userRole">ESPACE PERSONNEL</span><h3 id="welcomeName">Bienvenue</h3></div><button class="secondary-btn" id="logoutBtn">Déconnexion</button></div>
-        <div class="dashboard-quicklinks"><b>Navigation du tableau de bord</b><a href="#dashboardOverview">Vue générale</a><a href="#dashboardEnrollment">Renseignements et inscription aux cours</a><a href="#adminInquiryInbox">Boîte de réception des demandes</a><a href="#courseInquiryInbox">Boîte de réception des demandes</a><a href="#scheduleBroadcast">Planning des cours</a><a href="#studentCreate">Créer un élève</a><a href="#studentDirectory">Dossiers des élèves</a><a href="#progressRegister">Registre des sourates et pourcentages</a><a href="#paymentDashboard">Paiements</a><a href="#courseAlerts">Rappels</a><a href="#allSchedules">Tous les horaires</a><a href="#assistant-ia">Assistant IA</a><a href="#emploi-temps">Planning public</a><a href="#grand-groupe">Grand groupe</a><a href="#alphabet">Alphabet arabe</a><a href="#tajwid">Tajwīd</a><a href="#quran">Coran complet</a></div><div class="admin-tools" id="adminTools" hidden><section class="dashboard-enrollment-card" id="dashboardEnrollment"><div><span class="eyebrow">ACCUEIL · INSCRIPTIONS</span><h3>Renseignements et inscription aux cours</h3><p>Consultez la rubrique publique, présentez les formules à domicile et en ligne et orientez les personnes qui souhaitent apprendre le Coran vers le formulaire WhatsApp.</p></div><a class="primary-btn" href="#renseignements">Ouvrir le formulaire de renseignements →</a></section>
+        <div class="dashboard-quicklinks"><b>Navigation du tableau de bord</b><a href="#dashboardOverview">Vue générale</a><a href="#dashboardEnrollment">Renseignements et inscription aux cours</a><a href="#courseInquiryInbox">Boîte de réception des demandes</a><a href="#scheduleBroadcast">Planning des cours</a><a href="#studentCreate">Créer un élève</a><a href="#studentDirectory">Dossiers des élèves</a><a href="#progressRegister">Registre des sourates et pourcentages</a><a href="#paymentDashboard">Paiements</a><a href="#courseAlerts">Rappels</a><a href="#allSchedules">Tous les horaires</a><a href="#assistant-ia">Assistant IA</a><a href="#emploi-temps">Planning public</a><a href="#grand-groupe">Grand groupe</a><a href="#alphabet">Alphabet arabe</a><a href="#tajwid">Tajwīd</a><a href="#quran">Coran complet</a></div><div class="admin-tools" id="adminTools" hidden><section class="dashboard-enrollment-card" id="dashboardEnrollment"><div><span class="eyebrow">ACCUEIL · INSCRIPTIONS</span><h3>Renseignements et inscription aux cours</h3><p>Consultez la rubrique publique, présentez les formules à domicile et en ligne et consultez les demandes reçues, suivez leur état et préparez vos réponses directement depuis la boîte de réception.</p></div><a class="primary-btn" href="#renseignements">Ouvrir le formulaire de renseignements →</a></section>
           <section class="course-inbox-section" id="courseInquiryInbox">
             <div class="course-inbox-heading"><div><span class="eyebrow">MESSAGERIE · ADMINISTRATION</span><h3>Boîte de réception des demandes</h3><p>Les demandes envoyées depuis le site apparaissent ici. Ouvrez un message, marquez-le comme lu et préparez votre réponse.</p></div><div class="course-inbox-actions"><span class="inbox-count" id="courseInquiryCount">0 nouvelle demande</span><button class="secondary-btn" id="refreshCourseInquiries" type="button">Actualiser</button><button class="primary-btn" id="enableCourseInquiryNotifications" type="button">Activer les notifications</button></div></div>
             <p class="inbox-notification-status" id="courseInquiryNotificationStatus" role="status">Connectez-vous et activez les notifications sur cet appareil.</p>
             <div class="course-inbox-layout"><div class="course-inbox-list" id="courseInquiryList"><p>Chargement de la boîte de réception…</p></div><article class="course-inbox-detail" id="courseInquiryDetail"><p>Sélectionnez une demande pour lire le message et préparer une réponse.</p></article></div>
           </section>
-          <section class="inquiry-inbox" id="adminInquiryInbox">
-            <div class="inquiry-inbox-head"><div><span class="eyebrow">CONTACT · ADMINISTRATION</span><h3>Boîte de réception des demandes <span class="inquiry-count" id="inquiryUnreadCount">0 nouvelle</span></h3><p>Les demandes envoyées depuis le formulaire public sont conservées ici. Ouvrez une demande pour lire ses détails et enregistrer votre réponse.</p></div><div class="inquiry-inbox-actions"><button class="secondary-btn" type="button" id="enableInquiryPush">Activer les notifications sur ce téléphone</button><button class="secondary-btn" type="button" id="refreshInquiryInbox">Actualiser</button></div></div>
-            <p class="inquiry-push-status" id="inquiryPushStatus" role="status" aria-live="polite">Activez les notifications sur cet appareil pour être averti des nouvelles demandes, même lorsque le site est fermé.</p>
-            <div id="inquiryInboxList" class="inquiry-inbox-list"><p>Les demandes reçues apparaîtront ici.</p></div>
-          </section>
+
           <section class="dashboard-overview" id="dashboardOverview" aria-label="Résumé de TAHA ACADEMY"><article><b id="statStudents">0</b><span>Élèves inscrits</span></article><article><b id="statActive">0</b><span>Élèves actifs</span></article><article><b id="statProgress">0%</b><span>Leçons terminées</span></article><article><b id="statAttendance">0%</b><span>Présence moyenne</span></article></section>
           <section class="schedule-broadcast" id="scheduleBroadcast"><h3>Programmer un cours dans le planning</h3><p>Le cours sera ajouté au planning général et au dossier du ou des élèves choisis.</p><form id="scheduleBroadcastForm" class="student-form">
             <label>Titre du cours<input name="title" required placeholder="Cours de Coran"></label><label>Élève concerné<select name="student_id" id="scheduleStudentTarget" required><option value="all">Tous les élèves actifs</option></select></label><label>Date du cours<input name="class_date" type="date"></label><label>Jour habituel<select name="lesson_day"><option>Lundi</option><option>Mardi</option><option>Mercredi</option><option>Jeudi</option><option>Vendredi</option><option>Samedi</option><option>Dimanche</option></select></label><div class="form-pair"><label>Début<input name="start_at" type="time" required></label><label>Fin<input name="end_at" type="time"></label></div>
@@ -230,43 +225,7 @@
   </main>
   <footer><a class="brand footer-brand" href="#"><span class="brand-mark">ط</span><span>TAHA <b>ACADEMY</b><small>Apprendre avec méthode</small></span></a><p>© 2026 TAHA ACADEMY · Dakar, Sénégal</p><a href="https://wa.me/221786070768">Contact</a></footer>
 
-  <script>
-    (function () {
-      const form = document.getElementById('enrollmentForm');
-      if (!form) return;
-      const status = document.getElementById('enrollmentStatus');
-      const endpoint = 'https://wtxuzsycptlhzezfdulr.supabase.co/functions/v1/taha-spiritual-push';
-      const publicKey = 'sb_publishable__H6smlWB3TYFqg1pAAxUMg_zUmTOYY0';
-      form.addEventListener('submit', async function (event) {
-        event.preventDefault();
-        if (!form.reportValidity()) return;
-        const data = new FormData(form);
-        const button = form.querySelector('button[type="submit"]');
-        button.disabled = true;
-        button.textContent = 'Envoi en cours…';
-        if (status) status.textContent = 'Enregistrement sécurisé de votre demande…';
-        try {
-          const response = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'apikey': publicKey },
-            body: JSON.stringify({
-              action: 'submit_inquiry', full_name: data.get('name'), student_phone: data.get('phone'),
-              mode: data.get('mode'), frequency: data.get('frequency'), hours: data.get('hours'),
-              notes: data.get('note'), privacy_consent: data.get('privacyConsent') === 'on', website: data.get('website')
-            })
-          });
-          const result = await response.json().catch(() => ({}));
-          if (!response.ok || !result.ok) throw new Error(result.error || 'Impossible d’enregistrer la demande. Réessayez.');
-          form.reset();
-          if (status) status.textContent = 'Votre demande a bien été enregistrée. TAHA ACADEMY vous contactera au numéro indiqué. Merci !';
-          button.textContent = 'Demande envoyée ✓';
-        } catch (error) {
-          if (status) status.textContent = error.message || 'Erreur de connexion. Réessayez ou contactez-nous sur WhatsApp.';
-          button.textContent = 'Réessayer';
-        } finally { button.disabled = false; }
-      });
-    })();
-  </script>
+  
 
 </body>
 </html>
