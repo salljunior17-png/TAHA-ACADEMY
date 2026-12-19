@@ -112,6 +112,7 @@ function initializeTahaClient(){
  return tahaClient;
 }
 const tahaClientReady=Promise.resolve(window.tahaSupabaseReady||false).then(()=>initializeTahaClient());
+window.tahaClientReady=tahaClientReady;
 initializeTahaClient();
 let tahaReminderTimers=[];
 let tahaDisplayedNotifications=[];
@@ -506,6 +507,8 @@ async function loadTahaSession(){
   }
  }
 }
+window.tahaLoadSession=loadTahaSession;
+
 $('clearAdminNotifications')?.addEventListener('click',async()=>{
  const button=$('clearAdminNotifications'),status=$('adminReminderStatus');
  if(currentTahaProfile?.role!=='admin'){alert('Action réservée à l’administrateur.');return}
