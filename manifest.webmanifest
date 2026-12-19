@@ -10,6 +10,7 @@
   "orientation": "portrait",
   "background_color": "#f7f8f3",
   "theme_color": "#0c604c",
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "/icons/taha-icon.svg",
