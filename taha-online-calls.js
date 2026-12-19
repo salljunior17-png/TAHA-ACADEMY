@@ -51,26 +51,53 @@
       const buttons = room.mode === 'audio'
         ? ['microphone','chat','raisehand','participants-pane','hangup']
         : ['microphone','camera','desktop','chat','raisehand','participants-pane','tileview','hangup'];
+      const iframePermissions = 'camera; microphone; autoplay; display-capture; fullscreen; clipboard-write; speaker-selection';
+      const iframeObserver = new MutationObserver(() => {
+        const frame = mount.querySelector('iframe');
+        if (!frame) return;
+        frame.setAttribute('allow', iframePermissions);
+        frame.setAttribute('allowfullscreen', '');
+        frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        frame.setAttribute('title', 'Salle de cours TAHA Academy Online');
+        iframeObserver.disconnect();
+      });
+      iframeObserver.observe(mount, {childList:true,subtree:true});
       activeApi = new window.JitsiMeetExternalAPI('meet.jit.si', {
         roomName: room.room_name,
         parentNode: mount,
         width: '100%',
-        height: 560,
+        height: '100%',
         userInfo: {displayName: room.participant_name || ctx.student?.full_name || ctx.user?.email || 'TAHA Academy'},
         configOverwrite: {
-          prejoinConfig: {enabled:false},
+          prejoinConfig: {enabled:true, hideDisplayName:false},
           startWithAudioMuted:false,
           startWithVideoMuted:room.mode === 'audio',
           disableDeepLinking:true,
           enableWelcomePage:false,
+          enableLobbyChat:true,
+          resolution:720,
+          constraints:{video:{height:{ideal:720,max:720,min:180},width:{ideal:1280}}},
           toolbarButtons:buttons
         },
         interfaceConfigOverwrite: {SHOW_JITSI_WATERMARK:false, SHOW_BRAND_WATERMARK:false, MOBILE_APP_PROMO:false}
       });
       activeApi.addEventListener('videoConferenceJoined', () => {
+        status('tahaCallMediaStatus','Connecté à la salle. Vérifiez les icônes du micro et de la caméra dans la barre de la réunion.');
         if (isHost && room.room_password) {
           try { activeApi.executeCommand('password', room.room_password); } catch (_) {}
         }
+      });
+      activeApi.addEventListener('cameraError', event => {
+        status('tahaCallMediaStatus','Caméra inaccessible : vérifiez l’autorisation de caméra du navigateur et qu’aucune autre application ne l’utilise.');
+      });
+      activeApi.addEventListener('micError', event => {
+        status('tahaCallMediaStatus','Micro inaccessible : vérifiez l’autorisation du microphone dans Safari ou Chrome.');
+      });
+      activeApi.addEventListener('videoMuteStatusChanged', event => {
+        status('tahaCallMediaStatus',event.muted ? 'Caméra coupée. Appuyez sur l’icône caméra pour l’activer.' : 'Caméra activée.');
+      });
+      activeApi.addEventListener('audioMuteStatusChanged', event => {
+        status('tahaCallMediaStatus',event.muted ? 'Micro coupé. Appuyez sur l’icône micro pour parler.' : 'Micro activé.');
       });
       activeApi.addEventListener('passwordRequired', () => {
         if (room.room_password) activeApi.executeCommand('password', room.room_password);
@@ -78,6 +105,9 @@
       activeApi.addEventListener('readyToClose', () => {
         if (activeApi) { try { activeApi.dispose(); } catch (_) {} activeApi = null; }
         mount.innerHTML = '<p class="taha-call-ended">Vous avez quitté la salle.</p>';
+      });
+      activeApi.addEventListener('errorOccurred', event => {
+        status('tahaCallMediaStatus','Erreur de réunion. Rechargez la salle et vérifiez la connexion Internet.');
       });
     }).catch(error => {
       mount.innerHTML = '<p class="taha-call-error">' + escapeHtml(error.message) + '</p>';
