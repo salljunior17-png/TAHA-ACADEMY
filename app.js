@@ -220,20 +220,19 @@ function selectQuranAyah(a,scroll=true){
  const model=$('quranWritingModel');if(model){model.textContent=a.text;model.dataset.ayah=String(a.numberInSurah)}
  localStorage.setItem('taha-quran-last-ayah',String(a.numberInSurah));
  restoreQuranWriting();
+ restoreQuranWriting();
  if(scroll&&row)row.scrollIntoView({behavior:'smooth',block:'center'});
 }
 async function playAyah(surah,ayah,button){
- const token=++quranPlaybackToken;
- quranFullAudio.pause();quranAudio.pause();quranAudio.onended=null;quranAudio.onerror=null;
+ const token=++quranPlaybackToken;quranFullAudio.pause();quranAudio.pause();quranAudio.onended=null;quranAudio.onerror=null;
  try{
   if(button){button.disabled=true;button.textContent='Chargement…'}
   const r=await fetch(quranApi+'/ayah/'+surah+':'+ayah+'/ar.alafasy');if(!r.ok)throw Error('Audio');
-  const j=await r.json();if(!j.data?.audio)throw Error('Audio indisponible');
-  if(token!==quranPlaybackToken)return;
+  const j=await r.json();if(!j.data?.audio)throw Error('Audio indisponible');if(token!==quranPlaybackToken)return;
   quranAudio.src=j.data.audio;
   quranAudio.onended=()=>{if(token===quranPlaybackToken){if(button){button.disabled=false;button.textContent='▶ Écouter ce verset'}$('quranAudioStatus').textContent='Lecture du verset terminée.'}};
   quranAudio.onerror=()=>{if(token===quranPlaybackToken){if(button){button.disabled=false;button.textContent='Réessayer l’audio'}$('quranAudioStatus').textContent='Le fichier audio de ce verset est indisponible.'}};
-  try{await quranAudio.play()}catch(primaryError){const backup=j.data.audioSecondary?.[0];if(!backup)throw primaryError;quranAudio.src=backup;await quranAudio.play()}
+  try{await quranAudio.play()}catch(e){const backup=j.data.audioSecondary?.[0];if(!backup)throw e;quranAudio.src=backup;await quranAudio.play()}
   if(token===quranPlaybackToken)$('quranAudioStatus').textContent='Lecture du verset '+ayah+' de la sourate '+surah+'.';
  }catch(e){if(token===quranPlaybackToken){if(button){button.disabled=false;button.textContent='Réessayer l’audio'}$('quranAudioStatus').textContent='Audio indisponible ou bloqué par le navigateur. Touchez de nouveau le bouton pour réessayer.'}}
 }
@@ -244,10 +243,9 @@ async function playSurahSequentially(token){
  for(let i=0;i<ayahs.length;i++){
   if(token!==quranPlaybackToken)return;
   const ayah=ayahs[i],response=await fetch(quranApi+'/ayah/'+ayah.number+'/ar.alafasy');if(!response.ok)throw Error('Audio du verset '+ayah.numberInSurah+' indisponible');
-  const data=await response.json();if(!data.data?.audio)throw Error('Audio indisponible');
-  if(token!==quranPlaybackToken)return;
+  const data=await response.json();if(!data.data?.audio)throw Error('Audio indisponible');if(token!==quranPlaybackToken)return;
   quranAudio.src=data.data.audio;
-  try{await quranAudio.play()}catch(primaryError){const backup=data.data.audioSecondary?.[0];if(!backup)throw primaryError;quranAudio.src=backup;await quranAudio.play()}
+  try{await quranAudio.play()}catch(e){const backup=data.data.audioSecondary?.[0];if(!backup)throw e;quranAudio.src=backup;await quranAudio.play()}
   $('quranAudioStatus').textContent='Récitation complète · verset '+ayah.numberInSurah+' / '+ayahs.length+'.';
   await new Promise((resolve,reject)=>{quranAudio.onended=resolve;quranAudio.onerror=()=>reject(Error('Erreur audio au verset '+ayah.numberInSurah))});
  }
@@ -255,10 +253,9 @@ async function playSurahSequentially(token){
 }
 $('playFullSurah')?.addEventListener('click',async()=>{
  const n=Number($('surahSelect')?.value);if(!n)return;
- const token=++quranPlaybackToken,status=$('quranAudioStatus');
- quranAudio.pause();quranAudio.onended=null;quranAudio.onerror=null;quranFullAudio.pause();
+ const token=++quranPlaybackToken,status=$('quranAudioStatus');quranAudio.pause();quranAudio.onended=null;quranAudio.onerror=null;quranFullAudio.pause();
  status.textContent='Préparation de la récitation complète…';
- quranFullAudio.onerror=async()=>{if(token!==quranPlaybackToken)return;status.textContent='Piste complète indisponible. Essai de lecture verset par verset…';try{await playSurahSequentially(token)}catch(e){if(token===quranPlaybackToken)status.textContent='La récitation est indisponible. Vérifiez Internet puis réessayez.'}};
+ quranFullAudio.onerror=async()=>{if(token!==quranPlaybackToken)return;status.textContent='Piste complète indisponible. Essai verset par verset…';try{await playSurahSequentially(token)}catch(e){if(token===quranPlaybackToken)status.textContent='La récitation est indisponible. Vérifiez Internet puis réessayez.'}};
  quranFullAudio.src='https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/'+n+'.mp3';quranFullAudio.load();
  try{await quranFullAudio.play();status.textContent='Récitation complète en cours — Mishary Alafasy.'}
  catch(e){if(token!==quranPlaybackToken)return;status.textContent='Piste complète bloquée. Essai verset par verset…';try{await playSurahSequentially(token)}catch(f){if(token===quranPlaybackToken)status.textContent='La récitation est indisponible. Vérifiez Internet puis réessayez.'}}
@@ -276,9 +273,15 @@ function restoreQuranWriting(){
  try{const imageData=localStorage.getItem(quranDrawingKey());if(imageData){const img=new Image();img.onload=()=>ctx.drawImage(img,0,0,canvas.width,canvas.height);img.src=imageData}}catch(e){}
  const status=$('quranWritingStatus');if(status)status.textContent='Écriture du verset '+(currentQuranAyah?.numberInSurah||'')+' sauvegardée séparément sur cet appareil.';
 }
+function quranDrawingKey(){return 'taha-quran-writing-'+(currentQuranSurah?.number||0)+'-'+(currentQuranAyah?.numberInSurah||0)}
+function restoreQuranWriting(){
+ const canvas=$('quranWritingCanvas');if(!canvas)return;const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);
+ try{const data=localStorage.getItem(quranDrawingKey());if(data){const img=new Image();img.onload=()=>ctx.drawImage(img,0,0,canvas.width,canvas.height);img.src=data}}catch(e){}
+ const status=$('quranWritingStatus');if(status)status.textContent='Écriture du verset '+(currentQuranAyah?.numberInSurah||'')+' sauvegardée séparément sur cet appareil.';
+}
 function setupQuranWriting(){
  const canvas=$('quranWritingCanvas');if(!canvas)return;const ctx=canvas.getContext('2d');let drawing=false,last=null;
- const point=ev=>{const rect=canvas.getBoundingClientRect();return{x:(ev.clientX-rect.left)*canvas.width/rect.width,y:(ev.clientY-rect.top)*canvas.height/rect.height}};
+ const point=ev=>{const r=canvas.getBoundingClientRect();return{x:(ev.clientX-r.left)*canvas.width/r.width,y:(ev.clientY-r.top)*canvas.height/r.height}};
  const start=ev=>{ev.preventDefault();drawing=true;canvas.setPointerCapture?.(ev.pointerId);last=point(ev);ctx.beginPath();ctx.moveTo(last.x,last.y)};
  const move=ev=>{if(!drawing)return;ev.preventDefault();const p=point(ev);ctx.lineWidth=7;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#0c604c';ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p};
  const stop=()=>{if(!drawing)return;drawing=false;last=null;try{localStorage.setItem(quranDrawingKey(),canvas.toDataURL('image/png'));const status=$('quranWritingStatus');if(status)status.textContent='Votre écriture du verset '+(currentQuranAyah?.numberInSurah||'')+' est enregistrée sur cet appareil.'}catch(e){const status=$('quranWritingStatus');if(status)status.textContent='Impossible d’enregistrer le tracé sur cet appareil.'}};
@@ -2097,18 +2100,43 @@ tahaClientReady.then(client=>{if(client){client.auth.onAuthStateChange(()=>setTi
  const storageKey='taha-alphabet-academy-v1';let saved={completed:[],history:[],drawing:''};try{saved={...saved,...JSON.parse(localStorage.getItem(storageKey)||'{}')}}catch(_){}
  const persist=()=>{try{localStorage.setItem(storageKey,JSON.stringify(saved))}catch(_){$('alphabetWritingStatus').textContent='Le stockage local est indisponible sur ce navigateur.'}};
  const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
- function speak(text){if(!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window)){$('alphabetAnswerFeedback').textContent='La synthèse vocale arabe n’est pas disponible sur cet appareil.';return}window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang='ar-SA';utterance.rate=.72;const voices=window.speechSynthesis.getVoices();const voice=voices.find(v=>/^ar([-_]|$)/i.test(v.lang));if(voice)utterance.voice=voice;window.speechSynthesis.speak(utterance)}
- function updateProgress(){const count=saved.completed.length,percent=Math.round(count/lessons.length*100);$('alphabetOverallPercent').textContent=percent+'%';$('alphabetOverallBar').style.width=percent+'%';$('alphabetProgressCaption').textContent=count+' leçon(s) terminée(s) sur '+lessons.length+' · Résultats et progression enregistrés sur cet appareil.'}
+ function speak(text){
+ const status=$('alphabetAudioStatus');
+ if(!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window)){if(status)status.textContent='La lecture vocale arabe n’est pas disponible sur cet appareil.';return}
+ try{
+  window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(String(text));utterance.lang='ar-SA';utterance.rate=.72;
+  const voices=window.speechSynthesis.getVoices(),voice=voices.find(v=>/^ar([-_]|$)/i.test(v.lang));if(voice)utterance.voice=voice;
+  utterance.onstart=()=>{if(status)status.textContent='Lecture arabe en cours…'};
+  utterance.onend=()=>{if(status)status.textContent='Écoute terminée. Choisissez un autre exemple.'};
+  utterance.onerror=()=>{if(status)status.textContent='La voix arabe n’a pas pu lire cet exemple. Vérifiez les voix arabes disponibles sur le téléphone.'};
+  if(status)status.textContent=voice?'Voix arabe sélectionnée : '+voice.name+'.':'Lecture demandée en arabe (ar-SA).';
+  window.speechSynthesis.speak(utterance);
+ }catch(e){if(status)status.textContent='Impossible de démarrer la lecture arabe sur cet appareil.'}
+}function updateProgress(){const count=saved.completed.length,percent=Math.round(count/lessons.length*100);$('alphabetOverallPercent').textContent=percent+'%';$('alphabetOverallBar').style.width=percent+'%';$('alphabetProgressCaption').textContent=count+' leçon(s) terminée(s) sur '+lessons.length+' · Résultats et progression enregistrés sur cet appareil.'}
  function renderNav(){ $('alphabetClassNav').innerHTML=lessons.map((l,i)=>'<button type="button" class="alphabet-class-button '+(i===current?'active':'')+' '+(saved.completed.includes(i)?'completed':'')+'" data-class="'+i+'"><span>ÉTAPE '+(i+1)+'</span><b>'+esc(l.short)+'</b><small>'+(saved.completed.includes(i)?'✓ Terminée':'Ouvrir la leçon')+'</small></button>').join('');root.querySelectorAll('[data-class]').forEach(b=>b.addEventListener('click',()=>showLesson(+b.dataset.class)))}
  function sample(text,label){return '<button type="button" class="alphabet-sample" data-audio="'+esc(text)+'"><span>'+text+'</span><small>'+esc(label)+'</small><em>▶ Écouter</em></button>'}
  function renderSamples(l){let out='';if(l.kind==='vowel'){out=letters.map(([ch,name])=>sample(ch+l.mark,name)).join('')}else if(l.kind==='sukun'){out=letters.map(([ch,name],i)=>sample((['بَ','تَ','ثَ','جَ','حَ','خَ','دَ','رَ'][i%8])+ch+'ْ',name+' · sukūn')).join('')}else if(l.kind==='tanwin'){out=['بً','بٍ','بٌ','تً','تٍ','تٌ','مً','مٍ','مٌ','نً','نٍ','نٌ','كِتَابًا','كِتَابٍ','كِتَابٌ'].map((x,i)=>sample(x,['Fatḥatayn','Kasratayn','Ḍammatayn'][i%3])).join('')}else if(l.kind==='shadda'){out=letters.map(([ch,name])=>sample(ch+'َّ',name+' · fatḥa + shadda')).join('')+letters.slice(0,14).map(([ch,name])=>sample(ch+'ِّ',name+' · kasra + shadda')).join('')+letters.slice(14).map(([ch,name])=>sample(ch+'ُّ',name+' · ḍamma + shadda')).join('')}else if(l.kind==='madd'){out=['بَا','بُو','بِي','تَا','تُو','تِي','قَالَ','نُورٌ','قِيلَ'].map(x=>sample(x,'Exemple de madd')).join('')}else if(l.kind==='forms'){const forms=[['ب','بـ','ـبـ','ـب'],['ت','تـ','ـتـ','ـت'],['ج','جـ','ـجـ','ـج'],['س','سـ','ـسـ','ـس'],['م','مـ','ـمـ','ـم'],['ي','يـ','ـيـ','ـي'],['ا','ا','ـا','ـا'],['د','د','ـد','ـد'],['ر','ر','ـر','ـر'],['و','و','ـو','ـو']];out=forms.map((f,i)=>f.map((x,j)=>sample(x,['Isolée','Début','Milieu','Fin'][j])).join('')).join('')}else if(l.kind==='syllables'){out=['بَ','بِ','بُ','بْ','بَا','بُو','بِي','مَ','مِ','مُ','سَ','سِ','سُ','قَ','قِ','قُ'].map(x=>sample(x,'Syllabe')).join('')}else{out=['بَابٌ','كِتَابٌ','قَلَمٌ','مَسْجِدٌ','نُورٌ','سَلَامٌ','رَحْمَةٌ','مُسْلِمٌ','عِلْمٌ','قُرْآنٌ'].map(x=>sample(x,'Mot à lire')).join('')} $('alphabetLessonSamples').innerHTML=out;root.querySelectorAll('[data-audio]').forEach(b=>b.addEventListener('click',()=>speak(b.dataset.audio)))}
  function showLesson(i){current=Math.max(0,Math.min(lessons.length-1,i));const l=lessons[current];$('alphabetLessonStep').textContent='ÉTAPE '+(current+1)+' · PARCOURS PROGRESSIF';$('alphabetLessonTitle').textContent=l.title;$('alphabetLessonIntro').textContent=l.intro;$('alphabetLessonTip').textContent=l.tip;$('alphabetLessonCount').textContent='Leçon '+(current+1)+' / '+lessons.length;$('alphabetCompleteLesson').textContent=saved.completed.includes(current)?'Leçon terminée ✓':'Marquer la leçon terminée ✓';$('alphabetPrevLesson').disabled=current===0;$('alphabetNextLesson').disabled=current===lessons.length-1;renderNav();renderSamples(l);renderWritingModel();resetQuiz()}
  function renderWritingModel(){const models=['ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي','بَ تَ ثَ جَ حَ خَ','بِ تِ ثِ جِ حِ خِ','بُ تُ ثُ جُ حُ خُ','أَبْ أَتْ أَثْ أَجْ أَحْ أَخْ','بًا بٍ بٌ تًا تٍ تٌ','بَّ بِّ بُّ تَّ تِّ تُّ','بَا بُو بِي تَا تُو تِي','بَ بِ بُ بْ بَا بُو بِي','بَابٌ كِتَابٌ قَلَمٌ نُورٌ'];$('alphabetWritingModel').textContent=models[current]}
  function markComplete(){if(!saved.completed.includes(current))saved.completed.push(current);persist();updateProgress();renderNav();$('alphabetCompleteLesson').textContent='Leçon terminée ✓'}
- function questionPool(level){const l=lessons[current],pool=[];const add=(prompt,choices,correct,display)=>pool.push({prompt,choices,correct,display});if(l.kind==='vowel'){letters.forEach(([ch,name],i)=>{const glyph=ch+l.mark;add('Quel est le nom de cette lettre ?', [name,letters[(i+4)%28][1],letters[(i+9)%28][1]],name,glyph);add('Choisissez le signe vocalique correct pour '+name+'.',['Fatḥa','Kasra','Ḍamma'][['َ','ِ','ُ'].indexOf(l.mark)]==='Fatḥa'?['Fatḥa','Kasra','Ḍamma']:['Ḍamma','Fatḥa','Kasra'],l.label,glyph)})}else{const data={sukun:['أَبْ','أَتْ','أَثْ','أَجْ','أَحْ','أَخْ'],tanwin:['بً','بٍ','بٌ','تً','تٍ','تٌ'],shadda:['بَّ','بِّ','بُّ','تَّ','تِّ','تُّ'],madd:['بَا','بُو','بِي','تَا','تُو','تِي'],forms:['ـبـ','ـمـ','ـسـ','ـتـ','ـر','ـد'],syllables:['بَ','بِ','بُ','بْ','بَا','بُو','بِي'],words:['بَابٌ','كِتَابٌ','قَلَمٌ','مَسْجِدٌ','نُورٌ','سَلَامٌ']}[l.kind]||['بَ'];data.forEach((glyph,i)=>{const labels=l.kind==='tanwin'?['Fatḥatayn','Kasratayn','Ḍammatayn']:l.kind==='madd'?['Alif de madd','Wāw de madd','Yā de madd']:l.kind==='sukun'?['Sukūn','Sukūn','Sukūn']:['Bonne lecture','À revoir','À revoir'];add(l.kind==='tanwin'?'Quel est ce signe ?':l.kind==='madd'?'Quelle lettre prolonge le son ?':'Que faut-il reconnaître ?',labels,labels[i%labels.length],glyph)})}const limit=level==='very-easy'?3:level==='easy'?5:level==='medium'?8:level==='hard'?12:16;return pool.slice(0,limit)}
- function resetQuiz(){quiz=[];qIndex=0;score=0;answered=false;$('alphabetQuestion').textContent='ا';$('alphabetQuestionPrompt').textContent='Choisissez un niveau puis commencez.';$('alphabetAnswers').innerHTML='';$('alphabetQuestionNumber').textContent='Question 1 / 10';$('alphabetQuizScore').textContent='Score : 0 / 0';$('alphabetAnswerFeedback').textContent='Appuyez sur « Commencer » pour démarrer.';$('alphabetNextQuestion').disabled=true;$('alphabetStartQuiz').hidden=false;$('alphabetQuizResult').hidden=true}
+ function questionPool(level){
+ const pool=[],add=(prompt,choices,correct,display)=>pool.push({prompt,choices,correct,display});
+ if(lessons[current].kind==='vowel'){
+  letters.forEach(([ch])=>add('Quel signe vocalique est étudié dans cette leçon ?',['Fatḥa','Kasra','Ḍamma'],lessons[current].label,ch+lessons[current].mark));
+ }else{
+  const kind=lessons[current].kind;
+  if(kind==='sukun') ['أَبْ','أَتْ','أَثْ','أَجْ','أَحْ','أَخْ','بْ','تْ','مْ','نْ'].forEach(g=>add('Quel signe indique que la consonne ne porte pas de voyelle brève ?',['Sukūn','Fatḥa','Kasra','Ḍamma'],'Sukūn',g));
+  else if(kind==='tanwin') ['بً','بٍ','بٌ','تً','تٍ','تٌ','مً','مٍ','مٌ','نً','نٍ','نٌ'].forEach((g,i)=>add('Quel tanwīn reconnaissez-vous ?',['Fatḥatayn','Kasratayn','Ḍammatayn'],['Fatḥatayn','Kasratayn','Ḍammatayn'][i%3],g));
+  else if(kind==='shadda') ['بَّ','بِّ','بُّ','تَّ','تِّ','تُّ','مَّ','مِّ','مُّ'].forEach((g,i)=>add('Quelle combinaison voyez-vous ?',['Shadda + fatḥa','Shadda + kasra','Shadda + ḍamma'],['Shadda + fatḥa','Shadda + kasra','Shadda + ḍamma'][i%3],g));
+  else if(kind==='madd') ['بَا','بُو','بِي','تَا','تُو','تِي','قَالَ','نُورٌ','قِيلَ'].forEach((g,i)=>add('Quelle lettre prolonge le son ?',['Alif de madd','Wāw de madd','Yā de madd'],['Alif de madd','Wāw de madd','Yā de madd'][i%3],g));
+  else if(kind==='forms') [['بـ','Début'],['ـبـ','Milieu'],['ـب','Fin'],['ب','Isolée'],['مـ','Début'],['ـمـ','Milieu'],['ـم','Fin'],['م','Isolée']].forEach(([g,c])=>add('Quelle est la position de cette forme dans le mot ?',['Isolée','Début','Milieu','Fin'],c,g));
+  else if(kind==='syllables') [['بَ','ba'],['بِ','bi'],['بُ','bu'],['بْ','b (sans voyelle)'],['بَا','bā'],['بُو','bū'],['بِي','bī'],['تَ','ta'],['تِ','ti'],['تُ','tu']].forEach(([g,c])=>add('Comment lisez-vous cette syllabe ?',['ba','bi','bu','bā','bū','bī','ta','ti','tu','b (sans voyelle)'],c,g));
+  else [['بَابٌ','bābun'],['كِتَابٌ','kitābun'],['قَلَمٌ','qalamun'],['مَسْجِدٌ','masjidun'],['نُورٌ','nūrun'],['سَلَامٌ','salāmun'],['رَحْمَةٌ','raḥmatun'],['مُسْلِمٌ','muslimun'],['عِلْمٌ','ʿilmun'],['قُرْآنٌ','qurʾānun']].forEach(([g,c])=>add('Lisez ce mot arabe.',['bābun','kitābun','qalamun','masjidun','nūrun','salāmun','raḥmatun','muslimun','ʿilmun','qurʾānun'],c,g));
+ }
+ const limit=level==='very-easy'?3:level==='easy'?5:level==='medium'?8:level==='hard'?12:16;return pool.slice(0,limit);
+}function resetQuiz(){quiz=[];qIndex=0;score=0;answered=false;$('alphabetQuestion').textContent='ا';$('alphabetQuestionPrompt').textContent='Choisissez un niveau puis commencez.';$('alphabetAnswers').innerHTML='';$('alphabetQuestionNumber').textContent='Question 1 / 10';$('alphabetQuizScore').textContent='Score : 0 / 0';$('alphabetAnswerFeedback').textContent='Appuyez sur « Commencer » pour démarrer.';$('alphabetNextQuestion').disabled=true;$('alphabetStartQuiz').hidden=false;$('alphabetQuizResult').hidden=true}
  function beginQuiz(){const level=$('alphabetDifficulty').value,pool=questionPool(level);quiz=Array.from({length:10},(_,i)=>pool[i%pool.length]);qIndex=0;score=0;showQuestion();$('alphabetStartQuiz').hidden=true;$('alphabetQuizResult').hidden=true}
- function showQuestion(){answered=false;const q=quiz[qIndex];$('alphabetQuestion').textContent=q.display;$('alphabetQuestionPrompt').textContent=q.prompt;$('alphabetQuestionNumber').textContent='Question '+(qIndex+1)+' / '+quiz.length;$('alphabetQuizScore').textContent='Score : '+score+' / '+qIndex;$('alphabetAnswerFeedback').textContent='Écoutez ou observez, puis choisissez.';$('alphabetNextQuestion').disabled=true;const opts=[q.correct,...q.choices.filter(x=>x!==q.correct)].slice(0,3);$('alphabetAnswers').innerHTML=opts.map(x=>'<button type="button" data-answer="'+esc(x)+'">'+esc(x)+'</button>').join('');root.querySelectorAll('[data-answer]').forEach(b=>b.addEventListener('click',()=>{if(answered)return;answered=true;const ok=b.dataset.answer===q.correct;if(ok)score++;root.querySelectorAll('[data-answer]').forEach(btn=>{btn.disabled=true;if(btn.dataset.answer===q.correct)btn.classList.add('correct')});$('alphabetQuizScore').textContent='Score : '+score+' / '+(qIndex+1);$('alphabetAnswerFeedback').textContent=ok?'Excellente réponse !':'La bonne réponse est : '+q.correct+'.';$('alphabetNextQuestion').disabled=false}))}
+ function showQuestion(){answered=false;const q=quiz[qIndex];$('alphabetQuestion').textContent=q.display;$('alphabetQuestionPrompt').textContent=q.prompt;$('alphabetQuestionNumber').textContent='Question '+(qIndex+1)+' / '+quiz.length;$('alphabetQuizScore').textContent='Score : '+score+' / '+qIndex;$('alphabetAnswerFeedback').textContent='Écoutez ou observez, puis choisissez.';$('alphabetNextQuestion').disabled=true;const opts=[...new Set([q.correct,...q.choices])].slice(0,4).sort(()=>Math.random()-.5);$('alphabetAnswers').innerHTML=opts.map(x=>'<button type="button" data-answer="'+esc(x)+'">'+esc(x)+'</button>').join('');root.querySelectorAll('[data-answer]').forEach(b=>b.addEventListener('click',()=>{if(answered)return;answered=true;const ok=b.dataset.answer===q.correct;if(ok)score++;root.querySelectorAll('[data-answer]').forEach(btn=>{btn.disabled=true;if(btn.dataset.answer===q.correct)btn.classList.add('correct')});$('alphabetQuizScore').textContent='Score : '+score+' / '+(qIndex+1);$('alphabetAnswerFeedback').textContent=ok?'Excellente réponse !':'La bonne réponse est : '+q.correct+'.';$('alphabetNextQuestion').disabled=false}))}
  function finishQuiz(){const pct=Math.round(score/quiz.length*100),entry={lesson:lessons[current].title,level:$('alphabetDifficulty').value,score,total:quiz.length,percent:pct,date:new Date().toISOString()};saved.history.unshift(entry);saved.history=saved.history.slice(0,30);persist();$('alphabetQuizResult').hidden=false;$('alphabetQuizResult').textContent='Résultat : '+score+' / '+quiz.length+' — '+pct+'%';$('alphabetStartQuiz').hidden=false;$('alphabetStartQuiz').textContent='Recommencer';$('alphabetNextQuestion').disabled=true;renderHistory();if(pct>=70)markComplete()}
  function renderHistory(){const history=saved.history||[];$('alphabetScoreHistory').innerHTML=history.length?'<b>Derniers résultats enregistrés</b>'+history.slice(0,5).map(x=>'<p>'+esc(x.lesson)+' · '+esc(x.level)+' · <strong>'+x.percent+'%</strong> · '+new Date(x.date).toLocaleDateString()+'</p>').join(''):'Aucun résultat enregistré pour le moment.'}
  $('alphabetClassNav').addEventListener('click',e=>{const b=e.target.closest('[data-class]');if(b)showLesson(+b.dataset.class)});$('alphabetPrevLesson').addEventListener('click',()=>showLesson(current-1));$('alphabetNextLesson').addEventListener('click',()=>showLesson(current+1));$('alphabetCompleteLesson').addEventListener('click',markComplete);$('alphabetStartQuiz').addEventListener('click',beginQuiz);$('alphabetNextQuestion').addEventListener('click',()=>{if(!answered)return;if(qIndex<quiz.length-1){qIndex++;showQuestion()}else finishQuiz()});$('alphabetDifficulty').addEventListener('change',resetQuiz);
