@@ -212,3 +212,128 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}b
 @media(max-width:760px){.dashboard-action-launcher{grid-template-columns:1fr}.dashboard-action-card{padding:15px}}
 
 .public-schedule-edit-form{display:grid;gap:10px;padding:17px;margin-top:12px;border:1px solid #dce8dc;border-radius:15px;background:#f7faf5}.public-schedule-edit-form label{display:grid;gap:6px;font-size:12px;font-weight:800;color:var(--deep)}.public-schedule-edit-form input,.public-schedule-edit-form select,.public-schedule-edit-form textarea{width:100%;min-width:0}
+
+
+/* TAHA Academy Online — integrated audio/video classroom */
+.taha-call-dashboard-card{border-color:#c8d8c9;background:linear-gradient(145deg,#eaf4ec,#fffefa)}.taha-call-dashboard-card>span{background:#0c604c;color:#f0d99f}.taha-call-dashboard-card>b,.taha-call-dashboard-card>strong{color:#0c604c}
+
+.taha-call-module{margin:20px 0;padding:clamp(16px,3vw,26px);border:1px solid #d6e7dc;border-radius:22px;background:linear-gradient(145deg,#f8fcf8,#eef6f0);box-shadow:0 12px 32px rgba(17,72,51,.07);color:#153c2d}
+.taha-call-heading,.taha-call-subheading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.taha-call-heading h3{margin:5px 0;font-size:clamp(22px,3vw,30px);color:#0c604c}
+.taha-call-heading p,.taha-call-note{color:#64756c;font-size:13px;line-height:1.6}
+.taha-call-live-mark{padding:7px 11px;border-radius:999px;background:#dcefe3;color:#0c604c;font-size:10px;font-weight:900;letter-spacing:.08em;white-space:nowrap}
+.taha-call-admin-panel,.taha-call-student-panel,.taha-call-live-panel{margin-top:18px;padding:17px;border:1px solid #d9e7dd;border-radius:16px;background:#fff}
+.taha-call-admin-panel h4,.taha-call-student-panel h4,.taha-call-live-panel h4{margin:0;color:#0c604c}
+.taha-call-create-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.taha-call-create-form label,.taha-call-invite-actions label,.taha-call-student-panel label{display:grid;gap:6px;color:#315343;font-size:12px;font-weight:800}
+.taha-call-create-form input,.taha-call-create-form select,.taha-call-invite-actions input,.taha-call-student-panel input{width:100%;min-width:0;padding:11px;border:1px solid #cbded1;border-radius:10px;background:#fff;color:#153c2d;font:inherit}
+.taha-call-create-form button{align-self:end;min-height:42px}
+.taha-call-invite-actions{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:end;gap:10px;margin-top:14px;padding:13px;border-radius:12px;background:#f2f8f3}
+.taha-call-admin-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.taha-call-subheading{margin:12px 0}
+.taha-call-subheading h4{margin:0}
+.taha-call-room-card,.taha-call-request{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0;padding:12px;border:1px solid #e1ebe3;border-radius:12px;background:#fbfdfb}
+.taha-call-room-card div,.taha-call-request div:first-child{display:grid;gap:4px;min-width:0}
+.taha-call-room-card small,.taha-call-request small{color:#68796f;font-size:11px}
+.taha-call-room-card button,.taha-call-request-actions button{padding:8px 11px;border:0;border-radius:9px;background:#0c604c;color:#fff;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.taha-call-request-actions{display:flex;gap:6px;flex-wrap:wrap}
+.taha-call-request-actions button[data-call-decision="rejected"]{background:#8b3e3e}
+.taha-call-status{margin:12px 0 0;color:#315343;font-size:13px;line-height:1.5}
+.taha-call-student-panel>p{font-size:13px;line-height:1.6;color:#64756c}
+.taha-call-student-panel label{margin:12px 0}
+.taha-call-live-panel{overflow:hidden}
+.taha-call-jitsi{height:min(76vh,760px);min-height:520px;overflow:hidden;border-radius:12px;background:#10251c}.taha-call-jitsi iframe{display:block;width:100%!important;height:100%!important;min-height:520px;border:0}
+.taha-call-loading,.taha-call-ended,.taha-call-error{padding:30px;text-align:center;color:#fff}
+.taha-call-error{color:#8b3030;background:#fff1f1}
+.taha-call-note{margin:8px 0 0}.taha-call-media-status{margin:10px 0 0;padding:11px 13px;border-radius:10px;background:#eaf4ed;color:#174b35;font-size:13px;line-height:1.55}
+@media(max-width:760px){
+ .taha-call-create-form,.taha-call-admin-columns{grid-template-columns:1fr}
+ .taha-call-invite-actions{grid-template-columns:1fr}
+ .taha-call-heading{align-items:flex-start;flex-direction:column}
+ .taha-call-room-card,.taha-call-request{align-items:flex-start;flex-direction:column}
+ .taha-call-jitsi{height:72vh;min-height:500px}.taha-call-jitsi iframe{min-height:500px}
+}
+
+
+/* Student folders — clear individual sections and responsive controls */
+.student-box-tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 2px;margin:0 0 14px;scrollbar-width:thin}
+.student-box-tab{flex:0 0 auto;border:1px solid #dce6df;background:#fff;color:#315b4e;border-radius:999px;padding:10px 15px;font:700 12px 'DM Sans',sans-serif;cursor:pointer}
+.student-box-tab.active{background:#0c604c;border-color:#0c604c;color:#fff}
+.student-box-section[hidden]{display:none!important}
+.student-box-section{min-width:0;animation:studentBoxIn .18s ease-out}
+@keyframes studentBoxIn{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:none}}
+.student-box-record-list{display:grid;gap:10px}
+.student-box-record{padding:14px;border:1px solid #e3eae4;border-radius:14px;background:#fbfcfa}
+.student-box-record>b{display:block;color:#173f33;font-size:14px}
+.student-box-record>small{display:block;margin-top:5px;color:#66776d;font-size:11px}
+.student-box-record>p{margin:8px 0;color:#40574c;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.student-box-progress{display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:10px;font-size:12px}
+.student-box-progress i{grid-column:1/-1;height:8px;border-radius:20px;background:#e8eee9;overflow:hidden}
+.student-box-progress em{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#0c604c,#c5a45c)}
+.student-box-manager{margin-top:20px;padding:18px;border:1px solid #dce7df;border-radius:18px;background:#f8fbf8}
+.student-box-manager h4{margin:18px 0 10px;color:#174638}
+.student-box-manager h4:first-child{margin-top:0}
+.student-box-form{display:grid;gap:10px;padding:14px;margin:10px 0 18px;border:1px solid #e2e9e3;border-radius:13px;background:#fff}
+.student-box-form label{display:grid;gap:5px;color:#42594e;font-size:12px;font-weight:700}
+.student-box-form input,.student-box-form select,.student-box-form textarea{width:100%;min-width:0;border:1px solid #d8e1d9;border-radius:9px;padding:10px;font:inherit;background:#fff}
+.student-box-recorder{padding:14px;border:1px dashed #c4d6c8;border-radius:13px;background:#fff}
+.student-box-recorder p{font-size:12px;color:#65766b;line-height:1.5}
+.student-archive-btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 13px;margin:0 0 14px;border:1px solid #e4c6b9;border-radius:10px;background:#fff8f4;color:#9b482b;font-weight:700;cursor:pointer}
+.student-box-media-list{display:grid;gap:10px}
+.student-box-media-list .secondary-btn{margin-top:9px}
+.student-archived-label{display:inline-block;color:#8a6247;font-size:12px;font-weight:700}
+@media(max-width:640px){.student-box-tabs{margin-left:-4px;margin-right:-4px;padding-bottom:14px}.student-box-tab{padding:9px 12px;font-size:11px}.student-box-manager{padding:12px}.student-box-form .form-pair{grid-template-columns:1fr}.student-box-record{padding:12px}}
+
+
+/* Continuous weekly timetable */
+.schedule-broadcast{border:1px solid #d7e5da;border-radius:20px;background:linear-gradient(145deg,#f8fbf8,#fff);padding:22px;margin:18px 0}
+.schedule-broadcast>.eyebrow,.dashboard-schedule>.eyebrow{display:inline-block;margin-bottom:8px;color:#0c604c;font-size:10px;font-weight:800;letter-spacing:.12em}
+.schedule-repeat-toggle{display:flex!important;grid-template-columns:auto 1fr;align-items:center;gap:10px!important;padding:13px 14px;border:1px solid #cbdccc;border-radius:12px;background:#f2f8f3;color:#174638!important;line-height:1.45}
+.schedule-repeat-toggle input{width:18px;height:18px;accent-color:#0c604c}
+.dashboard-schedule{margin-top:18px;padding:20px;border:1px solid #e0e8e1;border-radius:18px;background:#fff}
+.dashboard-schedule .schedule-line{width:100%;display:grid;gap:5px;text-align:left;padding:13px 15px;margin:7px 0;border:1px solid #e1e9e2;border-radius:12px;background:#f9fbf9;color:#274b3c;cursor:pointer}
+.dashboard-schedule .schedule-line span{font-weight:700;color:#0c604c}
+.dashboard-schedule .schedule-line small{color:#65766b;line-height:1.5}
+@media(max-width:640px){.schedule-broadcast,.dashboard-schedule{padding:14px}.schedule-repeat-toggle{align-items:flex-start}}
+
+
+/* Student timetable — three individual weekly lesson slots */
+.schedule-weekly-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 4px}
+.schedule-slot{min-width:0;padding:15px;border:1px solid #dce8de;border-radius:15px;background:#fff;box-shadow:0 5px 18px rgba(20,65,43,.045)}
+.schedule-slot h4{margin:0 0 12px;color:#174638;font-size:14px}
+.schedule-slot-grid{display:grid;gap:9px}
+.schedule-slot-grid label{display:grid;gap:5px;min-width:0;color:#42594e;font-size:12px;font-weight:700}
+.schedule-slot-grid input,.schedule-slot-grid select{width:100%;min-width:0;box-sizing:border-box;border:1px solid #d8e1d9;border-radius:9px;padding:10px;background:#fff;color:#183c2e;font:inherit}
+.schedule-slot-grid .form-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dashboard-schedule>h3{color:#174638}
+@media(max-width:900px){.schedule-weekly-slots{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.schedule-weekly-slots{grid-template-columns:1fr}.schedule-slot{padding:13px}.schedule-slot-grid .form-pair{grid-template-columns:1fr 1fr}}
+
+
+/* Editable student timetable tracking panel */
+.student-timetable-tracker{margin:18px 0;padding:clamp(14px,2vw,22px);border:1px solid #d8e7dc;border-radius:18px;background:linear-gradient(145deg,#f7fbf8,#fff);box-shadow:0 8px 28px rgba(18,65,43,.07)}
+.student-timetable-heading h4{margin:5px 0;color:#174638;font-size:19px}
+.student-timetable-heading p{margin:0 0 14px;color:#62756a;font-size:13px}
+.student-timetable-edit-list{display:grid;gap:13px}
+.student-timetable-edit{padding:15px;border:1px solid #dce8df;border-radius:14px;background:#fff}
+.student-timetable-edit-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;color:#174638}
+.student-timetable-edit-title span{padding:4px 9px;border-radius:20px;background:#edf5ef;color:#286144;font-size:11px;font-weight:700}
+.student-timetable-edit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.student-timetable-edit-grid label{display:grid;align-content:start;gap:5px;color:#52665b;font-size:12px;font-weight:700}
+.student-timetable-edit-grid input,.student-timetable-edit-grid select{width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid #d8e2da;border-radius:9px;background:#fff;color:#173b2e;font:inherit}
+.student-timetable-edit-grid .form-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.student-timetable-edit-grid .schedule-repeat-toggle{display:flex;align-items:center;gap:8px}
+.student-timetable-edit-grid .schedule-repeat-toggle input{width:auto}
+.student-timetable-edit-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.student-timetable-edit-actions small{color:#286144}
+@media(max-width:760px){.student-timetable-edit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.student-timetable-edit-grid{grid-template-columns:1fr}.student-timetable-edit-grid .form-pair{grid-template-columns:repeat(2,minmax(0,1fr))}.student-timetable-edit{padding:12px}}
+
+
+/* Individual timetable entry from each student card */
+.student-timetable-quick{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:11px 13px;border:1px solid #cfe2d4;border-radius:12px;background:#eff7f0;color:#155b42;font:inherit;font-weight:800;text-align:left;cursor:pointer}
+.student-timetable-quick:hover,.student-timetable-quick:focus-visible{background:#e3f1e6;outline:2px solid #77a98a;outline-offset:2px}
+.student-timetable-quick:disabled{opacity:.65;cursor:wait}
+.student-folder-timetable{scroll-margin-top:24px;padding:16px;border:1px solid #d7e6da;border-radius:16px;background:#f8fbf8}
+.student-folder-timetable h4{color:#145b43}
+.student-folder-timetable.student-timetable-focus{outline:3px solid #80b594;outline-offset:3px}
