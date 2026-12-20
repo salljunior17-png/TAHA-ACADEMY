@@ -236,43 +236,73 @@ let tahaCourseInquiryItems=[];
 let tahaSelectedInquiryId=null;
 function tahaEscapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function tahaFormatInquiryDate(value){try{return new Date(value).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'});}catch(e){return '';}}
+let tahaCourseInboxView='inbox';
 function renderCourseInquiryList(){
  const list=$('courseInquiryList');if(!list)return;
- const unread=tahaCourseInquiryItems.filter(x=>x.status==='new').length;
- const count=$('courseInquiryCount');if(count)count.textContent=unread+' nouvelle'+(unread>1?'s':'')+' demande'+(unread>1?'s':'');
- if(!tahaCourseInquiryItems.length){list.innerHTML='<p>Aucune demande reçue pour le moment.</p>';return;}
- list.innerHTML=tahaCourseInquiryItems.map(x=>'<button type="button" class="course-inquiry-item '+(x.id===tahaSelectedInquiryId?'active':'')+'" data-inquiry-open="'+tahaEscapeHtml(x.id)+'"><span class="course-inquiry-item-top"><strong>'+tahaEscapeHtml(x.full_name)+'</strong><em class="inquiry-status '+tahaEscapeHtml(x.status)+'">'+(x.status==='new'?'Nouveau':x.status==='read'?'Lu':'Répondu')+'</em></span><small>'+tahaEscapeHtml(tahaFormatInquiryDate(x.created_at))+'</small><span>'+tahaEscapeHtml(x.course_mode)+' · '+tahaEscapeHtml(x.courses_per_week)+' / semaine</span><p>'+tahaEscapeHtml(x.message||'Demande de renseignements sur les cours.')+'</p></button>').join('');
+ const inbox=tahaCourseInquiryItems.filter(x=>!x.archived_at);
+ const trash=tahaCourseInquiryItems.filter(x=>!!x.archived_at);
+ const unread=inbox.filter(x=>x.status==='new').length;
+ const count=$('courseInquiryCount');if(count)count.textContent=inbox.length+' message'+(inbox.length>1?'s':'')+' · '+unread+' nouveau'+(unread>1?'x':'');
+ $('courseInboxTabInbox')?.classList.toggle('active',tahaCourseInboxView==='inbox');
+ $('courseInboxTabTrash')?.classList.toggle('active',tahaCourseInboxView==='trash');
+ const items=tahaCourseInboxView==='trash'?trash:inbox;
+ if(!items.length){list.innerHTML='<div class="inbox-empty-state"><span>'+(tahaCourseInboxView==='trash'?'🗑️':'✉️')+'</span><b>'+(tahaCourseInboxView==='trash'?'La corbeille est vide':'Aucun message reçu')+'</b><p>'+(tahaCourseInboxView==='trash'?'Les messages classés apparaîtront ici.':'Les demandes envoyées depuis le site apparaîtront ici.')+'</p></div>';return;}
+ list.innerHTML=items.map(x=>'<button type="button" class="course-inquiry-item '+(x.id===tahaSelectedInquiryId?'active':'')+'" data-inquiry-open="'+tahaEscapeHtml(x.id)+'"><span class="course-inquiry-item-top"><strong>'+tahaEscapeHtml(x.full_name)+'</strong><em class="inquiry-status '+tahaEscapeHtml(x.status)+'">'+(x.archived_at?'Corbeille':x.status==='new'?'Nouveau':x.status==='read'?'Lu':'Répondu')+'</em></span><small>'+tahaEscapeHtml(tahaFormatInquiryDate(x.created_at))+'</small><span>'+tahaEscapeHtml(x.course_mode)+' · '+tahaEscapeHtml(x.courses_per_week)+' / semaine</span><p>'+tahaEscapeHtml(x.message||'Demande de renseignements sur les cours.')+'</p></button>').join('');
  list.querySelectorAll('[data-inquiry-open]').forEach(btn=>btn.addEventListener('click',()=>openCourseInquiry(btn.dataset.inquiryOpen)));
 }
 function openCourseInquiry(id){
  const item=tahaCourseInquiryItems.find(x=>x.id===id);if(!item)return;
  tahaSelectedInquiryId=id;renderCourseInquiryList();
+ const workspace=$('courseInboxWorkspace');workspace?.classList.add('is-reading');
  const detail=$('courseInquiryDetail');if(!detail)return;
- const digits=String(item.phone||'').replace(/\D/g,'');
- detail.innerHTML='<div class="inquiry-detail-top"><div><span class="eyebrow">DEMANDE REÇUE</span><h4>'+tahaEscapeHtml(item.full_name)+'</h4><p>'+tahaEscapeHtml(tahaFormatInquiryDate(item.created_at))+'</p></div><span class="inquiry-status '+tahaEscapeHtml(item.status)+'">'+(item.status==='new'?'Nouveau':item.status==='read'?'Lu':'Répondu')+'</span></div><dl class="inquiry-facts"><div><dt>Téléphone</dt><dd>'+tahaEscapeHtml(item.phone)+'</dd></div><div><dt>Formule</dt><dd>'+tahaEscapeHtml(item.course_mode)+'</dd></div><div><dt>Rythme</dt><dd>'+tahaEscapeHtml(item.courses_per_week)+' · '+tahaEscapeHtml(item.hours_per_week)+'</dd></div></dl><div class="inquiry-message"><b>Message / précisions</b><p>'+tahaEscapeHtml(item.message||'Aucune précision supplémentaire.')+'</p></div><form id="courseInquiryReplyForm" class="inquiry-reply-form"><label for="courseInquiryReply">Votre réponse</label><textarea id="courseInquiryReply" rows="4" maxlength="4000" placeholder="Écrivez votre réponse au demandeur…">'+tahaEscapeHtml(item.admin_reply||'')+'</textarea><button class="primary-btn" type="submit">Enregistrer la réponse</button><p id="courseInquiryReplyFeedback" role="status"></p></form>'+(item.admin_reply?'<div class="saved-inquiry-reply"><b>Réponse enregistrée</b><p>'+tahaEscapeHtml(item.admin_reply)+'</p><a class="primary-btn" target="_blank" rel="noopener" href="https://wa.me/'+digits+'?text='+encodeURIComponent(item.admin_reply)+'">Ouvrir WhatsApp pour envoyer la réponse</a></div>':'');
+ const digits=tahaWhatsAppNumber(item.phone||'');
+ const defaultReply='Bonjour '+(item.full_name||'')+', merci d’avoir contacté TAHA ACADEMY. Nous avons bien reçu votre demande concernant '+(item.course_mode||'nos cours')+'. Nous serons heureux de vous renseigner et de vous accompagner. Pour toute précision, vous pouvez nous répondre directement. Qu’Allah vous facilite.';
+ const reply=item.admin_reply||defaultReply;
+ detail.innerHTML='<div class="inquiry-detail-top"><div><span class="eyebrow">MESSAGE · TAHA ACADEMY</span><h4>'+tahaEscapeHtml(item.full_name)+'</h4><p>'+tahaEscapeHtml(tahaFormatInquiryDate(item.created_at))+'</p></div><span class="inquiry-status '+tahaEscapeHtml(item.status)+'">'+(item.archived_at?'Dans la corbeille':item.status==='new'?'Nouveau':item.status==='read'?'Lu':'Répondu')+'</span></div><button type="button" class="inbox-back-button" id="courseInboxBack">← Retour aux messages</button><dl class="inquiry-facts"><div><dt>Téléphone</dt><dd>'+tahaEscapeHtml(item.phone)+'</dd></div><div><dt>Formule demandée</dt><dd>'+tahaEscapeHtml(item.course_mode)+'</dd></div><div><dt>Rythme</dt><dd>'+tahaEscapeHtml(item.courses_per_week)+' · '+tahaEscapeHtml(item.hours_per_week)+'</dd></div></dl><div class="inquiry-message"><b>Message reçu</b><p>'+tahaEscapeHtml(item.message||'La personne demande des renseignements sur les cours.')+'</p></div>'+(item.archived_at?'<div class="inbox-trash-actions"><p>Ce message est conservé dans la corbeille. Vous pouvez le restaurer à tout moment.</p><button type="button" class="primary-btn" id="restoreCourseInquiry">↶ Restaurer dans la réception</button></div>':'<form id="courseInquiryReplyForm" class="inquiry-reply-form"><label for="courseInquiryReply">Votre réponse (déjà préparée, modifiable)</label><textarea id="courseInquiryReply" rows="5" maxlength="4000">'+tahaEscapeHtml(reply)+'</textarea><div class="inquiry-reply-actions"><button class="secondary-btn" type="submit">Enregistrer la réponse</button><button class="primary-btn" type="button" id="sendAndArchiveInquiry">Répondre sur WhatsApp et classer</button></div><p class="inquiry-reply-note">WhatsApp s’ouvrira avec votre réponse prête à envoyer. Après ouverture, le message sera rangé dans la corbeille. Appuyez sur « Envoyer » dans WhatsApp pour transmettre réellement le texte.</p><p id="courseInquiryReplyFeedback" role="status"></p></form>')+(item.admin_reply?'<div class="saved-inquiry-reply"><b>Dernière réponse enregistrée</b><p>'+tahaEscapeHtml(item.admin_reply)+'</p></div>':'');
+ $('courseInboxBack')?.addEventListener('click',()=>{workspace?.classList.remove('is-reading');tahaSelectedInquiryId=null;detail.innerHTML='<p>Sélectionnez un message pour le lire.</p>';renderCourseInquiryList();});
+ $('restoreCourseInquiry')?.addEventListener('click',async()=>{
+  const btn=$('restoreCourseInquiry');btn.disabled=true;btn.textContent='Restauration…';
+  const {error}=await tahaClient.from('course_inquiries').update({archived_at:null}).eq('id',id);
+  if(error){btn.disabled=false;btn.textContent='↶ Restaurer dans la réception';alert('Restauration impossible : '+error.message);return;}
+  tahaSelectedInquiryId=null;tahaCourseInboxView='inbox';workspace?.classList.remove('is-reading');await loadCourseInquiries();
+ });
  const form=$('courseInquiryReplyForm');
  form?.addEventListener('submit',async e=>{
-  e.preventDefault();const reply=$('courseInquiryReply').value.trim();const feedback=$('courseInquiryReplyFeedback');
+  e.preventDefault();const field=$('courseInquiryReply'),reply=field.value.trim(),feedback=$('courseInquiryReplyFeedback');
   if(!reply){feedback.textContent='Écrivez votre réponse avant de l’enregistrer.';return;}
   const btn=form.querySelector('button[type="submit"]');btn.disabled=true;feedback.textContent='Enregistrement…';
   const {error}=await tahaClient.from('course_inquiries').update({admin_reply:reply,status:'replied',replied_at:new Date().toISOString()}).eq('id',id);
   btn.disabled=false;
   if(error){feedback.textContent='Impossible d’enregistrer la réponse : '+error.message;return;}
-  await loadCourseInquiries();openCourseInquiry(id);
+  feedback.textContent='Réponse enregistrée. Vous pouvez maintenant ouvrir WhatsApp pour l’envoyer.';
+  const row=tahaCourseInquiryItems.find(x=>x.id===id);if(row){row.admin_reply=reply;row.status='replied';row.replied_at=new Date().toISOString();}
+  renderCourseInquiryList();
  });
- if(item.status==='new'){
+ $('sendAndArchiveInquiry')?.addEventListener('click',async()=>{
+  const field=$('courseInquiryReply'),reply=field.value.trim(),feedback=$('courseInquiryReplyFeedback'),btn=$('sendAndArchiveInquiry');
+  if(!reply){feedback.textContent='Écrivez votre réponse avant de continuer.';return;}
+  if(!digits){feedback.textContent='Le numéro du demandeur est invalide : impossible d’ouvrir WhatsApp.';return;}
+  const waUrl='https://wa.me/'+digits+'?text='+encodeURIComponent(reply);
+  window.open(waUrl,'_blank','noopener');
+  btn.disabled=true;btn.textContent='Classement…';feedback.textContent='Ouverture de WhatsApp et classement du message…';
+  const now=new Date().toISOString();
+  const {error}=await tahaClient.from('course_inquiries').update({admin_reply:reply,status:'replied',replied_at:now,archived_at:now}).eq('id',id);
+  if(error){btn.disabled=false;btn.textContent='Répondre sur WhatsApp et classer';feedback.textContent='WhatsApp est ouvert, mais le classement a échoué : '+error.message;return;}
+  tahaSelectedInquiryId=null;workspace?.classList.remove('is-reading');tahaCourseInboxView='inbox';await loadCourseInquiries();
+ });
+ if(item.status==='new'&&!item.archived_at){
   tahaClient.from('course_inquiries').update({status:'read',read_at:new Date().toISOString()}).eq('id',id).then(({error})=>{if(!error){const row=tahaCourseInquiryItems.find(x=>x.id===id);if(row)row.status='read';renderCourseInquiryList();}});
  }
 }
 async function loadCourseInquiries(){
- const list=$('courseInquiryList');if(list)list.innerHTML='<p>Chargement des demandes…</p>';
- const {data,error}=await tahaClient.from('course_inquiries').select('*').order('created_at',{ascending:false}).limit(100);
- if(error){if(list)list.textContent='Impossible de charger les demandes : '+error.message;return;}
+ const list=$('courseInquiryList');if(list)list.innerHTML='<p>Chargement des messages…</p>';
+ const {data,error}=await tahaClient.from('course_inquiries').select('*').order('created_at',{ascending:false}).limit(200);
+ if(error){if(list)list.textContent='Impossible de charger les messages : '+error.message;return;}
  tahaCourseInquiryItems=data||[];renderCourseInquiryList();
  if(tahaSelectedInquiryId&&tahaCourseInquiryItems.some(x=>x.id===tahaSelectedInquiryId))openCourseInquiry(tahaSelectedInquiryId);
- else if(tahaCourseInquiryItems.length)openCourseInquiry(tahaCourseInquiryItems[0].id);
- else if($('courseInquiryDetail'))$('courseInquiryDetail').innerHTML='<p>Sélectionnez une demande pour lire le message et préparer une réponse.</p>';
+ else if($('courseInquiryDetail')&&!$('courseInboxWorkspace')?.classList.contains('is-reading'))$('courseInquiryDetail').innerHTML='<div class="inbox-detail-placeholder"><span>✉️</span><b>Vos messages, en un seul endroit</b><p>Choisissez un message dans la liste pour lire son contenu et répondre.</p></div>';
 }
+
 function notifyNewCourseInquiry(row){
  if(typeof Notification==='undefined'||Notification.permission!=='granted')return;
  const title='Nouvelle demande · TAHA ACADEMY';
@@ -289,6 +319,10 @@ function subscribeCourseInquiryRealtime(){
  }).subscribe();
 }
 $('refreshCourseInquiries')?.addEventListener('click',loadCourseInquiries);
+$('openCourseInbox')?.addEventListener('click',()=>{$('courseInboxWorkspace').hidden=false;$('openCourseInbox').hidden=true;tahaCourseInboxView='inbox';tahaSelectedInquiryId=null;$('courseInboxWorkspace')?.classList.remove('is-reading');loadCourseInquiries();});
+$('closeCourseInbox')?.addEventListener('click',()=>{$('courseInboxWorkspace').hidden=true;$('openCourseInbox').hidden=false;tahaSelectedInquiryId=null;});
+$('courseInboxTabInbox')?.addEventListener('click',()=>{tahaCourseInboxView='inbox';tahaSelectedInquiryId=null;$('courseInboxWorkspace')?.classList.remove('is-reading');$('courseInquiryDetail').innerHTML='<p>Sélectionnez un message pour le lire.</p>';renderCourseInquiryList();});
+$('courseInboxTabTrash')?.addEventListener('click',()=>{tahaCourseInboxView='trash';tahaSelectedInquiryId=null;$('courseInboxWorkspace')?.classList.remove('is-reading');$('courseInquiryDetail').innerHTML='<p>Sélectionnez un message pour le lire.</p>';renderCourseInquiryList();});
 async function activateTahaBackgroundPush(statusNode){
  const setStatus=message=>{if(statusNode)statusNode.textContent=message;};
  try{
