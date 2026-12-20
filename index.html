@@ -13,9 +13,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="styles.css?v=109">
+  <link rel="stylesheet" href="styles.css?v=110">
     <script src="taha-online-calls.js?v=3" defer></script>
-    <script src="app.js?v=150" defer></script>
+    <script src="app.js?v=151" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -200,8 +200,9 @@
       </div>
       <div class="dashboard-panel" id="dashboardPanel" hidden>
         <div class="dashboard-top"><div><span class="eyebrow" id="userRole">ESPACE PERSONNEL</span><h3 id="welcomeName">Bienvenue</h3></div><button class="secondary-btn" id="logoutBtn">Déconnexion</button></div>
-        <section class="taha-books-library" id="tahaBooksLibrary">
-          <div class="taha-featured-book"><div class="taha-featured-cover" aria-hidden="true">نُورُ<br>الْبَيَان</div><div class="taha-featured-copy"><span class="taha-book-category">À LA UNE · APPRENTISSAGE DE L’ARABE</span><h4>Nouroul Bayan — نور البيان</h4><p>Le livre pour apprendre les lettres, les voyelles et progresser vers la lecture du Coran.</p><a href="https://www.nuralathar.org/maktaba/book/nur-al-bayan" target="_blank" rel="noopener noreferrer">Découvrir le livre et sa source ↗</a></div></div><div class="taha-books-heading"><div><span class="eyebrow">BIBLIOTHÈQUE · TAHA ACADEMY</span><h3>LES LIVRES</h3><p>Retrouvez les livres et documents PDF de votre bibliothèque.</p></div><span class="taha-books-mark" aria-hidden="true">📚</span></div>
+        <button type="button" class="dashboard-action-card taha-books-launch-card" id="openTahaBooks"><span aria-hidden="true">📚</span><b>LES LIVRES</b><small>Ouvrir la bibliothèque : livres, documents et fichiers PDF.</small><strong>Ouvrir la bibliothèque →</strong></button>
+        <section class="taha-books-library" id="tahaBooksLibrary" hidden>
+<div class="taha-books-heading"><button type="button" class="secondary-btn" id="closeTahaBooks">← Retour au tableau de bord</button><div><span class="eyebrow">BIBLIOTHÈQUE · TAHA ACADEMY</span><h3>LES LIVRES</h3><p>Retrouvez les livres et documents PDF de votre bibliothèque.</p></div><span class="taha-books-mark" aria-hidden="true">📚</span></div>
           <form id="tahaBookUploadForm" class="taha-book-upload-form" hidden>
             <h4>Ajouter un livre ou un document PDF</h4>
             <label>Titre du livre / document<input name="title" required maxlength="160" placeholder="Ex. Introduction au tajwīd"></label>
