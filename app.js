@@ -373,6 +373,7 @@ async function loadTahaSession(){
 
 /* Bibliothèque TAHA — livres et documents PDF partagés avec les comptes connectés. */
 let tahaBooksBound=false;
+let tahaBooksCache=[];
 function tahaBookEscape(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 async function loadTahaBooksLibrary(){
  const list=$('tahaBooksList'),form=$('tahaBookUploadForm');if(!list||!tahaClient)return;
@@ -381,9 +382,9 @@ async function loadTahaBooksLibrary(){
  list.innerHTML='<p>Chargement des livres…</p>';
  const {data,error}=await tahaClient.from('taha_library_documents').select('id,title,description,category,file_path,file_name,file_size,created_at').order('created_at',{ascending:false}).limit(300);
  if(error){list.innerHTML='<p class="taha-books-error">La bibliothèque est momentanément indisponible : '+tahaBookEscape(error.message)+'</p>';return;}
- const books=data||[];
- if(!books.length){list.innerHTML='<div class="taha-books-empty"><span>📖</span><b>Aucun livre pour le moment</b><p>Les nouveaux livres et documents PDF ajoutés apparaîtront ici.</p></div>';return;}
- list.innerHTML=books.map(book=>'<article class="taha-book-card"><div class="taha-book-icon">PDF</div><div class="taha-book-info"><span class="taha-book-category">'+tahaBookEscape(book.category||'Livre')+'</span><h4>'+tahaBookEscape(book.title)+'</h4><p>'+tahaBookEscape(book.description||book.file_name||'Document PDF')+'</p><small>'+tahaBookEscape(book.file_name||'PDF')+(book.file_size?' · '+(book.file_size/1048576).toFixed(1)+' Mo':'')+'</small></div><div class="taha-book-actions"><button type="button" class="secondary-btn" data-taha-book-open="'+book.id+'">Lire / Télécharger</button>'+(canManage?'<button type="button" class="taha-book-delete" data-taha-book-delete="'+book.id+'">Supprimer</button>':'')+'</div></article>').join('');
+ tahaBooksCache=data||[];
+ if(!tahaBooksCache.length){list.innerHTML='<div class="taha-books-empty"><span>📖</span><b>Aucun livre pour le moment</b><p>Les nouveaux livres et documents PDF ajoutés apparaîtront ici.</p></div>';return;}
+ list.innerHTML=tahaBooksCache.map(book=>'<article class="taha-book-card"><div class="taha-book-icon">PDF</div><div class="taha-book-info"><span class="taha-book-category">'+tahaBookEscape(book.category||'Livre')+'</span><h4>'+tahaBookEscape(book.title)+'</h4><p>'+tahaBookEscape(book.description||book.file_name||'Document PDF')+'</p><small>'+tahaBookEscape(book.file_name||'PDF')+(book.file_size?' · '+(book.file_size/1048576).toFixed(1)+' Mo':'')+'</small></div><div class="taha-book-actions"><button type="button" class="secondary-btn" data-taha-book-open="'+book.id+'">Lire / Télécharger</button>'+(canManage?'<button type="button" class="taha-book-delete" data-taha-book-delete="'+book.id+'">Supprimer</button>':'')+'</div></article>').join('');
  if(tahaBooksBound)return;tahaBooksBound=true;
  form?.addEventListener('submit',async event=>{
   event.preventDefault();const fd=new FormData(form),file=fd.get('file'),status=$('tahaBookUploadStatus'),button=form.querySelector('button[type="submit"]');
@@ -405,13 +406,13 @@ async function loadTahaBooksLibrary(){
   const openBtn=event.target.closest('[data-taha-book-open]');
   if(openBtn){
    const popup=window.open('about:blank','_blank');openBtn.disabled=true;
-   try{const book=books.find(x=>x.id===openBtn.dataset.tahaBookOpen);if(!book)throw new Error('Livre introuvable.');const {data,error}=await tahaClient.storage.from('taha-library-books').createSignedUrl(book.file_path,3600,{download:false});if(error)throw error;if(popup)popup.location.href=data.signedUrl;else window.location.href=data.signedUrl;}
+   try{const book=tahaBooksCache.find(x=>x.id===openBtn.dataset.tahaBookOpen);if(!book)throw new Error('Livre introuvable.');const {data,error}=await tahaClient.storage.from('taha-library-books').createSignedUrl(book.file_path,3600,{download:false});if(error)throw error;if(popup)popup.location.href=data.signedUrl;else window.location.href=data.signedUrl;}
    catch(err){if(popup)popup.close();alert('Impossible d’ouvrir le PDF : '+(err.message||'erreur inconnue'));}
    finally{openBtn.disabled=false;}
   }
   const deleteBtn=event.target.closest('[data-taha-book-delete]');
   if(deleteBtn){
-   const book=books.find(x=>x.id===deleteBtn.dataset.tahaBookDelete);if(!book||!confirm('Supprimer le document « '+book.title+' » de la bibliothèque ?'))return;
+   const book=tahaBooksCache.find(x=>x.id===deleteBtn.dataset.tahaBookDelete);if(!book||!confirm('Supprimer le document « '+book.title+' » de la bibliothèque ?'))return;
    deleteBtn.disabled=true;
    try{const removed=await tahaClient.storage.from('taha-library-books').remove([book.file_path]);if(removed.error)throw removed.error;const row=await tahaClient.from('taha_library_documents').delete().eq('id',book.id).select('id');if(row.error)throw row.error;if(!row.data?.length)throw new Error('Suppression non confirmée dans la base de données.');await loadTahaBooksLibrary();}
    catch(err){alert('Suppression impossible : '+(err.message||'erreur inconnue'));deleteBtn.disabled=false;}
