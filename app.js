@@ -390,7 +390,7 @@ async function loadTahaBooksLibrary(){
   event.preventDefault();const fd=new FormData(form),file=fd.get('file'),status=$('tahaBookUploadStatus'),button=form.querySelector('button[type="submit"]');
   if(!file||!file.size){status.textContent='Choisissez un fichier PDF.';return;}
   if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){status.textContent='Seuls les fichiers PDF sont acceptés.';return;}
-  if(file.size>30*1024*1024){status.textContent='Le PDF dépasse la limite de 30 Mo.';return;}
+  if(file.size>50*1024*1024){status.textContent='Ce PDF dépasse la nouvelle limite de 50 Mo. Réduisez sa taille ou choisissez un fichier plus léger.';return;}
   button.disabled=true;status.textContent='Envoi du PDF en cours…';
   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_'),path=crypto.randomUUID()+'/'+safeName;
   try{
