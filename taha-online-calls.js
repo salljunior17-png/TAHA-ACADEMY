@@ -258,6 +258,53 @@
     };
     await poll();
   }
+  window.createTahaStudentCallInvite = async function(student, mode) {
+    const popup = window.open('about:blank','_blank');
+    const statusNode = byId('tahaFolderCallStatus');
+    const say = message => { if(statusNode) statusNode.textContent = message; };
+    if (!ctx?.user || !['admin','director'].includes(ctx.profile?.role)) {
+      if(popup)popup.close(); say('Connectez-vous comme administrateur pour lancer un appel.'); return;
+    }
+    if (!student?.id) { if(popup)popup.close(); say('Dossier élève introuvable.'); return; }
+    say('Création de la salle sécurisée…');
+    try {
+      const roomName = 'taha-academy-' + randomHex(24);
+      const password = randomHex(12);
+      const created = await ctx.client.from('taha_call_rooms').insert({
+        title:(mode === 'audio' ? 'Appel audio — ' : 'Appel vidéo — ') + (student.full_name || 'Élève TAHA'),
+        student_id:student.id, room_name:roomName, room_password:password,
+        mode:mode === 'audio' ? 'audio' : 'video', status:'live',
+        started_at:new Date().toISOString(), created_by:ctx.user.id
+      }).select('id,title,room_name,room_password,mode,status,scheduled_at,student_id').single();
+      if(created.error || !created.data)throw created.error || new Error('Impossible de créer la salle.');
+      const token=randomHex(32);
+      const invitation=await ctx.client.from('taha_call_invites').insert({
+        call_room_id:created.data.id,invite_token:token,created_by:ctx.user.id,
+        expires_at:new Date(Date.now()+24*60*60*1000).toISOString()
+      });
+      if(invitation.error)throw invitation.error;
+      const params=new URLSearchParams({call:token});
+      if(student.student_code)params.set('student_code',student.student_code);
+      const link=location.origin+'/?'+params.toString()+'#espace-eleves';
+      const phone=String(student.guardian_phone||student.phone||'').replace(/[^0-9]/g,'');
+      const message='Bonjour '+(student.first_name||student.full_name||'élève')+', votre professeur vous appelle maintenant sur TAHA Academy Online ('+(mode==='audio'?'appel audio':'appel vidéo')+').\n\nOuvrez ce lien : '+link+'\nCode élève : '+(student.student_code||'votre code personnel')+'\nAdresse de connexion : '+(student.login_email||student.email||'votre adresse habituelle')+'\nConnectez-vous avec votre mot de passe habituel, puis appuyez sur « Demander à rejoindre le cours ». Le professeur acceptera votre entrée.\n\nNe partagez pas votre mot de passe.';
+      showRoom(created.data,true);
+      if(phone) {
+        const wa='https://wa.me/'+phone+'?text='+encodeURIComponent(message);
+        if(popup)popup.location.href=wa;else say('Salle créée et appel lancé. WhatsApp a été bloqué : copiez le lien pour l’envoyer. '+link);
+      } else {
+        if(popup)popup.close();
+        try { await navigator.clipboard.writeText(message); } catch(_) {}
+        say('Salle créée et appel lancé. Aucun numéro WhatsApp n’est renseigné pour cet élève. Invitation à copier : '+link);
+      }
+      say('Appel '+(mode==='audio'?'audio':'vidéo')+' lancé. Invitation WhatsApp préparée pour '+(student.full_name||'cet élève')+'. Appuyez sur Envoyer dans WhatsApp pour déclencher sa notification.');
+      await loadAdminRooms();
+    } catch(error) {
+      if(popup)popup.close();
+      say('Appel impossible : '+(error.message||'erreur inconnue'));
+    }
+  };
+
   function initInvite() {
     const token = new URLSearchParams(location.search).get('call');
     const box = byId('tahaCallStudentPanel');
