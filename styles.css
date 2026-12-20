@@ -590,3 +590,32 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}b
 /* Student card pin state */
 .student-card.is-pinned{outline:2px solid #c79b35;outline-offset:2px;}
 .student-card.is-pinned:before{content:'ÉPINGLÉ';display:inline-block;margin:0 0 8px;padding:3px 8px;border-radius:12px;background:#f3e5bd;color:#654a0b;font-size:10px;font-weight:800;letter-spacing:.06em;}
+
+/* TAHA ACADEMY — espace LES LIVRES */
+.taha-books-library{margin:24px 0;padding:clamp(18px,3vw,30px);border:1px solid rgba(12,96,76,.16);border-radius:24px;background:linear-gradient(145deg,#fff 0%,#f4faf6 100%);box-shadow:0 12px 34px rgba(14,64,48,.07)}
+.taha-books-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+.taha-books-heading h3{margin:5px 0;font-size:clamp(1.5rem,3vw,2rem);color:#0c604c;letter-spacing:.04em}
+.taha-books-heading p{margin:0;color:#62746d}
+.taha-books-mark{display:grid;place-items:center;width:58px;height:58px;border-radius:18px;background:#e6f1e9;font-size:30px}
+.taha-book-upload-form{display:grid;gap:12px;margin:18px 0 22px;padding:18px;border:1px solid #d9e9df;border-radius:18px;background:#fff}
+.taha-book-upload-form h4{margin:0 0 4px;color:#155c49}
+.taha-book-upload-form label{display:grid;gap:6px;font-weight:650;color:#35594d}
+.taha-book-upload-form input,.taha-book-upload-form textarea,.taha-book-upload-form select{width:100%;padding:11px 12px;border:1px solid #d5e1da;border-radius:10px;background:#fff;color:#203c32;font:inherit}
+.taha-book-upload-form [type=file]{padding:9px}
+.taha-book-upload-form [type=submit]{justify-self:start}
+#tahaBookUploadStatus{margin:0;color:#0c604c}
+.taha-books-list{display:grid;gap:12px}
+.taha-book-card{display:flex;align-items:center;gap:14px;padding:15px;border:1px solid #e0eae4;border-radius:16px;background:#fff}
+.taha-book-icon{flex:0 0 48px;height:56px;display:grid;place-items:center;border-radius:10px;background:#f8e9e6;color:#a33e32;font-size:13px;font-weight:900}
+.taha-book-info{min-width:0;flex:1}
+.taha-book-info h4{margin:4px 0;color:#173f33;font-size:1.02rem}
+.taha-book-info p{margin:0 0 5px;color:#63756e}
+.taha-book-info small,.taha-book-category{color:#71877c;font-size:.78rem}
+.taha-book-category{font-weight:800;text-transform:uppercase;letter-spacing:.07em}
+.taha-book-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.taha-book-delete{border:0;background:transparent;color:#a43d36;font:inherit;font-weight:700;padding:9px;cursor:pointer}
+.taha-books-empty{text-align:center;padding:28px 16px;color:#6c7d75}
+.taha-books-empty span{font-size:34px}
+.taha-books-empty b{display:block;margin:8px 0;color:#245746}
+.taha-books-error{padding:14px;border-radius:12px;background:#fff2f0;color:#9a3028}
+@media(max-width:620px){.taha-book-card{align-items:flex-start;flex-wrap:wrap}.taha-book-info{flex-basis:calc(100% - 65px)}.taha-book-actions{width:100%;padding-left:62px}.taha-book-actions button{font-size:.88rem}}
