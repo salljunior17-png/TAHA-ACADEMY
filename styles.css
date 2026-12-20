@@ -619,3 +619,8 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}b
 .taha-books-empty b{display:block;margin:8px 0;color:#245746}
 .taha-books-error{padding:14px;border-radius:12px;background:#fff2f0;color:#9a3028}
 @media(max-width:620px){.taha-book-card{align-items:flex-start;flex-wrap:wrap}.taha-book-info{flex-basis:calc(100% - 65px)}.taha-book-actions{width:100%;padding-left:62px}.taha-book-actions button{font-size:.88rem}}
+
+.taha-featured-book{display:flex;align-items:center;gap:18px;margin:0 0 22px;padding:18px;border:1px solid #d6e7d9;border-radius:20px;background:linear-gradient(120deg,#edf6ef,#fff9e8)}
+.taha-featured-cover{flex:0 0 86px;min-height:112px;display:grid;place-content:center;text-align:center;padding:8px;border-radius:8px 14px 14px 8px;background:linear-gradient(145deg,#0b6048,#164333);border-left:5px solid #c5a34b;box-shadow:0 6px 14px #173f3320;color:#f6e8b9;font-size:20px;font-weight:900;line-height:1.6}
+.taha-featured-copy{min-width:0}.taha-featured-copy h4{margin:5px 0;color:#154b3b;font-size:1.15rem}.taha-featured-copy p{margin:0 0 10px;color:#586e64}.taha-featured-copy a{display:inline-block;color:#0b694e;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:520px){.taha-featured-book{align-items:flex-start;gap:12px;padding:13px}.taha-featured-cover{flex-basis:68px;min-height:94px;font-size:16px}}
