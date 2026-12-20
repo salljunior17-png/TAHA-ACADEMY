@@ -63,6 +63,20 @@ $('loginForm')?.addEventListener('submit',async e=>{
 });
 
 function tahaWhatsAppNumber(value){let n=String(value||'').replace(/[^0-9]/g,'');if(n.startsWith('00'))n=n.slice(2);if(n.length===9&&/^[37]/.test(n))n='221'+n;return n.length>=11&&n.startsWith('221')?n:n;}
+function buildTahaStudentAccessUrl(studentCode){
+ const url=new URL('https://taha-academy-sigma.vercel.app/');
+ if(studentCode)url.searchParams.set('student_code',String(studentCode).toUpperCase());
+ url.hash='loginForm';
+ return url.toString();
+}
+(function prefillStudentAccessCode(){
+ const code=new URLSearchParams(location.search).get('student_code');
+ if(code&&/^TAHA-[A-Z0-9]{8}$/i.test(code)){
+  const field=$('loginEmail');if(field)field.value=code.toUpperCase();
+  const form=$('loginForm');if(form)form.scrollIntoView({block:'center'});
+ }
+})();
+
 function renderLetters(){ $('letterGrid').innerHTML=letters.map((l,i)=>'<button class="letter '+(i===activeLetter?'active':'')+'" data-letter="'+i+'" aria-label="'+l[1]+'">'+l[0]+'</button>').join('');document.querySelectorAll('[data-letter]').forEach(b=>b.addEventListener('click',()=>selectLetter(+b.dataset.letter)));selectLetter(activeLetter)}
 function selectLetter(i){activeLetter=i;const l=letters[i],f=letterForms[i];$('bigLetter').textContent=l[0];$('letterName').textContent=l[1];$('letterHint').textContent='La lettre '+l[1]+'. Écoutez son nom, observez ses quatre formes et entraînez-vous à les reconnaître.';document.querySelectorAll('.letter').forEach((b,n)=>b.classList.toggle('active',n===i));$('letterForms').innerHTML=[['Isolée',f[0]],['Début',f[1]],['Milieu',f[2]],['Fin',f[3]]].map(x=>'<div class="form-card"><span>'+x[0]+'</span><strong>'+x[1]+'</strong><button data-say="'+x[1]+'" aria-label="Écouter la forme">🔊 Écouter</button></div>').join('');document.querySelectorAll('[data-say]').forEach(b=>b.addEventListener('click',()=>speak(b.dataset.say)))}
 function speak(text){if(!('speechSynthesis'in window)){alert('La lecture audio n’est pas disponible sur cet appareil.');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ar-SA';u.rate=.75;const voice=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith('ar'));if(voice)u.voice=voice;speechSynthesis.speak(u)}
@@ -604,6 +618,7 @@ async function loadStudentDirectory(){
    '<div class="student-card-photo"><img data-student-photo="'+escapeTaha(s.id)+'" alt="Photo de '+escapeTaha(s.full_name)+'" hidden><span class="student-avatar-fallback">'+escapeTaha(initials)+'</span><span class="student-profile-status '+(s.status==='active'?'is-active':'is-inactive')+'">'+(s.status==='active'?'Actif':'Archivé')+'</span></div>'+
    '<div class="student-profile-identity"><span class="student-profile-kicker">BOÎTE PÉDAGOGIQUE INDIVIDUELLE</span><h4>'+escapeTaha(s.full_name)+'</h4><p>'+escapeTaha(s.class_level||'Classe à renseigner')+' · '+escapeTaha(s.age?s.age+' ans':'Âge à renseigner')+'</p></div>'+
    '<div class="student-profile-details"><span>Parent : '+escapeTaha(s.guardian_name||'À renseigner')+'</span><span>Contact : '+escapeTaha(s.guardian_phone||s.phone||s.email||'Non renseigné')+'</span><span>Code : '+escapeTaha(s.student_code||'Non attribué')+'</span></div>'+
+   '<div class="student-access-share"><a class="secondary-btn" href="'+escapeTaha(buildTahaStudentAccessUrl(s.student_code))+'" target="_blank" rel="noreferrer">Lien individuel →</a><button type="button" class="secondary-btn" data-share-student="'+escapeTaha(s.id)+'">Envoyer sur WhatsApp</button></div>'+
    '<div class="student-inner-boxes" aria-label="Sous-boîtes de '+escapeTaha(s.full_name)+'">'+
     '<button type="button" class="student-inner-box student-inner-info" data-student="'+escapeTaha(s.id)+'" data-student-section="info"><span>01</span><b>Informations</b><small>Inscription et photo</small></button>'+
     '<button type="button" class="student-inner-box student-inner-lessons" data-student="'+escapeTaha(s.id)+'" data-student-section="lessons"><span>02</span><b>Leçons</b><small>Préparer et enregistrer</small></button>'+
@@ -635,6 +650,17 @@ async function loadStudentDirectory(){
    folder.querySelector('#retryStudentBox')?.addEventListener('click',()=>openStudentBox(studentId,section));
   }
  };
+ box.querySelectorAll('[data-share-student]').forEach(btn=>btn.addEventListener('click',()=>{
+  const s=students.find(x=>String(x.id)===String(btn.dataset.shareStudent));if(!s)return;
+  const link=buildTahaStudentAccessUrl(s.student_code);
+  const code=s.student_code||'À attribuer';
+  const login=s.login_email||s.email||'Utilisez votre code élève';
+  const message='Bonjour '+(s.first_name||s.full_name||'')+', voici votre accès personnel à TAHA ACADEMY.\\nLien : '+link+'\\nCode élève : '+code+'\\nAdresse de connexion : '+login+'\\nSaisissez votre mot de passe communiqué séparément par le professeur. Ne le partagez avec personne.';
+  const phone=tahaWhatsAppNumber(s.guardian_phone||s.phone||'');
+  if(phone)window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank','noopener');
+  else if(navigator.clipboard?.writeText){navigator.clipboard.writeText(message).then(()=>alert('Les informations d’accès ont été copiées. Aucun numéro WhatsApp n’est renseigné pour cet élève.')).catch(()=>alert(message));}
+  else alert(message);
+ }));
  box.querySelectorAll('[data-student]').forEach(btn=>btn.addEventListener('click',event=>{
   event.stopPropagation();openStudentBox(btn.dataset.student,btn.dataset.studentSection||'info');
  }));
@@ -869,6 +895,20 @@ async function loadStudentFolder(studentId,adminView=false){
   await loadStudentFolder(studentId,adminView);
  }));
  const folderRoot=$('studentFolder'),folderGrid=folderRoot.querySelector('.folder-grid');
+ if(adminView&&folderGrid){
+  const access=document.createElement('section');access.className='student-access-admin-card';
+  const accessUrl=buildTahaStudentAccessUrl(s.student_code);
+  const accessPhone=tahaWhatsAppNumber(s.guardian_phone||s.phone||'');
+  access.innerHTML='<span class="eyebrow">ACCÈS INDIVIDUEL · ADMINISTRATEUR</span><h4>Lien personnel de cet élève</h4><p>Adresse de connexion : <b>'+escapeTaha(s.login_email||s.email||'Non renseignée')+'</b></p><p>Code élève : <b>'+escapeTaha(s.student_code||'Non attribué')+'</b></p><p>Ce lien préremplit le code. Le mot de passe doit être remis séparément à l’élève ou à son parent.</p><div class="student-access-admin-actions"><a class="primary-btn" href="'+escapeTaha(accessUrl)+'" target="_blank" rel="noreferrer">Ouvrir son lien individuel</a><button type="button" class="secondary-btn" data-copy-student-access>Copier le lien</button>'+(accessPhone?'<button type="button" class="secondary-btn" data-whatsapp-student-access>Envoyer le lien sur WhatsApp</button>':'<span class="student-access-no-phone">Numéro WhatsApp de l’élève ou du parent à renseigner.</span>')+'</div>';
+  folderGrid.prepend(access);
+  access.querySelector('[data-copy-student-access]')?.addEventListener('click',async()=>{
+   try{await navigator.clipboard.writeText(accessUrl);alert('Lien individuel copié.');}catch{prompt('Copiez le lien individuel :',accessUrl);}
+  });
+  access.querySelector('[data-whatsapp-student-access]')?.addEventListener('click',()=>{
+   const message='Bonjour '+(s.first_name||s.full_name||'')+', voici votre accès personnel à TAHA ACADEMY.\\nLien : '+accessUrl+'\\nCode élève : '+(s.student_code||'À attribuer')+'\\nAdresse de connexion : '+(s.login_email||s.email||'Utilisez votre code élève')+'\\nSaisissez votre mot de passe communiqué séparément par le professeur. Ne le partagez avec personne.';
+   window.open('https://wa.me/'+accessPhone+'?text='+encodeURIComponent(message),'_blank','noopener');
+  });
+ }
  await renderTahaStudentMessages(folderRoot,studentId,adminView);
  // Organiser la boîte de chaque élève en quatre rubriques intérieures clairement identifiées.
  if(folderGrid&&!folderRoot.querySelector('.folder-section-nav')){
