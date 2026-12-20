@@ -574,6 +574,7 @@ function openTahaBooksLibrary(){
  loadTahaBooksLibrary();
 }
 $('openTahaBooks')?.addEventListener('click',openTahaBooksLibrary);
+document.querySelector('.student-portal-quicklinks a[href="#tahaBooksLibrary"]')?.addEventListener('click',event=>{event.preventDefault();openTahaBooksLibrary();});
 $('closeTahaBooks')?.addEventListener('click',()=>{
  const section=$('tahaBooksLibrary');if(section)section.hidden=true;
  $('openTahaBooks')?.setAttribute('aria-expanded','false');
