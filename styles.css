@@ -813,3 +813,5 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}b
 
 
 .student-subject-media-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.student-media-delete{border-color:#d9b8ad;color:#8a382b;background:#fff8f5}
+
+.student-item-number{display:inline-flex;min-width:28px;justify-content:center;color:#246044;font-weight:800;font-variant-numeric:tabular-nums}.student-item-numbered{display:flex;align-items:flex-start;gap:7px}.student-item-numbered>.student-box-record{flex:1;min-width:0}.student-subject-media-group h6{display:flex;align-items:center;gap:6px}.student-subject-media-item b{display:flex;gap:6px;align-items:baseline}
