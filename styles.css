@@ -810,3 +810,6 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}b
 .student-subject-media-item b{font-size:13px}
 .student-subject-media-item small{font-size:11px;color:#68796d}
 .student-subject-media-item button{justify-self:start}
+
+
+.student-subject-media-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.student-media-delete{border-color:#d9b8ad;color:#8a382b;background:#fff8f5}
