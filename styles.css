@@ -729,3 +729,21 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}b
 .taha-message-status{margin:0;color:#416b54;font-size:13px}
 .student-inner-messages{border-color:#d5c18d;background:#fffaf0}
 @media(max-width:640px){.taha-student-messages{padding:14px}.taha-message-bubble{max-width:100%}.taha-message-compose .primary-btn{width:100%}}
+
+
+/* Espace élève sécurisé et boîte de réception administrateur */
+.student-portal-quicklinks{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0 20px;padding:12px;border:1px solid rgba(12,96,76,.14);border-radius:16px;background:#f3faf6}
+.student-portal-quicklinks a{display:inline-flex;align-items:center;padding:9px 13px;border-radius:999px;background:#fff;color:#145b49;font-weight:800;text-decoration:none;border:1px solid rgba(12,96,76,.16)}
+.student-portal-actions{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0 16px}
+.student-portal-actions a{min-height:42px;display:inline-flex;align-items:center;justify-content:center}
+.taha-admin-student-inbox{margin:18px 0 24px}
+.taha-admin-student-inbox-list{margin-top:12px;padding:16px;border:1px solid rgba(12,96,76,.16);border-radius:18px;background:#fff}
+.taha-admin-inbox-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.taha-admin-message-row{padding:14px 0;border-top:1px solid #e8eee9}
+.taha-admin-message-meta,.taha-admin-message-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.taha-admin-message-meta small{color:#66756d;font-size:.78rem}
+.taha-admin-message-row>strong{display:block;margin-top:7px;color:#174d3f}
+.taha-admin-message-row>p{margin:7px 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;color:#45564d}
+.taha-admin-message-actions>span{font-size:.78rem;color:#718078}
+.taha-admin-message-actions .taha-message-unread{color:#a34c25;font-weight:800}
+@media(max-width:640px){.student-portal-quicklinks{gap:7px}.student-portal-quicklinks a{font-size:.82rem;padding:8px 10px}.student-portal-actions{display:grid;grid-template-columns:1fr}.taha-admin-student-inbox-list{padding:12px}.taha-admin-inbox-toolbar{align-items:flex-start;flex-direction:column}}
