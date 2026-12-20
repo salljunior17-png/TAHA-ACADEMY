@@ -137,6 +137,33 @@ const tahaValidCallInviteUrl=url=>{try{const u=new URL(url,location.origin);retu
 let tahaClient=window.supabase?.createClient(TAHA_SUPABASE_URL,TAHA_SUPABASE_KEY);
 let currentTahaUser=null,currentTahaProfile=null,currentTahaStudent=null;
 
+// Alertes personnelles : un élève ne s'abonne qu'aux nouvelles leçons de son propre dossier.
+let tahaStudentLessonChannel=null;
+function stopTahaStudentLessonAlerts(){
+ if(tahaStudentLessonChannel&&tahaClient){tahaClient.removeChannel(tahaStudentLessonChannel).catch(()=>{});tahaStudentLessonChannel=null;}
+}
+function startTahaStudentLessonAlerts(studentId){
+ stopTahaStudentLessonAlerts();
+ if(!studentId||!tahaClient||!currentTahaProfile||!['student','parent'].includes(currentTahaProfile.role))return;
+ tahaStudentLessonChannel=tahaClient.channel('taha-private-lessons-'+studentId)
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'student_lesson_records',filter:'student_id=eq.'+studentId},payload=>{
+   const lesson=payload.new||{};
+   if(String(lesson.student_id)!==String(studentId))return;
+   const title='TAHA ACADEMY — Nouvelle leçon enregistrée';
+   const body=(lesson.lesson_title||lesson.subject||'Une nouvelle leçon')+' est disponible dans votre boîte personnelle.';
+   playTahaAlarm();
+   const url='/'+ '?lesson_id='+encodeURIComponent(lesson.id)+'#espace-eleves';
+   try{
+    if(tahaServiceWorkerRegistration)tahaServiceWorkerRegistration.showNotification(title,{body,tag:'taha-lesson-'+lesson.id,renotify:true,requireInteraction:true,icon:'/icons/taha-icon.svg',badge:'/icons/taha-icon.svg',vibrate:[350,180,350,180,650],data:{url}});
+    else if('Notification'in window&&Notification.permission==='granted'){
+     const notification=new Notification(title,{body,tag:'taha-lesson-'+lesson.id});
+     notification.onclick=()=>{window.focus();location.href=url;notification.close();};
+    }
+   }catch(error){console.warn('Notification de leçon indisponible',error);}
+  }).subscribe();
+}
+
+
 // Charge une seconde source du SDK si le CDN principal est bloqué sur le téléphone.
 let tahaClientPromise=null;
 async function ensureTahaClient(){
@@ -417,7 +444,7 @@ async function loadTahaSession(){
   if(requestedStudent){$('studentFolder').hidden=false;try{await loadStudentFolder(requestedStudent,true)}catch(err){$('studentFolder').innerHTML='<div class="folder-error" role="alert"><b>Impossible d’ouvrir le dossier.</b><p>'+escapeTaha(err?.message||'Erreur inconnue')+'</p><button type="button" class="secondary-btn" onclick="location.reload()">Réessayer</button></div>';}}
  }else{
   $('adminTools').hidden=true;$('studentPortalQuicklinks').hidden=false;$('studentFolder').hidden=false;
-  try{await loadStudentFolder(profile.student_id)}catch(err){$('studentFolder').innerHTML='<div class="folder-error" role="alert"><b>Votre dossier élève ne peut pas être chargé.</b><p>'+escapeTaha(err?.message||'Erreur inconnue')+'</p><button type="button" class="secondary-btn" onclick="location.reload()">Réessayer</button></div>';}
+  try{await loadStudentFolder(profile.student_id)}catch(err){$('studentFolder').innerHTML='<div class="folder-error" role="alert"><b>Votre dossier élève ne peut pas être chargé.</b><p>'+escapeTaha(err?.message||'Erreur inconnue')+'</p><button type="button" class="secondary-btn" onclick="location.reload()">Réessayer</button></div>';}if(profile.student_id)startTahaStudentLessonAlerts(profile.student_id);
  }
  window.initTahaOnlineCalls?.({client:tahaClient,profile,user:currentTahaUser,student:currentTahaStudent});
 }
@@ -596,7 +623,7 @@ $('closeTahaBooks')?.addEventListener('click',()=>{
 });
 
 $('enableAdminCourseAlerts')?.addEventListener('click',()=>activateTahaBackgroundPush($('adminReminderStatus')));
-$('logoutBtn')?.addEventListener('click',async()=>{await tahaClient.auth.signOut();currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;$('dashboardPanel').hidden=true;$('authPanel').hidden=false;setAuthMessage('Vous êtes déconnecté.')});
+$('logoutBtn')?.addEventListener('click',async()=>{await tahaClient.auth.signOut();stopTahaStudentLessonAlerts();currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;$('dashboardPanel').hidden=true;$('authPanel').hidden=false;setAuthMessage('Vous êtes déconnecté.')});
 async function loadStudentDirectory(){
  const box=$('studentList');
  if(!box||!tahaClient)return;
@@ -971,8 +998,12 @@ async function loadStudentFolder(studentId,adminView=false){
   const lessonRows=lessonRecords.data||[],assignmentRows=exerciseAssignments.data||[],submissionRows=exerciseSubmissions.data||[];
   const safeDate=v=>v?escapeTaha(String(v).slice(0,10)):'—';
   const lessonSection=document.createElement('article');lessonSection.className='student-box-section';
-  lessonSection.innerHTML='<h4>Historique des leçons</h4>'+(lessonRows.length?'<div class="student-box-record-list">'+lessonRows.map(x=>'<div class="student-box-record" data-lesson-record="'+escapeTaha(x.id)+'"><b>'+escapeTaha(x.lesson_title||x.subject||'Leçon')+'</b><small>'+safeDate(x.lesson_date)+' · '+escapeTaha(x.subject||'Cours')+'</small><p>'+escapeTaha(x.lesson_notes||x.teacher_notes||'')+'</p><div class="student-box-progress"><span>Progression</span><b>'+Math.max(0,Math.min(100,Number(x.progress_percent)||0))+'%</b><i><em style="width:'+Math.max(0,Math.min(100,Number(x.progress_percent)||0))+'%"></em></i></div><small>Présence : '+escapeTaha(x.attendance_status||'Non renseignée')+'</small></div>').join('')+'</div>':'<p class="empty-state">Aucune leçon détaillée enregistrée.</p>');
+  lessonSection.innerHTML='<h4>Historique des leçons</h4>'+(lessonRows.length?'<div class="student-box-record-list">'+lessonRows.map(x=>'<div class="student-box-record" id="student-lesson-'+escapeTaha(x.id)+'" data-lesson-record="'+escapeTaha(x.id)+'"><b>'+escapeTaha(x.lesson_title||x.subject||'Leçon')+'</b><small>'+safeDate(x.lesson_date)+' · '+escapeTaha(x.subject||'Cours')+'</small><p>'+escapeTaha(x.lesson_notes||x.teacher_notes||'')+'</p><div class="student-box-progress"><span>Progression</span><b>'+Math.max(0,Math.min(100,Number(x.progress_percent)||0))+'%</b><i><em style="width:'+Math.max(0,Math.min(100,Number(x.progress_percent)||0))+'%"></em></i></div><small>Présence : '+escapeTaha(x.attendance_status||'Non renseignée')+'</small></div>').join('')+'</div>':'<p class="empty-state">Aucune leçon détaillée enregistrée.</p>');
   folderGrid.appendChild(lessonSection);
+  const requestedLessonId=new URLSearchParams(window.location.search).get('lesson_id');
+  if(!adminView&&requestedLessonId&&lessonRows.some(row=>String(row.id)===String(requestedLessonId))){
+   setTimeout(()=>{const target=folderRoot.querySelector('#student-lesson-'+CSS.escape(requestedLessonId));target?.scrollIntoView({behavior:'smooth',block:'center'});target?.classList.add('student-lesson-arrived');},250);
+  }
   if(adminView&&lessonRows.length){
    lessonSection.querySelectorAll('[data-lesson-record]').forEach(card=>{
     const lesson=lessonRows.find(row=>String(row.id)===card.dataset.lessonRecord);if(!lesson)return;
