@@ -367,7 +367,6 @@ async function loadTahaSession(){
   $('adminTools').hidden=true;$('studentFolder').hidden=false;
   try{await loadStudentFolder(profile.student_id)}catch(err){$('studentFolder').innerHTML='<div class="folder-error" role="alert"><b>Votre dossier élève ne peut pas être chargé.</b><p>'+escapeTaha(err?.message||'Erreur inconnue')+'</p><button type="button" class="secondary-btn" onclick="location.reload()">Réessayer</button></div>';}
  }
- await loadTahaBooksLibrary();
  window.initTahaOnlineCalls?.({client:tahaClient,profile,user:currentTahaUser,student:currentTahaStudent});
 }
 
@@ -419,6 +418,20 @@ async function loadTahaBooksLibrary(){
   }
  });
 }
+
+function openTahaBooksLibrary(){
+ const section=$('tahaBooksLibrary');if(!section)return;
+ section.hidden=false;
+ $('openTahaBooks')?.setAttribute('aria-expanded','true');
+ section.scrollIntoView({behavior:'smooth',block:'start'});
+ loadTahaBooksLibrary();
+}
+$('openTahaBooks')?.addEventListener('click',openTahaBooksLibrary);
+$('closeTahaBooks')?.addEventListener('click',()=>{
+ const section=$('tahaBooksLibrary');if(section)section.hidden=true;
+ $('openTahaBooks')?.setAttribute('aria-expanded','false');
+ $('openTahaBooks')?.scrollIntoView({behavior:'smooth',block:'center'});
+});
 
 $('enableAdminCourseAlerts')?.addEventListener('click',()=>activateTahaBackgroundPush($('adminReminderStatus')));
 $('logoutBtn')?.addEventListener('click',async()=>{await tahaClient.auth.signOut();currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;$('dashboardPanel').hidden=true;$('authPanel').hidden=false;setAuthMessage('Vous êtes déconnecté.')});
