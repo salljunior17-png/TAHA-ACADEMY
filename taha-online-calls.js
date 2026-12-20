@@ -117,7 +117,7 @@
   async function createRoom(event) {
     event.preventDefault();
     const form = event.currentTarget, button = form.querySelector('button[type=submit]');
-    button.disabled = true;
+    if (button) button.disabled = true;
     try {
       const values = new FormData(form);
       const roomName = 'taha-academy-' + randomHex(24);
@@ -273,7 +273,7 @@
       await pollDecision(result.request_id,result.request_token);
     } catch (error) {
       status('tahaCallStudentStatus',error.message || 'Impossible d’envoyer la demande.');
-      button.disabled = false;
+      if (button) button.disabled = false;
     }
   }
   async function pollDecision(requestId,requestToken) {
@@ -355,9 +355,13 @@
     if (!token || !box) return;
     box.hidden = false;
     if (!/^[a-f0-9]{64}$/i.test(token)) { status('tahaCallStudentStatus','Ce lien de cours est invalide.'); return; }
-    status('tahaCallStudentStatus','Lien reconnu. Appuyez pour demander à rejoindre la salle.');
+    status('tahaCallStudentStatus','Lien reconnu. Vérification de votre accès et envoi de la demande au professeur…');
     const inviteInput = byId('tahaCallInviteToken');
     if (inviteInput) inviteInput.value = token;
+    if (ctx?.profile && ['student','parent'].includes(ctx.profile.role) && !box.dataset.autoRequestStarted) {
+      box.dataset.autoRequestStarted = 'yes';
+      requestAccess(token);
+    }
   }
   window.initTahaOnlineCalls = function (next) {
     if (!next?.client || !next?.profile || !next?.user) return;
