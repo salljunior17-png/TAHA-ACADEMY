@@ -662,3 +662,35 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}b
 .taha-pdf-loading{padding:30px 12px;text-align:center;color:#315346}
 .taha-book-reader iframe[hidden],.taha-pdf-pages[hidden],.taha-pdf-toolbar[hidden]{display:none!important}
 @media(max-width:620px){.taha-pdf-pages{max-height:70vh;padding:6px}.taha-pdf-toolbar{gap:12px}.taha-pdf-toolbar span{min-width:120px}}
+
+
+/* Boîte de réception TAHA — accueil compact, lecture et corbeille */
+.course-inbox-section{margin:18px 0;padding:0;border:0;background:transparent;box-shadow:none}
+.inbox-launch-card{display:grid;grid-template-columns:64px minmax(0,1fr) auto auto;align-items:center;gap:16px;width:100%;padding:20px 22px;text-align:left;border:1px solid #d8e6dc;border-radius:21px;background:radial-gradient(circle at 95% 5%,rgba(215,189,126,.24),transparent 28%),linear-gradient(125deg,#073d32,#0c604c 72%,#176b53);color:#fff;box-shadow:0 16px 36px rgba(7,61,50,.16);cursor:pointer;transition:transform .18s,box-shadow .18s}
+.inbox-launch-card:hover{transform:translateY(-2px);box-shadow:0 20px 42px rgba(7,61,50,.22)}
+.inbox-launch-icon{display:grid;place-items:center;width:60px;height:60px;border:1px solid rgba(240,217,159,.55);border-radius:18px;background:rgba(255,255,255,.1);color:#f0d99f;font-size:31px}
+.inbox-launch-copy{display:grid;gap:4px;min-width:0}.inbox-launch-copy small{color:#f0d99f;font-size:9px;font-weight:900;letter-spacing:.12em}.inbox-launch-copy b{font-size:21px;color:#fff}.inbox-launch-copy em{font-style:normal;color:rgba(255,255,255,.78);font-size:12px;line-height:1.55}
+.inbox-launch-count{padding:8px 11px;border:1px solid rgba(240,217,159,.45);border-radius:30px;color:#f5e6bf;background:rgba(255,255,255,.09);font-size:11px;font-weight:800;white-space:nowrap}
+.inbox-launch-arrow{color:#f0d99f;font-size:12px;font-weight:900;white-space:nowrap}
+.course-inbox-workspace{margin-top:15px;padding:clamp(14px,2.5vw,24px);border:1px solid #dce9e3;border-radius:21px;background:#fff;box-shadow:0 14px 34px rgba(13,65,49,.08)}
+.course-inbox-workspace[hidden]{display:none!important}
+.course-inbox-heading{align-items:center}.course-inbox-heading h3{font-size:22px}.course-inbox-actions button{min-height:40px}
+.course-inbox-tabs{display:flex;gap:8px;margin:15px 0 12px;padding:5px;border:1px solid #e1ebe4;border-radius:13px;background:#f5f8f5;width:max-content;max-width:100%}
+.course-inbox-tabs button{padding:10px 15px;border:0;border-radius:9px;background:transparent;color:#51665b;font-size:12px;font-weight:850;cursor:pointer}
+.course-inbox-tabs button.active{background:#0c604c;color:#fff;box-shadow:0 4px 12px rgba(12,96,76,.17)}
+.course-inbox-layout{grid-template-columns:minmax(250px,.82fr) minmax(0,1.55fr);gap:14px}
+.course-inbox-list{max-height:620px;padding:2px 5px 2px 2px;scrollbar-width:thin}
+.course-inquiry-item{display:grid;gap:4px;width:100%;padding:15px;border-radius:15px;transition:border-color .15s,background .15s,transform .15s}
+.course-inquiry-item:hover{border-color:#b8d2c1;background:#f2f8f3;transform:translateY(-1px)}
+.course-inquiry-item.active{border-color:#0c7658;background:#eff8f3;box-shadow:inset 3px 0 #0c7658,0 5px 14px rgba(12,96,76,.07)}
+.course-inquiry-item p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5}
+.course-inquiry-item-top strong{font-size:13px}.inquiry-status.read{background:#edf3f0;color:#4c6859}.inquiry-status.replied{background:#e4f4eb;color:#17623e}
+.course-inbox-detail{min-height:310px;padding:clamp(14px,2vw,21px);background:linear-gradient(180deg,#fff,#fbfdfb)}
+.inbox-detail-placeholder,.inbox-empty-state{display:grid;place-items:center;gap:9px;min-height:250px;padding:24px;text-align:center;color:#6b7c72}
+.inbox-detail-placeholder>span,.inbox-empty-state>span{font-size:36px}.inbox-detail-placeholder b,.inbox-empty-state b{color:#174638;font-size:16px}.inbox-detail-placeholder p,.inbox-empty-state p{max-width:340px;margin:0;font-size:12px;line-height:1.65}
+.inbox-back-button{display:none;margin:10px 0;padding:8px 11px;border:1px solid #dce8df;border-radius:9px;background:#f5f8f5;color:#174638;font-size:12px;font-weight:800}
+.inquiry-detail-top{align-items:center}.inquiry-detail-top .eyebrow{font-size:9px;font-weight:900;letter-spacing:.1em;color:#9a7a3d}
+.inquiry-facts{grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0}.inquiry-facts div{padding:12px;border:1px solid #e8eee9;background:#f7faf7}.inquiry-facts dd{font-size:12px}
+.inquiry-message{padding:17px;border:1px solid #e3ece5;background:#f8fbf8;line-height:1.7}.inquiry-message>b{color:#174638;font-size:12px}.inquiry-message p{font-size:14px}
+.inquiry-reply-form{padding:16px;border:1px solid #e3ece5;border-radius:15px;background:#fbfdfb}.inquiry-reply-form label{color:#174638;font-size:12px;font-weight:850}.inquiry-reply-form textarea{min-height:135px;background:#fff;line-height:1.65}.inquiry-reply-actions{display:flex;flex-wrap:wrap;gap:9px}.inquiry-reply-actions button{flex:1 1 190px;min-height:44px}.inquiry-reply-note{margin:0;color:#6a7c71;font-size:11px;line-height:1.6}.inbox-trash-actions{margin-top:15px;padding:15px;border-radius:13px;background:#f4f7f5}.inbox-trash-actions p{color:#60746a;font-size:12px;line-height:1.6}.inbox-trash-actions button{min-height:42px}
+@media(max-width:760px){.inbox-launch-card{grid-template-columns:52px minmax(0,1fr);gap:12px;padding:15px}.inbox-launch-icon{width:50px;height:50px;font-size:26px}.inbox-launch-copy b{font-size:18px}.inbox-launch-copy em{font-size:11px}.inbox-launch-count{grid-column:2;justify-self:start}.inbox-launch-arrow{grid-column:2;justify-self:start}.course-inbox-workspace{padding:13px}.course-inbox-layout{grid-template-columns:1fr}.course-inbox-list{max-height:430px}.course-inbox-workspace.is-reading .course-inbox-list{display:none}.course-inbox-workspace.is-reading .inbox-back-button{display:inline-flex}.course-inbox-workspace.is-reading .course-inbox-detail{min-height:0}.course-inbox-heading{display:grid;gap:10px}.course-inbox-actions{display:flex;width:100%;flex-wrap:wrap}.course-inbox-actions button{flex:1 1 30%;padding:9px 8px;font-size:11px}.inquiry-facts{grid-template-columns:1fr}.inquiry-reply-actions{display:grid}.inquiry-reply-actions button{width:100%}}
