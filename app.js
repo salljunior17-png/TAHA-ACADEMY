@@ -395,13 +395,14 @@ async function loadTahaSession(){
  currentTahaProfile=profile;$('authPanel').hidden=true;$('dashboardPanel').hidden=false;
  $('userRole').textContent='ESPACE '+profile.role.toUpperCase();$('welcomeName').textContent=session.user.email||'Bienvenue';
  if(['admin','director'].includes(profile.role)){
-  $('adminTools').hidden=false;$('studentFolder').hidden=true;
+  $('adminTools').hidden=false;$('studentFolder').hidden=true;$('studentPortalQuicklinks').hidden=true;
   try{await loadStudentDirectory()}catch(err){const list=$('studentList');if(list)list.innerHTML='<div class="folder-error" role="alert"><b>Le tableau de bord des élèves n’a pas pu se charger.</b><p>'+escapeTaha(err?.message||'Erreur inconnue')+'</p><button type="button" class="secondary-btn" onclick="location.reload()">Recharger le tableau de bord</button></div>';}
+  try{await loadTahaAdminStudentInbox()}catch(err){const list=$('tahaAdminStudentInboxItems');if(list)list.textContent='Boîte indisponible : '+(err?.message||'');}
   try{await loadCourseInquiries();subscribeCourseInquiryRealtime()}catch(err){const inbox=$('courseInquiryList');if(inbox)inbox.textContent='La boîte de réception est temporairement indisponible : '+(err?.message||'');}
   const requestedStudent=new URLSearchParams(window.location.search).get('student');
   if(requestedStudent){$('studentFolder').hidden=false;try{await loadStudentFolder(requestedStudent,true)}catch(err){$('studentFolder').innerHTML='<div class="folder-error" role="alert"><b>Impossible d’ouvrir le dossier.</b><p>'+escapeTaha(err?.message||'Erreur inconnue')+'</p><button type="button" class="secondary-btn" onclick="location.reload()">Réessayer</button></div>';}}
  }else{
-  $('adminTools').hidden=true;$('studentFolder').hidden=false;
+  $('adminTools').hidden=true;$('studentPortalQuicklinks').hidden=false;$('studentFolder').hidden=false;
   try{await loadStudentFolder(profile.student_id)}catch(err){$('studentFolder').innerHTML='<div class="folder-error" role="alert"><b>Votre dossier élève ne peut pas être chargé.</b><p>'+escapeTaha(err?.message||'Erreur inconnue')+'</p><button type="button" class="secondary-btn" onclick="location.reload()">Réessayer</button></div>';}
  }
  window.initTahaOnlineCalls?.({client:tahaClient,profile,user:currentTahaUser,student:currentTahaStudent});
@@ -785,6 +786,30 @@ async function renderTahaStudentMessages(folderRoot,studentId,adminView){
   await load();
  });
 }
+async function loadTahaAdminStudentInbox(){
+ const wrap=$('tahaAdminStudentInboxList'),items=$('tahaAdminStudentInboxItems'),count=$('tahaStudentMessageCount');
+ if(!wrap||!items||!tahaClient)return;
+ const {data,error}=await tahaClient.from('taha_messages').select('id,student_id,sender_role,subject,body,status,created_at').order('created_at',{ascending:false}).limit(200);
+ if(error){items.innerHTML='<p class="folder-error">Impossible de charger les messages : '+escapeTaha(error.message)+'</p>';return;}
+ const students=window.tahaAdminStudents||[];
+ const names=new Map(students.map(s=>[String(s.id),s.full_name]));
+ const rows=data||[],unread=rows.filter(m=>m.status==='new'&&m.sender_role==='student').length;
+ if(count)count.textContent=rows.length+' message'+(rows.length>1?'s':'')+(unread?' · '+unread+' nouveau(x)':'');
+ if(!rows.length){items.innerHTML='<p class="empty-state">Aucun message d’élève pour le moment.</p>';return;}
+ items.innerHTML=rows.map(m=>'<article class="taha-admin-message-row"><div class="taha-admin-message-meta"><b>'+escapeTaha(names.get(String(m.student_id))||'Élève non identifié')+'</b><small>'+escapeTaha(tahaFormatInquiryDate(m.created_at))+'</small></div><strong>'+escapeTaha(m.subject||'Message')+'</strong><p>'+escapeTaha(m.body||'')+'</p><div class="taha-admin-message-actions"><span class="'+(m.status==='new'&&m.sender_role==='student'?'taha-message-unread':'')+'">'+(m.status==='new'&&m.sender_role==='student'?'Nouveau':'Message')+'</span><button type="button" class="secondary-btn" data-admin-open-student-message="'+escapeTaha(m.student_id)+'">Ouvrir la conversation →</button></div></article>').join('');
+ items.querySelectorAll('[data-admin-open-student-message]').forEach(btn=>btn.addEventListener('click',async()=>{
+  const id=btn.dataset.adminOpenStudentMessage,folder=$('studentFolder');
+  if(!id)return;folder.hidden=false;folder.innerHTML='<div class="folder-loading">Ouverture de la conversation…</div>';folder.scrollIntoView({behavior:'smooth',block:'start'});
+  try{await loadStudentFolder(id,true);const target=folder.querySelector('#student-box-messages');if(target)target.scrollIntoView({behavior:'smooth',block:'start'});}
+  catch(err){folder.innerHTML='<div class="folder-error">Ouverture impossible : '+escapeTaha(err?.message||'Erreur')+'</div>';}
+ }));
+}
+$('openTahaStudentInbox')?.addEventListener('click',async()=>{
+ const panel=$('tahaAdminStudentInboxList');if(!panel)return;panel.hidden=!panel.hidden;
+ if(!panel.hidden)await loadTahaAdminStudentInbox();
+});
+$('refreshTahaStudentInbox')?.addEventListener('click',loadTahaAdminStudentInbox);
+
 async function loadStudentFolder(studentId,adminView=false){
  if(!studentId){$('studentFolder').innerHTML='<p>Votre compte n’est pas encore associé à un dossier élève. Contactez le professeur.</p>';return}
  const {data:s,error}=await tahaClient.from('students').select('*').eq('id',studentId).maybeSingle();
@@ -821,7 +846,7 @@ async function loadStudentFolder(studentId,adminView=false){
  const reminders={fr:'Rappel TAHA ACADEMY : '+studentName+', cours '+reminderDate+(reminderTime?' à '+reminderTime:'')+(surahText?' · '+surahText:'')+'.'+(courseLink?'\nLien direct du cours : '+courseLink:'')+'\nEspace élève TAHA : '+studentPortal+'\nÀ bientôt !',wo:'TAHA ACADEMY: Ñu ngi lay fàttali coursu '+studentName+' '+reminderDate+(reminderTime?' ci '+reminderTime:'')+(surahText?' · '+surahText:'')+'.'+(courseLink?'\nLink bu dugg ci cours: '+courseLink:'')+'\nEspace élève: '+studentPortal+' Jërejëf, ba suba!',ar:'تذكير من أكاديمية طه: درس '+studentName+' يوم '+reminderDate+(reminderTime?'، الساعة '+reminderTime:'')+(surahText?'، '+surahText:'')+'.'+(courseLink?'\nرابط الدخول المباشر إلى الدرس: '+courseLink:'')+'\nفضاء الطالب: '+studentPortal+'\nنراكم على خير.'};
  const parentReminder=reminders.fr;
  $('studentFolder').innerHTML=folderQueryWarning+'<div class="folder-header"><div class="folder-student-identity"><div class="folder-student-photo">'+(folderPhotoUrl?'<img src="'+escapeTaha(folderPhotoUrl)+'" alt="Photo de '+escapeTaha(s.full_name)+'">':'<span>'+escapeTaha((s.full_name||'É').split(/\\s+/).map(part=>part.charAt(0)).slice(0,2).join('').toUpperCase())+'</span>')+'</div><div><span class="eyebrow">BOÎTE PÉDAGOGIQUE PERSONNELLE</span><h3>'+escapeTaha(s.full_name)+'</h3><p>'+escapeTaha(s.class_level||'Élève TAHA ACADEMY')+' · Début : '+escapeTaha(s.start_date||'À renseigner')+'</p><a class="folder-link" href="/?student='+encodeURIComponent(s.id)+'#espace-eleves">Lien privé du dossier · connexion requise</a></div></div>'+(wa?'<div class="folder-wa-actions"><a class="primary-btn" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(reminders.fr)+'">Rappel FR</a><a class="secondary-btn" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(reminders.wo)+'">Wolof</a><a class="secondary-btn" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(reminders.ar)+'">العربية</a></div>':'')+'</div>'+
- '<div class="reminder-row"><button class="secondary-btn" id="enableClassReminders">🔔 Activer les notifications et l’alarme</button><span id="reminderStatus">Rappel avant le cours selon le délai défini par le professeur.</span></div><div class="folder-grid"><article><h4>Informations</h4><p>Âge : '+escapeTaha(s.age||'À renseigner')+'</p><p>Date de naissance : '+escapeTaha(s.date_of_birth||'À renseigner')+'</p><p>Classe : '+escapeTaha(s.class_level||'À renseigner')+'</p><p>Parent : '+escapeTaha(s.guardian_name||'À renseigner')+'</p><p>Téléphone du parent : '+escapeTaha(s.guardian_phone||'À renseigner')+'</p><p>Téléphone élève : '+escapeTaha(s.phone||'À renseigner')+'</p><p>E-mail de contact : '+escapeTaha(s.email||'À renseigner')+'</p><p>Adresse de connexion : '+escapeTaha(s.login_email||'À renseigner')+'</p><p>Code élève : '+escapeTaha(s.student_code||'À attribuer')+'</p><p>Inscription : '+escapeTaha(s.start_date||'À renseigner')+'</p><p>Langue : '+escapeTaha(s.preferred_language||'fr')+'</p><p>Statut : '+escapeTaha(s.status)+'</p></article>'+
+ '<div class="student-portal-actions"><a class="primary-btn" target="_blank" rel="noreferrer" href="https://wa.me/221786070768?text='+encodeURIComponent('Bonjour TAHA ACADEMY, je souhaite des informations pour l’inscription de '+(s.full_name||'mon enfant')+'.')+'">Contacter pour l’inscription</a><a class="secondary-btn" target="_blank" rel="noreferrer" href="https://wa.me/221786070768?text='+encodeURIComponent('Bonjour TAHA ACADEMY, je vous contacte au sujet du paiement de '+(s.full_name||'mon enfant')+'. Merci de me confirmer les modalités.')+'">Contacter pour un paiement</a></div><div class="reminder-row"><button class="secondary-btn" id="enableClassReminders">🔔 Activer les notifications et l’alarme</button><span id="reminderStatus">Rappel avant le cours selon le délai défini par le professeur.</span></div><div class="folder-grid"><article><h4>Informations</h4><p>Âge : '+escapeTaha(s.age||'À renseigner')+'</p><p>Date de naissance : '+escapeTaha(s.date_of_birth||'À renseigner')+'</p><p>Classe : '+escapeTaha(s.class_level||'À renseigner')+'</p><p>Parent : '+escapeTaha(s.guardian_name||'À renseigner')+'</p><p>Téléphone du parent : '+escapeTaha(s.guardian_phone||'À renseigner')+'</p><p>Téléphone élève : '+escapeTaha(s.phone||'À renseigner')+'</p><p>E-mail de contact : '+escapeTaha(s.email||'À renseigner')+'</p><p>Adresse de connexion : '+escapeTaha(s.login_email||'À renseigner')+'</p><p>Code élève : '+escapeTaha(s.student_code||'À attribuer')+'</p><p>Inscription : '+escapeTaha(s.start_date||'À renseigner')+'</p><p>Langue : '+escapeTaha(s.preferred_language||'fr')+'</p><p>Statut : '+escapeTaha(s.status)+'</p></article>'+
  '<article><h4>Sourates et progression</h4><div id="progressLinks"></div></article>'+
  '<article><h4>Suivi mensuel des études</h4>'+(monthlyRecords.data?.length?'<ul>'+monthlyRecords.data.map(x=>'<li><b>'+escapeTaha(x.record_month)+'</b> · '+escapeTaha(x.subject||'Études')+'<br>Leçons : '+escapeTaha(x.lessons||'—')+'<br>Exercices : '+escapeTaha(x.exercises||'—')+'<br>Évaluation : '+escapeTaha(x.assessment||'—')+' · Note : '+escapeTaha(x.score??'—')+'<br>Devoirs : '+escapeTaha(x.homework||'—')+'<br>Observation : '+escapeTaha(x.teacher_observation||'—')+'</li>').join('')+'</ul>':'<p class="empty-state">Aucun bilan mensuel enregistré.</p>')+'</article>'+
  '<article><h4>Leçons et observations</h4>'+listTaha(notes.data,x=>x.title+' : '+x.body)+'</article>'+
@@ -847,6 +872,7 @@ async function loadStudentFolder(studentId,adminView=false){
  // Organiser la boîte de chaque élève en quatre rubriques intérieures clairement identifiées.
  if(folderGrid&&!folderRoot.querySelector('.folder-section-nav')){
   const sectionRules=[
+   {key:'messages',label:'Messages privés',match:['Messages TAHA ACADEMY']},
    {key:'info',label:'Inscription et informations',match:['Informations']},
    {key:'schedule',label:'Emploi du temps',match:['Emploi du temps et cours en ligne']},
    {key:'courses',label:'Cours et progression',match:['Sourates et progression','Suivi mensuel des études','Leçons et observations']},
