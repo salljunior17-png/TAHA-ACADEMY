@@ -377,22 +377,16 @@ function tahaBookEscape(value){return String(value??'').replace(/[&<>"']/g,ch=>(
 
 let tahaPdfModule=null,tahaPdfDocument=null,tahaPdfZoom=1,tahaPdfCurrentUrl='';
 async function openTahaPdfInSite(url){
- const pages=$('tahaPdfPages'),toolbar=document.querySelector('.taha-pdf-toolbar'),frame=$('tahaBookReaderFrame'),fallback=$('tahaBookReaderFallback'),info=$('tahaPdfPageInfo');
- pages.hidden=false;toolbar.hidden=false;frame.hidden=true;fallback.hidden=true;
- pages.innerHTML='<p class="taha-pdf-loading">Chargement des pages du document…</p>';info.textContent='Préparation…';
- tahaPdfCurrentUrl=url;tahaPdfZoom=1;tahaPdfDocument=null;
- try{
-  if(!tahaPdfModule)tahaPdfModule=await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs');
-  tahaPdfModule.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';
-  const task=tahaPdfModule.getDocument({url,withCredentials:false});
-  tahaPdfDocument=await task.promise;
-  await renderTahaPdfPages();
- }catch(error){
-  console.warn('Lecteur PDF intégré indisponible, essai du lecteur natif :',error);
-  pages.hidden=true;toolbar.hidden=true;frame.hidden=false;fallback.hidden=false;
-  fallback.textContent='Ouverture du document dans le lecteur PDF de votre navigateur…';
-  frame.src=url;
- }
+ const pages=$('tahaPdfPages'),toolbar=document.querySelector('.taha-pdf-toolbar'),frame=$('tahaBookReaderFrame'),fallback=$('tahaBookReaderFallback');
+ if(!pages||!frame)throw new Error('Le lecteur de documents est indisponible.');
+ tahaPdfCurrentUrl=url;tahaPdfDocument=null;
+ // Le lecteur PDF natif affiche le fichier en flux (HTTP Range) sans fabriquer
+ // de copie locale ni attendre le rendu de toutes les pages par PDF.js.
+ pages.hidden=true;if(toolbar)toolbar.hidden=true;fallback.hidden=false;
+ fallback.textContent='Ouverture du livre dans le lecteur intégré…';
+ frame.hidden=false;frame.src='about:blank';
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+ frame.src=url;
 }
 async function renderTahaPdfPages(){
  if(!tahaPdfDocument)return;
@@ -942,7 +936,7 @@ async function loadStudentFolder(studentId,adminView=false){
  const progressBox=$('progressLinks'),surahMeta=window.tahaSurahMeta||[];
  if(progressBox){progressBox.innerHTML=progress.data?.length?'<div class="progress-links">'+progress.data.map(x=>{const no=Number(x.surah_number)||0,surah=surahMeta.find(m=>m.number===no),total=Number(surah?.numberOfAyahs)||0,end=Number(x.ayah_end)||0,pct=total&&end?Math.min(100,Math.round(end/total*100)):0;return '<div class="progress-link-row"><div><b>'+(no?'Sourate '+no+' · ':'')+escapeTaha(x.surah_name||surah?.englishName||'Coran')+'</b><small>Versets '+escapeTaha(x.ayah_start||'—')+' à '+escapeTaha(x.ayah_end||'—')+' · '+pct+'% de la sourate · '+escapeTaha(x.progress_status||'')+'</small></div><button class="text-btn" data-open-surah="'+escapeTaha(x.surah_name||'')+'" data-open-surah-number="'+no+'">Ouvrir la sourate</button></div>'}).join('')+'</div>':'<p class="empty-state">Aucune progression enregistrée.</p>';progressBox.querySelectorAll('[data-open-surah]').forEach(b=>b.addEventListener('click',async()=>{const name=b.dataset.openSurah,no=Number(b.dataset.openSurahNumber)||0;const sel=$('surahSelect');const option=no?[...sel.options].find(o=>Number(o.value)===no):[...sel.options].find(o=>o.text.toLocaleLowerCase().includes(name.toLocaleLowerCase()));if(option){sel.value=option.value;await showSurah();$('quran').scrollIntoView({behavior:'smooth'})}else{$('quran').scrollIntoView({behavior:'smooth'});$('quranReader').innerHTML='<p>Choisissez la sourate « '+escapeTaha(name||no)+' » dans la liste du Coran.</p>'}}))}
  const docBox=$('documentLinks');
- if(docBox&&docs.data?.length){docBox.innerHTML='<ul>'+docs.data.map(x=>'<li><a href="#" data-docpath="'+escapeTaha(x.file_path)+'">'+escapeTaha(x.title)+'</a></li>').join('')+'</ul>';docBox.querySelectorAll('[data-docpath]').forEach(a=>a.addEventListener('click',async ev=>{ev.preventDefault();const {data,error}=await tahaClient.storage.from('taha-student-documents').createSignedUrl(a.dataset.docpath,300);if(error){a.textContent='Document non accessible';return}window.open(data.signedUrl,'_blank','noopener')}))}
+ if(docBox&&docs.data?.length){docBox.innerHTML='<ul>'+docs.data.map(x=>'<li><a href="#" data-docpath="'+escapeTaha(x.file_path)+'" data-doctitle="'+escapeTaha(x.title)+'">'+escapeTaha(x.title)+'</a></li>').join('')+'</ul>';docBox.querySelectorAll('[data-docpath]').forEach(a=>a.addEventListener('click',async ev=>{ev.preventDefault();a.textContent='Ouverture…';try{const {data,error}=await tahaClient.storage.from('taha-student-documents').createSignedUrl(a.dataset.docpath,3600,{download:false});if(error)throw error;const reader=$('tahaBookReader');if(reader){$('tahaBookReaderTitle').textContent=a.dataset.doctitle||'Document';reader.hidden=false;reader.scrollIntoView({behavior:'smooth',block:'start'});}await openTahaPdfInSite(data.signedUrl);}catch(err){a.textContent=a.dataset.doctitle||'Document';alert('Impossible d’ouvrir le document : '+(err.message||'erreur inconnue'));}finally{a.textContent=a.dataset.doctitle||a.textContent;}}))}
 
  
  const declaration=$('studentPaymentDeclaration');
