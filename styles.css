@@ -759,3 +759,12 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}b
 .student-access-admin-actions a,.student-access-admin-actions button{min-height:42px;display:inline-flex;align-items:center;justify-content:center}
 .student-access-no-phone{align-self:center;color:#7b5a22;font-size:.88rem}
 @media(max-width:640px){.student-access-share,.student-access-admin-actions{display:grid;grid-template-columns:1fr}.student-access-share>* ,.student-access-admin-actions>*{width:100%;text-align:center}}
+
+/* Appels privés audio/vidéo depuis chaque boîte pédagogique */
+.taha-folder-call-launch{margin:14px 0 18px;padding:18px;border:1px solid rgba(28,105,77,.22);border-radius:18px;background:linear-gradient(135deg,#f1faf4,#fffaf0);box-shadow:0 8px 24px rgba(20,70,48,.06)}
+.taha-folder-call-launch h4{margin:5px 0 7px;color:#174735}
+.taha-folder-call-launch p{margin:6px 0;color:#52685a;font-size:13px}
+.taha-folder-call-actions{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+.taha-folder-call-actions button{min-height:46px}
+.taha-folder-call-launch .taha-call-status{margin-top:8px;font-weight:650}
+@media(max-width:640px){.taha-folder-call-launch{padding:14px}.taha-folder-call-actions{display:grid;grid-template-columns:1fr}.taha-folder-call-actions button{width:100%}}
