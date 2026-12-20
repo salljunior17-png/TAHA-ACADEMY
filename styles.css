@@ -815,3 +815,30 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}b
 .student-subject-media-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.student-media-delete{border-color:#d9b8ad;color:#8a382b;background:#fff8f5}
 
 .student-item-number{display:inline-flex;min-width:28px;justify-content:center;color:#246044;font-weight:800;font-variant-numeric:tabular-nums}.student-item-numbered{display:flex;align-items:flex-start;gap:7px}.student-item-numbered>.student-box-record{flex:1;min-width:0}.student-subject-media-group h6{display:flex;align-items:center;gap:6px}.student-subject-media-item b{display:flex;gap:6px;align-items:baseline}
+
+
+/* Portail élève privé : une session élève n'affiche que sa boîte et, sur invitation, la salle de cours. */
+body.taha-student-entry{background:#f7f8f3}
+body.taha-student-entry header #mainNav,
+body.taha-student-entry header .header-controls,
+body.taha-student-entry header #menuToggle{display:none!important}
+body.taha-student-entry main>section:not(#espace-eleves),
+body.taha-student-entry main>.callout,
+body.taha-student-entry footer{display:none!important}
+body.taha-student-entry #espace-eleves{display:block!important;min-height:calc(100vh - 90px);padding-top:18px}
+body.taha-student-entry #espace-eleves>.section-heading{display:none!important}
+body.taha-student-entry #dashboardPanel>.dashboard-top{display:flex!important}
+body.taha-student-entry #dashboardPanel>.student-folder{display:block!important}
+body.taha-student-entry #dashboardPanel>.taha-call-module{display:none!important}
+body.taha-student-entry.taha-call-entry #dashboardPanel>.taha-call-module{display:block!important}
+body.taha-student-entry #dashboardPanel>.student-portal-quicklinks,
+body.taha-student-entry #dashboardPanel>.taha-books-launch-card,
+body.taha-student-entry #dashboardPanel>.taha-books-library,
+body.taha-student-entry #dashboardPanel>.dashboard-quicklinks,
+body.taha-student-entry #dashboardPanel>.admin-tools{display:none!important}
+body.taha-student-entry #dashboardPanel{max-width:1120px;margin:0 auto}
+body.taha-student-entry #studentFolder{margin-top:12px}
+body.taha-student-entry .student-folder{display:block!important}
+body.taha-student-entry .student-portal-actions,
+body.taha-student-entry .folder-section-nav{display:flex}
+@media(max-width:640px){body.taha-student-entry #espace-eleves{padding:10px 8px}body.taha-student-entry #dashboardPanel{padding:0}}
