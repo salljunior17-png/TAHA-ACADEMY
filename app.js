@@ -70,8 +70,10 @@ $('loginForm')?.addEventListener('submit',async e=>{
 
 function tahaWhatsAppNumber(value){let n=String(value||'').replace(/[^0-9]/g,'');if(n.startsWith('00'))n=n.slice(2);if(n.length===9&&/^[37]/.test(n))n='221'+n;return n.length>=11&&n.startsWith('221')?n:n;}
 function buildTahaStudentAccessUrl(studentCode){
- // Même adresse d'entrée pour tous : le code personnel et le mot de passe restent individuels.
- return 'https://taha-academy-sigma.vercel.app/?espace=eleve#espace-eleves';
+ // Lien individuel : préremplit le code élève, sans exposer le mot de passe dans l’URL.
+ const base='https://taha-academy-sigma.vercel.app/?espace=eleve';
+ const code=String(studentCode||'').trim().toUpperCase();
+ return base+( /^TAHA-[A-Z0-9]{8}$/.test(code) ? '&student_code='+encodeURIComponent(code) : '')+'#espace-eleves';
 }
 (function prefillStudentAccessCode(){
  const code=new URLSearchParams(location.search).get('student_code');
@@ -397,8 +399,7 @@ function openCourseInquiry(id){
   tahaClient.from('course_inquiries').update({status:'read',read_at:new Date().toISOString()}).eq('id',id).then(({error})=>{if(!error){const row=tahaCourseInquiryItems.find(x=>x.id===id);if(row)row.status='read';renderCourseInquiryList();}});
  }
 }
-async function loadCourseInquiries(){
- const list=$('courseInquiryList');if(list)list.innerHTML='<p>Chargement des messages…</p>';
+async function loadCourseInquiries(){ const list=$('courseInquiryList');if(list)list.innerHTML='<p>Chargement des messages…</p>';
  const {data,error}=await tahaClient.from('course_inquiries').select('*').order('created_at',{ascending:false}).limit(200);
  if(error){if(list)list.textContent='Impossible de charger les messages : '+error.message;return;}
  tahaCourseInquiryItems=data||[];renderCourseInquiryList();
@@ -797,8 +798,7 @@ async function loadStudentDirectory(){
   if(error){alert('Archivage impossible : '+error.message);btn.disabled=false;btn.textContent='Archiver ce doublon';return;}
   await loadStudentDirectory();
   const folder=$('studentFolder');if(folder&&!folder.hidden){folder.hidden=true;folder.innerHTML='';}
-  alert('Boîte archivée. Toutes les données sont conservées.');
- }));
+  alert('Boîte archivée. Toutes les données sont conservées.'); }));
  students.filter(s=>s.photo_path).forEach(async s=>{
   try{const {data,error}=await tahaClient.storage.from('student-photos').createSignedUrl(s.photo_path,3600);if(error)throw error;const img=box.querySelector('[data-student-photo="'+s.id+'"]');if(img&&data?.signedUrl){img.src=data.signedUrl;img.hidden=false;img.nextElementSibling.hidden=true;}}catch(err){console.warn('Photo élève indisponible:',s.id,err);}
  });
@@ -1197,8 +1197,7 @@ async function loadStudentFolder(studentId,adminView=false){
     });
    });
   }
-  const exerciseSection=document.createElement('article');exerciseSection.className='student-box-section';
-  exerciseSection.innerHTML='<h4>Exercices et évaluations</h4>'+(assignmentRows.length?'<div class="student-box-record-list">'+assignmentRows.map(a=>{const sub=submissionRows.find(x=>x.assignment_id===a.id);return '<div class="student-box-record"><b>'+escapeTaha(a.title)+'</b><small>'+escapeTaha(a.subject||'Matière non précisée')+' · '+escapeTaha(a.status||'Attribué')+'</small><p>'+escapeTaha(a.instructions||'')+'</p><small>Échéance : '+safeDate(a.due_at)+'</small>'+(sub?'<p>Réponse : '+escapeTaha(sub.answer||'Réponse audio')+'</p><p>Résultat : '+escapeTaha(sub.score??'En attente')+' · '+escapeTaha(sub.feedback||sub.status||'')+'</p>':'<p class="empty-state">En attente de la réponse de l’élève.</p>')+'</div>'}).join('')+'</div>':'<p class="empty-state">Aucun exercice attribué.</p>');
+  const exerciseSection=document.createElement('article');exerciseSection.className='student-box-section';  exerciseSection.innerHTML='<h4>Exercices et évaluations</h4>'+(assignmentRows.length?'<div class="student-box-record-list">'+assignmentRows.map(a=>{const sub=submissionRows.find(x=>x.assignment_id===a.id);return '<div class="student-box-record"><b>'+escapeTaha(a.title)+'</b><small>'+escapeTaha(a.subject||'Matière non précisée')+' · '+escapeTaha(a.status||'Attribué')+'</small><p>'+escapeTaha(a.instructions||'')+'</p><small>Échéance : '+safeDate(a.due_at)+'</small>'+(sub?'<p>Réponse : '+escapeTaha(sub.answer||'Réponse audio')+'</p><p>Résultat : '+escapeTaha(sub.score??'En attente')+' · '+escapeTaha(sub.feedback||sub.status||'')+'</p>':'<p class="empty-state">En attente de la réponse de l’élève.</p>')+'</div>'}).join('')+'</div>':'<p class="empty-state">Aucun exercice attribué.</p>');
   if(adminView){exerciseSection.querySelectorAll('.student-box-record').forEach((card,index)=>{const assignment=assignmentRows[index],submission=submissionRows.find(x=>x.assignment_id===assignment?.id);if(!submission)return;const form=document.createElement('form');form.className='student-box-form';form.innerHTML='<label>Note obtenue<input name="score" type="number" min="0" max="'+Number(assignment.max_score||100)+'" step="0.5" value="'+escapeTaha(submission.score??'')+'"></label><label>Retour du professeur<textarea name="feedback">'+escapeTaha(submission.feedback||'')+'</textarea></label><button class="secondary-btn" type="submit">Valider la correction</button><p role="status"></p>';form.addEventListener('submit',async ev=>{ev.preventDefault();const fd=new FormData(form),button=form.querySelector('button'),status=form.querySelector('[role=status]');button.disabled=true;const {error}=await tahaClient.from('student_exercise_submissions').update({score:fd.get('score')===''?null:Number(fd.get('score')),feedback:fd.get('feedback')||null,reviewed_by:currentTahaUser.id,reviewed_at:new Date().toISOString()}).eq('id',submission.id).eq('student_id',studentId);if(error){status.textContent='Erreur : '+error.message;button.disabled=false;return}status.textContent='Correction validée et enregistrée.';});card.appendChild(form);});}
   folderGrid.appendChild(exerciseSection);
   const mediaSection=document.createElement('article');mediaSection.className='student-box-section';
@@ -1597,8 +1596,7 @@ function nextTahaClass(day,time,minutes=15,classDate=null){
    try{rec.start()}catch(err){b.disabled=false;b.textContent='Réessayer'}
   });
  }
- document.querySelectorAll('#studentFolder textarea,#studentFolder input:not([type]),#studentFolder input[type="text"],#onlineClassForm textarea,#onlineClassForm input[type="text"]').forEach(attachMic);
- const observer=new MutationObserver(()=>document.querySelectorAll('#studentFolder textarea,#studentFolder input:not([type]),#studentFolder input[type="text"]').forEach(attachMic));
+ document.querySelectorAll('#studentFolder textarea,#studentFolder input:not([type]),#studentFolder input[type="text"],#onlineClassForm textarea,#onlineClassForm input[type="text"]').forEach(attachMic); const observer=new MutationObserver(()=>document.querySelectorAll('#studentFolder textarea,#studentFolder input:not([type]),#studentFolder input[type="text"]').forEach(attachMic));
  const folder=$('studentFolder');if(folder)observer.observe(folder,{childList:true,subtree:true});
  const oldLoader=loadTahaSession;
  loadTahaSession=async function(){await oldLoader();if(panel)panel.hidden=!canAdmin();if(panel&&canAdmin())await loadPublicSchedule()};
