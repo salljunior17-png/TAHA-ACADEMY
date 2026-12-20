@@ -23,6 +23,12 @@ const letterForms=[
 ['ك','كـ','ـكـ','ـك'],['ل','لـ','ـلـ','ـل'],['م','مـ','ـمـ','ـم'],['ن','نـ','ـنـ','ـن'],['ه','هـ','ـهـ','ـه'],['و','و','ـو','ـو'],['ي','يـ','ـيـ','ـي']
 ];
 const $=id=>document.getElementById(id);
+const tahaStudentEntryParams=new URLSearchParams(window.location.search);
+if(tahaStudentEntryParams.has('student_code')||tahaStudentEntryParams.has('call')||tahaStudentEntryParams.get('espace')==='eleve'){
+ document.body.classList.add('taha-student-entry');
+ if(tahaStudentEntryParams.has('call'))document.body.classList.add('taha-call-entry');
+}
+
 
 // Connexion prioritaire : enregistrée avant les autres initialisations de la page.
 $('loginForm')?.addEventListener('submit',async e=>{
@@ -64,10 +70,8 @@ $('loginForm')?.addEventListener('submit',async e=>{
 
 function tahaWhatsAppNumber(value){let n=String(value||'').replace(/[^0-9]/g,'');if(n.startsWith('00'))n=n.slice(2);if(n.length===9&&/^[37]/.test(n))n='221'+n;return n.length>=11&&n.startsWith('221')?n:n;}
 function buildTahaStudentAccessUrl(studentCode){
- const url=new URL('https://taha-academy-sigma.vercel.app/');
- if(studentCode)url.searchParams.set('student_code',String(studentCode).toUpperCase());
- url.hash='loginForm';
- return url.toString();
+ // Même adresse d'entrée pour tous : le code personnel et le mot de passe restent individuels.
+ return 'https://taha-academy-sigma.vercel.app/?espace=eleve#espace-eleves';
 }
 (function prefillStudentAccessCode(){
  const code=new URLSearchParams(location.search).get('student_code');
@@ -457,9 +461,14 @@ async function loadTahaSession(){
  currentTahaUser=session.user;
  const {data:profile,error}=await tahaClient.from('profiles').select('user_id,email,role,student_id').eq('user_id',session.user.id).maybeSingle();
  if(error||!profile){setAuthMessage('Profil non trouvé. Contactez l’administrateur TAHA.');return}
- currentTahaProfile=profile;$('authPanel').hidden=true;$('dashboardPanel').hidden=false;
+ currentTahaProfile=profile;
+  const isTahaAdmin=['admin','director'].includes(profile.role);
+  document.body.classList.toggle('taha-student-entry',!isTahaAdmin||tahaStudentEntryParams.has('student_code')||tahaStudentEntryParams.has('call')||tahaStudentEntryParams.get('espace')==='eleve');
+  document.body.classList.toggle('taha-call-entry',tahaStudentEntryParams.has('call'));
+  $('authPanel').hidden=true;$('dashboardPanel').hidden=false;
  $('userRole').textContent='ESPACE '+profile.role.toUpperCase();$('welcomeName').textContent=session.user.email||'Bienvenue';
  if(['admin','director'].includes(profile.role)){
+    document.body.classList.remove('taha-student-entry','taha-call-entry');
    startTahaAdminLessonReceiptAlerts();
   $('adminTools').hidden=false;$('studentFolder').hidden=true;$('studentPortalQuicklinks').hidden=true;
   try{await loadStudentDirectory()}catch(err){const list=$('studentList');if(list)list.innerHTML='<div class="folder-error" role="alert"><b>Le tableau de bord des élèves n’a pas pu se charger.</b><p>'+escapeTaha(err?.message||'Erreur inconnue')+'</p><button type="button" class="secondary-btn" onclick="location.reload()">Recharger le tableau de bord</button></div>';}
