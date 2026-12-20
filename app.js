@@ -1091,7 +1091,7 @@ async function loadStudentFolder(studentId,adminView=false){
      if(!audioButton||!videoButtons.length||!stopButton)return;
      let recorder=null,stream=null,chunks=[],kind=null;
      let zoomTrack=null,zoomRange=null,pauseButton=null,resumeButton=null,zoomStatus=null;
-     const finishTracks=()=>{stream?.getTracks().forEach(track=>track.stop());stream=null;zoomTrack=null;if(livePreview){livePreview.pause();livePreview.srcObject=null;livePreview.hidden=true;livePreview.style.display='none';}};
+     const finishTracks=()=>{stream?.getTracks().forEach(track=>track.stop());stream=null;zoomTrack=null;subjectFolder.querySelector('[data-reset-zoom]')?.setAttribute('disabled','');if(livePreview){livePreview.pause();livePreview.srcObject=null;livePreview.hidden=true;livePreview.style.display='none';}};
      const setBusy=busy=>{audioButton.disabled=busy;videoButtons.forEach(button=>button.disabled=busy);if(videoUpload)videoUpload.disabled=busy;stopButton.disabled=!busy;if(pauseButton)pauseButton.disabled=!busy||!recorder||recorder.state!=='recording';if(resumeButton)resumeButton.disabled=!busy||!recorder||recorder.state!=='paused';if(zoomRange)zoomRange.disabled=!busy||!zoomTrack;};
      const ensureVideoTools=()=>{
       if(subjectFolder.querySelector('[data-subject-video-tools]'))return;
@@ -1129,7 +1129,7 @@ async function loadStudentFolder(studentId,adminView=false){
        if(recordKind==='video'){
         const videoTrack=stream.getVideoTracks()[0];zoomTrack=videoTrack||null;
         if(livePreview){livePreview.srcObject=stream;livePreview.hidden=false;livePreview.style.display='block';await livePreview.play().catch(()=>{});}
-        if(zoomRange){const caps=videoTrack?.getCapabilities?.()||{},settings=videoTrack?.getSettings?.()||{};if(caps.zoom&&Number.isFinite(caps.zoom.max)&&caps.zoom.max>caps.zoom.min){zoomRange.min=String(caps.zoom.min);zoomRange.max=String(caps.zoom.max);zoomRange.step=String(caps.zoom.step||0.1);zoomRange.value=String(settings.zoom||caps.zoom.min||1);zoomRange.disabled=false;if(zoomStatus)zoomStatus.textContent='Zoom disponible : '+zoomRange.min+'× à '+zoomRange.max+'×.';}else{zoomRange.disabled=true;if(zoomStatus)zoomStatus.textContent='Zoom matériel non disponible sur cette caméra. Utilisez le zoom de l’appareil si proposé.';}}
+        if(zoomRange){const caps=videoTrack?.getCapabilities?.()||{},settings=videoTrack?.getSettings?.()||{};if(caps.zoom&&Number.isFinite(caps.zoom.max)&&caps.zoom.max>caps.zoom.min){zoomRange.min=String(caps.zoom.min);zoomRange.max=String(caps.zoom.max);zoomRange.step=String(caps.zoom.step||0.1);zoomRange.value=String(settings.zoom||caps.zoom.min||1);zoomRange.disabled=false;subjectFolder.querySelector('[data-reset-zoom]')?.removeAttribute('disabled');if(zoomStatus)zoomStatus.textContent='Zoom disponible : '+zoomRange.min+'× à '+zoomRange.max+'×.';}else{zoomRange.disabled=true;if(zoomStatus)zoomStatus.textContent='Zoom matériel non disponible sur cette caméra. Utilisez le zoom de l’appareil si proposé.';}}
        }
        const candidates=recordKind==='video'?['video/mp4','video/webm;codecs=vp8,opus','video/webm']:['audio/mp4','audio/webm;codecs=opus','audio/webm'];
        const mime=candidates.find(type=>MediaRecorder.isTypeSupported(type))||'';recorder=new MediaRecorder(stream,mime?{mimeType:mime}:{});chunks=[];
@@ -1140,7 +1140,7 @@ async function loadStudentFolder(studentId,adminView=false){
         catch(error){status.textContent='Échec de sauvegarde : '+(error.message||'erreur inconnue');}
         finally{finishTracks();recorder=null;chunks=[];kind=null;setBusy(false);}
        };
-       recorder.start(1000);setBusy(true);if(pauseButton)pauseButton.disabled=recordKind!=='video';if(resumeButton)resumeButton.disabled=true;status.textContent=(recordKind==='video'?(facing==='user'?'Vidéo selfie en cours':'Vidéo caméra arrière en cours'):'Enregistrement vocal en cours')+' dans '+subject+'. Vous pouvez mettre en pause, reprendre, régler le zoom si votre caméra le permet, puis arrêter et sauvegarder.';
+       recorder.start(1000);setBusy(true);if(pauseButton)pauseButton.disabled=false;if(resumeButton)resumeButton.disabled=true;status.textContent=(recordKind==='video'?(facing==='user'?'Vidéo selfie en cours':'Vidéo caméra arrière en cours'):'Enregistrement vocal en cours')+' dans '+subject+'. Vous pouvez mettre en pause, reprendre, régler le zoom si votre caméra le permet, puis arrêter et sauvegarder.';
       }catch(error){finishTracks();setBusy(false);status.textContent=error.message||'Impossible de démarrer le micro ou la caméra.';}
      };
      audioButton.addEventListener('click',()=>start('audio'));
