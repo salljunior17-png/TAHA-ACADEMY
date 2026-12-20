@@ -403,7 +403,7 @@ async function loadStudentDirectory(){
    '<div class="student-profile-stats"><div><b data-stat="progress">—</b><small>Progression</small></div><div><b data-stat="attendance">—</b><small>Présence</small></div><div><b data-stat="lessons">—</b><small>Leçons</small></div><div><b data-stat="payments">—</b><small>Paiements</small></div></div>'+
    '<div class="student-profile-contact">'+(wa?'<a class="student-wa" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(shortFr)+'">Contacter le parent sur WhatsApp</a>':'<small>WhatsApp parent non renseigné</small>')+'</div>'+
    '<button type="button" class="primary-btn student-open-full" data-student="'+escapeTaha(s.id)+'" data-student-section="info">Ouvrir le dossier complet →</button>'+
-   '<details class="student-card-menu"><summary aria-label="Gérer la boîte de '+escapeTaha(s.full_name)+'" title="Gérer cette boîte">⋮</summary><div class="student-card-menu-panel"><button type="button" data-student-menu-add="'+escapeTaha(s.id)+'">Ajouter une leçon</button><button type="button" data-student-menu-pin="'+escapeTaha(s.id)+'"">Épingler</button><button type="button" class="is-danger" data-student-menu-archive="'+escapeTaha(s.id)+'">Archiver ce doublon</button><button type="button" class="is-danger" data-student-menu-delete="'+escapeTaha(s.id)+'"">Supprimer la fiche en double</button></div></details></article>';
+   '<details class="student-card-menu"><summary aria-label="Gérer la boîte de '+escapeTaha(s.full_name)+'" title="Gérer cette boîte">⋮</summary><div class="student-card-menu-panel"><button type="button" data-student-menu-edit="'+escapeTaha(s.id)+'">Modifier la boîte</button><button type="button" data-student-menu-add="'+escapeTaha(s.id)+'">Ajouter une leçon</button><button type="button" data-student-menu-pin="'+escapeTaha(s.id)+'">Épingler</button><button type="button" class="is-danger" data-student-menu-archive="'+escapeTaha(s.id)+'">Archiver la boîte</button><button type="button" class="is-danger" data-student-menu-delete="'+escapeTaha(s.id)+'">Supprimer définitivement cette boîte</button></div></details></article>';
  }).join('')||'<p class="empty-state">Aucun élève enregistré. Utilisez « Ajouter un élève » pour créer sa boîte pédagogique.</p>';
  const pinnedIds=new Set(JSON.parse(localStorage.getItem('tahaPinnedStudents')||'[]').map(String));
  box.querySelectorAll('.student-card').forEach(card=>{const pin=card.querySelector('[data-student-menu-pin]');if(pin&&pinnedIds.has(String(pin.dataset.studentMenuPin))){card.classList.add('is-pinned');pin.textContent='Désépingler';}});
@@ -425,6 +425,11 @@ async function loadStudentDirectory(){
  box.querySelectorAll('[data-student]').forEach(btn=>btn.addEventListener('click',event=>{
   event.stopPropagation();openStudentBox(btn.dataset.student,btn.dataset.studentSection||'info');
  }));
+ box.querySelectorAll('[data-student-menu-edit]').forEach(btn=>btn.addEventListener('click',async()=>{
+  const id=btn.dataset.studentMenuEdit;btn.closest('.student-card-menu')?.removeAttribute('open');
+  await openStudentBox(id,'info');
+  const form=$('editStudentForm');if(form){form.scrollIntoView({behavior:'smooth',block:'center'});form.querySelector('[name=full_name]')?.focus();}
+ }));
  box.querySelectorAll('[data-student-menu-add]').forEach(btn=>btn.addEventListener('click',async()=>{
   const id=btn.dataset.studentMenuAdd;btn.closest('.student-card-menu')?.removeAttribute('open');
   await openStudentBox(id,'lessons');
@@ -437,12 +442,21 @@ async function loadStudentDirectory(){
  }));
  box.querySelectorAll('[data-student-menu-delete]').forEach(btn=>btn.addEventListener('click',async()=>{
   const id=btn.dataset.studentMenuDelete,student=students.find(x=>String(x.id)===String(id));if(!student)return;
-  if(!confirm('Supprimer définitivement uniquement la fiche « '+student.full_name+' » ? Les fiches avec des leçons, paiements, horaires ou documents liés seront protégées.'))return;
-  btn.disabled=true;btn.textContent='Vérification…';
-  const related=['attendance','class_memberships','enrollments','payments','student_documents','student_exercise_assignments','student_exercise_submissions','student_lesson_records','student_monthly_records','student_notes','student_pause_periods','student_progress','student_schedules','submissions','taha_call_rooms','taha_lesson_recordings'];
-  try{for(const table of related){const {count,error}=await tahaClient.from(table).select('id',{count:'exact',head:true}).eq('student_id',id);if(error)throw error;if((count||0)>0)throw new Error('Données liées détectées ('+table+'). Utilisez « Archiver ce doublon » pour les conserver.');}
-   const {error}=await tahaClient.from('students').delete().eq('id',id);if(error)throw error;await loadStudentDirectory();alert('Fiche en double supprimée. Aucune donnée liée n’a été supprimée.');
-  }catch(err){alert('Suppression protégée : '+(err.message||'Vérification impossible.'));btn.disabled=false;btn.textContent='Supprimer la fiche en double';}
+  const typed=prompt('Suppression définitive de « '+student.full_name+' ». Cette action supprimera uniquement cette boîte et les données qui lui appartiennent (leçons, paiements, horaires, exercices, documents). Les autres élèves ne seront pas touchés. Pour confirmer, écrivez SUPPRIMER :');
+  if(typed!=='SUPPRIMER')return;
+  btn.disabled=true;btn.textContent='Suppression…';
+  const childTables=['student_exercise_submissions','submissions','student_exercise_assignments','student_lesson_records','student_monthly_records','student_notes','student_pause_periods','student_progress','student_schedules','attendance','class_memberships','enrollments','student_documents','taha_call_rooms','taha_lesson_recordings','payments'];
+  try{
+   const {data:docs,error:docError}=await tahaClient.from('student_documents').select('storage_path').eq('student_id',id);
+   if(docError)throw docError;
+   for(const table of childTables){const {error}=await tahaClient.from(table).delete().eq('student_id',id);if(error)throw new Error('Échec dans '+table+' : '+error.message);}
+   const paths=(docs||[]).map(x=>x.storage_path).filter(Boolean);
+   if(paths.length){const {error:storageError}=await tahaClient.storage.from('taha-student-documents').remove(paths);if(storageError)console.warn('Fichiers conservés dans le stockage, nettoyage à vérifier :',storageError);}
+   const {error}=await tahaClient.from('students').delete().eq('id',id);if(error)throw error;
+   const folder=$('studentFolder');if(folder&&!folder.hidden){folder.hidden=true;folder.innerHTML='';}
+   await loadStudentDirectory();
+   alert('La boîte « '+student.full_name+' » et ses données associées ont été supprimées. Les autres élèves et leurs dossiers n’ont pas été modifiés.');
+  }catch(err){alert('Suppression non terminée : '+(err.message||'Erreur inconnue')+'. Vérifiez le dossier avant de réessayer.');btn.disabled=false;btn.textContent='Supprimer définitivement cette boîte';}
  }));
  box.querySelectorAll('[data-student-menu-archive]').forEach(btn=>btn.addEventListener('click',async()=>{
   const id=btn.dataset.studentMenuArchive,student=students.find(x=>String(x.id)===String(id));if(!student)return;
