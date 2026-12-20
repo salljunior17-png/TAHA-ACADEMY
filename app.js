@@ -609,6 +609,7 @@ async function loadStudentDirectory(){
     '<button type="button" class="student-inner-box student-inner-exercises" data-student="'+escapeTaha(s.id)+'" data-student-section="exercises"><span>04</span><b>Exercices</b><small>Attribuer et corriger</small></button>'+
     '<button type="button" class="student-inner-box student-inner-payments" data-student="'+escapeTaha(s.id)+'" data-student-section="payments"><span>05</span><b>Paiements</b><small>Inscription et mensualités</small></button>'+
     '<button type="button" class="student-inner-box student-inner-media" data-student="'+escapeTaha(s.id)+'" data-student-section="media"><span>06</span><b>Audio / vidéo</b><small>Enregistrements du cours</small></button>'+
+    '<button type="button" class="student-inner-box student-inner-messages" data-student="'+escapeTaha(s.id)+'" data-student-section="messages"><span>07</span><b>Messages privés</b><small>Échanger avec l’élève</small></button>'+
    '</div>'+
    '<div class="student-profile-stats"><div><b data-stat="progress">—</b><small>Progression</small></div><div><b data-stat="attendance">—</b><small>Présence</small></div><div><b data-stat="lessons">—</b><small>Leçons</small></div><div><b data-stat="payments">—</b><small>Paiements</small></div></div>'+
    '<div class="student-profile-contact">'+(wa?'<a class="student-wa" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(shortFr)+'">Contacter le parent sur WhatsApp</a>':'<small>WhatsApp parent non renseigné</small>')+'</div>'+
@@ -757,6 +758,33 @@ function renderPaymentOverview(students,payments,error){
  box.querySelectorAll('[data-payment-confirm],[data-payment-reject]').forEach(btn=>btn.addEventListener('click',async()=>{const isConfirm=!!btn.dataset.paymentConfirm;const id=btn.dataset.paymentConfirm||btn.dataset.paymentReject;btn.disabled=true;const update={status:isConfirm?'paid':'unpaid',validated_at:isConfirm?new Date().toISOString():null};const {error}=await tahaClient.from('payments').update(update).eq('id',id);if(error){btn.disabled=false;alert('Mise à jour impossible : '+error.message);return}await loadStudentDirectory()}));
 }
 function escapeTaha(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function renderTahaStudentMessages(folderRoot,studentId,adminView){
+ const section=document.createElement('section');section.className='taha-student-messages student-box-section';section.id='student-box-messages';
+ section.innerHTML='<div class="taha-messages-heading"><span class="eyebrow">MESSAGERIE PRIVÉE</span><h4>Messages TAHA ACADEMY</h4><p>Échangez directement avec le professeur dans cette boîte personnelle.</p></div><div class="taha-message-thread" aria-live="polite">Chargement des messages…</div><form class="taha-message-compose"><label>Votre message<textarea name="body" rows="3" maxlength="4000" required placeholder="Écrivez votre message ici…"></textarea></label><label>Objet<input name="subject" maxlength="160" placeholder="Objet du message"></label><button class="primary-btn" type="submit">'+(adminView?'Envoyer dans la boîte de l’élève':'Envoyer au professeur')+'</button><p class="taha-message-status" role="status"></p></form>';
+ const grid=folderRoot.querySelector('.folder-grid');if(grid)grid.prepend(section);else folderRoot.appendChild(section);
+ const thread=section.querySelector('.taha-message-thread'),form=section.querySelector('form'),status=section.querySelector('.taha-message-status');
+ const load=async()=>{
+  const {data,error}=await tahaClient.from('taha_messages').select('*').eq('student_id',studentId).order('created_at',{ascending:true}).limit(100);
+  if(error){thread.textContent='Messagerie indisponible : '+error.message;return;}
+  const rows=data||[];
+  if(!rows.length){thread.innerHTML='<p class="empty-state">Aucun message pour le moment. Vous pouvez écrire ici.</p>';return;}
+  thread.innerHTML=rows.map(m=>'<article class="taha-message-bubble '+(m.sender_role==='admin'?'from-admin':'from-student')+'"><div><b>'+(m.sender_role==='admin'?'TAHA ACADEMY':'Élève')+'</b><small>'+escapeTaha(tahaFormatInquiryDate(m.created_at))+'</small></div><strong>'+escapeTaha(m.subject||'Message')+'</strong><p>'+escapeTaha(m.body)+'</p>'+(m.status==='new'&&((adminView&&m.sender_role==='student')||(!adminView&&m.sender_role!=='student'))?'<small class="taha-message-unread">Nouveau message</small>':'')+'</article>').join('');
+  const unread=rows.filter(m=>m.status==='new'&&((adminView&&m.sender_role==='student')||(!adminView&&m.sender_role!=='student')));
+  for(const m of unread){const {error:readError}=await tahaClient.from('taha_messages').update({status:'read',read_at:new Date().toISOString()}).eq('id',m.id);if(readError)console.warn('Lecture du message non actualisée',readError.message);}
+  thread.scrollTop=thread.scrollHeight;
+ };
+ await load();
+ form.addEventListener('submit',async ev=>{
+  ev.preventDefault();const fd=new FormData(form),body=String(fd.get('body')||'').trim();if(!body)return;
+  const button=form.querySelector('button[type=submit]');button.disabled=true;status.textContent='Envoi du message…';
+  const payload={student_id:studentId,sender_user_id:currentTahaUser.id,sender_role:adminView?'admin':'student',subject:String(fd.get('subject')||'').trim()||'Message TAHA ACADEMY',body,status:'new'};
+  const {error}=await tahaClient.from('taha_messages').insert(payload);
+  button.disabled=false;
+  if(error){status.textContent='Envoi impossible : '+error.message;return;}
+  form.reset();status.textContent=adminView?'Message envoyé dans la boîte de l’élève.':'Message envoyé au professeur. Vous recevrez sa réponse ici.';
+  await load();
+ });
+}
 async function loadStudentFolder(studentId,adminView=false){
  if(!studentId){$('studentFolder').innerHTML='<p>Votre compte n’est pas encore associé à un dossier élève. Contactez le professeur.</p>';return}
  const {data:s,error}=await tahaClient.from('students').select('*').eq('id',studentId).maybeSingle();
@@ -815,6 +843,7 @@ async function loadStudentFolder(studentId,adminView=false){
   await loadStudentFolder(studentId,adminView);
  }));
  const folderRoot=$('studentFolder'),folderGrid=folderRoot.querySelector('.folder-grid');
+ await renderTahaStudentMessages(folderRoot,studentId,adminView);
  // Organiser la boîte de chaque élève en quatre rubriques intérieures clairement identifiées.
  if(folderGrid&&!folderRoot.querySelector('.folder-section-nav')){
   const sectionRules=[
