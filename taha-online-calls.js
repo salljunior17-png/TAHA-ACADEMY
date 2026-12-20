@@ -286,7 +286,9 @@
       const params=new URLSearchParams({call:token});
       if(student.student_code)params.set('student_code',student.student_code);
       const link=location.origin+'/?'+params.toString()+'#espace-eleves';
-      const phone=String(student.guardian_phone||student.phone||'').replace(/[^0-9]/g,'');
+      let phone=String(student.guardian_phone||student.phone||'').replace(/[^0-9]/g,'');
+      if(phone.startsWith('00'))phone=phone.slice(2);
+      if(phone.length===9&&/^[37]/.test(phone))phone='221'+phone;
       const message='Bonjour '+(student.first_name||student.full_name||'élève')+', votre professeur vous appelle maintenant sur TAHA Academy Online ('+(mode==='audio'?'appel audio':'appel vidéo')+').\n\nOuvrez ce lien : '+link+'\nCode élève : '+(student.student_code||'votre code personnel')+'\nAdresse de connexion : '+(student.login_email||student.email||'votre adresse habituelle')+'\nConnectez-vous avec votre mot de passe habituel, puis appuyez sur « Demander à rejoindre le cours ». Le professeur acceptera votre entrée.\n\nNe partagez pas votre mot de passe.';
       showRoom(created.data,true);
       if(phone) {
