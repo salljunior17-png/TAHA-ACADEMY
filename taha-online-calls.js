@@ -4,6 +4,7 @@
   const GATEWAY = SUPABASE_URL + '/functions/v1/call-join-gateway';
   let ctx = null, activeApi = null, activeRoom = null, activeIsHost = false;
   let initUserId = '', pollingTimer = null, jitsiLoader = null;
+  let requestsInitialized = false, seenCallRequestIds = new Set(), callAudioContext = null;
 
   const byId = id => document.getElementById(id);
   const status = (id, message) => { const node = byId(id); if (node) node.textContent = message; };
@@ -192,13 +193,53 @@
       if (room) startRoom(room);
     }));
   }
+  function playCallAlert() {
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      callAudioContext = callAudioContext || new AudioContextClass();
+      if (callAudioContext.state === 'suspended') callAudioContext.resume();
+      const now = callAudioContext.currentTime;
+      [0,0.28,0.56].forEach((offset) => {
+        const oscillator = callAudioContext.createOscillator();
+        const gain = callAudioContext.createGain();
+        oscillator.type = 'sine'; oscillator.frequency.value = 880;
+        gain.gain.setValueAtTime(0.0001, now + offset);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + offset + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.19);
+        oscillator.connect(gain); gain.connect(callAudioContext.destination);
+        oscillator.start(now + offset); oscillator.stop(now + offset + 0.2);
+      });
+    } catch (_) {}
+  }
+  async function enableCallAlerts() {
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) { callAudioContext = callAudioContext || new AudioContextClass(); await callAudioContext.resume(); }
+      if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission();
+      status('tahaCallAlertStatus', 'Alertes activées sur cet appareil lorsque TAHA Academy reste ouvert.');
+      playCallAlert();
+    } catch (_) { status('tahaCallAlertStatus', 'Le navigateur ne permet pas d’activer les alertes sur cet appareil.'); }
+  }
   async function loadRequests() {
     if (!ctx || !['admin','director'].includes(ctx.profile.role)) return;
     const box = byId('tahaCallRequests');
     if (!box) return;
     try {
       const result = await gateway({action:'list'});
-      box.innerHTML = (result.requests || []).map(request =>
+      const requests = result.requests || [];
+      const currentIds = new Set(requests.map(request => request.id));
+      const newRequests = requests.filter(request => !seenCallRequestIds.has(request.id));
+      if (requestsInitialized && newRequests.length) {
+        playCallAlert();
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification('TAHA Academy — demande de cours', {body:newRequests.length === 1 ? (newRequests[0].participant_name + ' demande à rejoindre le cours.') : (newRequests.length + ' élèves demandent à rejoindre le cours.'), tag:'taha-call-requests'});
+        }
+        status('tahaCallAlertStatus', newRequests.length + ' nouvelle(s) demande(s) : acceptez l’élève dans « Demandes d’accès ».');
+      }
+      seenCallRequestIds = currentIds;
+      requestsInitialized = true;
+      box.innerHTML = requests.map(request =>
         '<article class="taha-call-request"><div><b>' + escapeHtml(request.participant_name) + '</b><small>' +
         escapeHtml(request.taha_call_rooms?.title || 'Cours TAHA') + '</small></div><div class="taha-call-request-actions">' +
         '<button type="button" data-call-decision="approved" data-request-id="' + request.id + '">Accepter</button>' +
@@ -266,6 +307,7 @@
       if(popup)popup.close(); say('Connectez-vous comme administrateur pour lancer un appel.'); return;
     }
     if (!student?.id) { if(popup)popup.close(); say('Dossier élève introuvable.'); return; }
+    enableCallAlerts();
     say('Création de la salle sécurisée…');
     try {
       const roomName = 'taha-academy-' + randomHex(24);
@@ -345,6 +387,7 @@
         try { await navigator.clipboard.writeText(input.value); status('tahaCallAdminStatus','Lien copié. Vous pouvez l’envoyer à l’élève.'); }
         catch (_) { input.select(); status('tahaCallAdminStatus','Sélectionnez et copiez le lien affiché.'); }
       });
+      byId('tahaCallEnableAlerts')?.addEventListener('click',enableCallAlerts);
       loadAdminRooms(); loadRequests();
       window.setInterval(() => { if (ctx?.profile?.role === 'admin' || ctx?.profile?.role === 'director') loadRequests(); },5000);
     }
