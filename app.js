@@ -1091,7 +1091,7 @@ async function loadStudentFolder(studentId,adminView=false){
      if(!audioButton||!videoButtons.length||!stopButton)return;
      let recorder=null,stream=null,chunks=[],kind=null;
      let zoomTrack=null,zoomRange=null,pauseButton=null,resumeButton=null,zoomStatus=null;
-     const finishTracks=()=>{stream?.getTracks().forEach(track=>track.stop());stream=null;zoomTrack=null;subjectFolder.querySelector('[data-reset-zoom]')?.setAttribute('disabled','');if(livePreview){livePreview.pause();livePreview.srcObject=null;livePreview.hidden=true;livePreview.style.display='none';}};
+     const finishTracks=()=>{stream?.getTracks().forEach(track=>track.stop());stream=null;zoomTrack=null;subjectFolder.querySelector('[data-reset-zoom]')?.setAttribute('disabled','');if(livePreview){livePreview.pause();livePreview.srcObject=null;livePreview.hidden=true;livePreview.style.display='none';livePreview.parentElement?.closest('[data-subject-camera-frame]')?.setAttribute('hidden','');}};
      const setBusy=busy=>{audioButton.disabled=busy;videoButtons.forEach(button=>button.disabled=busy);if(videoUpload)videoUpload.disabled=busy;stopButton.disabled=!busy;if(pauseButton)pauseButton.disabled=!busy||!recorder||recorder.state!=='recording';if(resumeButton)resumeButton.disabled=!busy||!recorder||recorder.state!=='paused';if(zoomRange)zoomRange.disabled=!busy||!zoomTrack;};
      const ensureVideoTools=()=>{
       if(subjectFolder.querySelector('[data-subject-video-tools]'))return;
@@ -1106,7 +1106,7 @@ async function loadStudentFolder(studentId,adminView=false){
       const preview=subjectFolder.querySelector('[data-subject-live-preview]');
       if(preview){
        let frame=preview.parentElement;
-       if(!frame?.hasAttribute('data-subject-camera-frame')){frame=document.createElement('div');frame.dataset.subjectCameraFrame='1';frame.style.cssText='position:relative;width:100%;margin-top:10px;border-radius:10px;overflow:hidden;background:#000;';preview.before(frame);frame.append(preview);}
+       if(!frame?.hasAttribute('data-subject-camera-frame')){frame=document.createElement('div');frame.dataset.subjectCameraFrame='1';frame.hidden=true;frame.style.cssText='position:relative;width:100%;margin-top:10px;border-radius:10px;overflow:hidden;background:#000;';preview.before(frame);frame.append(preview);}
        preview.style.cssText='display:block;width:100%;max-height:65vh;min-height:220px;object-fit:contain;background:#000;border-radius:10px;margin:0;';
        frame.append(tools);
       }else stopButton.before(tools);
@@ -1133,7 +1133,7 @@ async function loadStudentFolder(studentId,adminView=false){
        try{stream=await navigator.mediaDevices.getUserMedia(constraints);}catch(firstError){if(recordKind!=='video')throw firstError;stream=await navigator.mediaDevices.getUserMedia({audio:true,video:true});}
        if(recordKind==='video'){
         const videoTrack=stream.getVideoTracks()[0];zoomTrack=videoTrack||null;
-        if(livePreview){livePreview.srcObject=stream;livePreview.hidden=false;livePreview.style.display='block';await livePreview.play().catch(()=>{});}
+        if(livePreview){livePreview.parentElement?.closest('[data-subject-camera-frame]')?.removeAttribute('hidden');livePreview.srcObject=stream;livePreview.hidden=false;livePreview.style.display='block';await livePreview.play().catch(()=>{});}
         if(zoomRange){const caps=videoTrack?.getCapabilities?.()||{},settings=videoTrack?.getSettings?.()||{};if(caps.zoom&&Number.isFinite(caps.zoom.max)&&caps.zoom.max>caps.zoom.min){zoomRange.min=String(caps.zoom.min);zoomRange.max=String(caps.zoom.max);zoomRange.step=String(caps.zoom.step||0.1);zoomRange.value=String(settings.zoom||caps.zoom.min||1);zoomRange.disabled=false;subjectFolder.querySelector('[data-reset-zoom]')?.removeAttribute('disabled');if(zoomStatus)zoomStatus.textContent='Zoom disponible : '+zoomRange.min+'× à '+zoomRange.max+'×.';}else{zoomRange.disabled=true;if(zoomStatus)zoomStatus.textContent='Zoom matériel non disponible sur cette caméra. Utilisez le zoom de l’appareil si proposé.';}}
        }
        const candidates=recordKind==='video'?['video/mp4','video/webm;codecs=vp8,opus','video/webm']:['audio/mp4','audio/webm;codecs=opus','audio/webm'];
