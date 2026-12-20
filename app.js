@@ -1082,36 +1082,53 @@ async function loadStudentFolder(studentId,adminView=false){
    const receipt=lessonReceipts.get(String(x.id));
    return '<div class="student-box-record" id="student-lesson-'+escapeTaha(x.id)+'" data-lesson-record="'+escapeTaha(x.id)+'"><b>'+escapeTaha(x.lesson_title||'Leçon sans titre')+'</b><small>'+mediaDateTime(x.created_at||x.lesson_date)+' · '+escapeTaha(x.subject||'Autres matières')+'</small><p>'+escapeTaha(x.lesson_notes||x.teacher_notes||'')+'</p><div class="student-box-progress"><span>Progression</span><b>'+Math.max(0,Math.min(100,Number(x.progress_percent)||0))+'%</b><i><em style="width:'+Math.max(0,Math.min(100,Number(x.progress_percent)||0))+'%"></em></i></div><small>Présence : '+escapeTaha(x.attendance_status||'Non renseignée')+'</small>'+(adminView?'<p class="lesson-listen-status">'+(receipt?'✓ Leçon écoutée par l’élève le '+safeDate(receipt.listened_at):'En attente de confirmation d’écoute.')+'</p>':(receipt?'<p class="lesson-listen-status">✓ Vous avez confirmé avoir écouté cette leçon.</p>':'<button type="button" class="secondary-btn" data-confirm-lesson-listened="'+escapeTaha(x.id)+'">J’ai écouté cette leçon</button><small class="lesson-listen-feedback" role="status"></small>'))+'</div>';
   };
-  lessonSection.innerHTML='<h4>Leçons classées par matière</h4>'+(subjectFolders.length?'<div class="student-subject-folders">'+subjectFolders.map(([subject,rows])=>'<section class="student-subject-folder"><header><h5>'+escapeTaha(subject)+'</h5><div class="student-subject-folder-actions"><span>'+rows.length+' leçon(s)</span>'+(adminView?'<button type="button" class="secondary-btn" data-add-subject-lesson="'+escapeTaha(subject)+'">+ Ajouter une leçon</button>':'')+'</div></header>'+(adminView?'<div class="student-subject-recorder"><label>Titre du vocal / vidéo<input type="text" maxlength="160" data-subject-record-title placeholder="Ex. Lecture et explication"></label><div class="student-subject-recorder-actions"><button type="button" class="secondary-btn" data-subject-record-audio>🎙️ Enregistrer un vocal</button><button type="button" class="secondary-btn" data-subject-record-video>📹 Enregistrer une vidéo</button><button type="button" class="secondary-btn" data-subject-stop-recording disabled>Arrêter et enregistrer</button></div><small data-subject-recorder-status role="status">Enregistrement audio ou vidéo directement dans cette matière.</small></div>':'')+(rows.some(x=>!x.lesson_audio_path&&!x.lesson_media_path)?'<section class="student-subject-media-group"><h6>Leçons écrites ('+rows.filter(x=>!x.lesson_audio_path&&!x.lesson_media_path).length+')</h6><div class="student-box-record-list">'+rows.filter(x=>!x.lesson_audio_path&&!x.lesson_media_path).map((x,i)=>'<div class="student-item-numbered"><span class="student-item-number">'+String(i+1).padStart(2,'0')+'.</span>'+renderLessonCard(x)+'</div>').join('')+'</div></section>':'<section class="student-subject-media-group"><h6>Leçons écrites (0)</h6><p class="empty-state">Aucune leçon écrite enregistrée ici.</p></section>')+'<div class="student-subject-media-library">'+renderSubjectMedia(rows,'vocal')+renderSubjectMedia(rows,'audio')+renderSubjectMedia(rows,'video')+renderSubjectMedia(rows,'photo')+'</div></section>').join('')+'</div>':'<p class="empty-state">Aucune leçon détaillée enregistrée.</p>');
+  lessonSection.innerHTML='<h4>Leçons classées par matière</h4>'+(subjectFolders.length?'<div class="student-subject-folders">'+subjectFolders.map(([subject,rows])=>'<section class="student-subject-folder"><header><h5>'+escapeTaha(subject)+'</h5><div class="student-subject-folder-actions"><span>'+rows.length+' leçon(s)</span>'+(adminView?'<button type="button" class="secondary-btn" data-add-subject-lesson="'+escapeTaha(subject)+'">+ Ajouter une leçon</button>':'')+'</div></header>'+(adminView?'<div class="student-subject-recorder"><label>Titre du vocal / vidéo<input type="text" maxlength="160" data-subject-record-title placeholder="Ex. Lecture et explication"></label><div class="student-subject-recorder-actions"><button type="button" class="secondary-btn" data-subject-record-audio>🎙️ Enregistrer un vocal</button><button type="button" class="secondary-btn" data-subject-record-video="user">🤳 Vidéo selfie · caméra avant</button><button type="button" class="secondary-btn" data-subject-record-video="environment">📷 Vidéo tableau · caméra arrière</button><label class="secondary-btn subject-video-upload-label">⬆️ Choisir une vidéo à envoyer<input type="file" accept="video/*" data-subject-video-upload hidden></label><button type="button" class="secondary-btn" data-subject-stop-recording disabled>⏹ Arrêter et enregistrer</button></div><small data-subject-recorder-status role="status">Enregistrement audio ou vidéo directement dans cette matière.</small></div>':'')+(rows.some(x=>!x.lesson_audio_path&&!x.lesson_media_path)?'<section class="student-subject-media-group"><h6>Leçons écrites ('+rows.filter(x=>!x.lesson_audio_path&&!x.lesson_media_path).length+')</h6><div class="student-box-record-list">'+rows.filter(x=>!x.lesson_audio_path&&!x.lesson_media_path).map((x,i)=>'<div class="student-item-numbered"><span class="student-item-number">'+String(i+1).padStart(2,'0')+'.</span>'+renderLessonCard(x)+'</div>').join('')+'</div></section>':'<section class="student-subject-media-group"><h6>Leçons écrites (0)</h6><p class="empty-state">Aucune leçon écrite enregistrée ici.</p></section>')+'<div class="student-subject-media-library">'+renderSubjectMedia(rows,'vocal')+renderSubjectMedia(rows,'audio')+renderSubjectMedia(rows,'video')+renderSubjectMedia(rows,'photo')+'</div></section>').join('')+'</div>':'<p class="empty-state">Aucune leçon détaillée enregistrée.</p>');
   folderGrid.appendChild(lessonSection);
   if(adminView){
    lessonSection.querySelectorAll('.student-subject-folder').forEach(subjectFolder=>{
     const subject=subjectFolder.querySelector('[data-add-subject-lesson]')?.dataset.addSubjectLesson||subjectFolder.querySelector('h5')?.textContent||'Autres matières';
-    const titleInput=subjectFolder.querySelector('[data-subject-record-title]'),audioButton=subjectFolder.querySelector('[data-subject-record-audio]'),videoButton=subjectFolder.querySelector('[data-subject-record-video]'),stopButton=subjectFolder.querySelector('[data-subject-stop-recording]'),status=subjectFolder.querySelector('[data-subject-recorder-status]');
-    if(!audioButton||!videoButton||!stopButton)return;
-    let recorder=null,stream=null,chunks=[],kind=null;
-    const finishTracks=()=>{stream?.getTracks().forEach(track=>track.stop());stream=null;};
-    const start=async recordKind=>{
-     try{
-      if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('Enregistrement direct indisponible dans ce navigateur. Utilisez « Ajouter une leçon » puis choisissez un fichier audio ou vidéo.');
-      kind=recordKind;stream=await navigator.mediaDevices.getUserMedia(recordKind==='video'?{audio:true,video:{facingMode:'environment'}}:{audio:true});
-      const candidates=recordKind==='video'?['video/mp4','video/webm;codecs=vp8,opus','video/webm']:['audio/mp4','audio/webm;codecs=opus','audio/webm'];
-      const mime=candidates.find(type=>MediaRecorder.isTypeSupported(type))||'';recorder=new MediaRecorder(stream,mime?{mimeType:mime}:{});chunks=[];
-      recorder.ondataavailable=event=>{if(event.data?.size)chunks.push(event.data)};
-      recorder.onstop=async()=>{
-       const activeKind=kind,type=recorder.mimeType||(activeKind==='video'?'video/webm':'audio/webm'),blob=new Blob(chunks,{type}),ext=type.includes('mp4')?'mp4':'webm',title=String(titleInput?.value||'').trim()||(activeKind==='video'?'Leçon vidéo':'Leçon audio'),path=studentId+'/lesson-media/'+Date.now()+'-'+(activeKind==='video'?'video':'audio')+'.'+ext;
-       try{
-        status.textContent='Envoi et sauvegarde dans '+subject+'…';const upload=await tahaClient.storage.from('taha-student-documents').upload(path,blob,{contentType:type,upsert:false});if(upload.error)throw upload.error;
-        const audio=activeKind==='audio',payload={student_id:studentId,lesson_date:new Date().toISOString().slice(0,10),lesson_title:title,subject,lesson_notes:'Enregistrement réalisé directement dans la matière '+subject+'.',attendance_status:'present',progress_percent:0,created_by:currentTahaUser.id,...(audio?{lesson_audio_path:path,lesson_audio_type:type,lesson_audio_name:title+'.'+ext,lesson_audio_size:blob.size}:{lesson_media_path:path,lesson_media_type:type,lesson_media_name:title+'.'+ext,lesson_media_size:blob.size})};
-        const saved=await tahaClient.from('student_lesson_records').insert(payload);if(saved.error){await tahaClient.storage.from('taha-student-documents').remove([path]);throw saved.error;}
-        status.textContent='✓ '+(audio?'Vocal':'Vidéo')+' enregistré dans la matière '+subject+'.';await loadStudentFolder(studentId,true);await loadStudentDirectory();
-       }catch(error){status.textContent='Échec de sauvegarde : '+(error.message||'erreur inconnue');}
-       finally{finishTracks();recorder=null;chunks=[];kind=null;stopButton.disabled=true;audioButton.disabled=false;videoButton.disabled=false;}
-      };
-      recorder.start(1000);audioButton.disabled=true;videoButton.disabled=true;stopButton.disabled=false;status.textContent=(recordKind==='video'?'Vidéo':'Vocal')+' en cours dans '+subject+'. Appuyez sur « Arrêter et enregistrer » pour sauvegarder.';
-     }catch(error){finishTracks();status.textContent=error.message||'Impossible de démarrer le micro ou la caméra.';}
-    };
-    audioButton.addEventListener('click',()=>start('audio'));videoButton.addEventListener('click',()=>start('video'));stopButton.addEventListener('click',()=>{if(recorder&&recorder.state!=='inactive'){stopButton.disabled=true;recorder.stop();}});
+    const titleInput=subjectFolder.querySelector('[data-subject-record-title]'),audioButton=subjectFolder.querySelector('[data-subject-record-audio]'),videoButtons=[...subjectFolder.querySelectorAll('[data-subject-record-video]')],videoUpload=subjectFolder.querySelector('[data-subject-video-upload]'),stopButton=subjectFolder.querySelector('[data-subject-stop-recording]'),status=subjectFolder.querySelector('[data-subject-recorder-status]');
+     if(!audioButton||!videoButtons.length||!stopButton)return;
+     let recorder=null,stream=null,chunks=[],kind=null;
+     const finishTracks=()=>{stream?.getTracks().forEach(track=>track.stop());stream=null;};
+     const setBusy=busy=>{audioButton.disabled=busy;videoButtons.forEach(button=>button.disabled=busy);if(videoUpload)videoUpload.disabled=busy;stopButton.disabled=!busy;};
+     const saveMedia=async(blob,type,activeKind,sourceLabel)=>{
+      const ext=type.includes('mp4')?'mp4':type.includes('ogg')?'ogg':'webm',title=String(titleInput?.value||'').trim()||(activeKind==='video'?'Leçon vidéo':'Leçon audio'),path=studentId+'/lesson-media/'+Date.now()+'-'+(activeKind==='video'?'video':'audio')+'.'+ext;
+      status.textContent='Envoi et sauvegarde dans '+subject+'…';
+      const upload=await tahaClient.storage.from('taha-student-documents').upload(path,blob,{contentType:type,upsert:false});if(upload.error)throw upload.error;
+      const audio=activeKind==='audio',payload={student_id:studentId,lesson_date:new Date().toISOString().slice(0,10),lesson_title:title,subject,lesson_notes:(sourceLabel||'Enregistrement réalisé')+' dans la matière '+subject+'.',attendance_status:'present',progress_percent:0,created_by:currentTahaUser.id,...(audio?{lesson_audio_path:path,lesson_audio_type:type,lesson_audio_name:title+'.'+ext,lesson_audio_size:blob.size}:{lesson_media_path:path,lesson_media_type:type,lesson_media_name:title+'.'+ext,lesson_media_size:blob.size})};
+      const saved=await tahaClient.from('student_lesson_records').insert(payload);if(saved.error){await tahaClient.storage.from('taha-student-documents').remove([path]);throw saved.error;}
+      status.textContent='✓ '+(audio?'Vocal':'Vidéo')+' envoyé et enregistré dans '+subject+'.';await loadStudentFolder(studentId,true);await loadStudentDirectory();
+     };
+     const start=async(recordKind,facing='environment')=>{
+      try{
+       if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('Enregistrement direct indisponible. Choisissez une vidéo dans la galerie ou utilisez un navigateur compatible.');
+       kind=recordKind;
+       const constraints=recordKind==='video'?{audio:true,video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}}}:{audio:true};
+       try{stream=await navigator.mediaDevices.getUserMedia(constraints);}catch(firstError){if(recordKind!=='video')throw firstError;stream=await navigator.mediaDevices.getUserMedia({audio:true,video:true});}
+       const candidates=recordKind==='video'?['video/mp4','video/webm;codecs=vp8,opus','video/webm']:['audio/mp4','audio/webm;codecs=opus','audio/webm'];
+       const mime=candidates.find(type=>MediaRecorder.isTypeSupported(type))||'';recorder=new MediaRecorder(stream,mime?{mimeType:mime}:{});chunks=[];
+       recorder.ondataavailable=event=>{if(event.data?.size)chunks.push(event.data)};
+       recorder.onstop=async()=>{
+        const activeKind=kind,type=recorder.mimeType||(activeKind==='video'?'video/webm':'audio/webm'),blob=new Blob(chunks,{type});
+        try{await saveMedia(blob,type,activeKind,activeKind==='video'?(facing==='user'?'Vidéo selfie avec caméra avant':'Vidéo filmée avec caméra arrière'):'Vocal enregistré au microphone');}
+        catch(error){status.textContent='Échec de sauvegarde : '+(error.message||'erreur inconnue');}
+        finally{finishTracks();recorder=null;chunks=[];kind=null;setBusy(false);}
+       };
+       recorder.start(1000);setBusy(true);status.textContent=(recordKind==='video'?(facing==='user'?'Vidéo selfie en cours':'Vidéo caméra arrière en cours'):'Enregistrement vocal en cours')+' dans '+subject+'. Arrêtez pour envoyer et sauvegarder.';
+      }catch(error){finishTracks();setBusy(false);status.textContent=error.message||'Impossible de démarrer le micro ou la caméra.';}
+     };
+     audioButton.addEventListener('click',()=>start('audio'));
+     videoButtons.forEach(button=>button.addEventListener('click',()=>start('video',button.dataset.subjectRecordVideo||'environment')));
+     videoUpload?.addEventListener('change',async()=>{
+      const file=videoUpload.files?.[0];if(!file)return;
+      if(!file.type.startsWith('video/')){status.textContent='Veuillez choisir un fichier vidéo.';videoUpload.value='';return;}
+      setBusy(true);
+      try{await saveMedia(file,file.type,'video','Vidéo choisie dans la galerie et envoyée');}
+      catch(error){status.textContent='Échec de l’envoi : '+(error.message||'erreur inconnue');}
+      finally{setBusy(false);videoUpload.value='';}
+     });
+     stopButton.addEventListener('click',()=>{if(recorder&&recorder.state!=='inactive'){stopButton.disabled=true;recorder.stop();}});}});
    });
   }
   if(!adminView){
