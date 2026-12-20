@@ -791,3 +791,12 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}b
 .student-subject-folder-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 .student-subject-folder-actions .secondary-btn{min-height:36px;padding:7px 12px;font-size:.86rem}
 @media(max-width:520px){.student-subject-folder>header{align-items:flex-start;flex-direction:column}.student-subject-folder-actions{justify-content:flex-start;width:100%}}
+
+/* Enregistreur audio/vidéo dans chaque matière de chaque boîte élève. */
+.student-subject-recorder{display:grid;gap:9px;margin:10px 0 13px;padding:12px;border:1px solid rgba(25,93,70,.16);border-radius:12px;background:#fff}
+.student-subject-recorder label{display:grid;gap:5px;color:#315344;font-size:12px;font-weight:800}
+.student-subject-recorder input{width:100%;min-width:0;padding:10px;border:1px solid #d5e2d8;border-radius:9px;background:#fff;font:inherit;font-size:13px}
+.student-subject-recorder-actions{display:flex;flex-wrap:wrap;gap:8px}
+.student-subject-recorder-actions button{min-height:40px}
+.student-subject-recorder small{color:#607568;font-size:11px;line-height:1.5}
+@media(max-width:560px){.student-subject-recorder-actions{display:grid;grid-template-columns:1fr}.student-subject-recorder-actions button{width:100%}}
