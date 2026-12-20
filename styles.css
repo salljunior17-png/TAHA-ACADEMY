@@ -747,3 +747,15 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}b
 .taha-admin-message-actions>span{font-size:.78rem;color:#718078}
 .taha-admin-message-actions .taha-message-unread{color:#a34c25;font-weight:800}
 @media(max-width:640px){.student-portal-quicklinks{gap:7px}.student-portal-quicklinks a{font-size:.82rem;padding:8px 10px}.student-portal-actions{display:grid;grid-template-columns:1fr}.taha-admin-student-inbox-list{padding:12px}.taha-admin-inbox-toolbar{align-items:flex-start;flex-direction:column}}
+
+
+/* Partage individuel des accès élèves */
+.student-access-share{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+.student-access-share a,.student-access-share button{min-height:40px;display:inline-flex;align-items:center;justify-content:center}
+.student-access-admin-card{grid-column:1/-1;padding:18px;border:1px solid rgba(12,96,76,.2);border-radius:16px;background:#f4faf6}
+.student-access-admin-card h4{margin:6px 0 10px}
+.student-access-admin-card p{margin:7px 0;overflow-wrap:anywhere}
+.student-access-admin-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.student-access-admin-actions a,.student-access-admin-actions button{min-height:42px;display:inline-flex;align-items:center;justify-content:center}
+.student-access-no-phone{align-self:center;color:#7b5a22;font-size:.88rem}
+@media(max-width:640px){.student-access-share,.student-access-admin-actions{display:grid;grid-template-columns:1fr}.student-access-share>* ,.student-access-admin-actions>*{width:100%;text-align:center}}
