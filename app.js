@@ -374,6 +374,51 @@ async function loadTahaSession(){
 let tahaBooksBound=false;
 let tahaBooksCache=[];
 function tahaBookEscape(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+
+let tahaPdfModule=null,tahaPdfDocument=null,tahaPdfZoom=1,tahaPdfCurrentUrl='';
+async function openTahaPdfInSite(url){
+ const pages=$('tahaPdfPages'),toolbar=document.querySelector('.taha-pdf-toolbar'),frame=$('tahaBookReaderFrame'),fallback=$('tahaBookReaderFallback'),info=$('tahaPdfPageInfo');
+ pages.hidden=false;toolbar.hidden=false;frame.hidden=true;fallback.hidden=true;
+ pages.innerHTML='<p class="taha-pdf-loading">Chargement des pages du document…</p>';info.textContent='Préparation…';
+ tahaPdfCurrentUrl=url;tahaPdfZoom=1;tahaPdfDocument=null;
+ try{
+  if(!tahaPdfModule)tahaPdfModule=await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs');
+  tahaPdfModule.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';
+  const task=tahaPdfModule.getDocument({url,withCredentials:false});
+  tahaPdfDocument=await task.promise;
+  await renderTahaPdfPages();
+ }catch(error){
+  console.warn('Lecteur PDF intégré indisponible, essai du lecteur natif :',error);
+  pages.hidden=true;toolbar.hidden=true;frame.hidden=false;fallback.hidden=false;
+  fallback.textContent='Ouverture du document dans le lecteur PDF de votre navigateur…';
+  frame.src=url;
+ }
+}
+async function renderTahaPdfPages(){
+ if(!tahaPdfDocument)return;
+ const pages=$('tahaPdfPages'),info=$('tahaPdfPageInfo');
+ pages.innerHTML='';info.textContent=tahaPdfDocument.numPages+' pages';
+ const width=Math.max(280,Math.min(pages.clientWidth-24,900));
+ for(let n=1;n<=tahaPdfDocument.numPages;n++){
+  const page=await tahaPdfDocument.getPage(n);
+  const base=page.getViewport({scale:1});
+  const scale=Math.max(.35,Math.min(2.5,(width/base.width)*tahaPdfZoom));
+  const viewport=page.getViewport({scale});
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+  const ratio=Math.min(window.devicePixelRatio||1,1.5);
+  canvas.className='taha-pdf-page';canvas.setAttribute('aria-label','Page '+n);
+  canvas.width=Math.floor(viewport.width*ratio);canvas.height=Math.floor(viewport.height*ratio);
+  canvas.style.width=viewport.width+'px';canvas.style.maxWidth='100%';
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  pages.appendChild(canvas);
+  await page.render({canvasContext:ctx,viewport}).promise;
+  info.textContent='Page '+n+' / '+tahaPdfDocument.numPages;
+ }
+ info.textContent=tahaPdfDocument.numPages+' pages · Lecture terminée';
+}
+$('tahaPdfZoomIn')?.addEventListener('click',async()=>{if(tahaPdfDocument){tahaPdfZoom=Math.min(2.2,tahaPdfZoom+.15);await renderTahaPdfPages();}});
+$('tahaPdfZoomOut')?.addEventListener('click',async()=>{if(tahaPdfDocument){tahaPdfZoom=Math.max(.55,tahaPdfZoom-.15);await renderTahaPdfPages();}});
+
 async function loadTahaBooksLibrary(){
  const list=$('tahaBooksList'),form=$('tahaBookUploadForm');if(!list||!tahaClient)return;
  const canManage=['admin','director'].includes(currentTahaProfile?.role);
@@ -424,7 +469,7 @@ async function loadTahaBooksLibrary(){
     if(downloadBtn){const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';link.download=book.file_name||'';document.body.appendChild(link);link.click();link.remove();}
     else{
      download.href=url;download.removeAttribute('download');
-     frame.src=url;
+     await openTahaPdfInSite(url);
     }
    }catch(err){alert('Impossible d’ouvrir le PDF : '+(err.message||'erreur inconnue'));}
    finally{actionBtn.disabled=false;}
@@ -443,7 +488,7 @@ $('toggleTahaBookUpload')?.addEventListener('click',()=>{
  const show=form.hidden;form.hidden=!show;form.dataset.expanded=show?'1':'';if(show)form.scrollIntoView({behavior:'smooth',block:'center'});
 });
 $('closeTahaBookReader')?.addEventListener('click',()=>{
- const reader=$('tahaBookReader'),frame=$('tahaBookReaderFrame');if(frame)frame.src='about:blank';if(reader)reader.hidden=true;
+ const reader=$('tahaBookReader'),frame=$('tahaBookReaderFrame'),pages=$('tahaPdfPages');if(frame)frame.src='about:blank';if(pages)pages.innerHTML='';tahaPdfDocument=null;if(reader)reader.hidden=true;
 });
 
 function openTahaBooksLibrary(){
