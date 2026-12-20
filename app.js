@@ -463,7 +463,7 @@ async function loadTahaSession(){
  if(error||!profile){setAuthMessage('Profil non trouvé. Contactez l’administrateur TAHA.');return}
  currentTahaProfile=profile;
   const isTahaAdmin=['admin','director'].includes(profile.role);
-  document.body.classList.toggle('taha-student-entry',!isTahaAdmin||tahaStudentEntryParams.has('student_code')||tahaStudentEntryParams.has('call')||tahaStudentEntryParams.get('espace')==='eleve');
+  document.body.classList.toggle('taha-student-entry',['student','parent'].includes(profile.role)||tahaStudentEntryParams.has('student_code')||tahaStudentEntryParams.has('call')||tahaStudentEntryParams.get('espace')==='eleve');
   document.body.classList.toggle('taha-call-entry',tahaStudentEntryParams.has('call'));
   $('authPanel').hidden=true;$('dashboardPanel').hidden=false;
  $('userRole').textContent='ESPACE '+profile.role.toUpperCase();$('welcomeName').textContent=session.user.email||'Bienvenue';
