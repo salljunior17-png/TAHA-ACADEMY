@@ -447,10 +447,10 @@ async function loadStudentDirectory(){
   btn.disabled=true;btn.textContent='Suppression…';
   const childTables=['student_exercise_submissions','submissions','student_exercise_assignments','student_lesson_records','student_monthly_records','student_notes','student_pause_periods','student_progress','student_schedules','attendance','class_memberships','enrollments','student_documents','taha_call_rooms','taha_lesson_recordings','payments'];
   try{
-   const {data:docs,error:docError}=await tahaClient.from('student_documents').select('storage_path').eq('student_id',id);
+   const {data:docs,error:docError}=await tahaClient.from('student_documents').select('file_path').eq('student_id',id);
    if(docError)throw docError;
    for(const table of childTables){const {error}=await tahaClient.from(table).delete().eq('student_id',id);if(error)throw new Error('Échec dans '+table+' : '+error.message);}
-   const paths=(docs||[]).map(x=>x.storage_path).filter(Boolean);
+   const paths=(docs||[]).map(x=>x.file_path).filter(Boolean);
    if(paths.length){const {error:storageError}=await tahaClient.storage.from('taha-student-documents').remove(paths);if(storageError)console.warn('Fichiers conservés dans le stockage, nettoyage à vérifier :',storageError);}
    const {error}=await tahaClient.from('students').delete().eq('id',id);if(error)throw error;
    const folder=$('studentFolder');if(folder&&!folder.hidden){folder.hidden=true;folder.innerHTML='';}
