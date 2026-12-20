@@ -1024,7 +1024,7 @@ async function loadStudentFolder(studentId,adminView=false){
   const lessonRows=lessonRecords.data||[],assignmentRows=exerciseAssignments.data||[],submissionRows=exerciseSubmissions.data||[];const lessonReceipts=new Map((lessonReceiptRows||[]).map(r=>[String(r.lesson_id),r]));
   const safeDate=v=>v?escapeTaha(String(v).slice(0,10)):'—';
   const lessonSection=document.createElement('article');lessonSection.className='student-box-section';
-  const lessonSubjects=new Map();
+  const lessonSubjects=new Map(['Coran','Tajwid','Fiqh','Hadith','Aqida','Langue arabe','Éducation islamique','Autres matières'].map(name=>[name,[]]));
   lessonRows.forEach(row=>{
    const subject=String(row.subject||'Autres matières').trim()||'Autres matières';
    if(!lessonSubjects.has(subject))lessonSubjects.set(subject,[]);
@@ -1035,7 +1035,7 @@ async function loadStudentFolder(studentId,adminView=false){
    const receipt=lessonReceipts.get(String(x.id));
    return '<div class="student-box-record" id="student-lesson-'+escapeTaha(x.id)+'" data-lesson-record="'+escapeTaha(x.id)+'"><b>'+escapeTaha(x.lesson_title||'Leçon sans titre')+'</b><small>'+safeDate(x.lesson_date)+' · '+escapeTaha(x.subject||'Autres matières')+'</small><p>'+escapeTaha(x.lesson_notes||x.teacher_notes||'')+'</p><div class="student-box-progress"><span>Progression</span><b>'+Math.max(0,Math.min(100,Number(x.progress_percent)||0))+'%</b><i><em style="width:'+Math.max(0,Math.min(100,Number(x.progress_percent)||0))+'%"></em></i></div><small>Présence : '+escapeTaha(x.attendance_status||'Non renseignée')+'</small>'+(adminView?'<p class="lesson-listen-status">'+(receipt?'✓ Leçon écoutée par l’élève le '+safeDate(receipt.listened_at):'En attente de confirmation d’écoute.')+'</p>':(receipt?'<p class="lesson-listen-status">✓ Vous avez confirmé avoir écouté cette leçon.</p>':'<button type="button" class="secondary-btn" data-confirm-lesson-listened="'+escapeTaha(x.id)+'">J’ai écouté cette leçon</button><small class="lesson-listen-feedback" role="status"></small>'))+'</div>';
   };
-  lessonSection.innerHTML='<h4>Leçons classées par matière</h4>'+(subjectFolders.length?'<div class="student-subject-folders">'+subjectFolders.map(([subject,rows])=>'<section class="student-subject-folder"><header><h5>'+escapeTaha(subject)+'</h5><span>'+rows.length+' leçon(s)</span></header><div class="student-box-record-list">'+rows.map(renderLessonCard).join('')+'</div></section>').join('')+'</div>':'<p class="empty-state">Aucune leçon détaillée enregistrée.</p>');
+  lessonSection.innerHTML='<h4>Leçons classées par matière</h4>'+(subjectFolders.length?'<div class="student-subject-folders">'+subjectFolders.map(([subject,rows])=>'<section class="student-subject-folder"><header><h5>'+escapeTaha(subject)+'</h5><span>'+rows.length+' leçon(s)</span></header>'+(rows.length?'<div class="student-box-record-list">'+rows.map(renderLessonCard).join('')+'</div>':'<p class="empty-state">Aucune leçon dans cet espace pour le moment.</p>')+'</section>').join('')+'</div>':'<p class="empty-state">Aucune leçon détaillée enregistrée.</p>');
   folderGrid.appendChild(lessonSection);
   if(!adminView){
    lessonSection.querySelectorAll('[data-confirm-lesson-listened]').forEach(button=>button.addEventListener('click',async()=>{
