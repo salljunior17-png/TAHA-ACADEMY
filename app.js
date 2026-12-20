@@ -1090,8 +1090,28 @@ async function loadStudentFolder(studentId,adminView=false){
     const titleInput=subjectFolder.querySelector('[data-subject-record-title]'),audioButton=subjectFolder.querySelector('[data-subject-record-audio]'),videoButtons=[...subjectFolder.querySelectorAll('[data-subject-record-video]')],videoUpload=subjectFolder.querySelector('[data-subject-video-upload]'),stopButton=subjectFolder.querySelector('[data-subject-stop-recording]'),status=subjectFolder.querySelector('[data-subject-recorder-status]'),livePreview=subjectFolder.querySelector('[data-subject-live-preview]');
      if(!audioButton||!videoButtons.length||!stopButton)return;
      let recorder=null,stream=null,chunks=[],kind=null;
-     const finishTracks=()=>{stream?.getTracks().forEach(track=>track.stop());stream=null;if(livePreview){livePreview.pause();livePreview.srcObject=null;livePreview.hidden=true;livePreview.style.display='none';}};
-     const setBusy=busy=>{audioButton.disabled=busy;videoButtons.forEach(button=>button.disabled=busy);if(videoUpload)videoUpload.disabled=busy;stopButton.disabled=!busy;};
+     let zoomTrack=null,zoomRange=null,pauseButton=null,resumeButton=null,zoomStatus=null;
+     const finishTracks=()=>{stream?.getTracks().forEach(track=>track.stop());stream=null;zoomTrack=null;if(livePreview){livePreview.pause();livePreview.srcObject=null;livePreview.hidden=true;livePreview.style.display='none';}};
+     const setBusy=busy=>{audioButton.disabled=busy;videoButtons.forEach(button=>button.disabled=busy);if(videoUpload)videoUpload.disabled=busy;stopButton.disabled=!busy;if(pauseButton)pauseButton.disabled=!busy||!recorder||recorder.state!=='recording';if(resumeButton)resumeButton.disabled=!busy||!recorder||recorder.state!=='paused';if(zoomRange)zoomRange.disabled=!busy||!zoomTrack;};
+     const ensureVideoTools=()=>{
+      if(subjectFolder.querySelector('[data-subject-video-tools]'))return;
+      const tools=document.createElement('div');tools.dataset.subjectVideoTools='1';tools.className='student-subject-recorder-actions';tools.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;';
+      pauseButton=document.createElement('button');pauseButton.type='button';pauseButton.className='secondary-btn';pauseButton.textContent='⏸ Mettre en pause';pauseButton.disabled=true;
+      resumeButton=document.createElement('button');resumeButton.type='button';resumeButton.className='secondary-btn';resumeButton.textContent='▶ Reprendre';resumeButton.disabled=true;
+      const zoomLabel=document.createElement('label');zoomLabel.style.cssText='display:flex;align-items:center;gap:8px;';zoomLabel.textContent='Zoom caméra';
+      zoomRange=document.createElement('input');zoomRange.type='range';zoomRange.min='1';zoomRange.max='1';zoomRange.step='0.1';zoomRange.value='1';zoomRange.disabled=true;zoomRange.setAttribute('aria-label','Zoom caméra');
+      zoomStatus=document.createElement('small');zoomStatus.textContent='Zoom selon les capacités de la caméra.';
+      const reset=document.createElement('button');reset.type='button';reset.className='secondary-btn';reset.textContent='↺ Zoom normal';reset.disabled=true;
+      zoomLabel.append(zoomRange);tools.append(pauseButton,resumeButton,zoomLabel,reset,zoomStatus);
+      const preview=subjectFolder.querySelector('[data-subject-live-preview]');(preview||stopButton).before(tools);
+      pauseButton.addEventListener('click',()=>{if(recorder?.state==='recording'){recorder.pause();pauseButton.disabled=true;resumeButton.disabled=false;status.textContent='⏸ Enregistrement mis en pause. Appuyez sur Reprendre pour continuer.';}});
+      resumeButton.addEventListener('click',()=>{if(recorder?.state==='paused'){recorder.resume();pauseButton.disabled=false;resumeButton.disabled=true;status.textContent='● Enregistrement repris.';}});
+      zoomRange.addEventListener('input',async()=>{if(!zoomTrack)return;try{await zoomTrack.applyConstraints({advanced:[{zoom:Number(zoomRange.value)}]});if(zoomStatus)zoomStatus.textContent='Zoom : '+Number(zoomRange.value).toFixed(1)+'×';}catch(error){if(zoomStatus)zoomStatus.textContent='Ce téléphone ne permet pas ce niveau de zoom.';}});
+      reset.addEventListener('click',async()=>{if(!zoomTrack)return;try{await zoomTrack.applyConstraints({advanced:[{zoom:1}]});zoomRange.value='1';if(zoomStatus)zoomStatus.textContent='Zoom normal (1×).';}catch(error){if(zoomStatus)zoomStatus.textContent='Zoom normal indisponible.';}});
+      tools.dataset.resetZoomButton='1';tools.querySelector('[data-reset-zoom]')?.remove();
+      reset.dataset.resetZoom='1';
+     };
+     ensureVideoTools();
      const saveMedia=async(blob,type,activeKind,sourceLabel)=>{
       const ext=type.includes('mp4')?'mp4':type.includes('ogg')?'ogg':'webm',title=String(titleInput?.value||'').trim()||(activeKind==='video'?'Leçon vidéo':'Leçon audio'),path=studentId+'/lesson-media/'+Date.now()+'-'+(activeKind==='video'?'video':'audio')+'.'+ext;
       status.textContent='Envoi et sauvegarde dans '+subject+'…';
@@ -1105,7 +1125,12 @@ async function loadStudentFolder(studentId,adminView=false){
        if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('Enregistrement direct indisponible. Choisissez une vidéo dans la galerie ou utilisez un navigateur compatible.');
        kind=recordKind;
        const constraints=recordKind==='video'?{audio:true,video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}}}:{audio:true};
-       try{stream=await navigator.mediaDevices.getUserMedia(constraints);}catch(firstError){if(recordKind!=='video')throw firstError;stream=await navigator.mediaDevices.getUserMedia({audio:true,video:true});}if(recordKind==='video'&&livePreview){livePreview.srcObject=stream;livePreview.hidden=false;livePreview.style.display='block';await livePreview.play().catch(()=>{});}
+       try{stream=await navigator.mediaDevices.getUserMedia(constraints);}catch(firstError){if(recordKind!=='video')throw firstError;stream=await navigator.mediaDevices.getUserMedia({audio:true,video:true});}
+       if(recordKind==='video'){
+        const videoTrack=stream.getVideoTracks()[0];zoomTrack=videoTrack||null;
+        if(livePreview){livePreview.srcObject=stream;livePreview.hidden=false;livePreview.style.display='block';await livePreview.play().catch(()=>{});}
+        if(zoomRange){const caps=videoTrack?.getCapabilities?.()||{},settings=videoTrack?.getSettings?.()||{};if(caps.zoom&&Number.isFinite(caps.zoom.max)&&caps.zoom.max>caps.zoom.min){zoomRange.min=String(caps.zoom.min);zoomRange.max=String(caps.zoom.max);zoomRange.step=String(caps.zoom.step||0.1);zoomRange.value=String(settings.zoom||caps.zoom.min||1);zoomRange.disabled=false;if(zoomStatus)zoomStatus.textContent='Zoom disponible : '+zoomRange.min+'× à '+zoomRange.max+'×.';}else{zoomRange.disabled=true;if(zoomStatus)zoomStatus.textContent='Zoom matériel non disponible sur cette caméra. Utilisez le zoom de l’appareil si proposé.';}}
+       }
        const candidates=recordKind==='video'?['video/mp4','video/webm;codecs=vp8,opus','video/webm']:['audio/mp4','audio/webm;codecs=opus','audio/webm'];
        const mime=candidates.find(type=>MediaRecorder.isTypeSupported(type))||'';recorder=new MediaRecorder(stream,mime?{mimeType:mime}:{});chunks=[];
        recorder.ondataavailable=event=>{if(event.data?.size)chunks.push(event.data)};
@@ -1115,7 +1140,7 @@ async function loadStudentFolder(studentId,adminView=false){
         catch(error){status.textContent='Échec de sauvegarde : '+(error.message||'erreur inconnue');}
         finally{finishTracks();recorder=null;chunks=[];kind=null;setBusy(false);}
        };
-       recorder.start(1000);setBusy(true);status.textContent=(recordKind==='video'?(facing==='user'?'Vidéo selfie en cours':'Vidéo caméra arrière en cours'):'Enregistrement vocal en cours')+' dans '+subject+'. Arrêtez pour envoyer et sauvegarder.';
+       recorder.start(1000);setBusy(true);if(pauseButton)pauseButton.disabled=recordKind!=='video';if(resumeButton)resumeButton.disabled=true;status.textContent=(recordKind==='video'?(facing==='user'?'Vidéo selfie en cours':'Vidéo caméra arrière en cours'):'Enregistrement vocal en cours')+' dans '+subject+'. Vous pouvez mettre en pause, reprendre, régler le zoom si votre caméra le permet, puis arrêter et sauvegarder.';
       }catch(error){finishTracks();setBusy(false);status.textContent=error.message||'Impossible de démarrer le micro ou la caméra.';}
      };
      audioButton.addEventListener('click',()=>start('audio'));
@@ -1128,7 +1153,7 @@ async function loadStudentFolder(studentId,adminView=false){
       catch(error){status.textContent='Échec de l’envoi : '+(error.message||'erreur inconnue');}
       finally{setBusy(false);videoUpload.value='';}
      });
-     stopButton.addEventListener('click',()=>{if(recorder&&recorder.state!=='inactive'){stopButton.disabled=true;recorder.stop();}});
+     stopButton.addEventListener('click',()=>{if(recorder&&recorder.state!=='inactive'){stopButton.disabled=true;if(pauseButton)pauseButton.disabled=true;if(resumeButton)resumeButton.disabled=true;recorder.stop();}});
    });
   }
   if(!adminView){
