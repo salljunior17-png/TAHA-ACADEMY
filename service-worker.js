@@ -1,4 +1,4 @@
-const CACHE_NAME = "taha-academy-shell-v8";
+const CACHE_NAME = "taha-academy-shell-v9";
 const CORE = ["/", "/index.html", "/manifest.webmanifest", "/icons/taha-icon.svg"];
 self.addEventListener("install", event => {
   // Do not make installation wait for the large JavaScript bundle or remote APIs.
