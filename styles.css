@@ -710,3 +710,22 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}b
 .inquiry-send-menu-panel{position:absolute;z-index:12;right:0;bottom:calc(100% + 7px);display:grid;gap:7px;width:min(280px,85vw);padding:9px;border:1px solid #dce8df;border-radius:13px;background:#fff;box-shadow:0 12px 30px #143d2c26}
 .inquiry-send-menu-panel button{width:100%;min-height:42px;white-space:normal}
 @media(max-width:760px){.course-inquiry-row{grid-template-columns:minmax(0,1fr) 40px;gap:2px}.inquiry-item-menu>summary{width:38px;height:38px}.inquiry-send-menu{width:100%}.inquiry-send-menu-panel{left:0;right:auto;width:100%}}
+
+
+/* Messagerie privée dans chaque dossier élève */
+.taha-student-messages{grid-column:1/-1;padding:20px;border:1px solid #dce9df;border-radius:18px;background:linear-gradient(145deg,#fbfefb,#f0f7f1)}
+.taha-messages-heading h4{margin:5px 0;color:#174735}.taha-messages-heading p{margin:0 0 14px;color:#65766a;font-size:13px}
+.taha-message-thread{display:flex;flex-direction:column;gap:10px;max-height:440px;overflow:auto;padding:8px 2px}
+.taha-message-bubble{max-width:min(92%,680px);padding:13px 15px;border:1px solid #dce8df;border-radius:14px;background:#fff}
+.taha-message-bubble.from-admin{align-self:flex-start;border-left:4px solid #c39a45}
+.taha-message-bubble.from-student{align-self:flex-end;border-right:4px solid #2c8061;background:#f8fcf8}
+.taha-message-bubble>div{display:flex;justify-content:space-between;gap:15px;margin-bottom:7px;color:#244b3b;font-size:12px}
+.taha-message-bubble small{color:#78867d}.taha-message-bubble strong{font-size:13px}.taha-message-bubble p{margin:7px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.taha-message-unread{display:inline-block;margin-top:8px;color:#a06d18;font-weight:800}
+.taha-message-compose{display:grid;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid #dce8df}
+.taha-message-compose label{display:grid;gap:6px;color:#315344;font-size:13px;font-weight:750}
+.taha-message-compose textarea,.taha-message-compose input{width:100%;padding:12px;border:1px solid #cfddd2;border-radius:10px;background:#fff;font:inherit}
+.taha-message-compose .primary-btn{justify-self:start}
+.taha-message-status{margin:0;color:#416b54;font-size:13px}
+.student-inner-messages{border-color:#d5c18d;background:#fffaf0}
+@media(max-width:640px){.taha-student-messages{padding:14px}.taha-message-bubble{max-width:100%}.taha-message-compose .primary-btn{width:100%}}
