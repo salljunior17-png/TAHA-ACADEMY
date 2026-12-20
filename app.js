@@ -442,8 +442,7 @@ async function loadStudentDirectory(){
  }));
  box.querySelectorAll('[data-student-menu-delete]').forEach(btn=>btn.addEventListener('click',async()=>{
   const id=btn.dataset.studentMenuDelete,student=students.find(x=>String(x.id)===String(id));if(!student)return;
-  const typed=prompt('Suppression définitive de « '+student.full_name+' ». Cette action supprimera uniquement cette boîte et les données qui lui appartiennent (leçons, paiements, horaires, exercices, documents). Les autres élèves ne seront pas touchés. Pour confirmer, écrivez SUPPRIMER :');
-  if(typed!=='SUPPRIMER')return;
+  if(!confirm('Supprimer définitivement la boîte de « '+student.full_name+' » et uniquement ses données (leçons, paiements, horaires, exercices et documents) ? Les autres élèves ne seront pas touchés. Cette action est irréversible.'))return;
   btn.disabled=true;btn.textContent='Suppression…';
   const childTables=['student_exercise_submissions','submissions','student_exercise_assignments','student_lesson_records','student_monthly_records','student_notes','student_pause_periods','student_progress','student_schedules','attendance','class_memberships','enrollments','student_documents','taha_call_rooms','taha_lesson_recordings','payments'];
   try{
@@ -648,7 +647,7 @@ async function loadStudentFolder(studentId,adminView=false){
     status.textContent='Cours enregistré dans la boîte de cet élève.'+(reminderMessage||' Les notifications avant le cours sont actualisées.');await loadStudentFolder(studentId,true);await loadStudentDirectory();
    }catch(err){status.textContent='Erreur : '+(err.message||'enregistrement impossible');button.disabled=false}
   });
-  tracker.querySelectorAll('[data-schedule-delete]').forEach(btn=>btn.addEventListener('click',async()=>{if(!confirm('Retirer ce cours de l’emploi du temps de cet élève ?'))return;btn.disabled=true;const id=btn.dataset.scheduleDelete;const {error}=await tahaClient.from('student_schedules').delete().eq('id',id).eq('student_id',studentId);if(error){alert('Suppression impossible : '+error.message);btn.disabled=false;return}try{await refreshTahaCourseReminderJobs()}catch(e){console.warn('Horaire retiré, recalcul des rappels non confirmé',e)}await loadStudentFolder(studentId,true);await loadStudentDirectory();}));
+  tracker.querySelectorAll('[data-schedule-delete]').forEach(btn=>btn.addEventListener('click',async()=>{if(!confirm('Retirer ce cours de l’emploi du temps de cet élève ?'))return;btn.disabled=true;const id=btn.dataset.scheduleDelete;try{const removed=await tahaClient.from('student_schedules').delete().eq('id',id).eq('student_id',studentId).select('id');if(removed.error)throw removed.error;if(!removed.data?.length)throw new Error('Aucun cours supprimé. Vérifiez les droits administrateur.');try{await refreshTahaCourseReminderJobs()}catch(e){console.warn('Horaire retiré, recalcul des rappels non confirmé',e)}await loadStudentFolder(studentId,true);await loadStudentDirectory();alert('Cours retiré de l’emploi du temps.')}catch(err){alert('Suppression impossible : '+(err.message||'erreur inconnue'));btn.disabled=false}}));
   tracker.querySelectorAll('.student-timetable-edit').forEach(form=>form.addEventListener('submit',async ev=>{
    ev.preventDefault();const fd=new FormData(form),button=form.querySelector('button'),status=form.querySelector('[role=status]'),start=String(fd.get('start_at')||''),end=String(fd.get('end_at')||''),minutes=t=>Number(t.slice(0,2))*60+Number(t.slice(3,5));
    if(!start||!end||((minutes(end)-minutes(start)+1440)%1440)!==60){status.textContent='Chaque cours doit durer exactement une heure.';return}
@@ -707,11 +706,13 @@ async function loadStudentFolder(studentId,adminView=false){
     deleteButton.addEventListener('click',async()=>{
      if(!confirm('Supprimer uniquement cette leçon de ce dossier élève ? Cette action ne supprimera pas les autres leçons.'))return;
      deleteButton.disabled=true;deleteButton.textContent='Suppression…';
-     const removed=await tahaClient.from('student_lesson_records').delete().eq('id',lesson.id).eq('student_id',studentId).select('id');
-     if(removed.error||!removed.data?.length){alert('Suppression impossible : '+(removed.error?.message||'aucune ligne supprimée.'));deleteButton.disabled=false;deleteButton.textContent='Supprimer';return;}
-     const paths=[lesson.lesson_media_path,lesson.lesson_audio_path].filter(Boolean);
-     let mediaWarning='';if(paths.length){const storageResult=await tahaClient.storage.from('taha-student-documents').remove(paths);if(storageResult.error)mediaWarning=' La leçon est supprimée, mais son ancien fichier média n’a pas pu être retiré du stockage.';}
-     await loadStudentFolder(studentId,true);await loadStudentDirectory();alert('Leçon supprimée.'+mediaWarning);
+     try{
+      const removed=await tahaClient.from('student_lesson_records').delete().eq('id',lesson.id).eq('student_id',studentId).select('id');
+      if(removed.error)throw removed.error;if(!removed.data?.length)throw new Error('Aucune ligne supprimée. Vérifiez les droits administrateur.');
+      const paths=[lesson.lesson_media_path,lesson.lesson_audio_path].filter(Boolean);
+      let mediaWarning='';if(paths.length){const storageResult=await tahaClient.storage.from('taha-student-documents').remove(paths);if(storageResult.error)mediaWarning=' La leçon est supprimée, mais son ancien fichier média n’a pas pu être retiré du stockage.';}
+      await loadStudentFolder(studentId,true);await loadStudentDirectory();alert('Leçon supprimée.'+mediaWarning);
+     }catch(err){alert('Suppression impossible : '+(err.message||'erreur inconnue'));deleteButton.disabled=false;deleteButton.textContent='Supprimer';}
     });
    });
   }
