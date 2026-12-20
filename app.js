@@ -403,7 +403,8 @@ async function loadTahaBooksLibrary(){
   finally{button.disabled=false;}
  });
  list.addEventListener('click',async event=>{
-  const openBtn=event.target.closest('[data-taha-book-open]');
+  const menuOpenBtn=event.target.closest('.taha-book-menu [data-taha-book-open]');
+  const openBtn=menuOpenBtn||(!event.target.closest('.taha-book-menu')?event.target.closest('.taha-book-card[data-taha-book-open]'):null);
   const downloadBtn=event.target.closest('[data-taha-book-download]');
   const actionBtn=openBtn||downloadBtn;
   if(actionBtn){
