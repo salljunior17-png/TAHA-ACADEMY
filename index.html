@@ -13,9 +13,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="styles.css?v=107">
+  <link rel="stylesheet" href="styles.css?v=108">
     <script src="taha-online-calls.js?v=3" defer></script>
-    <script src="app.js?v=148" defer></script>
+    <script src="app.js?v=149" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -200,6 +200,18 @@
       </div>
       <div class="dashboard-panel" id="dashboardPanel" hidden>
         <div class="dashboard-top"><div><span class="eyebrow" id="userRole">ESPACE PERSONNEL</span><h3 id="welcomeName">Bienvenue</h3></div><button class="secondary-btn" id="logoutBtn">Déconnexion</button></div>
+        <section class="taha-books-library" id="tahaBooksLibrary">
+          <div class="taha-books-heading"><div><span class="eyebrow">BIBLIOTHÈQUE · TAHA ACADEMY</span><h3>LES LIVRES</h3><p>Retrouvez les livres et documents PDF de votre bibliothèque.</p></div><span class="taha-books-mark" aria-hidden="true">📚</span></div>
+          <form id="tahaBookUploadForm" class="taha-book-upload-form" hidden>
+            <h4>Ajouter un livre ou un document PDF</h4>
+            <label>Titre du livre / document<input name="title" required maxlength="160" placeholder="Ex. Introduction au tajwīd"></label>
+            <label>Petite description (facultatif)<textarea name="description" rows="2" maxlength="500" placeholder="Auteur, matière ou résumé…"></textarea></label>
+            <label>Catégorie<select name="category"><option>Livre</option><option>Cours</option><option>Document</option><option>Support pédagogique</option></select></label>
+            <label>Choisir un fichier PDF<input name="file" type="file" accept="application/pdf,.pdf" required></label>
+            <button class="primary-btn" type="submit">Ajouter à la bibliothèque</button><p id="tahaBookUploadStatus" role="status"></p>
+          </form>
+          <div class="taha-books-list" id="tahaBooksList"><p>Chargement de la bibliothèque…</p></div>
+        </section>
         <section class="taha-call-module" id="tahaCallModule">
           <div class="taha-call-heading"><div><span class="eyebrow">CLASSE VIRTUELLE · TAHA ACADEMY</span><h3>TAHA Academy Online</h3><p>Appels audio et vidéo pour les cours, directement dans votre espace TAHA.</p></div><span class="taha-call-live-mark">SALLE DE COURS</span></div>
           <section class="taha-call-admin-panel" id="tahaCallAdminPanel" hidden>
@@ -237,7 +249,7 @@
             <p class="taha-call-note">Si le micro ou la caméra reste bloqué : vérifiez les autorisations de ce site dans les réglages de Safari/Chrome, fermez les autres applications qui utilisent la caméra, puis rechargez la salle.</p>
           </section>
         </section>
-        <div class="dashboard-quicklinks"><b>Navigation du tableau de bord</b><a href="#dashboardOverview">Vue générale</a><a href="#dashboardEnrollment">Renseignements et inscription aux cours</a><a href="#courseInquiryInbox">Boîte de réception des demandes</a><a href="#studentCreate">Créer un élève</a><a href="#studentDirectory">Dossiers des élèves</a><a href="#progressRegister">Registre des sourates et pourcentages</a><a href="#courseAlerts">Rappels</a><a href="#tahaCallModule">TAHA Academy Online</a><a href="#assistant-ia">Assistant IA</a><a href="#emploi-temps">Planning public</a><a href="#grand-groupe">Grand groupe</a><a href="#alphabet">Alphabet arabe</a><a href="#tajwid">Tajwīd</a><a href="#quran">Coran complet</a></div><div class="admin-tools" id="adminTools" hidden>
+        <div class="dashboard-quicklinks"><b>Navigation du tableau de bord</b><a href="#dashboardOverview">Vue générale</a><a href="#dashboardEnrollment">Renseignements et inscription aux cours</a><a href="#courseInquiryInbox">Boîte de réception des demandes</a><a href="#studentCreate">Créer un élève</a><a href="#studentDirectory">Dossiers des élèves</a><a href="#tahaBooksLibrary">LES LIVRES</a><a href="#progressRegister">Registre des sourates et pourcentages</a><a href="#courseAlerts">Rappels</a><a href="#tahaCallModule">TAHA Academy Online</a><a href="#assistant-ia">Assistant IA</a><a href="#emploi-temps">Planning public</a><a href="#grand-groupe">Grand groupe</a><a href="#alphabet">Alphabet arabe</a><a href="#tajwid">Tajwīd</a><a href="#quran">Coran complet</a></div><div class="admin-tools" id="adminTools" hidden>
           <section class="dashboard-action-launcher" aria-label="Actions rapides du tableau de bord">
             <a class="dashboard-action-card student-box-dashboard-launch" href="#studentDirectory"><span>▣</span><b>Boîtes des élèves</b><small>Ouvrir les dossiers individuels : informations, cours, horaires et paiements.</small><strong>Accéder aux boîtes →</strong></a><a class="dashboard-action-card" href="#studentCreate"><span>＋</span><b>Créer un élève</b><small>Ajouter une nouvelle fiche et un dossier individuel.</small><strong>Ouvrir le formulaire →</strong></a>
             
