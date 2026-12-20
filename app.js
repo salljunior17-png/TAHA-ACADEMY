@@ -1026,7 +1026,7 @@ async function loadStudentFolder(studentId,adminView=false){
   const mediaDateTime=v=>{if(!v)return 'Date non renseignée';const d=new Date(v);if(Number.isNaN(d.getTime()))return safeDate(v);return new Intl.DateTimeFormat('fr-FR',{timeZone:'Africa/Dakar',dateStyle:'short',timeStyle:'short'}).format(d)};
   const mediaRows=lessonRows.filter(x=>x.lesson_media_path||x.lesson_audio_path).sort((a,b)=>new Date(b.created_at||b.lesson_date||0)-new Date(a.created_at||a.lesson_date||0));
   const mediaKind=x=>x.lesson_audio_path?'audio':String(x.lesson_media_type||'').startsWith('video/')?'video':String(x.lesson_media_type||'').startsWith('image/')?'photo':String(x.lesson_media_type||'').startsWith('audio/')?'audio':'file';
-  const renderSubjectMedia=(rows,kind)=>{const items=rows.map(x=>({x,index:mediaRows.indexOf(x)})).filter(item=>mediaKind(item.x)===kind).sort((a,b)=>new Date(b.x.created_at||b.x.lesson_date||0)-new Date(a.x.created_at||a.x.lesson_date||0));const label=kind==='audio'?'Audios / vocaux':kind==='video'?'Vidéos':kind==='photo'?'Photos':'Fichiers';return '<section class="student-subject-media-group"><h6>'+label+' ('+items.length+')</h6>'+(items.length?'<div class="student-subject-media-list">'+items.map(({x,index})=>'<article class="student-subject-media-item"><b>'+escapeTaha(x.lesson_title||label)+'</b><small>'+mediaDateTime(x.created_at||x.lesson_date)+' · '+escapeTaha(x.subject||'Matière')+'</small><button type="button" class="secondary-btn" data-open-subject-media="'+index+'">Ouvrir '+(kind==='audio'?'le vocal':kind==='video'?'la vidéo':kind==='photo'?'la photo':'le fichier')+'</button></article>').join('')+'</div>':'<p class="empty-state">Aucun '+(kind==='audio'?'vocal':kind==='video'?'vidéo':kind==='photo'?'photo':'fichier')+' enregistré ici.</p>')+'</section>'};
+  const renderSubjectMedia=(rows,kind)=>{const items=rows.map(x=>({x,index:mediaRows.indexOf(x)})).filter(item=>mediaKind(item.x)===kind).sort((a,b)=>new Date(b.x.created_at||b.x.lesson_date||0)-new Date(a.x.created_at||a.x.lesson_date||0));const label=kind==='audio'?'Audios / vocaux':kind==='video'?'Vidéos':kind==='photo'?'Photos':'Fichiers';return '<section class="student-subject-media-group"><h6>'+label+' ('+items.length+')</h6>'+(items.length?'<div class="student-subject-media-list">'+items.map(({x,index})=>'<article class="student-subject-media-item"><b>'+escapeTaha(x.lesson_title||label)+'</b><small>'+mediaDateTime(x.created_at||x.lesson_date)+' · '+escapeTaha(x.subject||'Matière')+'</small><div class="student-subject-media-actions"><button type="button" class="secondary-btn" data-open-subject-media="'+index+'">Ouvrir '+(kind==='audio'?'le vocal':kind==='video'?'la vidéo':kind==='photo'?'la photo':'le fichier')+'</button>'+(adminView?'<button type="button" class="secondary-btn student-media-delete" data-delete-subject-media="'+index+'" aria-label="Supprimer ce média">⋮ Supprimer</button>':'')+'</div></article>').join('')+'</div>':'<p class="empty-state">Aucun '+(kind==='audio'?'vocal':kind==='video'?'vidéo':kind==='photo'?'photo':'fichier')+' enregistré ici.</p>')+'</section>'};
   const lessonSection=document.createElement('article');lessonSection.className='student-box-section';
   const lessonSubjects=new Map(['Coran','Tajwid','Fiqh','Hadith','Aqida','Langue arabe','Éducation islamique','Autres matières'].map(name=>[name,[]]));
   lessonRows.forEach(row=>{
@@ -1159,6 +1159,20 @@ async function loadStudentFolder(studentId,adminView=false){
   const openStudentMedia=async(btn,index)=>{const x=mediaRows[Number(index)],path=x?.lesson_audio_path||x?.lesson_media_path;if(!path){btn.textContent='Média non accessible';return}const {data,error}=await tahaClient.storage.from('taha-student-documents').createSignedUrl(path,300);if(error){btn.textContent='Média non accessible';return}window.open(data.signedUrl,'_blank','noopener')};
   mediaSection.querySelectorAll('[data-student-media]').forEach(btn=>btn.addEventListener('click',()=>openStudentMedia(btn,btn.dataset.studentMedia)));
   lessonSection.querySelectorAll('[data-open-subject-media]').forEach(btn=>btn.addEventListener('click',()=>openStudentMedia(btn,btn.dataset.openSubjectMedia)));
+  if(adminView)lessonSection.querySelectorAll('[data-delete-subject-media]').forEach(btn=>btn.addEventListener('click',async()=>{
+   const item=mediaRows[Number(btn.dataset.deleteSubjectMedia)];if(!item)return;
+   const isAudio=!!item.lesson_audio_path,path=isAudio?item.lesson_audio_path:item.lesson_media_path;
+   const kindLabel=isAudio?'vocal':String(item.lesson_media_type||'').startsWith('video/')?'vidéo':'photo';
+   if(!window.confirm('Supprimer définitivement ce '+kindLabel+' de la matière '+String(item.subject||'Autres matières')+' ? Le texte de la leçon sera conservé.'))return;
+   btn.disabled=true;btn.textContent='Suppression…';
+   try{
+    const patch=isAudio?{lesson_audio_path:null,lesson_audio_type:null,lesson_audio_name:null,lesson_audio_size:null}:{lesson_media_path:null,lesson_media_type:null,lesson_media_name:null,lesson_media_size:null};
+    const {error}=await tahaClient.from('student_lesson_records').update(patch).eq('id',item.id).eq('student_id',studentId);
+    if(error)throw error;
+    if(path){const removed=await tahaClient.storage.from('taha-student-documents').remove([path]);if(removed.error)console.warn('Média retiré du dossier mais fichier de stockage non supprimé:',removed.error);}
+    await loadStudentFolder(studentId,true);await loadStudentDirectory();
+   }catch(error){btn.disabled=false;btn.textContent='⋮ Supprimer';alert('Suppression impossible : '+(error.message||'erreur inconnue'));}
+  }));
   if(adminView){
    const tools=folderRoot.querySelector('.folder-admin-tools');
    if(tools){
