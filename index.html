@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="styles.css?v=118">
-    <script src="taha-online-calls.js?v=5" defer></script>
+  <link rel="stylesheet" href="styles.css?v=119">
+    <script src="taha-online-calls.js?v=6" defer></script>
     <script src="app.js?v=159" defer></script>
 </head>
 <body>
@@ -224,6 +224,7 @@
           <div class="taha-call-heading"><div><span class="eyebrow">CLASSE VIRTUELLE · TAHA ACADEMY</span><h3>TAHA Academy Online</h3><p>Appels audio et vidéo pour les cours, directement dans votre espace TAHA.</p></div><span class="taha-call-live-mark">SALLE DE COURS</span></div>
           <section class="taha-call-admin-panel" id="tahaCallAdminPanel" hidden>
             <h4>Créer une salle de cours</h4>
+            <div class="taha-call-alert-controls"><button type="button" class="secondary-btn" id="tahaCallEnableAlerts">🔔 Activer la sonnerie et les notifications</button><p id="tahaCallAlertStatus" role="status">Activez les alertes sur cet appareil pour entendre les demandes des élèves.</p></div>
             <form id="tahaCallCreateForm" class="taha-call-create-form">
               <label>Nom du cours<input name="title" required maxlength="120" placeholder="Cours de Coran — lecture et tajwīd"></label>
               <label>Élève concerné<select name="student_id" id="tahaCallStudentTarget"><option value="">Cours collectif / aucun élève ciblé</option></select></label>
