@@ -1128,7 +1128,7 @@ async function loadStudentFolder(studentId,adminView=false){
       catch(error){status.textContent='Échec de l’envoi : '+(error.message||'erreur inconnue');}
       finally{setBusy(false);videoUpload.value='';}
      });
-     stopButton.addEventListener('click',()=>{if(recorder&&recorder.state!=='inactive'){stopButton.disabled=true;recorder.stop();}});}});
+     stopButton.addEventListener('click',()=>{if(recorder&&recorder.state!=='inactive'){stopButton.disabled=true;recorder.stop();}});
    });
   }
   if(!adminView){
