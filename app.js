@@ -384,7 +384,7 @@ async function loadTahaBooksLibrary(){
  if(error){list.innerHTML='<p class="taha-books-error">La bibliothèque est momentanément indisponible : '+tahaBookEscape(error.message)+'</p>';return;}
  tahaBooksCache=data||[];
  if(!tahaBooksCache.length){list.innerHTML='<div class="taha-books-empty"><span>📖</span><b>Aucun livre pour le moment</b><p>Ajoutez votre premier livre avec le bouton « Ajouter un livre ».</p></div>';}
- else list.innerHTML=tahaBooksCache.map(book=>'<article class="taha-book-card"><div class="taha-book-icon">PDF</div><div class="taha-book-info"><span class="taha-book-category">'+tahaBookEscape(book.category||'Livre')+'</span><h4>'+tahaBookEscape(book.title)+'</h4><p>'+tahaBookEscape(book.description||book.file_name||'Document PDF')+'</p><small>'+tahaBookEscape(book.file_name||'PDF')+(book.file_size?' · '+(book.file_size/1048576).toFixed(1)+' Mo':'')+'</small></div><details class="taha-book-menu"><summary aria-label="Options du livre">⋮</summary><div class="taha-book-menu-panel"><button type="button" data-taha-book-open="'+book.id+'">Lire dans TAHA</button><button type="button" data-taha-book-download="'+book.id+'">Télécharger le PDF</button>'+(canManage?'<button type="button" class="is-danger" data-taha-book-delete="'+book.id+'">Supprimer le document</button>':'')+'</div></details></article>').join('');
+ else list.innerHTML=tahaBooksCache.map(book=>'<article class="taha-book-card" data-taha-book-open="'+book.id+'" role="button" tabindex="0" aria-label="Ouvrir '+tahaBookEscape(book.title)+'"><div class="taha-book-icon">PDF</div><div class="taha-book-info"><span class="taha-book-category">'+tahaBookEscape(book.category||'Livre')+'</span><h4>'+tahaBookEscape(book.title)+'</h4><p>'+tahaBookEscape(book.description||book.file_name||'Document PDF')+'</p><small>'+tahaBookEscape(book.file_name||'PDF')+(book.file_size?' · '+(book.file_size/1048576).toFixed(1)+' Mo':'')+'</small></div><details class="taha-book-menu"><summary aria-label="Options du livre">⋮</summary><div class="taha-book-menu-panel"><button type="button" data-taha-book-open="'+book.id+'">Ouvrir le livre</button>'+(canManage?'<button type="button" class="is-danger" data-taha-book-delete="'+book.id+'">Supprimer le document</button>':'')+'</div></details></article>').join('');
  if(tahaBooksBound)return;tahaBooksBound=true;
  form?.addEventListener('submit',async event=>{
   event.preventDefault();const fd=new FormData(form),file=fd.get('file'),status=$('tahaBookUploadStatus'),button=form.querySelector('button[type="submit"]');
@@ -411,11 +411,12 @@ async function loadTahaBooksLibrary(){
    actionBtn.disabled=true;
    try{
     let url=book.external_url||'';
+    if(url){try{const u=new URL(url);u.searchParams.delete('dl');u.searchParams.delete('download');url=u.toString();}catch{}}
     if(!url){const {data,error}=await tahaClient.storage.from('taha-library-books').createSignedUrl(book.file_path,3600,{download:!!downloadBtn});if(error)throw error;url=data.signedUrl;}
     if(downloadBtn){const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';link.download=book.file_name||'';document.body.appendChild(link);link.click();link.remove();}
     else{
      const reader=$('tahaBookReader'),frame=$('tahaBookReaderFrame'),title=$('tahaBookReaderTitle'),download=$('tahaBookReaderDownload');
-     title.textContent=book.title||'Livre';frame.src=url;download.href=url;download.setAttribute('download',book.file_name||'');reader.hidden=false;reader.scrollIntoView({behavior:'smooth',block:'start'});
+     title.textContent=book.title||'Livre';frame.src=url;download.href=url;download.removeAttribute('download');reader.hidden=false;reader.scrollIntoView({behavior:'smooth',block:'start'});
     }
    }catch(err){alert('Impossible d’ouvrir le PDF : '+(err.message||'erreur inconnue'));}
    finally{actionBtn.disabled=false;}
