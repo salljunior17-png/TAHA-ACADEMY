@@ -397,41 +397,61 @@ async function openTahaPdfInSite(url){
 }
 async function renderTahaPdfPages(){
  if(!tahaPdfDocument)return;
- const pages=$('tahaPdfPages'),info=$('tahaPdfPageInfo');
+ const doc=tahaPdfDocument,pages=$('tahaPdfPages'),info=$('tahaPdfPageInfo');
  pages.innerHTML='';
  const width=Math.max(260,Math.min((pages.clientWidth||window.innerWidth)-24,900));
  const ratio=Math.min(window.devicePixelRatio||1,1.5);
  const pending=[];
- for(let n=1;n<=tahaPdfDocument.numPages;n++){
-  const page=await tahaPdfDocument.getPage(n);
-  const base=page.getViewport({scale:1});
-  const scale=Math.max(.35,Math.min(2.5,(width/base.width)*tahaPdfZoom));
-  const viewport=page.getViewport({scale});
+ const first=await doc.getPage(1);
+ const firstBase=first.getViewport({scale:1});
+ const estimatedHeight=Math.ceil(width*(firstBase.height/firstBase.width)*tahaPdfZoom);
+ const makeHolder=(n)=>{
   const holder=document.createElement('div');
   holder.className='taha-pdf-page-holder';holder.dataset.page=String(n);
-  holder.style.width='100%';holder.style.minHeight=Math.ceil(viewport.height)+'px';
-  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:false});
+  holder.style.width='100%';holder.style.minHeight=estimatedHeight+'px';
+  const canvas=document.createElement('canvas');
   canvas.className='taha-pdf-page';canvas.setAttribute('aria-label','Page '+n);
-  canvas.width=Math.floor(viewport.width*ratio);canvas.height=Math.floor(viewport.height*ratio);
-  canvas.style.width=viewport.width+'px';canvas.style.maxWidth='100%';canvas.style.height='auto';
+  canvas.style.width='100%';canvas.style.maxWidth='100%';canvas.style.height='auto';
   holder.appendChild(canvas);pages.appendChild(holder);
-  pending.push({page,canvas,ctx,viewport,n,ratio,done:false});
- }
- const renderOne=async item=>{
-  if(item.done)return;item.done=true;
-  item.ctx.setTransform(item.ratio,0,0,item.ratio,0,0);
-  await item.page.render({canvasContext:item.ctx,viewport:item.viewport}).promise;
-  if(info)info.textContent='Page '+item.n+' / '+tahaPdfDocument.numPages;
+  return {n,holder,canvas,done:false,loading:false};
  };
- if(info)info.textContent=tahaPdfDocument.numPages+' pages · affichage progressif';
- await renderOne(pending[0]);
+ const firstItem=makeHolder(1);
+ for(let n=2;n<=doc.numPages;n++)pending.push(makeHolder(n));
+ const renderOne=async item=>{
+  if(item.done||item.loading)return;
+  item.loading=true;
+  try{
+   const page=item.n===1?first:await doc.getPage(item.n);
+   const base=page.getViewport({scale:1});
+   const available=Math.max(260,Math.min((pages.clientWidth||window.innerWidth)-24,900));
+   const scale=Math.max(.35,Math.min(2.5,(available/base.width)*tahaPdfZoom));
+   const viewport=page.getViewport({scale});
+   const canvas=item.canvas,ctx=canvas.getContext('2d',{alpha:false});
+   canvas.width=Math.floor(viewport.width*ratio);canvas.height=Math.floor(viewport.height*ratio);
+   canvas.style.width=viewport.width+'px';canvas.style.height='auto';
+   item.holder.style.minHeight=Math.ceil(viewport.height)+'px';
+   ctx.setTransform(ratio,0,0,ratio,0,0);
+   await page.render({canvasContext:ctx,viewport}).promise;
+   item.done=true;
+   if(info)info.textContent='Page '+item.n+' / '+doc.numPages;
+  }finally{item.loading=false;}
+ };
+ if(info)info.textContent='Affichage de la première page…';
+ await renderOne(firstItem);
+ if(info)info.textContent='Page 1 / '+doc.numPages+' · chargement au défilement';
  if('IntersectionObserver' in window){
   const observer=new IntersectionObserver(entries=>{
-   entries.forEach(entry=>{if(entry.isIntersecting){const item=pending[Number(entry.target.dataset.page)-1];if(item)renderOne(item).catch(err=>console.warn('Page PDF non rendue',err));observer.unobserve(entry.target);}});
-  },{root:pages,rootMargin:'900px 0px'});
-  pending.slice(1).forEach(item=>observer.observe(item.canvas.parentElement));
+   entries.forEach(entry=>{
+    if(entry.isIntersecting){
+     const item=pending[Number(entry.target.dataset.page)-2];
+     if(item)renderOne(item).catch(err=>{console.warn('Page PDF non rendue',err);if(info)info.textContent='Erreur sur la page '+item.n;});
+     observer.unobserve(entry.target);
+    }
+   });
+  },{root:pages,rootMargin:'1100px 0px'});
+  pending.forEach(item=>observer.observe(item.holder));
  }else{
-  for(let i=1;i<pending.length;i++)await renderOne(pending[i]);
+  for(const item of pending)await renderOne(item);
  }
 }
 $('tahaPdfZoomIn')?.addEventListener('click',async()=>{if(tahaPdfDocument){tahaPdfZoom=Math.min(2.2,tahaPdfZoom+.15);await renderTahaPdfPages();}});
