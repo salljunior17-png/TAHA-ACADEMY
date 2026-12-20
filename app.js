@@ -1095,20 +1095,25 @@ async function loadStudentFolder(studentId,adminView=false){
      const setBusy=busy=>{audioButton.disabled=busy;videoButtons.forEach(button=>button.disabled=busy);if(videoUpload)videoUpload.disabled=busy;stopButton.disabled=!busy;if(pauseButton)pauseButton.disabled=!busy||!recorder||recorder.state!=='recording';if(resumeButton)resumeButton.disabled=!busy||!recorder||recorder.state!=='paused';if(zoomRange)zoomRange.disabled=!busy||!zoomTrack;};
      const ensureVideoTools=()=>{
       if(subjectFolder.querySelector('[data-subject-video-tools]'))return;
-      const tools=document.createElement('div');tools.dataset.subjectVideoTools='1';tools.className='student-subject-recorder-actions';tools.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;';
-      pauseButton=document.createElement('button');pauseButton.type='button';pauseButton.className='secondary-btn';pauseButton.textContent='⏸ Mettre en pause';pauseButton.disabled=true;
-      resumeButton=document.createElement('button');resumeButton.type='button';resumeButton.className='secondary-btn';resumeButton.textContent='▶ Reprendre';resumeButton.disabled=true;
-      const zoomLabel=document.createElement('label');zoomLabel.style.cssText='display:flex;align-items:center;gap:8px;';zoomLabel.textContent='Zoom caméra';
-      zoomRange=document.createElement('input');zoomRange.type='range';zoomRange.min='1';zoomRange.max='1';zoomRange.step='0.1';zoomRange.value='1';zoomRange.disabled=true;zoomRange.setAttribute('aria-label','Zoom caméra');
-      zoomStatus=document.createElement('small');zoomStatus.textContent='Zoom selon les capacités de la caméra.';
-      const reset=document.createElement('button');reset.type='button';reset.className='secondary-btn';reset.textContent='↺ Zoom normal';reset.disabled=true;
+      const tools=document.createElement('div');tools.dataset.subjectVideoTools='1';tools.style.cssText='position:absolute;left:10px;right:10px;bottom:10px;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:10px;border-radius:12px;background:rgba(0,0,0,.76);backdrop-filter:blur(6px);';
+      pauseButton=document.createElement('button');pauseButton.type='button';pauseButton.className='secondary-btn';pauseButton.textContent='⏸ Pause';pauseButton.disabled=true;pauseButton.style.cssText='min-height:42px;font-weight:700;';
+      resumeButton=document.createElement('button');resumeButton.type='button';resumeButton.className='primary-btn';resumeButton.textContent='▶ Reprendre';resumeButton.disabled=true;resumeButton.style.cssText='min-height:42px;font-weight:700;';
+      const zoomLabel=document.createElement('label');zoomLabel.style.cssText='display:flex;align-items:center;gap:6px;color:white;font-size:13px;';zoomLabel.textContent='Zoom';
+      zoomRange=document.createElement('input');zoomRange.type='range';zoomRange.min='1';zoomRange.max='1';zoomRange.step='0.1';zoomRange.value='1';zoomRange.disabled=true;zoomRange.style.cssText='width:100px;';zoomRange.setAttribute('aria-label','Zoom caméra');
+      zoomStatus=document.createElement('small');zoomStatus.style.cssText='color:white;font-size:11px;';zoomStatus.textContent='Zoom caméra';
+      const reset=document.createElement('button');reset.type='button';reset.className='secondary-btn';reset.textContent='↺ 1×';reset.disabled=true;reset.style.cssText='min-height:38px;';
       zoomLabel.append(zoomRange);tools.append(pauseButton,resumeButton,zoomLabel,reset,zoomStatus);
-      const preview=subjectFolder.querySelector('[data-subject-live-preview]');(preview||stopButton).before(tools);
-      pauseButton.addEventListener('click',()=>{if(recorder?.state==='recording'){recorder.pause();pauseButton.disabled=true;resumeButton.disabled=false;status.textContent='⏸ Enregistrement mis en pause. Appuyez sur Reprendre pour continuer.';}});
+      const preview=subjectFolder.querySelector('[data-subject-live-preview]');
+      if(preview){
+       let frame=preview.parentElement;
+       if(!frame?.hasAttribute('data-subject-camera-frame')){frame=document.createElement('div');frame.dataset.subjectCameraFrame='1';frame.style.cssText='position:relative;width:100%;margin-top:10px;border-radius:10px;overflow:hidden;background:#000;';preview.before(frame);frame.append(preview);}
+       preview.style.cssText='display:block;width:100%;max-height:65vh;min-height:220px;object-fit:contain;background:#000;border-radius:10px;margin:0;';
+       frame.append(tools);
+      }else stopButton.before(tools);
+      pauseButton.addEventListener('click',()=>{if(recorder?.state==='recording'){recorder.pause();pauseButton.disabled=true;resumeButton.disabled=false;status.textContent='⏸ Enregistrement en pause. Appuyez sur Reprendre pour continuer.';}});
       resumeButton.addEventListener('click',()=>{if(recorder?.state==='paused'){recorder.resume();pauseButton.disabled=false;resumeButton.disabled=true;status.textContent='● Enregistrement repris.';}});
-      zoomRange.addEventListener('input',async()=>{if(!zoomTrack)return;try{await zoomTrack.applyConstraints({advanced:[{zoom:Number(zoomRange.value)}]});if(zoomStatus)zoomStatus.textContent='Zoom : '+Number(zoomRange.value).toFixed(1)+'×';}catch(error){if(zoomStatus)zoomStatus.textContent='Ce téléphone ne permet pas ce niveau de zoom.';}});
-      reset.addEventListener('click',async()=>{if(!zoomTrack)return;try{await zoomTrack.applyConstraints({advanced:[{zoom:1}]});zoomRange.value='1';if(zoomStatus)zoomStatus.textContent='Zoom normal (1×).';}catch(error){if(zoomStatus)zoomStatus.textContent='Zoom normal indisponible.';}});
-      tools.dataset.resetZoomButton='1';tools.querySelector('[data-reset-zoom]')?.remove();
+      zoomRange.addEventListener('input',async()=>{if(!zoomTrack)return;try{await zoomTrack.applyConstraints({advanced:[{zoom:Number(zoomRange.value)}]});if(zoomStatus)zoomStatus.textContent=Number(zoomRange.value).toFixed(1)+'×';}catch(error){if(zoomStatus)zoomStatus.textContent='Zoom indisponible';}});
+      reset.addEventListener('click',async()=>{if(!zoomTrack)return;try{await zoomTrack.applyConstraints({advanced:[{zoom:1}]});zoomRange.value='1';if(zoomStatus)zoomStatus.textContent='1×';}catch(error){if(zoomStatus)zoomStatus.textContent='Zoom normal indisponible';}});
       reset.dataset.resetZoom='1';
      };
      ensureVideoTools();
