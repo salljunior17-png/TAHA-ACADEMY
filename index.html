@@ -202,7 +202,7 @@
         <div class="dashboard-top"><div><span class="eyebrow" id="userRole">ESPACE PERSONNEL</span><h3 id="welcomeName">Bienvenue</h3></div><button class="secondary-btn" id="logoutBtn">Déconnexion</button></div>
         <button type="button" class="dashboard-action-card taha-books-launch-card" id="openTahaBooks"><span aria-hidden="true">📚</span><b>LES LIVRES</b><small>Ouvrir la bibliothèque : livres, documents et fichiers PDF.</small><strong>Ouvrir la bibliothèque →</strong></button>
         <section class="taha-books-library" id="tahaBooksLibrary" hidden>
-<div class="taha-books-heading"><button type="button" class="secondary-btn" id="closeTahaBooks">← Retour au tableau de bord</button><div><span class="eyebrow">BIBLIOTHÈQUE · TAHA ACADEMY</span><h3>LES LIVRES</h3><p>Retrouvez les livres et documents PDF de votre bibliothèque.</p></div><span class="taha-books-mark" aria-hidden="true">📚</span></div>
+<div class="taha-books-heading"><button type="button" class="secondary-btn" id="closeTahaBooks">← Retour au tableau de bord</button><div><span class="eyebrow">BIBLIOTHÈQUE · TAHA ACADEMY</span><h3>MES LIVRES</h3><p>Ouvrez vos documents directement dans TAHA ACADEMY.</p></div><div class="taha-books-heading-actions"><button type="button" class="primary-btn" id="toggleTahaBookUpload">＋ Ajouter un livre</button><span class="taha-books-mark" aria-hidden="true">📚</span></div></div>
           <form id="tahaBookUploadForm" class="taha-book-upload-form" hidden>
             <h4>Ajouter un livre ou un document PDF</h4>
             <label>Titre du livre / document<input name="title" required maxlength="160" placeholder="Ex. Introduction au tajwīd"></label>
@@ -212,6 +212,11 @@
             <button class="primary-btn" type="submit">Ajouter à la bibliothèque</button><p id="tahaBookUploadStatus" role="status"></p>
           </form>
           <div class="taha-books-list" id="tahaBooksList"><p>Chargement de la bibliothèque…</p></div>
+          <section class="taha-book-reader" id="tahaBookReader" hidden aria-label="Lecteur de livre PDF">
+            <div class="taha-book-reader-head"><div><span class="eyebrow">LECTURE · TAHA ACADEMY</span><h4 id="tahaBookReaderTitle">Livre</h4></div><div><a class="secondary-btn" id="tahaBookReaderDownload" href="#" target="_blank" rel="noreferrer">Télécharger</a><button type="button" class="secondary-btn" id="closeTahaBookReader">Fermer ✕</button></div></div>
+            <iframe id="tahaBookReaderFrame" title="Lecture du livre PDF" loading="lazy"></iframe>
+            <p class="taha-book-reader-fallback">Si le document ne s’affiche pas dans votre navigateur, utilisez le bouton Télécharger.</p>
+          </section>
         </section>
         <section class="taha-call-module" id="tahaCallModule">
           <div class="taha-call-heading"><div><span class="eyebrow">CLASSE VIRTUELLE · TAHA ACADEMY</span><h3>TAHA Academy Online</h3><p>Appels audio et vidéo pour les cours, directement dans votre espace TAHA.</p></div><span class="taha-call-live-mark">SALLE DE COURS</span></div>
