@@ -1412,3 +1412,44 @@ body.taha-student-entry:has(#authPanel:not([hidden])) #loginForm{width:100%;marg
   .founder-cinematic-content h1 { font-size: clamp(2rem, 9vw, 3rem) !important; }
   .founder-cinematic-ar { font-size: clamp(1.45rem, 7vw, 2rem) !important; }
 }
+
+
+/* Final correction: remove white tiles/backgrounds behind animated founder lettering */
+.founder-cinematic [data-letter-animate],
+.founder-cinematic [data-letter-animate] .letter,
+.founder-cinematic [data-letter-animate] .word-reveal,
+.founder-cinematic [data-letter-animate] .letter::before,
+.founder-cinematic [data-letter-animate] .letter::after,
+.founder-cinematic [data-letter-animate] .word-reveal::before,
+.founder-cinematic [data-letter-animate] .word-reveal::after,
+.founder-cinematic-content h1,
+.founder-cinematic-ar,
+.founder-cinematic-bismillah,
+.founder-cinematic-role,
+.founder-cinematic-subtitle,
+.founder-cinematic-contacts,
+.founder-verse-label,
+.founder-verse-ornament {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  text-decoration: none !important;
+}
+.founder-verse-frame {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-color: rgba(226, 199, 148, .32) !important;
+  box-shadow: none !important;
+}
+.founder-cinematic [data-letter-animate] .letter,
+.founder-cinematic [data-letter-animate] .word-reveal {
+  display: inline-block;
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  text-shadow: none !important;
+  filter: none !important;
+}
