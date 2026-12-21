@@ -914,7 +914,7 @@ async function loadStudentDirectory(){
  students.filter(s=>s.photo_path).forEach(async s=>{
   try{const {data,error}=await tahaClient.storage.from('student-photos').createSignedUrl(s.photo_path,3600);if(error)throw error;const img=box.querySelector('[data-student-photo="'+s.id+'"]');if(img&&data?.signedUrl){img.src=data.signedUrl;img.hidden=false;img.nextElementSibling.hidden=true;}}catch(err){console.warn('Photo élève indisponible:',s.id,err);}
  });
- if(!ids.length){renderProgressRegister([],[]);renderPaymentOverview([],[],null);return}
+ if(!ids.length){renderStudentJourney([],[]);renderPaymentOverview([],[],null);return}
  // Les cartes sont déjà visibles. Les statistiques secondaires sont chargées en parallèle.
  Promise.all([
   tahaClient.from('student_schedules').select('id,student_id,title,lesson_day,class_date,start_at,end_at,reminder_minutes,is_recurring,recurrence_end_date,surah_name,ayah_start,ayah_end,meeting_url').in('student_id',ids).order('class_date',{ascending:true}).order('start_at',{ascending:true}),
