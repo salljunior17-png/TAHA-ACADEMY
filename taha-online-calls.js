@@ -221,11 +221,14 @@
         mode:values.get('mode') || 'video',
         status:'scheduled',
         scheduled_at:values.get('scheduled_at') || null,
-        planned_duration_minutes:Number(values.get('planned_duration_minutes') || 120),
+        planned_duration_minutes:(Number(values.get('duration_hours') || 0) * 60) + Number(values.get('duration_extra_minutes') || 0),
         created_by:ctx.user.id
       };
       if (!roomPayload.title) throw new Error('Donnez un titre au cours.');
-      if (!Number.isInteger(roomPayload.planned_duration_minutes) || roomPayload.planned_duration_minutes < 1 || roomPayload.planned_duration_minutes > 1440) throw new Error('Indiquez une durée comprise entre 1 et 1440 minutes.');
+      const hours = Number(values.get('duration_hours'));
+      const minutes = Number(values.get('duration_extra_minutes'));
+      if (!Number.isInteger(hours) || hours < 0 || hours > 24 || !Number.isInteger(minutes) || minutes < 0 || minutes > 59) throw new Error('Choisissez une durée valide en heures et en minutes.');
+      if (roomPayload.planned_duration_minutes < 1 || roomPayload.planned_duration_minutes > 1440) throw new Error('La durée totale doit être comprise entre 1 minute et 24 heures.');
       const inserted = await ctx.client.from('taha_call_rooms').insert(roomPayload).select('id,title,room_name,room_password,mode,status,scheduled_at,student_id,planned_duration_minutes').single();
       if (inserted.error || !inserted.data) throw inserted.error || new Error('Impossible de créer la salle.');
       const token = randomHex(32);
@@ -748,6 +751,36 @@
       requestAccess(token);
     }
   }
+  // Après une interruption système (appel GSM, verrouillage ou retour réseau),
+  // laisser Jitsi reprendre sa connexion. Si son iframe a été fermé, réouvrir
+  // la même salle tant que le responsable ne l'a pas terminée.
+  let resumeCheckPending = false;
+  async function resumeActiveCourseAfterInterruption() {
+    if (resumeCheckPending || !activeRoom || !ctx?.client || document.visibilityState !== 'visible') return;
+    resumeCheckPending = true;
+    try {
+      await new Promise(resolve => window.setTimeout(resolve, 1800));
+      if (!activeRoom || document.visibilityState !== 'visible') return;
+      const room = activeRoom;
+      const result = await ctx.client.from('taha_call_rooms')
+        .select('id,status,room_name,room_password,mode,title,student_id,planned_duration_minutes')
+        .eq('id', room.id).maybeSingle();
+      if (result.data?.status !== 'live' || activeRoom?.id !== room.id) return;
+      if (!activeApi) {
+        status('tahaCallMediaStatus','Retour au cours après une interruption du téléphone. Reconnexion…');
+        showRoom({...room,...result.data}, activeIsHost);
+      } else {
+        status('tahaCallMediaStatus','Vous êtes revenu dans TAHA. La salle reste ouverte ; le navigateur rétablit la connexion audio/vidéo.');
+      }
+    } catch (error) {
+      console.warn('TAHA resume after phone interruption', error);
+    } finally { resumeCheckPending = false; }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') resumeActiveCourseAfterInterruption();
+  });
+  window.addEventListener('online', resumeActiveCourseAfterInterruption);
+
   window.initTahaOnlineCalls = function (next) {
     if (!next?.client || !next?.profile || !next?.user) return;
     ctx = next;
