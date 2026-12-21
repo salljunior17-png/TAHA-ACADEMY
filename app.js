@@ -803,7 +803,7 @@ async function loadStudentDirectory(){
  const box=$('studentList');
  if(!box||!tahaClient)return;
  box.innerHTML='<p>Chargement des dossiers…</p>';
- const {data,error}=await tahaClient.from('students').select('id,full_name,email,login_email,student_code,phone,guardian_name,guardian_phone,start_date,status,preferred_language,age,class_level,date_of_birth,monthly_fee,fee_currency,photo_path').order('full_name').limit(200);
+ const {data,error}=await tahaClient.from('students').select('id,auth_user_id,full_name,email,login_email,student_code,phone,guardian_name,guardian_phone,start_date,status,preferred_language,age,class_level,date_of_birth,monthly_fee,fee_currency,photo_path').order('full_name').limit(200);
  if(error){box.innerHTML='<div class="folder-error" role="alert"><b>Impossible de charger les élèves.</b><p>'+escapeTaha(error.message)+'</p><button type="button" class="secondary-btn" id="retryStudentDirectory">Réessayer</button></div>';box.querySelector('#retryStudentDirectory')?.addEventListener('click',loadStudentDirectory);return}
  const students=data||[],ids=students.map(s=>s.id);
  window.tahaAdminStudents=students;
