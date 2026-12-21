@@ -86,21 +86,10 @@ async function toggleRecording(){
  }catch(error){say('Microphone indisponible : '+(error.message||'autorisez le microphone.'))}
 }
 async function call(mode){
- if(!activeContact){say('Choisissez d’abord un contact.');return}
- if(window.tahaCallContext?.profile&&['admin','director'].includes(window.tahaCallContext.profile.role)){
-  const student=(window.tahaAdminStudents||[]).find(x=>x.auth_user_id===activeContact.user_id);
-  if(!student){say('Le dossier de cet élève ne correspond pas au contact sélectionné.');return}
-  if(typeof window.createTahaStudentCallInvite==='function'){window.createTahaStudentCallInvite(student,mode);say('Préparation de l’appel '+(mode==='audio'?'audio':'vidéo')+' TAHA Online…');return}
- }
- if(window.tahaCallContext?.profile&&['student','parent'].includes(window.tahaCallContext.profile.role)){
-  const panel=$('tahaCallStudentPanel');panel?.scrollIntoView({behavior:'smooth',block:'center'});
-  if(typeof window.joinTahaStudentActiveCall==='function'){
-   say('Demande de connexion au cours '+(mode==='audio'?'audio':'vidéo')+' TAHA Online…');
-   await window.joinTahaStudentActiveCall();return;
-  }
-  say('Le module TAHA Online n’est pas encore prêt. Actualisez la page puis réessayez.');return;
- }
- say('Le module d’appel TAHA Online doit être ouvert avec votre session.');
+ if(!activeId||!activeContact){say('Choisissez un contact avant de lancer un appel.');return}
+ if(typeof window.tahaMessengerDirectCall!=='function'){say('Le service d’appel Messenger n’est pas chargé. Actualisez la page.');return}
+ try{await window.tahaMessengerDirectCall(mode,{client,user,conversationId:activeId,contact:activeContact});say('Appel privé lancé dans TAHA MESSENGER.')}
+ catch(e){say('Appel impossible : '+(e.message||'vérifiez les autorisations du micro et de la caméra.'))}
 }
 async function start(){
  if(initialized)return;
@@ -112,7 +101,7 @@ async function start(){
  const profile=ctx?.profile;
  if(profile&&!['admin','director','teacher','student'].includes(profile.role)){say('Ce compte n’a pas accès à TAHA MESSENGER.');return}
  initialized=true;setChatEnabled(false);say('Connecté à TAHA MESSENGER. Chargement de vos contacts…');
- await Promise.all([loadDirectory(),loadStatuses()]);
+ await Promise.all([loadDirectory(),loadStatuses()]);window.tahaMessengerListenCalls?.({client,user});
  if(!handlersBound){handlersBound=true;
  $('tahaMessengerStatusForm').addEventListener('submit',async e=>{e.preventDefault();const input=$('tahaMessengerStatusText'),body=input.value.trim();if(!body)return;const {error}=await client.from('taha_messenger_statuses').insert({user_id:user.id,body});if(error){say('Publication impossible : '+error.message);return}input.value='';say('Votre statut est publié pour 24 heures.');await loadStatuses()});
  $('tahaMessengerSend').addEventListener('submit',sendText);$('tahaMessengerSearch').addEventListener('input',renderContacts);
