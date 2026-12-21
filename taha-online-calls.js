@@ -390,20 +390,22 @@
       callAudioContext = callAudioContext || new AudioContextClass();
       if (callAudioContext.state === 'suspended') callAudioContext.resume();
       const now = callAudioContext.currentTime;
-      // Original, clear multi-tone call chime (not Qur'anic recitation).
-      const notes = [784, 988, 1175, 988, 784, 659, 784];
+      // Sonnerie originale TAHA, mélodie instrumentale d'inspiration orientale.
+      // Aucun verset ni récitation coranique n'est utilisé comme alarme.
+      const notes = [659,784,988,1175,988,784,659,784,988,1318,1175,988,784,659];
       notes.forEach((frequency, index) => {
-        const offset = index * 0.22;
+        const offset = index * 0.19;
         const oscillator = callAudioContext.createOscillator();
         const gain = callAudioContext.createGain();
-        oscillator.type = 'sine';
+        oscillator.type = 'triangle';
         oscillator.frequency.setValueAtTime(frequency, now + offset);
         gain.gain.setValueAtTime(0.0001, now + offset);
-        gain.gain.exponentialRampToValueAtTime(0.22, now + offset + 0.025);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.205);
+        gain.gain.exponentialRampToValueAtTime(0.34, now + offset + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.18);
         oscillator.connect(gain); gain.connect(callAudioContext.destination);
-        oscillator.start(now + offset); oscillator.stop(now + offset + 0.21);
+        oscillator.start(now + offset); oscillator.stop(now + offset + 0.19);
       });
+      try { if (navigator.vibrate) navigator.vibrate([900,220,900,220,1400]); } catch (_) {}
     } catch (_) {}
   }
   async function enableCallAlerts() {
@@ -444,8 +446,8 @@
     if (!callAudioContext || callAudioContext.state !== 'running') return;
     const playPair = () => playCallAlert();
     playPair();
-    if (!incomingRingtoneTimer) incomingRingtoneTimer = setInterval(() => { playPair(); try { if (navigator.vibrate) navigator.vibrate([700,250,700,250,1100]); } catch (_) {} },1800);
-    try { if (navigator.vibrate) navigator.vibrate([700,250,700,250,1100]); } catch (_) {}
+    if (!incomingRingtoneTimer) incomingRingtoneTimer = setInterval(() => { playPair(); try { if (navigator.vibrate) navigator.vibrate([1000,180,1000,180,1500]); } catch (_) {} },2200);
+    try { if (navigator.vibrate) navigator.vibrate([1000,180,1000,180,1500]); } catch (_) {}
   }
   function showIncomingCallOverlay(request) {
     if (!request || !request.id || !['admin','director'].includes(ctx?.profile?.role)) return;
