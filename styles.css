@@ -1063,3 +1063,23 @@ body.taha-student-entry:has(#authPanel:not([hidden])) #loginForm{width:100%;marg
 .student-subject-folder .empty-state{padding:12px;border-radius:10px;background:#f7f9f5;color:#748276;font-size:12px}
 @media(max-width:760px){.student-subject-folders{grid-template-columns:1fr}.student-subject-folder>header{padding:14px}.student-subject-media-library{grid-template-columns:1fr}.student-subject-recorder-actions{grid-template-columns:1fr 1fr}}
 @media(max-width:420px){.student-subject-recorder-actions{grid-template-columns:1fr}.student-subject-folder-actions{width:100%}.student-subject-folder-actions button{flex:1}}
+
+
+/* TAHA — pointage élève présent / absent, limité au créneau du cours */
+.taha-attendance-checkin{display:grid;gap:10px;margin:14px 0;padding:16px;border:1px solid #d8e7d9;border-radius:16px;background:linear-gradient(145deg,#f5faf4,#fffdf7);box-shadow:0 8px 22px rgba(16,63,49,.06)}
+.taha-attendance-checkin-head{display:grid;gap:3px}
+.taha-attendance-checkin-head .eyebrow{color:#9a7838;font-size:10px;font-weight:900;letter-spacing:.09em}
+.taha-attendance-checkin-head>b{color:#154a37;font-size:16px}
+.taha-attendance-checkin-head>small{color:#748276;font-size:11px}
+.taha-attendance-checkin-state{padding:9px 11px;border-radius:10px;background:#fff;color:#315544;font-size:12px}
+.taha-attendance-checkin-state strong{color:#14653e}
+.taha-attendance-checkin-course{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0;color:#234b3a;font-size:13px}
+.taha-attendance-checkin-course span{padding:5px 9px;border-radius:20px;background:#e8f1e8;color:#285a41;font-size:11px;font-weight:800}
+.taha-attendance-checkin-hint{margin:0;color:#66766b;font-size:12px;line-height:1.55}
+.taha-attendance-checkin-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.taha-attendance-checkin-actions button{min-height:48px;padding:10px 13px;border:1px solid #cbdccc;border-radius:12px;background:#fff;color:#15543b;font-size:13px;font-weight:850}
+.taha-attendance-checkin-actions button:first-child{border-color:#a9d1b2;background:#edf8ef;color:#17613a}
+.taha-attendance-checkin-actions button:last-child{border-color:#e5c8c2;background:#fff5f2;color:#963e31}
+.taha-attendance-checkin-actions button:disabled{opacity:.55;cursor:wait}
+.taha-attendance-checkin-feedback{color:#356247;font-size:11px;line-height:1.5}
+@media(max-width:430px){.taha-attendance-checkin{padding:13px}.taha-attendance-checkin-actions{grid-template-columns:1fr}.taha-attendance-checkin-actions button{width:100%}}
