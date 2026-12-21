@@ -64,7 +64,7 @@ Deno.serve(async (req: Request) => {
         .insert({ call_room_id: room.id, invite_id: invite.id, participant_name: verifiedParticipantName, request_token: requestToken })
         .select("id,status").single();
       if (error || !request) return json({ success: false, error: "Votre demande n’a pas pu être enregistrée. Réessayez." }, 500);
-      return json({ success: true, request_id: request.id, request_token: requestToken, status: "pending" });
+      return json({ success: true, request_id: request.id, request_token: requestToken, room_id: room.id, status: "pending" });
     }
 
     if (action === "active_for_student") {
