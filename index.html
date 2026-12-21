@@ -300,7 +300,7 @@
               <label>Élève concerné<select name="student_id" id="tahaCallStudentTarget"><option value="">Cours collectif / aucun élève ciblé</option></select></label>
               <label>Type de séance<select name="mode"><option value="video">Audio et vidéo</option><option value="audio">Audio uniquement</option></select></label>
               <label>Date et heure prévues<input name="scheduled_at" type="datetime-local"></label>
-              <label>Durée prévue du cours<select name="planned_duration_minutes"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60" selected>1 heure</option><option value="90">1 h 30</option><option value="120">2 heures</option><option value="180">3 heures</option></select></label>
+              <label>Durée prévue du cours<select name="planned_duration_minutes"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">1 heure</option><option value="90">1 h 30</option><option value="120" selected>2 heures (durée par défaut)</option><option value="180">3 heures</option><option value="240">4 heures</option><option value="300">5 heures</option><option value="360">6 heures</option></select><small>La durée est indicative : le cours ne se termine pas automatiquement. Seul le responsable le termine.</small></label>
               <button class="primary-btn" type="submit">Créer la salle et le lien sécurisé</button>
             </form>
             <div class="taha-call-invite-actions" id="tahaCallInviteActions" hidden>
