@@ -127,3 +127,4 @@ document.addEventListener('DOMContentLoaded',()=>{
  document.querySelectorAll('[data-messenger-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-messenger-tab]').forEach(x=>x.classList.toggle('active',x===b));if(b.dataset.messengerTab==='status')loadStatuses()}));
 });
 })();
+// Messenger account improvements are tracked in the linked TAHA profile.
