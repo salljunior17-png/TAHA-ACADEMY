@@ -59,7 +59,7 @@
       mount.innerHTML = '';
       if (activeApi) { try { activeApi.dispose(); } catch (_) {} activeApi = null; }
       const buttons = room.mode === 'audio'
-        ? ['microphone','chat','raisehand','participants-pane','hangup']
+        ? ['microphone','desktop','chat','raisehand','participants-pane','hangup']
         : ['microphone','camera','desktop','chat','raisehand','participants-pane','tileview','hangup'];
       const iframePermissions = 'camera; microphone; autoplay; display-capture; fullscreen; clipboard-write; speaker-selection';
       const iframeObserver = new MutationObserver(() => {
@@ -85,6 +85,9 @@
           disableDeepLinking:true,
           enableWelcomePage:false,
           enableLobbyChat:true,
+          // Keep browser screen sharing available in both audio and video lessons.
+          disableScreensharing:false,
+          desktopSharingFrameRate:{min:5,max:15},
           resolution:720,
           constraints:{video:{height:{ideal:720,max:720,min:180},width:{ideal:1280}}},
           toolbarButtons:buttons
@@ -92,7 +95,7 @@
         interfaceConfigOverwrite: {SHOW_JITSI_WATERMARK:false, SHOW_BRAND_WATERMARK:false, MOBILE_APP_PROMO:false}
       });
       activeApi.addEventListener('videoConferenceJoined', () => {
-        status('tahaCallMediaStatus','Connecté à la salle. Vérifiez les icônes du micro et de la caméra dans la barre de la réunion.');
+        status('tahaCallMediaStatus','Connecté à la salle. Microphone, caméra et partage d’écran sont disponibles selon les autorisations de votre appareil.');
         if (isHost && room.room_password) {
           try { activeApi.executeCommand('password', room.room_password); } catch (_) {}
         }
@@ -108,6 +111,12 @@
       });
       activeApi.addEventListener('audioMuteStatusChanged', event => {
         status('tahaCallMediaStatus',event.muted ? 'Micro coupé. Appuyez sur l’icône micro pour parler.' : 'Micro activé.');
+      });
+      activeApi.addEventListener('screenSharingStatusChanged', event => {
+        status('tahaCallMediaStatus',event.on ? 'Partage d’écran activé : les participants voient votre écran.' : 'Partage d’écran arrêté.');
+      });
+      activeApi.addEventListener('participantJoined', event => {
+        status('tahaCallMediaStatus','Un participant a rejoint le cours.');
       });
       activeApi.addEventListener('passwordRequired', () => {
         if (room.room_password) activeApi.executeCommand('password', room.room_password);
