@@ -965,3 +965,39 @@ body.taha-student-entry:has(#authPanel:not([hidden])) #loginForm{width:100%;marg
 .taha-student-content-panel[hidden],.taha-student-home[hidden],.student-portal-dashboard[hidden]{display:none!important}
 @media(min-width:700px){.taha-student-home-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.taha-student-home-card{min-height:174px;padding:20px}}
 @media(max-width:380px){.taha-student-home-grid{gap:9px}.taha-student-home-card{min-height:150px;padding:13px}.taha-student-home-card-title{font-size:.92rem}.taha-student-home-card-description{font-size:.76rem}}
+
+
+/* TAHA Academy individual student dossier navigation */
+.taha-student-home{margin:18px 0 28px;padding:clamp(16px,3vw,30px);border:1px solid #dfe9e2;border-radius:24px;background:linear-gradient(145deg,#fbfdfb,#f0f6f1);box-shadow:0 12px 34px rgba(24,62,42,.07)}
+.taha-student-home-heading{margin:0 0 22px}
+.taha-student-home-heading h3{margin:8px 0;color:#173c2a;font-size:clamp(1.35rem,3vw,1.9rem)}
+.taha-student-home-heading p{max-width:720px;color:#627168;line-height:1.55}
+.taha-student-home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.taha-student-home-card{position:relative;display:flex;min-width:0;min-height:174px;flex-direction:column;align-items:flex-start;gap:8px;padding:16px;border:1px solid #e0e9e2;border-radius:18px;background:#fff;color:#193b2a;text-align:left;box-shadow:0 5px 16px rgba(20,55,35,.05);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+.taha-student-home-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(20,55,35,.09)}
+.taha-student-home-card:focus-visible,.taha-student-back:focus-visible{outline:3px solid #c49a39;outline-offset:3px}
+.taha-student-home-icon{display:grid;width:44px;height:44px;place-items:center;border-radius:14px;background:#edf5ee;font-size:1.4rem}
+.taha-student-home-card-title{font-size:.98rem;font-weight:850;line-height:1.25}
+.taha-student-home-card-description{color:#68766d;font-size:.8rem;line-height:1.4}
+.taha-student-home-card-count{position:absolute;top:15px;right:15px;min-width:27px;padding:4px 7px;border-radius:999px;background:#f5f2e9;color:#745b20;font-size:.78rem;font-weight:850;text-align:center}
+.taha-student-home-card-open{margin-top:auto;padding-top:4px;color:#8a6a22;font-size:.8rem;font-weight:850}
+.taha-student-content-panel{margin:18px 0;padding:clamp(14px,2.5vw,24px);border:1px solid #e1e9e3;border-radius:20px;background:#fff;box-shadow:0 8px 24px rgba(24,62,42,.055)}
+.taha-student-panel-heading{display:grid;gap:7px;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid #edf1ed}
+.taha-student-panel-heading h3{margin:0;color:#173c2a;font-size:1.35rem}
+.taha-student-panel-heading p{margin:0;color:#627168;line-height:1.5}
+.taha-student-back{justify-self:start;margin-bottom:5px;padding:9px 13px;border:1px solid #dce7de;border-radius:999px;background:#f5f9f5;color:#24543a;font-weight:750;cursor:pointer}
+.taha-student-content-panel>article,.taha-student-content-panel>.student-box-section,.taha-student-content-panel>.student-timetable-tracker,.taha-student-content-panel>.folder-admin-tools,.taha-student-content-panel>.student-access-admin-card,.taha-student-content-panel>.taha-student-messages{margin:0 0 16px}
+.taha-student-content-panel> :last-child{margin-bottom:0}
+.taha-student-content-panel[hidden],.taha-student-home[hidden]{display:none!important}
+.student-payment-ledger{display:grid;gap:9px;list-style:none;padding:0;margin:14px 0}
+.student-payment-month{padding:13px 14px;border:1px solid #e5eae5;border-radius:13px;background:#fbfcfb}
+.student-payment-month-main{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.student-payment-status{font-size:.82rem;font-weight:850}
+.student-payment-month.is-paid{border-color:#cce5d2;background:#f3faf4}
+.student-payment-month.is-paid .student-payment-status{color:#216a3a}
+.student-payment-month.is-pending{border-color:#f0dfb6;background:#fffaf0}
+.student-payment-month.is-pending .student-payment-status{color:#946d1d}
+.student-payment-month.is-unpaid .student-payment-status{color:#7b6868}
+.student-payment-month small{display:block;margin-top:5px;color:#68766d}
+@media(min-width:700px){.taha-student-home-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.taha-student-home-card{min-height:185px;padding:19px}}
+@media(max-width:380px){.taha-student-home-grid{gap:9px}.taha-student-home-card{min-height:160px;padding:12px}.taha-student-home-card-title{font-size:.9rem}.taha-student-home-card-description{font-size:.75rem}}
