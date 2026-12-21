@@ -1616,3 +1616,13 @@ body.taha-home-mode main>.callout{display:none!important}
 .taha-status-upload input{max-width:145px;font-size:11px}
 .taha-status-media{display:block;max-width:min(100%,420px);max-height:360px;margin-top:8px;border-radius:12px;object-fit:contain;background:#10251c}
 .taha-messenger-status form{align-items:center;flex-wrap:wrap}
+
+/* TAHA MESSENGER is a standalone in-site workspace, not nested in student folders. */
+#tahaMessenger[hidden]{display:none!important}
+#tahaMessenger:not([hidden]){display:block;width:min(100% - 28px,1500px);margin:24px auto 34px;padding:clamp(14px,2.5vw,28px);border:1px solid #cfe1d5;border-radius:24px;background:linear-gradient(145deg,#f8fcf9,#edf6ef);box-shadow:0 18px 50px rgba(10,49,39,.10);scroll-margin-top:90px}
+#tahaMessenger .taha-messenger-head{align-items:flex-start}
+#tahaMessenger .taha-messenger-head-actions{display:flex;gap:8px;flex-wrap:wrap}
+#tahaMessenger .taha-messenger-layout{min-height:560px}
+#tahaMessenger .taha-messenger-contacts{max-height:440px;overflow:auto}
+#tahaMessenger .taha-messenger-status[hidden]{display:none!important}
+@media(max-width:700px){#tahaMessenger:not([hidden]){width:calc(100% - 16px);margin:10px auto 22px;padding:12px;border-radius:17px}#tahaMessenger .taha-messenger-layout{min-height:520px}}
