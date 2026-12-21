@@ -886,3 +886,12 @@ body.taha-student-entry:has(#authPanel:not([hidden])) #loginForm{width:100%;marg
 .taha-masterclass-actions .primary-btn,.taha-masterclass-actions .secondary-btn{min-height:44px}
 .taha-masterclass-actions #tahaMasterclassPushStatus{flex-basis:100%;margin:0;font-size:.9rem;line-height:1.5}
 @media(max-width:640px){.taha-masterclass-actions{flex-direction:column;align-items:stretch}.taha-masterclass-actions>*{width:100%;text-align:center}}
+
+
+.taha-masterclass-share{display:grid;gap:10px;margin-top:12px;padding:12px;border:1px solid var(--line,#d7e5dd);border-radius:14px}
+.taha-masterclass-share-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.taha-masterclass-share-heading label,.taha-masterclass-recipient{display:flex;align-items:center;gap:8px}
+.taha-masterclass-recipients{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:7px;max-height:220px;overflow:auto}
+.taha-masterclass-recipient{padding:8px;border:1px solid var(--line,#d7e5dd);border-radius:9px;font-size:.92rem}
+.taha-masterclass-recipient small{margin-left:auto;opacity:.7}
+.taha-masterclass-recipient input,.taha-masterclass-share-heading input{width:auto}
