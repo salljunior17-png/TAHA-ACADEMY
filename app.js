@@ -544,8 +544,14 @@ async function openTahaPdfInSite(url){
   tahaPdfDocument=await task.promise;
   await renderTahaPdfPages();
  }catch(error){
-  console.error('Erreur du lecteur PDF intégré:',error);
-  pages.innerHTML='<p class="taha-pdf-loading">Ce PDF ne peut pas être affiché. Vérifiez que le fichier est bien un PDF valide et réessayez.</p>';
+  console.warn('Lecteur PDF avancé indisponible, bascule vers le lecteur intégré du navigateur:',error);
+  if(frame){
+   pages.hidden=true;if(toolbar)toolbar.hidden=true;frame.hidden=false;frame.src=url;
+   if(info)info.textContent='Ouverture avec le lecteur PDF du navigateur';
+   if(fallback){fallback.hidden=false;fallback.textContent='Mode de lecture compatible activé. Si le PDF ne s’affiche pas ici, ouvrez-le dans un nouvel onglet.';}
+   return;
+  }
+  pages.innerHTML='<p class="taha-pdf-loading">Ce PDF ne peut pas être affiché dans ce navigateur.</p>';
   if(info)info.textContent='Lecture impossible';
   throw error;
  }
