@@ -863,3 +863,12 @@ body.taha-student-entry #loginForm button[type=submit]{min-height:48px;width:100
 body.taha-student-entry #loginPasswordLabel[hidden]{display:none!important}
 body.taha-student-entry #loginForm{gap:14px}
 body.taha-student-entry .student-code-only-note{margin:0;color:var(--muted);font-size:13px;line-height:1.5;text-align:center}
+
+/* Direct student entry: show only the code login until authentication succeeds. */
+body.taha-student-entry:has(#authPanel:not([hidden])) .topbar{display:none!important}
+body.taha-student-entry:has(#authPanel:not([hidden])) main>section:not(#espace-eleves),
+body.taha-student-entry:has(#authPanel:not([hidden])) footer{display:none!important}
+body.taha-student-entry:has(#authPanel:not([hidden])) #espace-eleves{min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px 16px;margin:0}
+body.taha-student-entry:has(#authPanel:not([hidden])) #espace-eleves>.section-heading{display:none}
+body.taha-student-entry:has(#authPanel:not([hidden])) #authPanel{width:100%;display:flex;justify-content:center}
+body.taha-student-entry:has(#authPanel:not([hidden])) #loginForm{width:100%;margin:0 auto;box-shadow:0 18px 55px rgba(16,54,42,.14)}
