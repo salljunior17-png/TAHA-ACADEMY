@@ -1852,7 +1852,7 @@ document.addEventListener('click',async ev=>{
   makkah:"https://upload.wikimedia.org/wikipedia/commons/a/a7/Adhan%2C_Great_Mosque_of_Mecca_-_Jan_21%2C_2013.webm"
  };
  let prayerAudioTimer=null,playedPrayerKey="";
- function selectedAdhanSource(){return adhanSources[$id("adhanVoice")?.value||"madinah"]||adhanSources.madinah;}
+ function selectedAdhanSource(){return adhanSources[$id("adhanVoice")?.value||"makkah"]||adhanSources.makkah;}
  function prepareAdhan(){const audio=$id("tahaAdhanAudio");if(audio&&audio.dataset.source!==selectedAdhanSource()){audio.pause();audio.src=selectedAdhanSource();audio.dataset.source=selectedAdhanSource();audio.load();}}
  async function playFullAdhan(){const audio=$id("tahaAdhanAudio");if(!audio)return;prepareAdhan();try{audio.volume=1;await audio.play();if($id("adhanPlayerStatus"))$id("adhanPlayerStatus").textContent="Lecture de l’adhan complet. Réglez le volume du téléphone selon votre préférence.";}catch(e){if($id("adhanPlayerStatus"))$id("adhanPlayerStatus").textContent="Lecture bloquée ou connexion indisponible. Appuyez à nouveau sur Lecture et vérifiez le volume et Internet.";}}
  function stopFullAdhan(){const audio=$id("tahaAdhanAudio");if(audio){audio.pause();audio.currentTime=0;}}
