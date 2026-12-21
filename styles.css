@@ -1150,3 +1150,17 @@ body.taha-student-entry:has(#authPanel:not([hidden])) #loginForm{width:100%;marg
 @keyframes mushafFloat{0%,100%{transform:translateX(-50%) translateY(0) rotateX(13deg) rotateZ(-2deg)}50%{transform:translateX(-50%) translateY(-9px) rotateX(18deg) rotateZ(2deg)}}
 @keyframes crescentTurn{0%,100%{transform:rotate(-12deg) scale(1)}50%{transform:rotate(12deg) scale(1.12)}}
 @media(max-width:480px){.founder-cinematic-scene{transform:scale(.9);margin-top:-2px;margin-bottom:2px}}
+
+/* Portrait officiel du fondateur — chargé depuis la fiche TAHA existante */
+.founder-cinematic-portrait{width:clamp(150px,20vw,218px);height:clamp(150px,20vw,218px);border:3px solid #e5c77f;border-radius:50%;overflow:hidden;position:relative;display:grid;place-items:center;background:linear-gradient(145deg,#d7bd7b,#f4e6c2);box-shadow:0 0 0 9px rgba(225,197,126,.12),0 25px 65px rgba(0,0,0,.35);animation:founderPortraitFloat 5s ease-in-out infinite}
+.founder-cinematic-portrait img,.founder-profile-portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 28%;opacity:0;transition:opacity .7s ease}
+.founder-cinematic-portrait img.is-loaded,.founder-profile-portrait img.is-loaded{opacity:1}
+.founder-cinematic-portrait>span{position:relative;z-index:1;color:#164a3a;font-family:'Amiri',serif;font-size:75px;text-shadow:0 2px 12px rgba(0,0,0,.12)}
+.founder-cinematic-portrait img.is-loaded~span{opacity:0}
+.founder-cinematic-portrait>i{position:absolute;z-index:2;right:9px;bottom:12px;width:35px;height:35px;border-radius:50%;display:grid;place-items:center;background:#d7b66e;color:#173d32;font-style:normal;border:2px solid #fff4d6}
+.founder-profile-portrait{position:relative;overflow:hidden;isolation:isolate;min-height:350px;border-radius:24px;background:linear-gradient(145deg,#0b5947,#092f29);border:2px solid #d4b66e;box-shadow:0 18px 48px rgba(7,61,50,.2)}
+.founder-profile-portrait>span{position:relative;z-index:1;font-family:'Amiri',serif;color:#e8d19c;font-size:100px;text-shadow:0 3px 20px rgba(0,0,0,.3)}
+.founder-profile-portrait img.is-loaded~span{opacity:0}
+.founder-profile-portrait small{position:absolute;z-index:2;left:12px;right:12px;bottom:12px;padding:9px 12px;border-radius:10px;background:rgba(5,43,35,.78);color:#f4dfad;text-align:center;letter-spacing:.16em;font-weight:800;font-size:10px;backdrop-filter:blur(8px)}
+@keyframes founderPortraitFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.025)}}
+@media(max-width:760px){.founder-profile-portrait{min-height:290px}.founder-cinematic-portrait{width:150px;height:150px}}
