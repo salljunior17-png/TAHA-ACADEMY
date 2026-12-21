@@ -13,9 +13,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="styles.css?v=134">
+  <link rel="stylesheet" href="styles.css?v=135">
     <script src="taha-online-calls.js?v=14" defer></script>
-    <script src="app.js?v=191" defer></script>\n    <script src="taha-messenger.js?v=1" defer></script>
+    <script src="app.js?v=192" defer></script>\n    <script src="taha-messenger.js?v=1" defer></script>
     <script src="founder-intro.js?v=5" defer></script>
 </head>
 <body>
@@ -90,17 +90,28 @@
       <a class="dashboard-feature-card" href="#espace-eleves"><span class="dashboard-feature-icon" aria-hidden="true">▦</span><span class="eyebrow">ESPACE DE GESTION</span><strong>Tableau de bord</strong><span>Accès administrateur, dossiers des élèves, cours, présences, progression et paiements.</span><b>Ouvrir le tableau de bord <span aria-hidden="true">→</span></b></a>
     </section>
     <section class="section alphabet-section" id="alphabet">
-      <div class="section-heading"><div><span class="eyebrow">COURS 01 · LECTURE ARABE</span><h2>Les 28 lettres arabes</h2></div><p>Sélectionnez une lettre pour voir son nom et écouter sa prononciation si votre appareil dispose d’une voix arabe.</p></div>
-      <div class="alphabet-course-shortcuts" aria-label="Accès aux différentes parties du cours d’alphabet">
-        <a href="#letterGrid"><strong>ا ب ت</strong><span>Les 28 lettres</span></a>
-        <a href="#tajwid"><strong>َ ِ ُ</strong><span>Voyelles et tajwīd</span></a>
-        <a href="#letterForms"><strong>بـ ـبـ ـب</strong><span>Formes des lettres</span></a>
-        <a href="#quizPrompt"><strong>✓</strong><span>Exercices et révision</span></a>
+      <div class="section-heading"><div><span class="eyebrow">COURS 01 · LECTURE ARABE</span><h2>Mon espace de l’alphabet arabe</h2></div><p>Un seul espace organisé pour apprendre les 28 lettres dans l’ordre, écouter leur nom, reconnaître leurs formes et pratiquer.</p></div>
+      <div class="alphabet-learning-card">
+        <div class="alphabet-card-heading"><div><span class="eyebrow">LES 28 LETTRES · DE ا À ي</span><h3>Le cahier complet de l’alphabet</h3><p>Choisissez une classe de lettres. Chaque classe respecte l’ordre de l’alphabet.</p></div><span class="alphabet-card-seal" aria-hidden="true">ا ب ت</span></div>
+        <div class="alphabet-class-tabs" id="alphabetClassTabs" role="group" aria-label="Classes de l’alphabet arabe">
+          <button type="button" class="active" data-letter-group="all" aria-pressed="true">Toutes les lettres <small>28</small></button>
+          <button type="button" data-letter-group="0" aria-pressed="false">Classe 1 <small>1–7</small></button>
+          <button type="button" data-letter-group="1" aria-pressed="false">Classe 2 <small>8–14</small></button>
+          <button type="button" data-letter-group="2" aria-pressed="false">Classe 3 <small>15–21</small></button>
+          <button type="button" data-letter-group="3" aria-pressed="false">Classe 4 <small>22–28</small></button>
+        </div>
+        <div class="alphabet-progress-line"><span id="alphabetGroupLabel">Les 28 lettres, dans l’ordre</span><span id="alphabetGroupCount">28 lettres</span></div>
+        <div class="alphabet-study-layout">
+          <div class="alphabet-letter-grid-wrap"><div class="letter-grid" id="letterGrid" aria-label="Les 28 lettres arabes dans l’ordre"></div></div>
+          <div class="letter-detail" aria-live="polite"><span class="eyebrow">LETTRE SÉLECTIONNÉE</span><div class="big-letter" id="bigLetter">ا</div><h3 id="letterName">Alif</h3><p id="letterHint">La lettre Alif. Écoutez son nom, observez ses formes et entraînez-vous.</p><button class="primary-btn" id="speakLetter" type="button">▶ Écouter la lettre</button></div>
+        </div>
+        <div class="alphabet-forms-area"><div class="forms-heading"><span class="eyebrow">LES FORMES DE LA LETTRE</span><h3>Une lettre, plusieurs positions</h3><p>Découvrez la forme isolée, au début, au milieu et à la fin du mot.</p></div><div class="forms-grid" id="letterForms"></div></div>
+        <div class="alphabet-extra-lessons">
+          <div class="tajweed-panel" id="tajwid"><div class="forms-heading"><span class="eyebrow">COURS DE LECTURE · TAJWĪD</span><h3>Voyelles et signes de lecture</h3><p>Choisissez un signe, écoutez son exemple et entraînez-vous.</p></div><div class="tajweed-tabs" id="tajweedTabs"></div><div class="tajweed-detail" id="tajweedDetail" aria-live="polite"></div><div class="tajweed-exercise"><div><b>Exercice de lecture</b><p id="tajweedQuestion">Choisissez la bonne règle.</p></div><div id="tajweedAnswers" class="quiz-options"></div><p id="tajweedFeedback" class="quiz-feedback"></p></div></div>
+          <div class="exercise alphabet-practice"><div><span class="eyebrow">EXERCICE 01</span><h3>Reconnaissez la lettre</h3><p id="quizPrompt">Quelle lettre correspond au nom « Bā » ?</p></div><div class="quiz-options" id="quizOptions"></div><p class="quiz-feedback" id="quizFeedback" aria-live="polite"></p></div>
+          <div class="exercise shape-exercise"><div><span class="eyebrow">EXERCICE 02</span><h3>Reconnaissez la forme</h3><p id="shapePrompt">Quelle lettre est représentée par cette forme ?</p><div class="shape-question" id="shapeQuestion">ـبـ</div></div><div class="quiz-options" id="shapeOptions"></div><p class="quiz-feedback" id="shapeFeedback" aria-live="polite"></p></div>
+        </div>
       </div>
-      <div class="alphabet-layout"><div class="letter-grid" id="letterGrid" aria-label="Alphabet arabe"></div><div class="letter-detail" aria-live="polite"><span class="eyebrow">LETTRE SÉLECTIONNÉE</span><div class="big-letter" id="bigLetter">ا</div><h3 id="letterName">Alif</h3><p id="letterHint">La lettre Alif. Observez sa forme et répétez son nom.</p><button class="primary-btn" id="speakLetter">▶ Écouter la lettre</button></div></div>
-      <div class="tajweed-panel" id="tajwid"><div class="forms-heading"><span class="eyebrow">COURS 01 · TAJWĪD ET VOYELLES</span><h3>Les signes et les règles de lecture</h3><p>Choisissez un signe, écoutez son exemple et entraînez-vous.</p></div><div class="tajweed-tabs" id="tajweedTabs"></div><div class="tajweed-detail" id="tajweedDetail" aria-live="polite"></div><div class="tajweed-exercise"><div><b>Exercice de lecture</b><p id="tajweedQuestion">Choisissez la bonne règle.</p></div><div id="tajweedAnswers" class="quiz-options"></div><p id="tajweedFeedback" class="quiz-feedback"></p></div></div><div class="forms-panel"><div class="forms-heading"><div><span class="eyebrow">APPRENDRE LES FORMES</span><h3>La lettre selon sa position</h3><p>Une lettre peut changer de forme au début, au milieu ou à la fin du mot.</p></div></div><div class="forms-grid" id="letterForms"></div></div>
-      <div class="exercise"><div><span class="eyebrow">EXERCICE 01</span><h3>Reconnaissez la lettre</h3><p id="quizPrompt">Quelle lettre correspond au nom « Bā » ?</p></div><div class="quiz-options" id="quizOptions"></div><p class="quiz-feedback" id="quizFeedback" aria-live="polite"></p></div>
-      <div class="exercise shape-exercise"><div><span class="eyebrow">EXERCICE 02</span><h3>Reconnaissez la forme</h3><p id="shapePrompt">Quelle lettre est représentée par cette forme ?</p><div class="shape-question" id="shapeQuestion">ـبـ</div></div><div class="quiz-options" id="shapeOptions"></div><p class="quiz-feedback" id="shapeFeedback" aria-live="polite"></p></div>
     </section>
     <section class="stats" aria-label="Présentation"><div><strong>28</strong><span>lettres arabes</span></div><div><strong>09</strong><span>leçons islamiques</span></div><div><strong>4</strong><span>langues disponibles</span></div><div><strong>100%</strong><span>progression pas à pas</span></div></section>
     <section class="section" id="cours">
