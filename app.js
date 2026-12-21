@@ -2113,22 +2113,51 @@ for (const [name, init] of [['alphabet',renderLetters],['quiz',renderQuiz],['for
   try { init(); } catch (error) { console.error('TAHA initialisation '+name, error); }
 }
 
-/* PWA installation: real install action plus iPhone fallback. */
+/* TAHA PWA installation: shared action from the site header and Messenger. */
 (()=>{
- let installPrompt=null;
- function setupInstall(){
-  const button=document.getElementById('installAppBtn');if(!button)return;
-  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
-  const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-  if(standalone){button.hidden=true;return;}
-  button.hidden=false;
-  window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;button.textContent='Installer TAHA ACADEMY';});
-  window.addEventListener('appinstalled',()=>{installPrompt=null;button.hidden=true;});
-  button.addEventListener('click',async()=>{
-   if(installPrompt){button.disabled=true;try{installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;}catch(error){console.error('TAHA install:',error);}finally{button.disabled=false;}}
-   else if(isIOS){alert('Pour installer TAHA ACADEMY sur iPhone : appuyez sur Partager dans Safari, choisissez « Sur l’écran d’accueil », puis « Ajouter ». Ouvrez ensuite l’icône TAHA ACADEMY depuis votre écran d’accueil.');}
-   else{alert('Ouvrez le menu du navigateur (⋮ ou Partager), puis choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ». Si l’option n’apparaît pas, rechargez la page.');}
-  });
+ let installPrompt=null,setupDone=false;
+ const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ const isStandalone=()=>window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+ const buttons=()=>[document.getElementById("installAppBtn"),document.getElementById("tahaMessengerInstallBtn")].filter(Boolean);
+ function updateButtons(){
+  const installed=isStandalone();
+  buttons().forEach(button=>{button.hidden=installed;button.disabled=false;button.textContent=installPrompt?"Installer TAHA ACADEMY":"Installer l’application TAHA";});
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setupInstall,{once:true});else setupInstall();
+ function showInstallHelp(){
+  if(isIOS()){
+   alert("Pour installer TAHA sur iPhone ou iPad : ouvrez cette page dans Safari (pas dans WhatsApp), appuyez sur Partager, choisissez « Sur l’écran d’accueil », puis « Ajouter ». L’icône TAHA apparaîtra sur votre écran d’accueil. Ouvrez-la ensuite comme une application.");
+   return;
+  }
+  alert("Pour installer TAHA sur Android : ouvrez le site dans Chrome ou Samsung Internet, appuyez sur le menu ⋮, puis choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ». Si l’option n’apparaît pas, ouvrez le site directement dans Chrome, vérifiez votre connexion et rechargez la page.");
+ }
+ async function installTahaApp(){
+  if(isStandalone()){updateButtons();return;}
+  if(installPrompt){
+   const promptEvent=installPrompt;installPrompt=null;
+   buttons().forEach(b=>b.disabled=true);
+   try{
+    await promptEvent.prompt();
+    const choice=await promptEvent.userChoice;
+    if(choice?.outcome==="accepted")buttons().forEach(b=>b.textContent="Installation acceptée");
+    else buttons().forEach(b=>b.textContent="Installer l’application TAHA");
+   }catch(error){console.error("TAHA PWA install:",error);showInstallHelp();}
+   finally{buttons().forEach(b=>b.disabled=false);}
+   return;
+  }
+  showInstallHelp();
+ }
+ window.installTahaApp=installTahaApp;
+ function setupInstall(){
+  if(setupDone)return;setupDone=true;
+  buttons().forEach(button=>button.addEventListener("click",installTahaApp));
+  window.addEventListener("beforeinstallprompt",event=>{
+   event.preventDefault();installPrompt=event;updateButtons();
+  });
+  window.addEventListener("appinstalled",()=>{installPrompt=null;updateButtons();});
+  updateButtons();
+  if("serviceWorker" in navigator && location.protocol==="https:"){
+   navigator.serviceWorker.register("/service-worker.js").catch(error=>console.warn("TAHA service worker:",error));
+  }
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",setupInstall,{once:true});else setupInstall();
 })();
