@@ -894,7 +894,7 @@ async function loadStudentDirectory(){
   tahaClient.from('student_progress').select('student_id,subject,surah_number,surah_name,ayah_start,ayah_end,lesson_title,progress_status,updated_at').in('student_id',ids),
   tahaClient.from('student_documents').select('student_id,title,file_type').in('student_id',ids),
   tahaClient.from('student_lesson_records').select('id,student_id,lesson_media_path,lesson_audio_path').in('student_id',ids),
-  tahaClient.from('payments').select('id,student_id,status,amount,payment_month,payment_method,transaction_reference,created_at').in('student_id',ids).order('created_at',{ascending:false})
+  tahaClient.from('payments').select('id,student_id,status,amount,payment_month,payment_method,transaction_reference,created_at,validated_at').in('student_id',ids).order('created_at',{ascending:false})
  ]).then(results=>{
   const [schedules,attendanceResult,progressResult,docsResult,lessonCountResult,paymentsResult]=results;
   const failed=results.find(r=>r.error);
