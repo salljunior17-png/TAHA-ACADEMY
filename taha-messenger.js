@@ -53,9 +53,13 @@ async function renderContacts(){
  document.querySelectorAll('.taha-messenger-contact').forEach(b=>b.addEventListener('click',()=>{const c=contacts.find(x=>x.user_id===b.dataset.id);if(c)openContact(c.user_id,c.display_name,b,c)}));
 }
 async function loadStatuses(){
- const {data,error}=await client.from('taha_messenger_statuses').select('id,user_id,body,created_at,expires_at').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(60);
+ const {data,error}=await client.from('taha_messenger_statuses').select('id,user_id,body,created_at,expires_at,attachment_path,attachment_mime,attachment_name').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(60);
  const el=$('tahaMessengerStatusList');if(error){el.textContent='Statuts indisponibles pour le moment.';return}
- el.innerHTML=(data||[]).map(s=>'<article class="taha-messenger-bubble"><b>'+esc(contacts.find(c=>c.user_id===s.user_id)?.display_name||'Membre TAHA')+'</b><p>'+esc(s.body)+'</p><time>Expire après 24 heures</time></article>').join('')||'<p>Aucun statut récent.</p>';
+ const cards=await Promise.all((data||[]).map(async s=>{
+  let media='';if(s.attachment_path){const signed=await client.storage.from('taha-messenger-media').createSignedUrl(s.attachment_path,3600);const url=signed.data?.signedUrl||'';if(url&&String(s.attachment_mime||'').startsWith('image/'))media='<img class="taha-status-media" src="'+url+'" alt="Statut de '+esc(s.attachment_name||'membre TAHA')+'">';else if(url&&String(s.attachment_mime||'').startsWith('video/'))media='<video class="taha-status-media" controls playsinline src="'+url+'"></video>'}
+  return '<article class="taha-messenger-bubble"><b>'+esc(contacts.find(c=>c.user_id===s.user_id)?.display_name||'Membre TAHA')+'</b>'+(s.body?'<p>'+esc(s.body)+'</p>':'')+media+'<time>Expire après 24 heures</time></article>';
+ }));
+ el.innerHTML=cards.join('')||'<p>Aucun statut récent.</p>';
 }
 async function sendAttachment(file){
  if(!activeId||!file)return;if(file.size>25*1024*1024){say('Fichier trop volumineux : maximum 25 Mo.');return}
@@ -103,7 +107,7 @@ async function start(){
  initialized=true;setChatEnabled(false);say('Connecté à TAHA MESSENGER. Chargement de vos contacts…');
  await Promise.all([loadDirectory(),loadStatuses()]);window.tahaMessengerListenCalls?.({client,user});
  if(!handlersBound){handlersBound=true;
- $('tahaMessengerStatusForm').addEventListener('submit',async e=>{e.preventDefault();const input=$('tahaMessengerStatusText'),body=input.value.trim();if(!body)return;const {error}=await client.from('taha_messenger_statuses').insert({user_id:user.id,body});if(error){say('Publication impossible : '+error.message);return}input.value='';say('Votre statut est publié pour 24 heures.');await loadStatuses()});
+ $('tahaMessengerStatusForm').addEventListener('submit',async e=>{e.preventDefault();const input=$('tahaMessengerStatusText'),file=$('tahaMessengerStatusFile')?.files?.[0],body=input.value.trim();if(!body&&!file)return;if(file&&file.size>25*1024*1024){say('Statut trop volumineux : maximum 25 Mo.');return}let attachment_path=null;if(file){const name=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-80)||'statut';attachment_path='statuses/'+user.id+'/'+crypto.randomUUID()+'-'+name;const upload=await client.storage.from('taha-messenger-media').upload(attachment_path,file,{contentType:file.type,upsert:false});if(upload.error){say('Envoi du statut impossible : '+upload.error.message);return}}const {error}=await client.from('taha_messenger_statuses').insert({user_id:user.id,body,attachment_path,attachment_mime:file?.type||null,attachment_name:file?.name||null});if(error){say('Publication impossible : '+error.message);return}input.value='';if(file)$('tahaMessengerStatusFile').value='';say('Votre statut est publié pour 24 heures.');await loadStatuses()});
  $('tahaMessengerSend').addEventListener('submit',sendText);$('tahaMessengerSearch').addEventListener('input',renderContacts);
  $('tahaMessengerFile').addEventListener('change',e=>{if(e.target.files?.[0])sendAttachment(e.target.files[0])});
  $('tahaMessengerRecord').addEventListener('click',toggleRecording);
