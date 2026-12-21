@@ -1127,3 +1127,26 @@ body.taha-student-entry:has(#authPanel:not([hidden])) #loginForm{width:100%;marg
 .founder-contact-lines{display:flex;flex-wrap:wrap;gap:10px;margin:17px 0}.founder-contact-lines a{padding:9px 13px;border-radius:999px;background:#e8f1e9;color:#15543e;font-size:12px;font-weight:850}
 @media(max-width:650px){.founder-profile-card{flex-direction:column;align-items:flex-start}.founder-profile-portrait{width:145px}.founder-cinematic{padding:18px}.founder-cinematic:before{inset:3%}.founder-cinematic:after{inset:6%}.founder-cinematic-subtitle{font-size:12px}.founder-cinematic-contacts{font-size:12px;gap:9px}}
 @media(prefers-reduced-motion:reduce){.founder-cinematic-content,.founder-cinematic-glow,.founder-cinematic-progress span{animation:none}.founder-cinematic{transition:none}}
+
+
+/* Animated Mushaf scene in the welcome sequence */
+.founder-cinematic-scene{position:relative;width:260px;height:190px;margin:4px auto 13px;display:flex;align-items:center;justify-content:center;perspective:900px}
+.founder-cinematic-scene .founder-cinematic-portrait{position:absolute;z-index:2;left:50%;top:6px;transform:translateX(-50%);width:78px;height:78px;margin:0;opacity:.96}
+.founder-cinematic-scene .founder-cinematic-portrait span{font-size:48px}
+.founder-animated-mushaf{position:absolute;z-index:3;left:50%;bottom:6px;width:140px;height:75px;transform:translateX(-50%) rotateX(13deg);transform-style:preserve-3d;animation:mushafFloat 3.4s ease-in-out infinite}
+.mushaf-cover{position:absolute;inset:20px 0 0;border-radius:5px 5px 15px 15px;background:linear-gradient(145deg,#d7b66e,#8e672e 48%,#e4cc8f);box-shadow:0 13px 22px rgba(0,0,0,.35);transform:rotateX(-8deg);border:1px solid #f2d99b}
+.mushaf-cover:before{content:"۞";position:absolute;inset:7px;border:1px solid rgba(255,239,191,.75);border-radius:4px;display:grid;place-items:center;color:#fff0c4;font:25px Amiri,serif}
+.mushaf-pages{position:absolute;z-index:2;left:5px;right:5px;top:0;height:43px;border-radius:50% 50% 4px 4px / 15% 15% 4px 4px;background:linear-gradient(90deg,#fff3d5,#fffdf2 48%,#eadbb7);border:1px solid #d7c18d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#8c672c;transform:rotateX(10deg);box-shadow:inset 0 -5px 8px rgba(130,94,42,.12);overflow:hidden}
+.mushaf-pages span{font:8px Amiri,serif}.mushaf-pages b{font:11px Amiri,serif}.mushaf-pages i{font:8px Amiri,serif;font-style:normal}.mushaf-pages small{font:7px Amiri,serif}
+.founder-mosque{position:absolute;bottom:17px;left:0;right:0;height:90px;opacity:.36;color:#e7ca8e}
+.founder-mosque:before{content:"";position:absolute;bottom:0;left:12%;right:12%;height:42px;border:2px solid currentColor;border-bottom:0;border-radius:48px 48px 0 0}
+.founder-mosque:after{content:"";position:absolute;bottom:0;left:4%;right:4%;height:3px;background:currentColor;box-shadow:0 -8px 0 -1px currentColor}
+.founder-mosque i{position:absolute;left:50%;bottom:40px;width:46px;height:45px;transform:translateX(-50%);border:2px solid currentColor;border-radius:50% 50% 0 0}
+.founder-mosque i:before{content:"";position:absolute;left:50%;top:-24px;height:24px;border-left:2px solid currentColor}
+.founder-mosque b{position:absolute;left:18%;bottom:0;width:13px;height:76px;border:2px solid currentColor;border-bottom:0}
+.founder-mosque b:before{content:"";position:absolute;top:-10px;left:-5px;width:19px;height:10px;border:2px solid currentColor;border-radius:100% 100% 0 0}
+.founder-mosque span{position:absolute;right:18%;bottom:0;width:13px;height:76px;border:2px solid currentColor;border-bottom:0}
+.founder-crescent{position:absolute;right:12px;top:8px;color:#f0d79f;font-size:36px;animation:crescentTurn 8s ease-in-out infinite}
+@keyframes mushafFloat{0%,100%{transform:translateX(-50%) translateY(0) rotateX(13deg) rotateZ(-2deg)}50%{transform:translateX(-50%) translateY(-9px) rotateX(18deg) rotateZ(2deg)}}
+@keyframes crescentTurn{0%,100%{transform:rotate(-12deg) scale(1)}50%{transform:rotate(12deg) scale(1.12)}}
+@media(max-width:480px){.founder-cinematic-scene{transform:scale(.9);margin-top:-2px;margin-bottom:2px}}
