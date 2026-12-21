@@ -254,6 +254,25 @@
       }));
     } catch (error) { box.textContent = error.message; }
   }
+  window.joinTahaStudentActiveCall = async function () {
+    if (!ctx?.client || !ctx?.user || !['student','parent'].includes(ctx.profile?.role)) {
+      status('tahaStudentBoxCallStatus','Connectez-vous à votre boîte élève avant de rejoindre le cours.');
+      return;
+    }
+    const button = byId('tahaStudentBoxJoinCall');
+    if (button) { button.disabled = true; button.textContent = 'Recherche du cours…'; }
+    try {
+      const result = await gateway({action:'active_for_student'});
+      if (!result.invite_token) throw new Error('Aucun appel en direct n’est ouvert pour votre boîte pour le moment.');
+      status('tahaStudentBoxCallStatus','Cours trouvé : ' + (result.title || 'TAHA Online') + '. Envoi de votre demande au professeur…');
+      await requestAccess(result.invite_token);
+    } catch (error) {
+      status('tahaStudentBoxCallStatus',error.message || 'Impossible de rejoindre le cours.');
+    } finally {
+      if (button) { button.disabled = false; button.textContent = 'Rejoindre mon cours en direct'; }
+    }
+  };
+
   async function requestAccess(token) {
     const button = byId('tahaCallRequestAccess');
     if (!token) {
