@@ -1677,3 +1677,14 @@ body.taha-home-mode main>.callout{display:none!important}
 .student-payment-declaration input[type=file],.student-box-form input[type=file]{display:block;width:100%;max-width:100%;padding:10px;border:1px solid #d4ded8;border-radius:10px;background:#fff}
 .payment-receipt-open{display:inline-flex;margin-top:8px;padding:7px 10px;border:1px solid #d5e1da;border-radius:9px;background:#f7faf8;font-weight:750}
 .student-payment-declaration{display:grid;gap:11px}
+
+
+/* TAHA PWA : l'application installée s'ouvre exclusivement sur le portail privé par code élève. */
+body.taha-student-entry header,
+body.taha-student-entry .founder-cinematic,
+body.taha-student-entry main>section:not(#espace-eleves),
+body.taha-student-entry main>.callout,
+body.taha-student-entry footer{display:none!important}
+body.taha-student-entry #espace-eleves{display:block!important}
+body.taha-student-entry #authPanel{display:block!important}
+body.taha-student-entry #dashboardPanel[hidden]{display:none!important}
