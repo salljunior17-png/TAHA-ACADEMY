@@ -40,12 +40,16 @@ async function openContact(id,name,button,contact){
 async function loadDirectory(){
  const {data,error}=await client.rpc('taha_messenger_directory');
  if(error){$('tahaMessengerContacts').innerHTML='<p>Contacts indisponibles : '+esc(error.message)+'</p>';return}
- contacts=data||[];renderContacts();
+ contacts=data||[];await renderContacts();
 }
-function renderContacts(){
+async function renderContacts(){
  const q=$('tahaMessengerSearch').value.trim().toLowerCase();
  const list=contacts.filter(c=>(c.display_name+' '+c.role).toLowerCase().includes(q));
- $('tahaMessengerContacts').innerHTML=list.map(c=>'<button class="taha-messenger-contact" type="button" data-id="'+esc(c.user_id)+'"><span class="taha-messenger-avatar">'+esc((c.display_name||'T').slice(0,1).toUpperCase())+'</span><span><b>'+esc(c.display_name)+'</b><small>'+esc(c.role==='admin'||c.role==='director'?'Équipe TAHA':'Élève TAHA')+'</small></span></button>').join('')||'<p>Aucun contact disponible.</p>';
+ const result=await client.rpc('taha_messenger_my_chats');
+ const recent=(result.data||[]).filter(c=>(c.display_name+' '+c.peer_role).toLowerCase().includes(q));
+ const recentHtml=recent.map(c=>'<button class="taha-messenger-contact" type="button" data-id="'+esc(c.peer_id)+'"><span class="taha-messenger-avatar">'+esc((c.display_name||'T').slice(0,1).toUpperCase())+'</span><span><b>'+esc(c.display_name)+'</b><small>'+esc(c.last_message||'Discussion')+'</small></span>'+(Number(c.unread_count)>0?'<em>'+Number(c.unread_count)+'</em>':'')+'</button>').join('');
+ const newHtml=list.filter(c=>!recent.some(r=>r.peer_id===c.user_id)).map(c=>'<button class="taha-messenger-contact" type="button" data-id="'+esc(c.user_id)+'"><span class="taha-messenger-avatar">'+esc((c.display_name||'T').slice(0,1).toUpperCase())+'</span><span><b>'+esc(c.display_name)+'</b><small>'+esc(['admin','director','teacher'].includes(c.role)?'Personnel TAHA':'Élève TAHA')+'</small></span></button>').join('');
+ $('tahaMessengerContacts').innerHTML=(recentHtml?'<h5>Mes discussions</h5>'+recentHtml:'')+(newHtml?'<h5>Nouveaux contacts</h5>'+newHtml:'')||'<p>Aucun contact disponible.</p>';
  document.querySelectorAll('.taha-messenger-contact').forEach(b=>b.addEventListener('click',()=>{const c=contacts.find(x=>x.user_id===b.dataset.id);if(c)openContact(c.user_id,c.display_name,b,c)}));
 }
 async function loadStatuses(){
