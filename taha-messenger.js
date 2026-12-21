@@ -121,8 +121,8 @@ async function start(){
 }
 document.addEventListener('DOMContentLoaded',()=>{
  const launch=$('tahaMessengerLaunch'),panel=$('tahaMessenger');if(!launch||!panel)return;
- const open=()=>{panel.hidden=false;launch.hidden=true;start().catch(e=>say('Connexion au service impossible : '+e.message));panel.scrollIntoView({behavior:'smooth',block:'start'})};
- launch.addEventListener('click',open);$('tahaMessengerBack').addEventListener('click',()=>{panel.hidden=true;launch.hidden=false});
+ const open=()=>{panel.hidden=false;if(launch)launch.hidden=true;start().catch(e=>say('Connexion au service impossible : '+e.message));panel.scrollIntoView({behavior:'smooth',block:'start'})};
+ launch?.addEventListener('click',open);document.querySelectorAll('[data-taha-messenger-home]').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();open()}));$('tahaMessengerBack').addEventListener('click',()=>{panel.hidden=true;if(launch)launch.hidden=false});
  $('studentMessengerQuicklink')?.addEventListener('click',e=>{e.preventDefault();open()});
  document.querySelectorAll('[data-messenger-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-messenger-tab]').forEach(x=>x.classList.toggle('active',x===b));if(b.dataset.messengerTab==='status')loadStatuses()}));
 });
