@@ -921,7 +921,7 @@ async function loadStudentDirectory(){
   tahaClient.from('attendance').select('student_id,status,lesson_date').in('student_id',ids),
   tahaClient.from('student_progress').select('student_id,subject,surah_number,surah_name,ayah_start,ayah_end,lesson_title,progress_status,updated_at').in('student_id',ids),
   tahaClient.from('student_documents').select('student_id,title,file_type').in('student_id',ids),
-  tahaClient.from('student_lesson_records').select('id,student_id,lesson_media_path,lesson_audio_path').in('student_id',ids),
+  tahaClient.from('student_lesson_records').select('id,student_id,lesson_title,subject,mastery_track,mastery_validated_at,mastery_validated_by,lesson_media_path,lesson_audio_path').in('student_id',ids),
   tahaClient.from('payments').select('id,student_id,status,amount,payment_month,payment_method,transaction_reference,created_at,validated_at').in('student_id',ids).order('created_at',{ascending:false})
  ]).then(results=>{
   const [schedules,attendanceResult,progressResult,docsResult,lessonCountResult,paymentsResult]=results;
@@ -934,7 +934,7 @@ async function loadStudentDirectory(){
   $('statProgress').textContent=(allProgress.length?Math.round(completed/allProgress.length*100):0)+'%';
   const attendanceGood=allAttendance.filter(x=>['present','late'].includes(x.status)).length;
   $('statAttendance').textContent=(allAttendance.length?Math.round(attendanceGood/allAttendance.length*100):0)+'%';
-  renderProgressRegister(students,allProgress);
+  renderStudentJourney(students,allLessonRecords);
   renderPaymentOverview(students,allPayments,paymentsResult.error);
   const by=(rows)=>{const m=new Map();(rows||[]).forEach(x=>m.set(x.student_id,[...(m.get(x.student_id)||[]),x]));return m};
   const progressBy=by(allProgress),attendanceBy=by(allAttendance),scheduleBy=by(schedules.data),lessonBy=by(allLessonRecords),paymentBy=by(allPayments);
@@ -954,28 +954,25 @@ async function loadStudentDirectory(){
  }).catch(err=>console.error('TAHA student summaries:',err));
  box.querySelectorAll('[data-attendance-save]').forEach(btn=>btn.addEventListener('click',async()=>{const id=btn.dataset.attendanceSave,status=box.querySelector('[data-attendance-select="'+id+'"]').value;btn.disabled=true;const {error}=await tahaClient.from('attendance').insert({student_id:id,lesson_date:new Date().toISOString().slice(0,10),status,note:'Saisie depuis le tableau de bord TAHA'});if(error){alert('Présence non enregistrée : '+error.message);btn.disabled=false;return}await loadStudentDirectory()}));
 }
-function renderProgressRegister(students,progressRows){
- const body=$('progressRegisterRows');if(!body)return;
- const meta=window.tahaSurahMeta||[];
- const normalize=v=>String(v||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('fr').replace(/[^a-z0-9\\u0600-\\u06ff]/g,'');
- const latest=new Map();
- (progressRows||[]).slice().sort((a,b)=>new Date(b.updated_at||0)-new Date(a.updated_at||0)).forEach(p=>{if(!latest.has(p.student_id))latest.set(p.student_id,p)});
- const rows=(students||[]).map(s=>{
-  const p=latest.get(s.id);let surahNo=Number(p?.surah_number)||0;
-  if(!surahNo&&p?.surah_name){const q=normalize(p.surah_name);const match=meta.find(m=>normalize(m.name)===q||normalize(m.englishName)===q);if(match)surahNo=match.number;}
-  const surah=meta.find(m=>m.number===surahNo);
-  const start=Number(p?.ayah_start)||0,end=Number(p?.ayah_end)||0,total=Number(surah?.numberOfAyahs)||0;
-  const percent=total&&end?Math.max(0,Math.min(100,Math.round(end/total*100))):0;
-  return {name:s.full_name,surahNo,surahName:p?.surah_name||surah?.englishName||'—',start,end,percent,status:p?.progress_status||'not_started',has:!!p};
+function tahaMasteryTrack(subject){
+ const value=String(subject||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('fr');
+ if(/fiqh|akhdari|akhdary/.test(value))return 'akhdari';
+ if(/coran|quran|hourane|alquran/.test(value))return 'quran';
+ return null;
+}
+function renderStudentJourney(students,lessonRows){
+ const tracks=[{key:'quran',target:'quranJourneyRows'},{key:'akhdari',target:'akhdariJourneyRows'}];
+ const roster=(students||[]).filter(s=>String(s.auth_user_id||'')!==String(currentTahaUser?.id||''));
+ tracks.forEach(track=>{
+  const target=$(track.target);if(!target)return;
+  const rows=roster.map(student=>{
+   const mastered=(lessonRows||[]).filter(row=>String(row.student_id)===String(student.id)&&row.mastery_track===track.key&&!!row.mastery_validated_at);
+   return {name:student.full_name||'Élève sans nom',percent:Math.min(100,mastered.length)};
+  }).sort((a,b)=>b.percent-a.percent||a.name.localeCompare(b.name,'fr'));
+  target.innerHTML=rows.length?rows.map((row,index)=>'<li class="journey-student-row"><span class="journey-student-rank">'+(index+1)+'</span><span class="journey-student-name">'+escapeTaha(row.name)+'</span><span class="journey-student-percent"><b>'+row.percent+'%</b><i><em style="width:'+row.percent+'%"></em></i></span></li>').join(''):'<li class="journey-empty">Aucun élève enregistré.</li>';
  });
- body.innerHTML=rows.length?rows.map(r=>'<tr><td><b>'+escapeTaha(r.name)+'</b></td><td>'+ (r.surahNo||'—') +'</td><td>'+escapeTaha(r.surahName)+'</td><td>'+ (r.start||'—') +'</td><td>'+ (r.end||'—') +'</td><td><div class="progress-cell"><span>'+r.percent+'%</span><div class="progress-track"><i style="width:'+r.percent+'%"></i></div></div></td><td>'+ (r.status==='completed'?'Terminé':r.status==='in_progress'?'En cours':r.has?'Non commencé':'À renseigner') +'</td></tr>').join(''):'<tr><td colspan="7">Aucun élève enregistré.</td></tr>';
- const exportBtn=$('exportProgressCsv');
- if(exportBtn&&!exportBtn.dataset.bound){exportBtn.dataset.bound='yes';exportBtn.addEventListener('click',()=>{
-  const csv=[['Élève','Numéro sourate','Sourate','Verset début','Verset fin','Progression (%)','État'],...rows.map(r=>[r.name,r.surahNo||'',r.surahName,r.start||'',r.end||'',r.percent,r.status])].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
-  const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download='TAHA-registre-progression-eleves.csv';link.click();URL.revokeObjectURL(url);
- });}
- const printBtn=$('printProgressRegister');
- if(printBtn&&!printBtn.dataset.bound){printBtn.dataset.bound='yes';printBtn.addEventListener('click',()=>{const section=$('progressRegister');if(!section)return;const w=window.open('','_blank');if(!w)return;w.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Registre de progression — TAHA ACADEMY</title><style>body{font:14px Arial;padding:24px;color:#172923}h1{font-size:22px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #bbb;padding:8px;text-align:left}th{background:#edf3ef}.progress-track{display:none}@media print{body{padding:0}}</style></head><body><h1>TAHA ACADEMY — Registre de progression des élèves</h1><p>Suivi des sourates et des versets étudiés</p>'+section.querySelector('.register-table-wrap').innerHTML+'</body></html>');w.document.close();w.focus();w.print();});}
+ const refresh=$('refreshStudentJourney');
+ if(refresh&&!refresh.dataset.bound){refresh.dataset.bound='yes';refresh.addEventListener('click',async()=>{refresh.disabled=true;refresh.textContent='Actualisation…';try{await loadStudentDirectory();}finally{refresh.disabled=false;refresh.textContent='Actualiser';}});}
 }
 function renderPaymentOverview(students,payments,error){
  const box=$('paymentOverview');if(!box)return;
@@ -1188,8 +1185,9 @@ async function loadStudentFolder(studentId,adminView=false){
   const subjectFolders=[...lessonSubjects.entries()].sort((a,b)=>{const ai=subjectOrder.indexOf(a[0]),bi=subjectOrder.indexOf(b[0]);return (ai<0?999:ai)-(bi<0?999:bi)||(ai<0?a[0].localeCompare(b[0],'fr'):0)});
   subjectFolders.forEach(([,rows])=>rows.sort((a,b)=>new Date(b.created_at||b.lesson_date||0)-new Date(a.created_at||a.lesson_date||0)));
   const renderLessonCard=x=>{
-   const receipt=lessonReceipts.get(String(x.id));
-   return '<div class="student-box-record" id="student-lesson-'+escapeTaha(x.id)+'" data-lesson-record="'+escapeTaha(x.id)+'"><b>'+escapeTaha(x.lesson_title||'Leçon sans titre')+'</b><small>'+mediaDateTime(x.created_at||x.lesson_date)+' · '+escapeTaha(x.subject||'Autres matières')+'</small><p>'+escapeTaha(x.lesson_notes||x.teacher_notes||'')+'</p><div class="student-box-progress"><span>Progression</span><b>'+Math.max(0,Math.min(100,Number(x.progress_percent)||0))+'%</b><i><em style="width:'+Math.max(0,Math.min(100,Number(x.progress_percent)||0))+'%"></em></i></div><small>Présence : '+escapeTaha(x.attendance_status||'Non renseignée')+'</small>'+(adminView?'<p class="lesson-listen-status">'+(receipt?'✓ Leçon écoutée par l’élève le '+safeDate(receipt.listened_at):'En attente de confirmation d’écoute.')+'</p>':(receipt?'<p class="lesson-listen-status">✓ Vous avez confirmé avoir écouté cette leçon.</p>':'<button type="button" class="secondary-btn" data-confirm-lesson-listened="'+escapeTaha(x.id)+'">J’ai écouté cette leçon</button><small class="lesson-listen-feedback" role="status"></small>'))+'</div>';
+   const receipt=lessonReceipts.get(String(x.id)),track=x.mastery_track||tahaMasteryTrack(x.subject);
+   const mastery=adminView?(x.mastery_validated_at?'<p class="lesson-mastery-approved">✓ Maîtrise validée · '+(x.mastery_track==='quran'?'Parcours du Coran':'Parcours Al-Akhdari')+'</p>':'<div class="lesson-mastery-actions">'+(track?'<button type="button" class="secondary-btn" data-validate-mastery="'+escapeTaha(x.id)+'" data-mastery-track="'+track+'">Valider la maîtrise · '+(track==='quran'?'Coran':'Al-Akhdari')+' (+1%)</button>':'<button type="button" class="secondary-btn" data-validate-mastery="'+escapeTaha(x.id)+'" data-mastery-track="quran">Valider Coran (+1%)</button><button type="button" class="secondary-btn" data-validate-mastery="'+escapeTaha(x.id)+'" data-mastery-track="akhdari">Valider Al-Akhdari (+1%)</button>')+'</div>'):'';
+   return '<div class="student-box-record" id="student-lesson-'+escapeTaha(x.id)+'" data-lesson-record="'+escapeTaha(x.id)+'"><b>'+escapeTaha(x.lesson_title||'Leçon sans titre')+'</b><small>'+mediaDateTime(x.created_at||x.lesson_date)+' · '+escapeTaha(x.subject||'Autres matières')+'</small><p>'+escapeTaha(x.lesson_notes||x.teacher_notes||'')+'</p><div class="student-box-progress"><span>Progression</span><b>'+Math.max(0,Math.min(100,Number(x.progress_percent)||0))+'%</b><i><em style="width:'+Math.max(0,Math.min(100,Number(x.progress_percent)||0))+'%"></em></i></div><small>Présence : '+escapeTaha(x.attendance_status||'Non renseignée')+'</small>'+mastery+(adminView?'<p class="lesson-listen-status">'+(receipt?'✓ Leçon écoutée par l’élève le '+safeDate(receipt.listened_at):'En attente de confirmation d’écoute.')+'</p>':(receipt?'<p class="lesson-listen-status">✓ Vous avez confirmé avoir écouté cette leçon.</p>':'<button type="button" class="secondary-btn" data-confirm-lesson-listened="'+escapeTaha(x.id)+'">J’ai écouté cette leçon</button><small class="lesson-listen-feedback" role="status"></small>'))+'</div>';
   };
   lessonSection.innerHTML='<h4>Leçons classées par matière</h4>'+(subjectFolders.length?'<div class="student-subject-folders">'+subjectFolders.map(([subject,rows])=>'<section class="student-subject-folder"><header><h5>'+escapeTaha(subject)+'</h5><div class="student-subject-folder-actions"><span>'+rows.length+' leçon(s)</span>'+(adminView?'<button type="button" class="secondary-btn" data-add-subject-lesson="'+escapeTaha(subject)+'">+ Ajouter une leçon</button>':'')+'</div></header>'+(adminView?'<div class="student-subject-recorder"><label>Titre du vocal / vidéo<input type="text" maxlength="160" data-subject-record-title placeholder="Ex. Lecture et explication"></label><div class="student-subject-recorder-actions"><button type="button" class="secondary-btn" data-subject-record-audio>🎙️ Enregistrer un vocal</button><button type="button" class="secondary-btn" data-subject-record-video="user">🤳 Vidéo selfie · caméra avant</button><button type="button" class="secondary-btn" data-subject-record-video="environment">📷 Vidéo tableau · caméra arrière</button><label class="secondary-btn subject-video-upload-label">⬆️ Choisir une vidéo à envoyer<input type="file" accept="video/*" data-subject-video-upload hidden></label><label class="secondary-btn subject-audio-upload-label">🎧 Importer un audio<input type="file" accept="audio/*" data-subject-audio-upload hidden></label><button type="button" class="secondary-btn" data-subject-stop-recording disabled>⏹ Arrêter et enregistrer</button></div><video data-subject-live-preview playsinline autoplay muted hidden style="display:none;width:100%;max-height:360px;object-fit:contain;background:#000;border-radius:10px;margin-top:10px"></video><small data-subject-recorder-status role="status">La caméra arrière s’affichera ici en direct. La vidéo enregistrée pourra ensuite être relue dans cette matière.</small></div>':'')+(rows.some(x=>!x.lesson_audio_path&&!x.lesson_media_path)?'<section class="student-subject-media-group"><h6>Leçons écrites ('+rows.filter(x=>!x.lesson_audio_path&&!x.lesson_media_path).length+')</h6><div class="student-box-record-list">'+rows.filter(x=>!x.lesson_audio_path&&!x.lesson_media_path).map((x,i)=>'<div class="student-item-numbered"><span class="student-item-number">'+String(i+1).padStart(2,'0')+'.</span>'+renderLessonCard(x)+'</div>').join('')+'</div></section>':'<section class="student-subject-media-group"><h6>Leçons écrites (0)</h6><p class="empty-state">Aucune leçon écrite enregistrée ici.</p></section>')+'<div class="student-subject-media-library">'+renderSubjectMedia(rows,'vocal')+renderSubjectMedia(rows,'audio')+renderSubjectMedia(rows,'video')+renderSubjectMedia(rows,'photo')+'</div></section>').join('')+'</div>':'<p class="empty-state">Aucune leçon détaillée enregistrée.</p>');
   folderGrid.appendChild(lessonSection);
@@ -1278,6 +1276,21 @@ async function loadStudentFolder(studentId,adminView=false){
      });
      stopButton.addEventListener('click',()=>{if(recorder&&recorder.state!=='inactive'){stopButton.disabled=true;if(pauseButton)pauseButton.disabled=true;if(resumeButton)resumeButton.disabled=true;recorder.stop();}});
    });
+  }
+  if(adminView){
+   lessonSection.querySelectorAll('[data-validate-mastery]').forEach(button=>button.addEventListener('click',async()=>{
+    const lessonId=button.dataset.validateMastery,track=button.dataset.masteryTrack,lesson=lessonRows.find(row=>String(row.id)===String(lessonId));
+    if(!lesson||!['quran','akhdari'].includes(track))return;
+    const label=track==='quran'?'Parcours du Coran':'Parcours du fiqh Al-Akhdari';
+    if(!window.confirm('Confirmer que cette leçon est bien récitée et maîtrisée ? Le pourcentage de cet élève augmentera de 1 point dans '+label+'.'))return;
+    button.disabled=true;button.textContent='Validation…';
+    try{
+     const {data,error}=await tahaClient.from('student_lesson_records').update({mastery_track:track,mastery_validated_at:new Date().toISOString(),mastery_validated_by:currentTahaUser.id}).eq('id',lessonId).eq('student_id',studentId).is('mastery_validated_at',null).select('id');
+     if(error)throw error;
+     if(!data?.length)throw new Error('Cette leçon a déjà été validée ou la validation n’a pas été enregistrée.');
+     await loadStudentFolder(studentId,true);await loadStudentDirectory();
+    }catch(error){alert('Validation impossible : '+(error.message||'erreur inconnue'));button.disabled=false;button.textContent='Réessayer la validation';}
+   }));
   }
   if(!adminView){
    lessonSection.querySelectorAll('[data-confirm-lesson-listened]').forEach(button=>button.addEventListener('click',async()=>{
