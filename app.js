@@ -50,10 +50,10 @@ $('loginForm')?.addEventListener('submit',async e=>{
    const response=await fetch(TAHA_SUPABASE_URL+'/functions/v1/student-code-login',{
     method:'POST',
     headers:{'Content-Type':'application/json','apikey':TAHA_SUPABASE_KEY},
-    body:JSON.stringify({student_code:identifier.toUpperCase(),password})
+    body:JSON.stringify({student_code:identifier.toUpperCase()})
    });
    const result=await response.json().catch(()=>({}));
-   if(!response.ok||!result.success||!result.session)throw new Error(result.error||'Code TAHA ou mot de passe incorrect.');
+   if(!response.ok||!result.success||!result.session)throw new Error(result.error||'Code élève incorrect.');
    const {data,error}=await tahaClient.auth.setSession({access_token:result.session.access_token,refresh_token:result.session.refresh_token});
    if(error)throw error;
    if(!data?.session)throw new Error('La session élève n’a pas pu être ouverte. Réessayez.');
@@ -81,8 +81,14 @@ function buildTahaStudentAccessUrl(studentCode){
   const label=$('loginIdentifierLabel');
   if(label)label.textContent='Code élève';
   const field=$('loginEmail');
-  if(field){field.value='';field.placeholder='Votre code élève TAHA';field.autocomplete='username';field.inputMode='text';field.setAttribute('aria-label','Code élève');}
-  const form=$('loginForm');if(form)form.scrollIntoView({block:'center'});
+  if(field){field.value='';field.placeholder='Saisissez votre code élève';field.autocomplete='username';field.inputMode='text';field.setAttribute('aria-label','Code élève');}
+  const password=$('loginPassword');
+  if(password){password.required=false;password.disabled=true;password.closest('label')?.setAttribute('hidden','');}
+  const submit=$('loginForm')?.querySelector('button[type="submit"]');
+  if(submit)submit.textContent='Se connecter';
+  const form=$('loginForm');
+  if(form&&!$('studentCodeOnlyNote')){const note=document.createElement('p');note.id='studentCodeOnlyNote';note.className='student-code-only-note';note.textContent='Entrez uniquement votre code élève pour ouvrir votre boîte pédagogique.';form.insertBefore(note,submit);}
+  if(form)form.scrollIntoView({block:'center'});
  }
 })();
 
