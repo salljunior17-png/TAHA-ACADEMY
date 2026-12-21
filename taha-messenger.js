@@ -117,10 +117,12 @@ async function start(){
  statusChannel=client.channel('taha-messenger-statuses').on('postgres_changes',{event:'*',schema:'public',table:'taha_messenger_statuses'},loadStatuses).subscribe();
 }
 document.addEventListener('DOMContentLoaded',()=>{
- const launch=$('tahaMessengerLaunch'),panel=$('tahaMessenger');if(!launch||!panel)return;
- const open=()=>{panel.hidden=false;if(launch)launch.hidden=true;start().catch(e=>say('Connexion au service impossible : '+e.message));panel.scrollIntoView({behavior:'smooth',block:'start'})};
- launch?.addEventListener('click',open);document.querySelectorAll('[data-taha-messenger-home]').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();open()}));$('tahaMessengerBack').addEventListener('click',()=>{panel.hidden=true;if(launch)launch.hidden=false});
- $('studentMessengerQuicklink')?.addEventListener('click',e=>{e.preventDefault();open()});
+ const launch=$('tahaMessengerLaunch'),panel=$('tahaMessenger');if(!panel)return;
+ const open=e=>{e?.preventDefault();panel.hidden=false;if(launch)launch.hidden=true;start().catch(error=>say('Connexion au service impossible : '+(error.message||'réessayez.')));panel.scrollIntoView({behavior:'smooth',block:'start'})};
+ launch?.addEventListener('click',open);
+ document.querySelectorAll('[data-taha-messenger-home]').forEach(link=>link.addEventListener('click',open));
+ $('tahaMessengerBack')?.addEventListener('click',()=>{panel.hidden=true;if(launch)launch.hidden=false;document.getElementById('tahaHomeBoxes')?.scrollIntoView({behavior:'smooth',block:'start'})});
+ $('studentMessengerQuicklink')?.addEventListener('click',open);
  document.querySelectorAll('[data-messenger-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-messenger-tab]').forEach(x=>x.classList.toggle('active',x===b));if(b.dataset.messengerTab==='status'){document.querySelector('.taha-messenger-layout').hidden=true;document.querySelector('.taha-messenger-status').hidden=false;loadStatuses()}else{document.querySelector('.taha-messenger-layout').hidden=false;document.querySelector('.taha-messenger-status').hidden=true}}));
 });
 })();
