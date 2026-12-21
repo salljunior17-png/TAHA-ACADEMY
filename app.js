@@ -79,7 +79,7 @@ function buildTahaStudentAccessUrl(studentCode){
  const studentEntry=tahaStudentEntryParams.get('espace')==='eleve';
  if(studentEntry){
   const label=$('loginIdentifierLabel');
-  if(label)label.textContent='Code élève';
+  if(label){const labelText=Array.from(label.childNodes).find(node=>node.nodeType===Node.TEXT_NODE);if(labelText)labelText.nodeValue='Code élève ';else label.insertBefore(document.createTextNode('Code élève '),label.firstChild);label.setAttribute('aria-label','Code élève');}
   const field=$('loginEmail');
   if(field){field.value='';field.placeholder='Saisissez votre code élève';field.autocomplete='username';field.inputMode='text';field.setAttribute('aria-label','Code élève');}
   const password=$('loginPassword');
