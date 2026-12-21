@@ -895,3 +895,22 @@ body.taha-student-entry:has(#authPanel:not([hidden])) #loginForm{width:100%;marg
 .taha-masterclass-recipient{padding:8px;border:1px solid var(--line,#d7e5dd);border-radius:9px;font-size:.92rem}
 .taha-masterclass-recipient small{margin-left:auto;opacity:.7}
 .taha-masterclass-recipient input,.taha-masterclass-share-heading input{width:auto}
+
+/* Tableau de bord : navigation latérale, accès direct aux séquences et cours magistral */
+.dashboard-panel{display:grid;grid-template-columns:minmax(205px,245px) minmax(0,1fr);column-gap:20px;align-items:start}
+.dashboard-panel>.dashboard-top,.dashboard-panel>#studentPortalQuicklinks,.dashboard-panel>.taha-books-library,.dashboard-panel>.taha-call-module,.dashboard-panel>#studentFolder{grid-column:1/-1}
+.dashboard-panel>.dashboard-quicklinks{grid-column:1;grid-row:auto;position:sticky;top:92px;display:flex;flex-direction:column;align-items:stretch;gap:6px;max-height:calc(100vh - 112px);overflow-y:auto;margin:0;padding:14px;border:1px solid #dce8df;border-radius:16px;background:#f3f7f0;box-shadow:0 8px 22px rgba(10,49,39,.05)}
+.dashboard-panel>.dashboard-quicklinks b{width:auto;margin:0 0 7px;padding:0 7px;color:#174638;font-size:11px;letter-spacing:.08em}
+.dashboard-panel>.dashboard-quicklinks a{display:block;padding:10px 11px;border:1px solid transparent;border-radius:10px;background:transparent;color:#174638;font-size:12px;font-weight:800;line-height:1.4;transition:background .15s,border-color .15s}
+.dashboard-panel>.dashboard-quicklinks a:hover,.dashboard-panel>.dashboard-quicklinks a:focus-visible{border-color:#d4e2d5;background:#fff}
+.dashboard-panel>#adminTools{grid-column:2;min-width:0}
+.dashboard-panel #dashboardOverview,.dashboard-panel #tahaMasterclassBox,.dashboard-panel #tahaCallModule,.dashboard-panel #studentDirectory,.dashboard-panel #studentCreate,.dashboard-panel #courseInquiryInbox,.dashboard-panel #progressRegister,.dashboard-panel #courseAlerts{scroll-margin-top:105px}
+.dashboard-panel .taha-masterclass-dashboard-card{border-color:#c5aa6b;box-shadow:0 8px 22px rgba(10,49,39,.09)}
+@media(max-width:820px){
+ .dashboard-panel{grid-template-columns:minmax(0,1fr);row-gap:12px}
+ .dashboard-panel>.dashboard-top,.dashboard-panel>#studentPortalQuicklinks,.dashboard-panel>.taha-books-library,.dashboard-panel>.taha-call-module,.dashboard-panel>#studentFolder,.dashboard-panel>.dashboard-quicklinks,.dashboard-panel>#adminTools{grid-column:1}
+ .dashboard-panel>.dashboard-quicklinks{position:relative;top:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:none;overflow:visible}
+ .dashboard-panel>.dashboard-quicklinks b{grid-column:1/-1}
+ .dashboard-panel>.dashboard-quicklinks a{min-width:0;padding:9px;font-size:11px}
+}
+@media(max-width:420px){.dashboard-panel>.dashboard-quicklinks{grid-template-columns:1fr 1fr;gap:5px;padding:9px}.dashboard-panel>.dashboard-quicklinks a{font-size:10px}}
