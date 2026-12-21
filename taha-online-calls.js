@@ -7,7 +7,14 @@
   let requestsInitialized = false, seenCallRequestIds = new Set(), callAudioContext = null;
 
   const byId = id => document.getElementById(id);
-  const status = (id, message) => { const node = byId(id); if (node) node.textContent = message; };
+  const status = (id, message) => {
+    const node = byId(id);
+    if (node) node.textContent = message;
+    if (id === 'tahaCallStudentStatus') {
+      const boxStatus = byId('tahaStudentBoxCallStatus');
+      if (boxStatus) boxStatus.textContent = message;
+    }
+  };
   const randomHex = bytes => Array.from(crypto.getRandomValues(new Uint8Array(bytes)), b => b.toString(16).padStart(2, '0')).join('');
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const getToken = async () => {
@@ -42,6 +49,8 @@
     const panel = byId('tahaCallLivePanel');
     const mount = byId('tahaCallJitsi');
     if (!panel || !mount) return;
+    const studentFolder = byId('studentFolder');
+    if (studentFolder && !studentFolder.hidden && !studentFolder.contains(panel)) studentFolder.appendChild(panel);
     panel.hidden = false;
     byId('tahaCallEndRoom').hidden = !isHost;
     mount.innerHTML = '<div class="taha-call-loading">Connexion à la salle TAHA Academy Online…</div>';
