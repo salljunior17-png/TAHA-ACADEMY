@@ -1453,3 +1453,55 @@ body.taha-student-entry:has(#authPanel:not([hidden])) #loginForm{width:100%;marg
   text-shadow: none !important;
   filter: none !important;
 }
+
+
+/* Espace alphabet arabe — cahier unique, classes ordonnées et responsive */
+.alphabet-section{background:linear-gradient(180deg,#f2f6ef 0%,#f8f9f5 100%)}
+.alphabet-learning-card{max-width:1180px;margin:0 auto;padding:clamp(17px,3vw,32px);border:1px solid #dce7d8;border-radius:28px;background:#fffefa;box-shadow:0 18px 50px rgba(13,54,39,.09)}
+.alphabet-card-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-bottom:20px;border-bottom:1px solid #e8eee5}
+.alphabet-card-heading h3{margin:5px 0;color:var(--deep);font-size:clamp(21px,2.5vw,29px)}
+.alphabet-card-heading p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.alphabet-card-seal{display:grid;place-items:center;min-width:86px;height:70px;padding:8px;border:1px solid #e6d8b6;border-radius:20px;background:#f8f5eb;color:#1d624d;font:700 27px/1.5 'Amiri',serif;direction:rtl}
+.alphabet-class-tabs{display:flex;flex-wrap:wrap;gap:9px;margin:21px 0 15px}
+.alphabet-class-tabs button{display:flex;align-items:center;gap:9px;padding:10px 14px;border:1px solid #dce6da;border-radius:13px;background:#f7f9f4;color:#345647;font-size:12px;font-weight:800;cursor:pointer;transition:.18s}
+.alphabet-class-tabs button small{display:inline-grid;place-items:center;min-width:25px;height:23px;padding:0 5px;border-radius:8px;background:#e8efe5;color:#526c5b;font-size:10px}
+.alphabet-class-tabs button.active,.alphabet-class-tabs button:hover{border-color:#17634c;background:#17634c;color:#fff}
+.alphabet-class-tabs button.active small,.alphabet-class-tabs button:hover small{background:rgba(255,255,255,.17);color:#fff}
+.alphabet-progress-line{display:flex;justify-content:space-between;gap:12px;margin:0 2px 12px;color:#6a796f;font-size:11px;font-weight:800}
+.alphabet-study-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(210px,.7fr);gap:15px;align-items:stretch}
+.alphabet-letter-grid-wrap{padding:14px;border:1px solid #e3eadd;border-radius:19px;background:#f8faf6}
+.alphabet-learning-card .letter-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding:0;border:0;background:transparent}
+.alphabet-learning-card .letter{position:relative;display:grid;place-items:center;min-width:0;min-height:66px;padding:12px 4px 7px;border:1px solid #e0e8dd;border-radius:13px;background:#fff;color:#174e3d;font-family:'Amiri',serif;font-size:31px;line-height:1.2;box-shadow:0 3px 9px rgba(20,60,43,.035)}
+.alphabet-learning-card .letter-order{position:absolute;top:4px;left:7px;color:#91a094;font:700 8px/1 'DM Sans',sans-serif}
+.alphabet-learning-card .letter:hover,.alphabet-learning-card .letter.active{transform:translateY(-2px);border-color:#17634c;background:#17634c;color:#fff2d1;box-shadow:0 6px 15px rgba(16,85,61,.14)}
+.alphabet-learning-card .letter.active .letter-order,.alphabet-learning-card .letter:hover .letter-order{color:#d5e8db}
+.alphabet-learning-card .letter-detail{min-height:100%;padding:18px;border-color:#e3eadd;background:linear-gradient(160deg,#fbfcf7,#f3f7ef);box-shadow:none}
+.alphabet-learning-card .big-letter{font-size:clamp(70px,8vw,100px);color:#17634c}
+.alphabet-learning-card .letter-detail h3{font-size:19px}
+.alphabet-learning-card .letter-detail p{line-height:1.6}
+.alphabet-forms-area{margin-top:20px;padding:19px;border:1px solid #e4eadf;border-radius:18px;background:#fff}
+.alphabet-forms-area .forms-heading h3{margin:4px 0;color:var(--deep)}
+.alphabet-forms-area .forms-heading p{margin:5px 0 14px;color:var(--muted);font-size:12px}
+.alphabet-forms-area .forms-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.alphabet-forms-area .form-card{background:#f8faf6}
+.alphabet-extra-lessons{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.alphabet-extra-lessons .tajweed-panel,.alphabet-extra-lessons .exercise{min-width:0;margin:0;padding:18px;border:1px solid #e3eadd;border-radius:18px;background:#fff;box-shadow:none}
+.alphabet-extra-lessons .tajweed-panel{grid-column:1/-1}
+.alphabet-extra-lessons .shape-exercise{grid-column:1/-1}
+.alphabet-extra-lessons .exercise h3{margin:5px 0;color:var(--deep)}
+.alphabet-extra-lessons .exercise p{font-size:12px;color:var(--muted)}
+@media(max-width:760px){
+ .alphabet-learning-card{padding:15px;border-radius:20px}
+ .alphabet-card-heading{align-items:flex-start}
+ .alphabet-card-seal{min-width:67px;height:58px;font-size:21px}
+ .alphabet-class-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .alphabet-class-tabs button{justify-content:space-between;padding:9px 10px;font-size:11px}
+ .alphabet-study-layout{grid-template-columns:1fr}
+ .alphabet-learning-card .letter-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+ .alphabet-learning-card .letter{min-height:63px;font-size:30px}
+ .alphabet-learning-card .letter-detail{min-height:220px}
+ .alphabet-forms-area .forms-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .alphabet-extra-lessons{grid-template-columns:1fr}
+ .alphabet-extra-lessons .tajweed-panel,.alphabet-extra-lessons .shape-exercise{grid-column:auto}
+}
+@media(max-width:380px){.alphabet-learning-card .letter-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.alphabet-class-tabs button{font-size:10px}}
