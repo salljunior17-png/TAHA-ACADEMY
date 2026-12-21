@@ -1001,3 +1001,25 @@ body.taha-student-entry:has(#authPanel:not([hidden])) #loginForm{width:100%;marg
 .student-payment-month small{display:block;margin-top:5px;color:#68766d}
 @media(min-width:700px){.taha-student-home-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.taha-student-home-card{min-height:185px;padding:19px}}
 @media(max-width:380px){.taha-student-home-grid{gap:9px}.taha-student-home-card{min-height:160px;padding:12px}.taha-student-home-card-title{font-size:.9rem}.taha-student-home-card-description{font-size:.75rem}}
+
+
+/* TAHA AI — boîte de conversation responsive */
+#assistant-ia .taha-ai-panel{max-width:980px;margin:24px auto;border:1px solid var(--line);background:#fff;padding:clamp(14px,3vw,24px);box-shadow:0 18px 55px rgba(13,48,36,.09)}
+#assistant-ia .taha-ai-launch{width:100%;min-height:54px;border:0;border-radius:15px;background:var(--deep);color:#fff;font-size:16px;font-weight:800;padding:14px 18px;text-align:left;cursor:pointer}
+#assistant-ia .taha-ai-window{display:flex;flex-direction:column;gap:14px;margin-top:14px}
+#assistant-ia .taha-ai-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line)}
+#assistant-ia .taha-ai-head>div{display:grid;gap:4px}
+#assistant-ia .taha-ai-head small{color:var(--muted)}
+#assistant-ia .taha-ai-head>button{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:#fff;font-size:24px}
+#assistant-ia .taha-ai-topics{gap:8px}
+#assistant-ia .taha-ai-topics button{cursor:pointer}
+#assistant-ia .taha-ai-messages{display:flex;flex-direction:column;gap:12px;max-height:min(58vh,620px);min-height:260px;overflow-y:auto;scroll-behavior:smooth;padding:clamp(12px,3vw,22px);background:#f7f8f5;border:1px solid var(--line);border-radius:18px}
+#assistant-ia .ai-message{max-width:min(88%,760px);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;margin:0;padding:13px 16px;border:1px solid #e6eae3;border-radius:16px;background:#fff}
+#assistant-ia .ai-user{align-self:flex-end;background:#e7f1e9;border-color:#d4e5d8}
+#assistant-ia .ai-answer{align-self:flex-start}
+#assistant-ia .taha-ai-form{position:sticky;bottom:0;background:#fff;padding:12px;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 24px rgba(13,48,36,.06)}
+#assistant-ia .taha-ai-form textarea{display:block;width:100%;min-height:88px;max-height:220px;resize:vertical;border:0;outline:none;background:transparent;font:inherit;font-size:16px;padding:8px}
+#assistant-ia .taha-ai-form>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+#assistant-ia .taha-ai-form button{min-height:42px}
+#assistant-ia .ai-disclaimer{line-height:1.5}
+@media(max-width:600px){#assistant-ia .taha-ai-panel{padding:10px;border-radius:16px}#assistant-ia .taha-ai-messages{min-height:230px;max-height:55vh}#assistant-ia .ai-message{max-width:96%}#assistant-ia .taha-ai-form>div button.primary-btn{width:100%}}
