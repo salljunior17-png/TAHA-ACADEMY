@@ -18,7 +18,8 @@
     <script src="taha-online-calls.js?v=14" defer></script>
     <script src="app.js?v=197" defer></script>
     <script src="taha-box-navigation.js?v=2" defer></script>
-    <script src="taha-messenger.js?v=3" defer></script>
+    <script src="taha-messenger.js?v=4" defer></script>
+    <script src="taha-messenger-calls.js?v=1" defer></script>
     <script src="founder-intro.js?v=5" defer></script>
 </head>
 <body>
@@ -356,7 +357,7 @@
           <header class="taha-messenger-head"><div><span class="eyebrow">COMMUNICATION PRIVÉE · TAHA ACADEMY</span><h3>TAHA MESSENGER</h3><p>Retrouvez les autres élèves et démarrez une discussion privée, sans quitter TAHA ACADEMY. Cet espace reste séparé des cours.</p></div><div class="taha-messenger-head-actions"><button type="button" class="install-app-btn" id="tahaMessengerInstallBtn">Installer l’application TAHA</button><button type="button" class="secondary-btn" id="tahaMessengerBack">← Tableau de bord</button></div></header>
           <div class="taha-messenger-layout"><aside class="taha-messenger-sidebar"><div class="taha-messenger-tabs"><button type="button" class="active" data-messenger-tab="chats">Discussions</button><button type="button" data-messenger-tab="status">Statuts</button></div><label class="taha-messenger-search">Rechercher un ami<input id="tahaMessengerSearch" type="search" placeholder="Nom d’un élève TAHA"></label><div id="tahaMessengerContacts" class="taha-messenger-contacts"><p>Chargement des élèves et contacts TAHA…</p></div></aside>
           <section class="taha-messenger-chat"><div class="taha-messenger-chat-head"><div><b id="tahaMessengerChatName">Bienvenue</b><small id="tahaMessengerChatPresence">Choisissez un contact pour commencer.</small></div><div class="taha-messenger-call-actions"><button type="button" id="tahaMessengerAudio" disabled>☎ Audio</button><button type="button" id="tahaMessengerVideo" disabled>▣ Vidéo</button></div></div><div id="tahaMessengerMessages" class="taha-messenger-messages"><p class="taha-messenger-empty">Vos conversations privées apparaîtront ici.</p></div><div class="taha-messenger-tools"><label class="taha-messenger-attach">＋ Fichier<input id="tahaMessengerFile" type="file" accept="image/*,video/mp4,video/webm,audio/*,application/pdf" hidden disabled></label><button type="button" id="tahaMessengerRecord" disabled>🎙️ Vocal</button><span id="tahaMessengerRecordStatus" role="status"></span></div><form id="tahaMessengerSend" class="taha-messenger-compose"><input id="tahaMessengerText" maxlength="5000" autocomplete="off" placeholder="Écrire un message…" required disabled><button type="submit" disabled id="tahaMessengerSendButton">Envoyer</button></form><p class="taha-messenger-footnote" id="tahaMessengerFeedback" role="status">Connectez-vous avec votre compte TAHA pour utiliser cet espace.</p></section></div>
-          <section class="taha-messenger-status"><h4>Statuts · 24 heures</h4><form id="tahaMessengerStatusForm"><input id="tahaMessengerStatusText" maxlength="700" placeholder="Partager une actualité avec les membres TAHA"><button type="submit">Publier un statut</button></form><div id="tahaMessengerStatusList"></div></section>
+          <section class="taha-messenger-status" hidden><h4>Statuts · 24 heures</h4><form id="tahaMessengerStatusForm"><input id="tahaMessengerStatusText" maxlength="700" placeholder="Partager une actualité avec les membres TAHA"><button type="submit">Publier un statut</button></form><div id="tahaMessengerStatusList"></div></section>
         </section>
 <div id="studentFolder" class="student-folder"></div>
       </div>
