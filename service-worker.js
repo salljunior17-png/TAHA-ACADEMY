@@ -50,7 +50,7 @@ self.addEventListener("fetch", event => {
 self.addEventListener("push", event => {
   let data = {title:"TAHA ACADEMY",body:"Un rappel spirituel vous attend.",url:"/#vie-spirituelle",tag:"taha-spiritual"};
   try { if (event.data) data = {...data, ...event.data.json()}; } catch (_) { if (event.data) data.body = event.data.text(); }
-  const incomingCall = data.kind === "incoming_call";
+  const incomingCall = data.kind === "incoming_call" || data.kind === "incoming_call_request";
   event.waitUntil(self.registration.showNotification(data.title, {
     body:data.body,
     tag:data.tag||"taha-reminder",
@@ -59,7 +59,7 @@ self.addEventListener("push", event => {
     icon:"/icons/taha-icon.svg",
     badge:"/icons/taha-icon.svg",
     vibrate:incomingCall ? [700,300,700,300,1200] : [500,250,500,250,900],
-    actions:incomingCall ? [{action:"answer",title:"Décrocher"},{action:"open",title:"Ouvrir TAHA"}] : [],
+    actions:incomingCall ? [{action:"answer",title:data.kind === "incoming_call_request" ? "Voir la demande" : "Décrocher"},{action:"open",title:"Ouvrir TAHA"}] : [],
     data:{url:data.url||"/#vie-spirituelle",kind:data.kind||"reminder"}
   }));
 });
