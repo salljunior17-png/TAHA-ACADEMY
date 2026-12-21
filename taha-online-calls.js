@@ -66,9 +66,12 @@
     }).then(() => {
       mount.innerHTML = '';
       if (activeApi) { try { activeApi.dispose(); } catch (_) {} activeApi = null; }
+      // Le bouton hangup intégré de Jitsi permettait à un participant de quitter
+      // la séance par erreur. La fin officielle passe par le bouton TAHA réservé
+      // au responsable de la séance ; une fermeture inattendue sera reconnectée.
       const buttons = room.mode === 'audio'
-        ? ['microphone','desktop','chat','raisehand','participants-pane','hangup']
-        : ['microphone','camera','desktop','chat','raisehand','participants-pane','tileview','hangup'];
+        ? ['microphone','desktop','chat','raisehand','participants-pane']
+        : ['microphone','camera','desktop','chat','raisehand','participants-pane','tileview'];
       const iframePermissions = 'camera *; microphone *; autoplay *; display-capture *; fullscreen *; clipboard-write *; speaker-selection *';
       const micButton = byId('tahaCallMicToggle');
       const cameraButton = byId('tahaCallCameraToggle');
@@ -161,9 +164,27 @@
       activeApi.addEventListener('passwordRequired', () => {
         if (room.room_password) activeApi.executeCommand('password', room.room_password);
       });
-      activeApi.addEventListener('readyToClose', () => {
-        if (activeApi) { try { activeApi.dispose(); } catch (_) {} activeApi = null; }
-        mount.innerHTML = '<p class="taha-call-ended">Vous avez quitté la salle.</p>';
+      activeApi.addEventListener('readyToClose', async () => {
+        const closingApi = activeApi;
+        activeApi = null;
+        if (closingApi) { try { closingApi.dispose(); } catch (_) {} }
+        // Ne jamais marquer une séance comme terminée sur une simple fermeture
+        // de fenêtre Jitsi. Seul le bouton « Terminer la séance » change le statut.
+        try {
+          const current = await ctx.client.from('taha_call_rooms')
+            .select('id,status,room_name,room_password,mode,title,student_id,planned_duration_minutes')
+            .eq('id', room.id).maybeSingle();
+          if (current.data && current.data.status === 'live' && activeRoom?.id === room.id) {
+            mount.innerHTML = '<p class="taha-call-loading">La connexion a été interrompue. Reconnexion au cours…</p>';
+            window.setTimeout(() => {
+              if (activeRoom?.id === room.id && !activeApi) showRoom({...room,...current.data}, isHost);
+            }, 1800);
+            return;
+          }
+        } catch (error) {
+          console.warn('TAHA call status check failed after Jitsi closed', error);
+        }
+        mount.innerHTML = '<p class="taha-call-ended">La séance est terminée.</p>';
       });
       activeApi.addEventListener('errorOccurred', event => {
         status('tahaCallMediaStatus','Erreur de réunion. Rechargez la salle et vérifiez la connexion Internet.');
