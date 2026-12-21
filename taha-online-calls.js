@@ -229,6 +229,19 @@
     if (!response.ok || !result.ok) throw new Error(result.error || 'Le service de notifications n’a pas confirmé l’envoi.');
     return result;
   }
+  async function notifyIndividualCallStarted(room) {
+    const session = await ctx.client.auth.getSession();
+    const token = session.data?.session?.access_token;
+    if (!token) throw new Error('Session TAHA expirée. Reconnectez-vous.');
+    const response = await fetch(SUPABASE_URL + '/functions/v1/taha-call-push', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+token},
+      body:JSON.stringify({room_id:room.id})
+    });
+    const result = await response.json().catch(()=>({}));
+    if (!response.ok || !result.ok) throw new Error(result.error || 'Envoi de l’appel impossible.');
+    return result;
+  }
   async function startRoom(room) {
     try {
       const firstStart = room.status !== 'live';
@@ -245,6 +258,16 @@
             : ' Aucun appareil élève/parent n’a encore activé les notifications push.';
         } catch (pushError) {
           notice = ' Le cours est ouvert, mais l’envoi des notifications a échoué : '+(pushError.message||'erreur inconnue');
+        }
+      }
+      if (firstStart && room.student_id) {
+        try {
+          const push = await notifyIndividualCallStarted(room);
+          notice = push.delivered > 0
+            ? ' Appel envoyé : notification acceptée sur '+push.delivered+' appareil(s) lié(s) à cet élève.'
+            : ' Appel ouvert, mais aucun téléphone de cet élève/parent n’a activé les notifications.';
+        } catch (pushError) {
+          notice = ' Appel ouvert, mais notification non envoyée : '+(pushError.message||'erreur inconnue');
         }
       }
       status('tahaCallAdminStatus','Cours lancé. Restez dans la salle pour accueillir les élèves.'+notice);
