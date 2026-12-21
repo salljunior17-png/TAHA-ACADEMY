@@ -390,19 +390,19 @@
       callAudioContext = callAudioContext || new AudioContextClass();
       if (callAudioContext.state === 'suspended') callAudioContext.resume();
       const now = callAudioContext.currentTime;
-      // Original, gentle notification melody (not Qur'anic recitation).
-      const notes = [659.25, 783.99, 987.77, 783.99, 659.25];
+      // Original, clear multi-tone call chime (not Qur'anic recitation).
+      const notes = [784, 988, 1175, 988, 784, 659, 784];
       notes.forEach((frequency, index) => {
-        const offset = index * 0.19;
+        const offset = index * 0.22;
         const oscillator = callAudioContext.createOscillator();
         const gain = callAudioContext.createGain();
-        oscillator.type = 'triangle';
+        oscillator.type = 'sine';
         oscillator.frequency.setValueAtTime(frequency, now + offset);
         gain.gain.setValueAtTime(0.0001, now + offset);
-        gain.gain.exponentialRampToValueAtTime(0.13, now + offset + 0.035);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.17);
+        gain.gain.exponentialRampToValueAtTime(0.22, now + offset + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.205);
         oscillator.connect(gain); gain.connect(callAudioContext.destination);
-        oscillator.start(now + offset); oscillator.stop(now + offset + 0.18);
+        oscillator.start(now + offset); oscillator.stop(now + offset + 0.21);
       });
     } catch (_) {}
   }
@@ -411,7 +411,7 @@
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (AudioContextClass) { callAudioContext = callAudioContext || new AudioContextClass(); await callAudioContext.resume(); }
       if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission();
-      status('tahaCallAlertStatus', 'Alertes activées sur cet appareil lorsque TAHA Academy reste ouvert.');
+      status('tahaCallAlertStatus', 'Alertes sonores activées. Les notifications push et vibrations dépendent aussi des autorisations et du système du téléphone.');
       playCallAlert();
     } catch (_) { status('tahaCallAlertStatus', 'Le navigateur ne permet pas d’activer les alertes sur cet appareil.'); }
   }
@@ -444,7 +444,8 @@
     if (!callAudioContext || callAudioContext.state !== 'running') return;
     const playPair = () => playCallAlert();
     playPair();
-    if (!incomingRingtoneTimer) incomingRingtoneTimer = setInterval(playPair,2200);
+    if (!incomingRingtoneTimer) incomingRingtoneTimer = setInterval(() => { playPair(); try { if (navigator.vibrate) navigator.vibrate([700,250,700,250,1100]); } catch (_) {} },1800);
+    try { if (navigator.vibrate) navigator.vibrate([700,250,700,250,1100]); } catch (_) {}
   }
   function showIncomingCallOverlay(request) {
     if (!request || !request.id || !['admin','director'].includes(ctx?.profile?.role)) return;
