@@ -914,3 +914,8 @@ body.taha-student-entry:has(#authPanel:not([hidden])) #loginForm{width:100%;marg
  .dashboard-panel>.dashboard-quicklinks a{min-width:0;padding:9px;font-size:11px}
 }
 @media(max-width:420px){.dashboard-panel>.dashboard-quicklinks{grid-template-columns:1fr 1fr;gap:5px;padding:9px}.dashboard-panel>.dashboard-quicklinks a{font-size:10px}}
+
+/* Spiritual audio controls */
+.spiritual-audio-btn{margin-top:10px;min-height:36px;padding:8px 13px;font-size:12px}
+.asma-item .spiritual-audio-btn{width:100%;white-space:nowrap}
+.dua-feature .spiritual-audio-btn{display:inline-flex;align-items:center;justify-content:center}
