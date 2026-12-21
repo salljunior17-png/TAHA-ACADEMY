@@ -161,16 +161,47 @@
       status('tahaCallAdminStatus',error.message || 'Erreur lors de la création de la salle.');
     } finally { button.disabled = false; }
   }
+  async function notifyMasterclassStarted(room) {
+    const session = await ctx.client.auth.getSession();
+    const token = session.data?.session?.access_token;
+    if (!token) throw new Error('Session TAHA expirée. Reconnectez-vous pour prévenir les élèves.');
+    const response = await fetch(SUPABASE_URL + '/functions/v1/taha-spiritual-push', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+token},
+      body:JSON.stringify({action:'masterclass_started',room_id:room.id})
+    });
+    const result = await response.json().catch(()=>({}));
+    if (!response.ok || !result.ok) throw new Error(result.error || 'Le service de notifications n’a pas confirmé l’envoi.');
+    return result;
+  }
   async function startRoom(room) {
     try {
-      const update = await ctx.client.from('taha_call_rooms').update({status:'live',started_at:new Date().toISOString()}).eq('id',room.id);
+      const firstStart = room.status !== 'live';
+      const update = await ctx.client.from('taha_call_rooms').update({status:'live',started_at:firstStart?new Date().toISOString():undefined}).eq('id',room.id);
       if (update.error) throw update.error;
       room.status = 'live';
       showRoom(room,true);
-      status('tahaCallAdminStatus','Cours lancé. Restez dans la salle pour accueillir les élèves.');
+      let notice = '';
+      if (firstStart && room.title === 'Cours magistral' && !room.student_id) {
+        try {
+          const push = await notifyMasterclassStarted(room);
+          notice = push.delivered > 0
+            ? ' Notification push acceptée pour '+push.delivered+' appareil(s) sur '+push.eligibleAccounts+' comptes élèves/parents.'
+            : ' Aucun appareil élève/parent n’a encore activé les notifications push.';
+        } catch (pushError) {
+          notice = ' Le cours est ouvert, mais l’envoi des notifications a échoué : '+(pushError.message||'erreur inconnue');
+        }
+      }
+      status('tahaCallAdminStatus','Cours lancé. Restez dans la salle pour accueillir les élèves.'+notice);
       await loadAdminRooms();
     } catch (error) { status('tahaCallAdminStatus',error.message || 'Impossible de lancer le cours.'); }
   }
+  window.tahaStartMasterclass = async function() {
+    if (!ctx || !['admin','director'].includes(ctx.profile.role)) return status('tahaCallAdminStatus','Connectez-vous comme professeur.');
+    const result = await ctx.client.from('taha_call_rooms').select('id,title,room_name,room_password,mode,status,scheduled_at,student_id').eq('title','Cours magistral').is('student_id',null).neq('status','ended').order('created_at',{ascending:false}).limit(1).maybeSingle();
+    if (result.error || !result.data) return status('tahaCallAdminStatus','Salle Cours magistral introuvable. Actualisez les salles.');
+    await startRoom(result.data);
+  };
   async function endRoom() {
     if (!activeRoom || !activeIsHost) return;
     if (!confirm('Terminer cette séance pour tous les participants ?')) return;
@@ -429,6 +460,7 @@
       form.addEventListener('submit',createRoom);
       byId('tahaCallRefreshRequests')?.addEventListener('click',loadRequests);
       byId('tahaCallRefreshRooms')?.addEventListener('click',loadAdminRooms);
+      byId('tahaMasterclassStartButton')?.addEventListener('click',()=>window.tahaStartMasterclass());
       byId('tahaCallEndRoom')?.addEventListener('click',endRoom);
       byId('tahaCallCopyLink')?.addEventListener('click',async() => {
         const input = byId('tahaCallInviteLink');
