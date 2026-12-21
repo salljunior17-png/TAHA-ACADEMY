@@ -842,3 +842,12 @@ body.taha-student-entry .student-folder{display:block!important}
 body.taha-student-entry .student-portal-actions,
 body.taha-student-entry .folder-section-nav{display:flex}
 @media(max-width:640px){body.taha-student-entry #espace-eleves{padding:10px 8px}body.taha-student-entry #dashboardPanel{padding:0}}
+
+/* TAHA — secure student access details inside the administrator's individual student folder */
+.student-access-credentials{border:1px solid rgba(12,96,76,.2);background:#f4faf6}
+.student-access-credentials code{overflow-wrap:anywhere;user-select:all}
+.student-access-credentials label{display:grid;gap:6px;font-weight:700}
+.student-access-credentials input[readonly]{width:100%;min-width:0;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--deep);font-size:12px}
+.student-access-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.student-access-credentials [role=status]{overflow-wrap:anywhere}
+@media(max-width:640px){.student-access-actions{display:grid;grid-template-columns:1fr}.student-access-actions>*{width:100%;text-align:center}}
