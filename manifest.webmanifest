@@ -4,7 +4,7 @@
   "short_name": "TAHA Academy",
   "description": "Apprendre le Coran et les bases de l'islam.",
   "lang": "fr",
-  "start_url": "/?source=pwa",
+  "start_url": "/?espace=eleve&source=pwa",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
