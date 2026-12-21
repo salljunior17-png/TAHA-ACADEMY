@@ -1611,3 +1611,8 @@ body.taha-home-mode main>.callout{display:none!important}
 #tmIncomingActions button,#tmActiveActions button{border:0;border-radius:12px;padding:12px 17px;background:#155d42;color:white;font-weight:800}
 #tmIncomingActions button:last-child{background:#a33333}
 @media(max-width:520px){.tm-call-videos{grid-template-columns:1fr}.tm-call-videos video{min-height:190px}.tm-call-videos video:last-child{max-height:110px}}
+
+.taha-status-upload{display:flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid #d7e4db;border-radius:11px;color:#20543b;font-size:12px;font-weight:800;background:#f4faf6}
+.taha-status-upload input{max-width:145px;font-size:11px}
+.taha-status-media{display:block;max-width:min(100%,420px);max-height:360px;margin-top:8px;border-radius:12px;object-fit:contain;background:#10251c}
+.taha-messenger-status form{align-items:center;flex-wrap:wrap}
