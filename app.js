@@ -780,7 +780,7 @@ async function loadStudentDirectory(){
   const s=students.find(x=>String(x.id)===String(btn.dataset.shareStudent));if(!s)return;
   const link=buildTahaStudentAccessUrl(s.student_code);
   const code=s.student_code||'À attribuer';
-  const message='Bonjour '+(s.first_name||s.full_name||'')+', voici le lien pour accéder à votre boîte personnelle TAHA ACADEMY.\\n\\n1. Ouvrez ce lien : '+link+'\\n2. Saisissez uniquement votre code élève : '+code+'\\n3. Appuyez sur « Se connecter ».';
+  const message='Bonjour '+(s.first_name||s.full_name||'')+', voici votre lien personnel TAHA ACADEMY.\\n\\nOuvrez simplement ce lien : '+link+'\\nVotre code sera déjà renseigné et la connexion ouvrira votre propre boîte pédagogique. Ne transférez pas ce lien à une autre personne.';
   const phone=tahaWhatsAppNumber(s.phone||s.guardian_phone||'');
   if(!s.student_code){alert('Aucun code élève n’est attribué à cet élève. Attribuez d’abord son code dans sa fiche.');return;}
   if(phone)window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank','noopener');
@@ -1036,7 +1036,7 @@ async function loadStudentFolder(studentId,adminView=false){
    try{await navigator.clipboard.writeText(code);access.querySelector('[data-copy-student-code]').textContent='Code copié ✓';}catch{window.prompt('Copiez le code élève :',code);}
   });
   access.querySelector('[data-whatsapp-student-access]')?.addEventListener('click',()=>{
-   const message='Bonjour '+(s.first_name||s.full_name||'')+', voici votre accès personnel à TAHA ACADEMY.\\nLien : '+accessUrl+'\\nCode élève : '+(s.student_code||'À attribuer')+'\\nAdresse de connexion : '+(s.login_email||s.email||'Utilisez votre code élève')+'\\nSaisissez votre mot de passe communiqué séparément par le professeur. Ne le partagez avec personne.';
+   const message='Bonjour '+(s.first_name||s.full_name||'')+', voici votre lien personnel TAHA ACADEMY.\\nOuvrez simplement ce lien : '+accessUrl+'\\nVotre code élève est déjà renseigné et votre boîte pédagogique s’ouvrira automatiquement. Ne transférez pas ce lien à une autre personne.';
    window.open('https://wa.me/'+accessPhone+'?text='+encodeURIComponent(message),'_blank','noopener');
   });
  }
@@ -1300,7 +1300,10 @@ async function loadStudentFolder(studentId,adminView=false){
      {key:'lessons',title:'Mes leçons',description:'Toutes les leçons classées par matière',icon:'📖',nodes:[lessonSection]},
      {key:'exercises',title:'Mes exercices',description:'Consignes, devoirs, réponses et corrections',icon:'✍️',nodes:[exerciseSection]},
      {key:'media',title:'Mes audios et vidéos',description:'Enregistrements vocaux, audio, vidéos et photos',icon:'🎧',nodes:[mediaSection]},
-     {key:'payments',title:'Mes paiements',description:'Mensualités et déclarations de paiement',icon:'💳',nodes:paymentPanel?[paymentPanel]:[]}
+     {key:'payments',title:'Mes paiements',description:'Mensualités et déclarations de paiement',icon:'💳',nodes:paymentPanel?[paymentPanel]:[]},
+     {key:'attendance',title:'Mes présences',description:'Historique des présences et retards',icon:'✓',nodes:[findByHeading(['Présences et retards'])].filter(Boolean)},
+     {key:'documents',title:'Mes documents',description:'Documents et supports partagés par le professeur',icon:'📁',nodes:[findByHeading(['Documents'])].filter(Boolean)},
+     {key:'messages',title:'Mes messages',description:'Échanger directement avec le professeur',icon:'✉️',nodes:[folderRoot.querySelector('#student-box-messages')].filter(Boolean)}
     ];
     const home=document.createElement('section');home.className='taha-student-home';home.id='tahaStudentHome';
     home.innerHTML='<div class="taha-student-home-heading"><span class="eyebrow">ESPACE PERSONNEL · TAHA ACADEMY</span><h3>Bienvenue dans votre boîte pédagogique</h3><p>Choisissez une rubrique pour consulter vos cours et vos informations.</p></div><div class="taha-student-home-grid">'+definitions.map(d=>'<button type="button" class="taha-student-home-card" data-open-student-panel="'+d.key+'"><span class="taha-student-home-icon" aria-hidden="true">'+d.icon+'</span><span class="taha-student-home-card-title">'+d.title+'</span><span class="taha-student-home-card-description">'+d.description+'</span><span class="taha-student-home-card-open">Ouvrir la rubrique →</span></button>').join('')+'</div>';
