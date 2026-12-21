@@ -139,10 +139,11 @@
         mode:values.get('mode') || 'video',
         status:'scheduled',
         scheduled_at:values.get('scheduled_at') || null,
+        planned_duration_minutes:Number(values.get('planned_duration_minutes') || 60),
         created_by:ctx.user.id
       };
       if (!roomPayload.title) throw new Error('Donnez un titre au cours.');
-      const inserted = await ctx.client.from('taha_call_rooms').insert(roomPayload).select('id,title,room_name,room_password,mode,status,scheduled_at,student_id').single();
+      const inserted = await ctx.client.from('taha_call_rooms').insert(roomPayload).select('id,title,room_name,room_password,mode,status,scheduled_at,student_id,planned_duration_minutes').single();
       if (inserted.error || !inserted.data) throw inserted.error || new Error('Impossible de créer la salle.');
       const token = randomHex(32);
       const invite = await ctx.client.from('taha_call_invites').insert({
@@ -276,7 +277,7 @@
   }
   window.tahaStartMasterclass = async function() {
     if (!ctx || !['admin','director'].includes(ctx.profile.role)) return status('tahaCallAdminStatus','Connectez-vous comme professeur.');
-    const result = await ctx.client.from('taha_call_rooms').select('id,title,room_name,room_password,mode,status,scheduled_at,student_id').eq('title','Cours magistral').is('student_id',null).neq('status','ended').order('created_at',{ascending:false}).limit(1).maybeSingle();
+    const result = await ctx.client.from('taha_call_rooms').select('id,title,room_name,room_password,mode,status,scheduled_at,student_id,planned_duration_minutes').eq('title','Cours magistral').is('student_id',null).neq('status','ended').order('created_at',{ascending:false}).limit(1).maybeSingle();
     if (result.error || !result.data) return status('tahaCallAdminStatus','Salle Cours magistral introuvable. Actualisez les salles.');
     await startRoom(result.data);
   };
@@ -333,7 +334,7 @@
     const box = byId('tahaCallRoomList');
     if (!box) return;
     const result = await ctx.client.from('taha_call_rooms')
-      .select('id,title,room_name,room_password,mode,status,scheduled_at,student_id')
+      .select('id,title,room_name,room_password,mode,status,scheduled_at,student_id,planned_duration_minutes')
       .neq('status','ended').order('created_at',{ascending:false}).limit(30);
     if (result.error) { box.textContent = 'Impossible de charger les salles : ' + result.error.message; return; }
     window.tahaCallRoomsCache = result.data || [];
@@ -596,8 +597,8 @@
         title:(mode === 'audio' ? 'Appel audio — ' : 'Appel vidéo — ') + (student.full_name || 'Élève TAHA'),
         student_id:student.id, room_name:roomName, room_password:password,
         mode:mode === 'audio' ? 'audio' : 'video', status:'live',
-        started_at:new Date().toISOString(), created_by:ctx.user.id
-      }).select('id,title,room_name,room_password,mode,status,scheduled_at,student_id').single();
+        planned_duration_minutes:60, started_at:new Date().toISOString(), created_by:ctx.user.id
+      }).select('id,title,room_name,room_password,mode,status,scheduled_at,student_id,planned_duration_minutes').single();
       if(created.error || !created.data)throw created.error || new Error('Impossible de créer la salle.');
       const token=randomHex(32);
       const invitation=await ctx.client.from('taha_call_invites').insert({
