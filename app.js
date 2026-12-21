@@ -221,6 +221,33 @@ function startTahaAdminPaymentAlerts(){
    }catch(error){console.warn('Alerte de paiement TAHA indisponible',error);}
   }).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Canal temps réel des paiements indisponible:',status);});
 }
+
+let tahaAdminAttendanceChannel=null;
+function stopTahaAdminAttendanceAlerts(){
+ if(tahaAdminAttendanceChannel&&tahaClient){tahaClient.removeChannel(tahaAdminAttendanceChannel).catch(()=>{});tahaAdminAttendanceChannel=null;}
+}
+function startTahaAdminAttendanceAlerts(){
+ stopTahaAdminAttendanceAlerts();
+ if(!tahaClient||!currentTahaProfile||!['admin','director'].includes(currentTahaProfile.role))return;
+ tahaAdminAttendanceChannel=tahaClient.channel('taha-admin-attendance-alerts')
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'attendance'},async payload=>{
+   const row=payload.new||{};if(!['present','absent'].includes(row.status))return;
+   try{
+    const {data:student}=await tahaClient.from('students').select('full_name').eq('id',row.student_id).maybeSingle();
+    const label=row.status==='present'?'PRÉSENT':'ABSENT',name=student?.full_name||'Un élève';
+    const title='Pointage élève · TAHA ACADEMY';
+    const body=name+' a indiqué '+label+' pour le '+String(row.lesson_date||'').slice(0,10)+'.';
+    playTahaAlarm();
+    const url='/?student='+encodeURIComponent(row.student_id)+'#espace-eleves';
+    const options={body,tag:'taha-attendance-'+row.id,renotify:true,requireInteraction:true,icon:'/icons/taha-icon.svg',badge:'/icons/taha-icon.svg',vibrate:[350,180,350,180,700],data:{url}};
+    if(tahaServiceWorkerRegistration?.showNotification)await tahaServiceWorkerRegistration.showNotification(title,options);
+    else if('Notification'in window&&Notification.permission==='granted'){
+     const n=new Notification(title,options);n.onclick=()=>{window.focus();location.href=url;n.close();};
+    }
+   }catch(error){console.warn('Alerte de présence TAHA indisponible',error);}
+  }).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Canal temps réel des présences indisponible:',status);});
+}
+
 function stopTahaStudentLessonAlerts(){
  if(tahaStudentLessonChannel&&tahaClient){tahaClient.removeChannel(tahaStudentLessonChannel).catch(()=>{});tahaStudentLessonChannel=null;}
 }
@@ -525,6 +552,7 @@ async function loadTahaSession(){
     document.body.classList.remove('taha-student-entry','taha-call-entry');
    startTahaAdminLessonReceiptAlerts();
    startTahaAdminPaymentAlerts();
+   startTahaAdminAttendanceAlerts();
    startTahaExerciseAlerts(profile);
   $('adminTools').hidden=false;$('studentFolder').hidden=true;$('studentPortalQuicklinks').hidden=true;
   try{await loadStudentDirectory()}catch(err){const list=$('studentList');if(list)list.innerHTML='<div class="folder-error" role="alert"><b>Le tableau de bord des élèves n’a pas pu se charger.</b><p>'+escapeTaha(err?.message||'Erreur inconnue')+'</p><button type="button" class="secondary-btn" onclick="location.reload()">Recharger le tableau de bord</button></div>';}
