@@ -1283,6 +1283,48 @@ async function loadStudentFolder(studentId,adminView=false){
    nav?.querySelectorAll('a').forEach(link=>{const key=link.getAttribute('href')?.replace('#student-box-','');if(key==='courses'||key==='exercises'||key==='media'||key==='payments')link.href='#student-box-'+key;});
    // Toutes les rubriques restent visibles dans la même boîte pédagogique.
    [...folderGrid.children].forEach(el=>{el.hidden=false;});
+   // Tableau de bord étudiant : chaque grande rubrique s'ouvre dans son propre espace.
+   if(!adminView){
+    lessonSection.id='student-box-lessons';
+    exerciseSection.id='student-box-exercises';
+    mediaSection.id='student-box-media';
+    const findByHeading=(names)=>[...folderGrid.children].find(el=>names.includes(el.querySelector('h4')?.textContent?.trim()));
+    const infoPanel=findByHeading(['Informations']);
+    const schedulePanel=findByHeading(['Emploi du temps et cours en ligne']);
+    const paymentPanel=findByHeading(['Suivi des paiements']);
+    const subjectPanels=[...folderGrid.children].filter(el=>['Sourates et progression','Suivi mensuel des études','Leçons et observations'].includes(el.querySelector('h4')?.textContent?.trim()));
+    const definitions=[
+     {key:'info',title:'Mon profil',description:'Mes informations personnelles et mon inscription',icon:'👤',nodes:infoPanel?[infoPanel]:[]},
+     {key:'subjects',title:'Mes matières',description:'Coran, progression et suivi de mes études',icon:'📚',nodes:subjectPanels},
+     {key:'schedule',title:'Mon emploi du temps',description:'Mes jours, horaires et cours programmés',icon:'🗓️',nodes:schedulePanel?[schedulePanel]:[]},
+     {key:'lessons',title:'Mes leçons',description:'Toutes les leçons classées par matière',icon:'📖',nodes:[lessonSection]},
+     {key:'exercises',title:'Mes exercices',description:'Consignes, devoirs, réponses et corrections',icon:'✍️',nodes:[exerciseSection]},
+     {key:'media',title:'Mes audios et vidéos',description:'Enregistrements vocaux, audio, vidéos et photos',icon:'🎧',nodes:[mediaSection]},
+     {key:'payments',title:'Mes paiements',description:'Mensualités et déclarations de paiement',icon:'💳',nodes:paymentPanel?[paymentPanel]:[]}
+    ];
+    const home=document.createElement('section');home.className='taha-student-home';home.id='tahaStudentHome';
+    home.innerHTML='<div class="taha-student-home-heading"><span class="eyebrow">ESPACE PERSONNEL · TAHA ACADEMY</span><h3>Bienvenue dans votre boîte pédagogique</h3><p>Choisissez une rubrique pour consulter vos cours et vos informations.</p></div><div class="taha-student-home-grid">'+definitions.map(d=>'<button type="button" class="taha-student-home-card" data-open-student-panel="'+d.key+'"><span class="taha-student-home-icon" aria-hidden="true">'+d.icon+'</span><span class="taha-student-home-card-title">'+d.title+'</span><span class="taha-student-home-card-description">'+d.description+'</span><span class="taha-student-home-card-open">Ouvrir la rubrique →</span></button>').join('')+'</div>';
+    const panels=new Map();
+    definitions.forEach(d=>{
+     const panel=document.createElement('section');panel.className='taha-student-content-panel';panel.dataset.studentPanel=d.key;panel.hidden=true;
+     panel.innerHTML='<div class="taha-student-panel-heading"><button type="button" class="taha-student-back" data-student-home>← Tableau de bord</button><span class="eyebrow">MA BOÎTE PÉDAGOGIQUE</span><h3>'+d.icon+' '+d.title+'</h3><p>'+d.description+'</p></div>';
+     d.nodes.forEach(node=>{if(node?.parentElement===folderGrid)panel.appendChild(node);});
+     folderGrid.appendChild(panel);panels.set(d.key,panel);
+    });
+    const oldNav=folderRoot.querySelector('.folder-section-nav');if(oldNav)oldNav.hidden=true;
+    folderGrid.hidden=true;folderRoot.insertBefore(home,folderGrid);
+    const openPanel=(key,scrollTarget)=>{
+     const panel=panels.get(key);if(!panel)return;
+     home.hidden=true;folderGrid.hidden=false;panels.forEach((item,k)=>{item.hidden=k!==key;});
+     if(scrollTarget){const target=panel.querySelector(scrollTarget);if(target)setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'center'}),100);}
+     else panel.scrollIntoView({behavior:'smooth',block:'start'});
+    };
+    home.querySelectorAll('[data-open-student-panel]').forEach(button=>button.addEventListener('click',()=>openPanel(button.dataset.openStudentPanel)));
+    folderGrid.querySelectorAll('[data-student-home]').forEach(button=>button.addEventListener('click',()=>{folderGrid.hidden=true;panels.forEach(panel=>panel.hidden=true);home.hidden=false;home.scrollIntoView({behavior:'smooth',block:'start'});}));
+    const query=new URLSearchParams(window.location.search),exerciseId=query.get('exercise'),lessonId=query.get('lesson_id');
+    if(exerciseId&&panels.has('exercises'))openPanel('exercises','#student-exercise-'+CSS.escape(exerciseId));
+    else if(lessonId&&panels.has('lessons'))openPanel('lessons','#student-lesson-'+CSS.escape(lessonId));
+   }
   const showStudentMedia=(url,type,title)=>{
    const previous=document.getElementById('tahaStudentMediaViewer');previous?.remove();
    const overlay=document.createElement('div');overlay.id='tahaStudentMediaViewer';overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:16px;';
