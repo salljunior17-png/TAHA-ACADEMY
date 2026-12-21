@@ -394,6 +394,73 @@
       playCallAlert();
     } catch (_) { status('tahaCallAlertStatus', 'Le navigateur ne permet pas d’activer les alertes sur cet appareil.'); }
   }
+  let incomingOverlayRequestId = null;
+  let incomingRingtoneTimer = null;
+  function stopIncomingRingtone() {
+    if (incomingRingtoneTimer) { clearInterval(incomingRingtoneTimer); incomingRingtoneTimer = null; }
+  }
+  function ringIncomingRequest() {
+    if (!callAudioContext || callAudioContext.state !== 'running') return;
+    const playPair = () => {
+      try {
+        const now = callAudioContext.currentTime;
+        [0,0.34].forEach(offset => {
+          const osc = callAudioContext.createOscillator(), gain = callAudioContext.createGain();
+          osc.type = 'sine'; osc.frequency.value = 740;
+          gain.gain.setValueAtTime(0.0001,now+offset);
+          gain.gain.exponentialRampToValueAtTime(0.2,now+offset+0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0001,now+offset+0.22);
+          osc.connect(gain); gain.connect(callAudioContext.destination);
+          osc.start(now+offset); osc.stop(now+offset+0.23);
+        });
+      } catch (_) {}
+    };
+    playPair();
+    if (!incomingRingtoneTimer) incomingRingtoneTimer = setInterval(playPair,1800);
+  }
+  function showIncomingCallOverlay(request) {
+    if (!request || !request.id || !['admin','director'].includes(ctx?.profile?.role)) return;
+    let overlay = document.getElementById('tahaIncomingCallOverlay');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'tahaIncomingCallOverlay';
+      overlay.className = 'taha-incoming-call-overlay';
+      overlay.setAttribute('role','alertdialog');
+      overlay.setAttribute('aria-modal','true');
+      overlay.innerHTML = '<div class="taha-incoming-call-card"><div class="taha-incoming-call-pulse">☎</div><span class="eyebrow">APPEL ENTRANT · TAHA ACADEMY</span><h3 id="tahaIncomingCallName">Un élève vous appelle</h3><p id="tahaIncomingCallCourse">Demande de cours en attente</p><div class="taha-incoming-call-actions"><button type="button" id="tahaIncomingCallAnswer">✓ DÉCROCHER</button><button type="button" id="tahaIncomingCallDismiss">Voir plus tard</button></div></div>';
+      document.body.appendChild(overlay);
+      const style = document.createElement('style');
+      style.textContent = '.taha-incoming-call-overlay{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,25,19,.78);backdrop-filter:blur(5px)}.taha-incoming-call-card{width:min(440px,100%);padding:28px 22px;text-align:center;border-radius:24px;background:#fffefa;box-shadow:0 24px 90px rgba(0,0,0,.35);border:2px solid #d5b66e}.taha-incoming-call-pulse{display:grid;place-items:center;width:76px;height:76px;margin:0 auto 16px;border-radius:50%;background:#0c604c;color:#fff;font-size:38px;animation:tahaRingPulse 1.1s infinite}.taha-incoming-call-card h3{font-size:25px;color:#0b4435;margin:12px 0 7px}.taha-incoming-call-card p{color:#53665c}.taha-incoming-call-actions{display:grid;gap:10px;margin-top:22px}.taha-incoming-call-actions button{border:0;border-radius:13px;padding:15px;font-size:15px;font-weight:900;cursor:pointer}.taha-incoming-call-actions #tahaIncomingCallAnswer{background:#0c604c;color:white}.taha-incoming-call-actions #tahaIncomingCallDismiss{background:#edf3ed;color:#164536}@keyframes tahaRingPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(12,96,76,.3)}50%{transform:scale(1.08);box-shadow:0 0 0 14px rgba(12,96,76,0)}}';
+      document.head.appendChild(style);
+      overlay.querySelector('#tahaIncomingCallAnswer').addEventListener('click',async()=>{
+        const id=overlay.dataset.requestId;
+        const answer=overlay.querySelector('#tahaIncomingCallAnswer');
+        answer.disabled=true; answer.textContent='Connexion…';
+        try {
+          await gateway({action:'decide',request_id:id,decision:'approved'});
+          hideIncomingCallOverlay();
+          status('tahaCallAdminStatus','Élève accepté. Ouverture du cours…');
+          await loadRequests();
+        } catch(error) { status('tahaCallAdminStatus',error.message||'Impossible de décrocher.'); answer.disabled=false; answer.textContent='✓ DÉCROCHER'; }
+      });
+      overlay.querySelector('#tahaIncomingCallDismiss').addEventListener('click',()=>{hideIncomingCallOverlay();});
+    }
+    if (incomingOverlayRequestId === request.id && !overlay.hidden) return;
+    incomingOverlayRequestId=request.id;
+    overlay.dataset.requestId=request.id;
+    overlay.querySelector('#tahaIncomingCallName').textContent=request.participant_name+' vous appelle';
+    overlay.querySelector('#tahaIncomingCallCourse').textContent=request.taha_call_rooms?.title || 'Demande de cours en ligne';
+    overlay.hidden=false;
+    const answer=overlay.querySelector('#tahaIncomingCallAnswer');
+    answer.disabled=false; answer.textContent='✓ DÉCROCHER';
+    ringIncomingRequest();
+  }
+  function hideIncomingCallOverlay() {
+    const overlay=document.getElementById('tahaIncomingCallOverlay');
+    if(overlay)overlay.hidden=true;
+    incomingOverlayRequestId=null;
+    stopIncomingRingtone();
+  }
   async function loadRequests() {
     if (!ctx || !['admin','director'].includes(ctx.profile.role)) return;
     const box = byId('tahaCallRequests');
@@ -401,6 +468,8 @@
     try {
       const result = await gateway({action:'list'});
       const requests = result.requests || [];
+      if (requests.length) showIncomingCallOverlay(requests[0]);
+      else hideIncomingCallOverlay();
       const currentIds = new Set(requests.map(request => request.id));
       const newRequests = requests.filter(request => !seenCallRequestIds.has(request.id));
       if (requestsInitialized && newRequests.length) {
