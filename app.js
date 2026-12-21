@@ -962,7 +962,7 @@ function tahaMasteryTrack(subject){
 }
 function renderStudentJourney(students,lessonRows){
  const tracks=[{key:'quran',target:'quranJourneyRows'},{key:'akhdari',target:'akhdariJourneyRows'}];
- const roster=(students||[]).filter(s=>String(s.auth_user_id||'')!==String(currentTahaUser?.id||''));
+ const roster=students||[];
  tracks.forEach(track=>{
   const target=$(track.target);if(!target)return;
   const rows=roster.map(student=>{
