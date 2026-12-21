@@ -548,7 +548,10 @@ async function openTahaPdfInSite(url){
   if(frame){
    pages.hidden=true;if(toolbar)toolbar.hidden=true;frame.hidden=false;frame.src=url;
    if(info)info.textContent='Ouverture avec le lecteur PDF du navigateur';
-   if(fallback){fallback.hidden=false;fallback.textContent='Mode de lecture compatible activé. Si le PDF ne s’affiche pas ici, ouvrez-le dans un nouvel onglet.';}
+   if(fallback){
+    fallback.hidden=false;fallback.textContent='Mode de lecture compatible activé. ';
+    const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';link.textContent='Ouvrir le PDF dans un nouvel onglet';fallback.appendChild(link);
+   }
    return;
   }
   pages.innerHTML='<p class="taha-pdf-loading">Ce PDF ne peut pas être affiché dans ce navigateur.</p>';
