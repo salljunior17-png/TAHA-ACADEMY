@@ -46,6 +46,8 @@
     if(id==='tahaHomeBoxes') return showHome();
   }
   function install() {
+    // Keep browser hash navigation in sync with the selected TAHA page.
+    window.addEventListener('hashchange', () => openHash(location.hash));
     pageIds.forEach(id=>{
       const section=byId(id); if(!section) return;
       if(id!=='espace-eleves' && !section.querySelector('.taha-section-back')){
