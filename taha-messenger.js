@@ -1,0 +1,129 @@
+(()=> {
+const URL='https://wtxuzsycptlhzezfdulr.supabase.co',KEY='sb_publishable__H6smlWB3TYFqg1pAAxUMg_zUmTOYY0';
+const $=id=>document.getElementById(id);
+let client=null,user=null,activeId=null,activeContact=null,channel=null,statusChannel=null,contacts=[],initialized=false,recorder=null,recordStream=null,handlersBound=false;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say=s=>{if($('tahaMessengerFeedback'))$('tahaMessengerFeedback').textContent=s};
+function setChatEnabled(on){['tahaMessengerText','tahaMessengerSendButton','tahaMessengerFile','tahaMessengerRecord'].forEach(id=>{if($(id))$(id).disabled=!on});$('tahaMessengerAudio').disabled=!on;$('tahaMessengerVideo').disabled=!on}
+function attachmentMarkup(row,url){
+ if(!row.attachment_path||!url)return '';
+ const mime=String(row.attachment_mime||'');const name=esc(row.attachment_name||'Pièce jointe');
+ if(mime.startsWith('image/'))return '<a class="taha-message-attachment" href="'+url+'" target="_blank" rel="noopener"><img src="'+url+'" alt="'+name+'" loading="lazy"></a>';
+ if(mime.startsWith('video/'))return '<video class="taha-message-video" controls playsinline preload="metadata" src="'+url+'"></video>';
+ if(mime.startsWith('audio/'))return '<audio class="taha-message-audio" controls preload="metadata" src="'+url+'"></audio>';
+ return '<a class="taha-message-file" href="'+url+'" target="_blank" rel="noopener">📎 '+name+'</a>';
+}
+async function renderMessage(row){
+ const mine=row.sender_id===user.id;let url='';
+ if(row.attachment_path){const signed=await client.storage.from('taha-messenger-media').createSignedUrl(row.attachment_path,3600);url=signed.data?.signedUrl||''}
+ const receipt=mine?(row.read_at?' · Lu':' · Envoyé'):'';
+ return '<article class="taha-messenger-bubble '+(mine?'mine')+'">'+(row.body?'<div>'+esc(row.body)+'</div>':'')+attachmentMarkup(row,url)+'<time>'+new Date(row.created_at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})+esc(receipt)+'</time></article>';
+}
+async function loadMessages(){
+ if(!activeId)return;const box=$('tahaMessengerMessages');
+ const {data,error}=await client.from('taha_messenger_messages').select('id,sender_id,body,created_at,read_at,attachment_path,attachment_name,attachment_mime,attachment_size').eq('conversation_id',activeId).order('created_at').limit(150);
+ if(error){say('Lecture impossible : '+error.message);return}
+ const rendered=await Promise.all((data||[]).map(renderMessage));
+ box.innerHTML=rendered.join('')||'<p class="taha-messenger-empty">Début de votre conversation. Envoyez le premier message.</p>';
+ box.scrollTop=box.scrollHeight;await client.rpc('taha_messenger_mark_read',{p_conversation_id:activeId});
+}
+async function openContact(id,name,button,contact){
+ const {data,error}=await client.rpc('taha_messenger_open_direct',{other_user:id});
+ if(error){say('Ouverture impossible : '+error.message);return}
+ activeId=data;activeContact=contact||contacts.find(c=>c.user_id===id)||null;
+ $('tahaMessengerChatName').textContent=name;$('tahaMessengerChatPresence').textContent='Conversation privée sécurisée · messages et médias';
+ setChatEnabled(true);document.querySelectorAll('.taha-messenger-contact').forEach(x=>x.classList.remove('active'));button?.classList.add('active');
+ if(channel)await client.removeChannel(channel);await loadMessages();
+ channel=client.channel('taha-messenger-'+activeId).on('postgres_changes',{event:'*',schema:'public',table:'taha_messenger_messages',filter:'conversation_id=eq.'+activeId},loadMessages).subscribe();
+ say('Conversation ouverte. Messages et médias sont synchronisés en direct.');
+}
+async function loadDirectory(){
+ const {data,error}=await client.rpc('taha_messenger_directory');
+ if(error){$('tahaMessengerContacts').innerHTML='<p>Contacts indisponibles : '+esc(error.message)+'</p>';return}
+ contacts=data||[];renderContacts();
+}
+function renderContacts(){
+ const q=$('tahaMessengerSearch').value.trim().toLowerCase();
+ const list=contacts.filter(c=>(c.display_name+' '+c.role).toLowerCase().includes(q));
+ $('tahaMessengerContacts').innerHTML=list.map(c=>'<button class="taha-messenger-contact" type="button" data-id="'+esc(c.user_id)+'"><span class="taha-messenger-avatar">'+esc((c.display_name||'T').slice(0,1).toUpperCase())+'</span><span><b>'+esc(c.display_name)+'</b><small>'+esc(c.role==='admin'||c.role==='director'?'Équipe TAHA':'Élève TAHA')+'</small></span></button>').join('')||'<p>Aucun contact disponible.</p>';
+ document.querySelectorAll('.taha-messenger-contact').forEach(b=>b.addEventListener('click',()=>{const c=contacts.find(x=>x.user_id===b.dataset.id);if(c)openContact(c.user_id,c.display_name,b,c)}));
+}
+async function loadStatuses(){
+ const {data,error}=await client.from('taha_messenger_statuses').select('id,user_id,body,created_at,expires_at').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(60);
+ const el=$('tahaMessengerStatusList');if(error){el.textContent='Statuts indisponibles pour le moment.';return}
+ el.innerHTML=(data||[]).map(s=>'<article class="taha-messenger-bubble"><b>'+esc(contacts.find(c=>c.user_id===s.user_id)?.display_name||'Membre TAHA')+'</b><p>'+esc(s.body)+'</p><time>Expire après 24 heures</time></article>').join('')||'<p>Aucun statut récent.</p>';
+}
+async function sendAttachment(file){
+ if(!activeId||!file)return;if(file.size>25*1024*1024){say('Fichier trop volumineux : maximum 25 Mo.');return}
+ const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100)||'media';
+ const path=activeId+'/'+user.id+'/'+crypto.randomUUID()+'-'+safeName;say('Envoi du fichier en cours…');
+ const upload=await client.storage.from('taha-messenger-media').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});
+ if(upload.error){say('Envoi du fichier impossible : '+upload.error.message);return}
+ const {error}=await client.from('taha_messenger_messages').insert({conversation_id:activeId,sender_id:user.id,body:file.type.startsWith('audio/')?'Message vocal':file.name,attachment_path:path,attachment_name:file.name,attachment_mime:file.type||'application/octet-stream',attachment_size:file.size});
+ if(error){say('Fichier transféré mais message non enregistré : '+error.message);return}
+ $('tahaMessengerFile').value='';say('Pièce jointe envoyée.');await loadMessages();
+}
+async function sendText(e){
+ e.preventDefault();const input=$('tahaMessengerText'),body=input.value.trim();if(!activeId||!body)return;
+ const {error}=await client.from('taha_messenger_messages').insert({conversation_id:activeId,sender_id:user.id,body});
+ if(error){say('Envoi impossible : '+error.message);return}input.value='';await loadMessages();
+}
+async function toggleRecording(){
+ const button=$('tahaMessengerRecord'),status=$('tahaMessengerRecordStatus');
+ if(recorder&&recorder.state==='recording'){recorder.stop();button.textContent='🎙️ Vocal';status.textContent='Envoi du vocal…';return}
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){say('Les messages vocaux ne sont pas pris en charge par ce navigateur.');return}
+ try{
+  recordStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  const mime=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'].find(x=>MediaRecorder.isTypeSupported(x));
+  recorder=new MediaRecorder(recordStream,mime?{mimeType:mime}:undefined);const chunks=[];
+  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  recorder.onstop=async()=>{recordStream?.getTracks().forEach(t=>t.stop());recordStream=null;const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});if(blob.size)await sendAttachment(new File([blob],'message-vocal.webm',{type:blob.type}));button.textContent='🎙️ Vocal';status.textContent='';};
+  recorder.start();button.textContent='■ Arrêter le vocal';status.textContent='Enregistrement en cours…';
+ }catch(error){say('Microphone indisponible : '+(error.message||'autorisez le microphone.'))}
+}
+async function call(mode){
+ if(!activeContact){say('Choisissez d’abord un contact.');return}
+ if(window.tahaCallContext?.profile&&['admin','director'].includes(window.tahaCallContext.profile.role)){
+  const student=(window.tahaAdminStudents||[]).find(x=>x.auth_user_id===activeContact.user_id);
+  if(!student){say('Le dossier de cet élève ne correspond pas au contact sélectionné.');return}
+  if(typeof window.createTahaStudentCallInvite==='function'){window.createTahaStudentCallInvite(student,mode);say('Préparation de l’appel '+(mode==='audio'?'audio':'vidéo')+' TAHA Online…');return}
+ }
+ if(window.tahaCallContext?.profile&&['student','parent'].includes(window.tahaCallContext.profile.role)){
+  const panel=$('tahaCallStudentPanel');panel?.scrollIntoView({behavior:'smooth',block:'center'});
+  if(typeof window.joinTahaStudentActiveCall==='function'){
+   say('Demande de connexion au cours '+(mode==='audio'?'audio':'vidéo')+' TAHA Online…');
+   await window.joinTahaStudentActiveCall();return;
+  }
+  say('Le module TAHA Online n’est pas encore prêt. Actualisez la page puis réessayez.');return;
+ }
+ say('Le module d’appel TAHA Online doit être ouvert avec votre session.');
+}
+async function start(){
+ if(initialized)return;
+ if(!window.supabase?.createClient){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';s.onload=resolve;s.onerror=reject;document.head.appendChild(s)})}
+ const ctx=window.tahaCallContext;
+ client=ctx?.client||window.tahaClient||window.supabase.createClient(URL,KEY);
+ const session=await client.auth.getSession();user=ctx?.user||session.data?.session?.user;
+ if(!user){say('Connectez-vous à votre compte TAHA, puis ouvrez la messagerie.');return}
+ const profile=ctx?.profile;
+ if(profile&&!['admin','director','student','parent'].includes(profile.role)){say('Ce compte n’a pas accès à TAHA MESSENGER.');return}
+ initialized=true;setChatEnabled(false);say('Connecté à TAHA MESSENGER. Chargement de vos contacts…');
+ await Promise.all([loadDirectory(),loadStatuses()]);
+ if(!handlersBound){handlersBound=true;
+ $('tahaMessengerStatusForm').addEventListener('submit',async e=>{e.preventDefault();const input=$('tahaMessengerStatusText'),body=input.value.trim();if(!body)return;const {error}=await client.from('taha_messenger_statuses').insert({user_id:user.id,body});if(error){say('Publication impossible : '+error.message);return}input.value='';say('Votre statut est publié pour 24 heures.');await loadStatuses()});
+ $('tahaMessengerSend').addEventListener('submit',sendText);$('tahaMessengerSearch').addEventListener('input',renderContacts);
+ $('tahaMessengerFile').addEventListener('change',e=>{if(e.target.files?.[0])sendAttachment(e.target.files[0])});
+ $('tahaMessengerRecord').addEventListener('click',toggleRecording);
+ $('tahaMessengerAudio').addEventListener('click',()=>call('audio'));$('tahaMessengerVideo').addEventListener('click',()=>call('video'));
+ }
+ if(statusChannel)await client.removeChannel(statusChannel);
+ statusChannel=client.channel('taha-messenger-statuses').on('postgres_changes',{event:'*',schema:'public',table:'taha_messenger_statuses'},loadStatuses).subscribe();
+}
+document.addEventListener('DOMContentLoaded',()=>{
+ const launch=$('tahaMessengerLaunch'),panel=$('tahaMessenger');if(!launch||!panel)return;
+ const open=()=>{panel.hidden=false;if(launch)launch.hidden=true;start().catch(e=>say('Connexion au service impossible : '+e.message));panel.scrollIntoView({behavior:'smooth',block:'start'})};
+ launch?.addEventListener('click',open);document.querySelectorAll('[data-taha-messenger-home]').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();open()}));$('tahaMessengerBack').addEventListener('click',()=>{panel.hidden=true;if(launch)launch.hidden=false});
+ $('studentMessengerQuicklink')?.addEventListener('click',e=>{e.preventDefault();open()});
+ document.querySelectorAll('[data-messenger-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-messenger-tab]').forEach(x=>x.classList.toggle('active',x===b));if(b.dataset.messengerTab==='status')loadStatuses()}));
+});
+})();
