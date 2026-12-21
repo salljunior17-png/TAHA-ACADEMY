@@ -955,7 +955,7 @@ async function loadStudentDirectory(){
  box.querySelectorAll('[data-attendance-save]').forEach(btn=>btn.addEventListener('click',async()=>{const id=btn.dataset.attendanceSave,status=box.querySelector('[data-attendance-select="'+id+'"]').value;btn.disabled=true;const {error}=await tahaClient.from('attendance').insert({student_id:id,lesson_date:new Date().toISOString().slice(0,10),status,note:'Saisie depuis le tableau de bord TAHA'});if(error){alert('Présence non enregistrée : '+error.message);btn.disabled=false;return}await loadStudentDirectory()}));
 }
 function tahaMasteryTrack(subject){
- const value=String(subject||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr');
+ const value=String(subject||'').toLocaleLowerCase('fr');
  if(/fiqh|akhdari|akhdary/.test(value))return 'akhdari';
  if(/coran|quran|hourane|alquran/.test(value))return 'quran';
  return null;
