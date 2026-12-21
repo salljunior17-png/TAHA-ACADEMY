@@ -1626,3 +1626,26 @@ body.taha-home-mode main>.callout{display:none!important}
 #tahaMessenger .taha-messenger-contacts{max-height:440px;overflow:auto}
 #tahaMessenger .taha-messenger-status[hidden]{display:none!important}
 @media(max-width:700px){#tahaMessenger:not([hidden]){width:calc(100% - 16px);margin:10px auto 22px;padding:12px;border-radius:17px}#tahaMessenger .taha-messenger-layout{min-height:520px}}
+
+/* Parcours des élèves : classement privé réservé à l'administrateur */
+.student-journey{margin-top:22px}
+.student-journey .register-heading{align-items:center}
+.student-journey-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.student-journey-track{min-width:0;padding:18px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.student-journey-track>header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.student-journey-track>header>span{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:#edf4ed;color:#245b3b;font-weight:800}
+.student-journey-track h4{margin:0;color:var(--ink,#173326);font-size:16px}
+.student-journey-track header p{margin:4px 0 0;color:var(--muted,#64746a);font-size:12px}
+.student-journey-track ol{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.journey-student-row{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(86px,110px);align-items:center;gap:10px;padding:10px;border:1px solid #e7eee8;border-radius:12px;background:#fbfdfb}
+.journey-student-rank{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#edf4ed;color:#245b3b;font-weight:800;font-variant-numeric:tabular-nums}
+.journey-student-name{min-width:0;overflow-wrap:anywhere;font-size:13px;font-weight:700;color:var(--ink,#173326)}
+.journey-student-percent{display:grid;gap:5px;text-align:right;font-variant-numeric:tabular-nums}
+.journey-student-percent b{font-size:14px;color:#245b3b}
+.journey-student-percent i{display:block;height:5px;overflow:hidden;border-radius:10px;background:#e7eee8}
+.journey-student-percent em{display:block;height:100%;border-radius:10px;background:#39845a}
+.journey-empty{padding:14px;color:var(--muted,#64746a);font-size:13px}
+.lesson-mastery-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.lesson-mastery-actions button{min-height:38px;font-size:12px}
+.lesson-mastery-approved{margin:10px 0 0;padding:8px 10px;border-radius:9px;background:#edf7ef;color:#24613c;font-size:12px;font-weight:700}
+@media(max-width:760px){.student-journey-grid{grid-template-columns:1fr}.student-journey-track{padding:14px}.journey-student-row{grid-template-columns:30px minmax(0,1fr) 82px;gap:8px}.student-journey .register-heading{align-items:flex-start;flex-direction:column}}
