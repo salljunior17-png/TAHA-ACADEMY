@@ -39,12 +39,14 @@ $('loginForm')?.addEventListener('submit',async e=>{
  try{
   await ensureTahaClient();
   const rawIdentifier=$('loginEmail').value.trim();
+  const studentPortalEntry=tahaStudentEntryParams.get('espace')==='eleve';
+  if(studentPortalEntry&&!/^TAHA-[A-Z0-9]{8}$/i.test(rawIdentifier))throw new Error('Saisissez votre code élève TAHA.');
   const phoneDigits=rawIdentifier.replace(/\D/g,'');
   const normalizedPhone=phoneDigits.startsWith('221')?phoneDigits.slice(3):phoneDigits;
   const isFounderPhone=normalizedPhone==='786070768';
   const identifier=isFounderPhone?'salljunior17@gmail.com':(/^TAHA-[A-Z0-9]{8}$/i.test(rawIdentifier)?rawIdentifier.toUpperCase():rawIdentifier.toLowerCase());
   const password=$('loginPassword').value;
-  if(/^TAHA-[A-Z0-9]{8}$/i.test(identifier)){
+  if(studentPortalEntry||/^TAHA-[A-Z0-9]{8}$/i.test(identifier)){
    const response=await fetch(TAHA_SUPABASE_URL+'/functions/v1/student-code-login',{
     method:'POST',
     headers:{'Content-Type':'application/json','apikey':TAHA_SUPABASE_KEY},
@@ -70,15 +72,16 @@ $('loginForm')?.addEventListener('submit',async e=>{
 
 function tahaWhatsAppNumber(value){let n=String(value||'').replace(/[^0-9]/g,'');if(n.startsWith('00'))n=n.slice(2);if(n.length===9&&/^[37]/.test(n))n='221'+n;return n.length>=11&&n.startsWith('221')?n:n;}
 function buildTahaStudentAccessUrl(studentCode){
- // Lien individuel : préremplit le code élève, sans exposer le mot de passe dans l’URL.
- const base='https://taha-academy-sigma.vercel.app/?espace=eleve';
- const code=String(studentCode||'').trim().toUpperCase();
- return base+( /^TAHA-[A-Z0-9]{8}$/.test(code) ? '&student_code='+encodeURIComponent(code) : '')+'#espace-eleves';
+ // Un seul lien commun pour tous les élèves : aucun identifiant n'est placé dans l'URL.
+ return 'https://taha-academy-sigma.vercel.app/?espace=eleve#espace-eleves';
 }
-(function prefillStudentAccessCode(){
- const code=new URLSearchParams(location.search).get('student_code');
- if(code&&/^TAHA-[A-Z0-9]{8}$/i.test(code)){
-  const field=$('loginEmail');if(field)field.value=code.toUpperCase();
+(function configureStudentLogin(){
+ const studentEntry=tahaStudentEntryParams.get('espace')==='eleve';
+ if(studentEntry){
+  const label=$('loginIdentifierLabel');
+  if(label)label.textContent='Code élève';
+  const field=$('loginEmail');
+  if(field){field.value='';field.placeholder='Votre code élève TAHA';field.autocomplete='username';field.inputMode='text';field.setAttribute('aria-label','Code élève');}
   const form=$('loginForm');if(form)form.scrollIntoView({block:'center'});
  }
 })();
