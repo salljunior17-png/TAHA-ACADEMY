@@ -254,9 +254,14 @@
           </section>
           <section class="taha-call-live-panel" id="tahaCallLivePanel" hidden>
             <div class="taha-call-subheading"><h4 id="tahaCallLiveTitle">Cours en direct</h4><button class="secondary-btn" type="button" id="tahaCallEndRoom">Terminer la séance</button></div>
+            <div class="taha-call-local-controls" aria-label="Commandes personnelles audio et vidéo">
+              <button class="secondary-btn" type="button" id="tahaCallMicToggle">Couper mon micro</button>
+              <button class="secondary-btn" type="button" id="tahaCallCameraToggle">Couper ma caméra</button>
+              <button class="secondary-btn" type="button" id="tahaCallOpenStandalone" hidden>Ouvrir la salle directement</button>
+            </div>
             <div id="tahaCallJitsi" class="taha-call-jitsi"></div>
-            <p class="taha-call-media-status" id="tahaCallMediaStatus" role="status">Sur iPhone et Android : appuyez sur « Rejoindre » dans la fenêtre de réunion, puis autorisez le micro et la caméra quand Safari ou Chrome le demande. Les commandes micro/caméra se trouvent dans la barre de réunion.</p>
-            <p class="taha-call-note">Si le micro ou la caméra reste bloqué : vérifiez les autorisations de ce site dans les réglages de Safari/Chrome, fermez les autres applications qui utilisent la caméra, puis rechargez la salle.</p>
+            <p class="taha-call-media-status" id="tahaCallMediaStatus" role="status">Chaque participant dispose de ses propres commandes micro et caméra. Autorisez meet.jit.si à utiliser ces appareils lorsque le navigateur le demande.</p>
+            <p class="taha-call-note">Si la vidéo reste bloquée sur iPhone : ouvrez les réglages du site meet.jit.si dans Safari, autorisez Caméra et Microphone, puis réessayez. Si l’intégration reste bloquée, utilisez « Ouvrir la salle directement ».</p>
           </section>
         </section>
         <nav class="dashboard-quicklinks" aria-label="Navigation du tableau de bord"><b>TABLEAU DE BORD</b><a href="#dashboardOverview">Vue générale</a><a href="#tahaMasterclassBox">🎓 Cours magistral</a><a href="#tahaCallModule">🎥 Séquences et salles de cours</a><a href="#tahaCallModule">🔔 Appels entrants et sonnerie</a><a href="#studentDirectory">Boîtes des élèves</a><a href="#studentCreate">Créer un élève</a><a href="#dashboardEnrollment">Inscriptions aux cours</a><a href="#courseInquiryInbox">Messages et demandes</a><a href="#tahaBooksLibrary">Livres et documents</a><a href="#progressRegister">Progression du Coran</a><a href="#courseAlerts">Notifications et rappels</a><a href="#emploi-temps">Emploi du temps</a><a href="#grand-groupe">Grand groupe</a><a href="#assistant-ia">Assistant IA</a><a href="#alphabet">Alphabet arabe</a><a href="#tajwid">Tajwīd</a><a href="#quran">Coran complet</a></nav><div class="admin-tools" id="adminTools" hidden>
