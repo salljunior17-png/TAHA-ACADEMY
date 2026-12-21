@@ -9,10 +9,17 @@
    node.dataset.animated='1';
    const raw=node.textContent||'';
    node.textContent='';
-   let index=0;
-   for(const character of raw){
-    if(character===' '){const space=document.createElement('span');space.className='letter-space';space.textContent='\u00a0';node.appendChild(space);continue;}
-    const span=document.createElement('span');span.className='letter';span.textContent=character;span.style.setProperty('--letter-delay',(group*100+index*24)+'ms');node.appendChild(span);index++;
+   const isArabic=node.getAttribute('lang')==='ar'||node.getAttribute('dir')==='rtl';
+   if(isArabic){
+    const words=raw.trim().split(/\\s+/);
+    words.forEach((word,index)=>{const span=document.createElement('span');span.className='word-reveal';span.textContent=word;span.style.setProperty('--letter-delay',(group*100+index*110)+'ms');node.appendChild(span);if(index<words.length-1)node.appendChild(document.createTextNode(' '));});
+   }else{
+    const chars=typeof Intl!=='undefined'&&Intl.Segmenter?[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(raw)].map(part=>part.segment):Array.from(raw);
+    let index=0;
+    for(const character of chars){
+     if(character===' '){node.appendChild(document.createTextNode(' '));continue;}
+     const span=document.createElement('span');span.className='letter';span.textContent=character;span.style.setProperty('--letter-delay',(group*100+index*24)+'ms');node.appendChild(span);index++;
+    }
    }
   });
  }
