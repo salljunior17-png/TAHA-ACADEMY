@@ -164,6 +164,24 @@
       activeApi.addEventListener('passwordRequired', () => {
         if (room.room_password) activeApi.executeCommand('password', room.room_password);
       });
+      activeApi.addEventListener('videoConferenceLeft', async () => {
+        // Certains téléphones suspendent la WebView pendant un appel GSM.
+        // Si Jitsi signale une sortie inattendue, reprendre la même salle si elle est toujours active.
+        const roomId = room.id;
+        window.setTimeout(async () => {
+          if (activeRoom?.id !== roomId) return;
+          try {
+            const current = await ctx.client.from('taha_call_rooms')
+              .select('id,status,room_name,room_password,mode,title,student_id,planned_duration_minutes')
+              .eq('id', roomId).maybeSingle();
+            if (current.data?.status === 'live' && activeRoom?.id === roomId) {
+              if (activeApi) { try { activeApi.dispose(); } catch (_) {} activeApi = null; }
+              status('tahaCallMediaStatus','La connexion a été interrompue par le téléphone. Retour automatique au cours…');
+              showRoom({...room,...current.data}, isHost);
+            }
+          } catch (error) { console.warn('TAHA resume after conference leave', error); }
+        }, 1200);
+      });
       activeApi.addEventListener('readyToClose', async () => {
         const closingApi = activeApi;
         activeApi = null;
