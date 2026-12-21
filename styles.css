@@ -1023,3 +1023,43 @@ body.taha-student-entry:has(#authPanel:not([hidden])) #loginForm{width:100%;marg
 #assistant-ia .taha-ai-form button{min-height:42px}
 #assistant-ia .ai-disclaimer{line-height:1.5}
 @media(max-width:600px){#assistant-ia .taha-ai-panel{padding:10px;border-radius:16px}#assistant-ia .taha-ai-messages{min-height:230px;max-height:55vh}#assistant-ia .ai-message{max-width:96%}#assistant-ia .taha-ai-form>div button.primary-btn{width:100%}}
+
+
+/* TAHA — refonte pédagogique des espaces matières et de la lecture des leçons */
+.student-box-section{padding:clamp(16px,2.5vw,26px);border:1px solid #dfe9df;border-radius:22px;background:linear-gradient(180deg,#fff 0%,#fbfdf9 100%);box-shadow:0 14px 38px rgba(12,55,39,.055)}
+.student-box-section>h4{display:flex;align-items:center;gap:10px;margin:0 0 18px;color:#103f32;font-size:clamp(19px,2vw,25px);letter-spacing:-.025em}
+.student-box-section>h4:before{content:"";width:5px;height:26px;border-radius:8px;background:linear-gradient(#c9a45c,#0c604c)}
+.student-subject-folders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.student-subject-folder{min-width:0;overflow:hidden;padding:0;border:1px solid #dce8dd;border-radius:19px;background:#fff;box-shadow:0 8px 24px rgba(12,55,39,.045);transition:box-shadow .2s,border-color .2s}
+.student-subject-folder:hover{border-color:#b9d2bf;box-shadow:0 13px 30px rgba(12,55,39,.08)}
+.student-subject-folder>header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:17px 18px;background:linear-gradient(115deg,#f0f6ef,#fbf8ee);border-bottom:1px solid #e3ebe1}
+.student-subject-folder>header h5{display:flex;align-items:center;gap:10px;margin:0;color:#104735;font-size:18px;font-weight:850}
+.student-subject-folder>header h5:before{content:"📚";display:grid;place-items:center;width:37px;height:37px;border-radius:12px;background:#fff;font-size:18px;box-shadow:0 2px 8px #1232}
+.student-subject-folder-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.student-subject-folder-actions>span{padding:6px 10px;border-radius:30px;background:#e5f0e6;color:#245b40;font-size:11px;font-weight:850}
+.student-subject-folder-actions button{min-height:36px;padding:8px 11px;font-size:11px}
+.student-subject-recorder{margin:14px;padding:15px;border:1px solid #e4e9dd;border-radius:15px;background:#f8faf6}
+.student-subject-recorder>label:first-child{margin-bottom:10px}
+.student-subject-recorder-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.student-subject-recorder-actions button,.student-subject-recorder-actions label{display:flex;align-items:center;justify-content:center;min-height:43px;margin:0;padding:9px 11px;border:1px solid #d8e4d9;border-radius:11px;background:#fff;color:#174b38;font-size:11px;font-weight:800;text-align:center;cursor:pointer}
+.student-subject-recorder-actions button:hover,.student-subject-recorder-actions label:hover{background:#edf5ec;border-color:#9dbca5}
+.student-subject-recorder-actions button:disabled{opacity:.45;cursor:not-allowed}
+.student-subject-recorder [data-subject-live-preview]{width:100%;max-height:420px;object-fit:contain;background:#071b15;border-radius:13px}
+.student-subject-media-library{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px;padding:0;border:0}
+.student-subject-media-group{min-width:0;padding:13px;border:1px solid #e1eae1;border-radius:14px;background:#fbfdfb}
+.student-subject-media-group h6{padding-bottom:8px;border-bottom:1px solid #e7eee6;color:#174d39;font-size:12px}
+.student-subject-media-item{padding:11px;border:1px solid #e6ede5;border-radius:11px;background:#fff}
+.student-subject-media-item b{overflow-wrap:anywhere;color:#183d30;font-size:12px}
+.student-subject-media-actions button{min-height:36px;padding:8px 11px;font-size:11px}
+.student-subject-folder>.student-subject-media-group{margin:14px;padding:13px}
+.student-subject-folder>.student-subject-media-group .student-box-record-list{display:grid;gap:9px}
+.student-subject-folder .student-box-record{padding:13px;border:1px solid #e3ebe2;border-radius:13px;background:#fff}
+.student-subject-folder .student-box-record>b{display:block;color:#173f31;font-size:14px}
+.student-subject-folder .student-box-record>p{font-size:12px;line-height:1.7;color:#566a5d}
+.student-subject-folder .student-box-progress{margin:10px 0}
+.student-subject-folder .lesson-listen-status{padding:8px 10px;border-radius:9px;background:#f1f6ef;color:#356247;font-size:11px}
+.student-subject-folder [data-confirm-lesson-listened]{min-height:38px;padding:8px 12px;font-size:11px}
+.student-subject-folder .student-media-delete{color:#8a382b}
+.student-subject-folder .empty-state{padding:12px;border-radius:10px;background:#f7f9f5;color:#748276;font-size:12px}
+@media(max-width:760px){.student-subject-folders{grid-template-columns:1fr}.student-subject-folder>header{padding:14px}.student-subject-media-library{grid-template-columns:1fr}.student-subject-recorder-actions{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.student-subject-recorder-actions{grid-template-columns:1fr}.student-subject-folder-actions{width:100%}.student-subject-folder-actions button{flex:1}}
