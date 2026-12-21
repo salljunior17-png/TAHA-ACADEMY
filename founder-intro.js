@@ -34,29 +34,41 @@
    });
   }catch(error){console.warn('Portrait du fondateur non chargé :',error);}
  }
+ let audioStarted=false;
  function playBasmala(){
   const button=document.getElementById('founderAudioButton');
   const audio=document.getElementById('founderBasmalaAudio');
-  if(!audio){if(button)button.textContent='Audio indisponible';return;}
+  if(!audio)return;
   audio.pause();audio.currentTime=0;
   if(button)button.textContent='♫ Récitation en cours…';
-  const fallback=()=>{
+  const saySalawat=()=>{
    if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){
-    if(button)button.textContent='Audio indisponible — réessayez';return;
+    if(button)button.textContent='♫ Réécouter la récitation';return;
    }
    window.speechSynthesis.cancel();
-   const utterance=new SpeechSynthesisUtterance('بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ');
-   utterance.lang='ar-SA';utterance.rate=.82;utterance.pitch=1;
-   if(button){button.textContent='♫ Lecture de la Basmala…';utterance.onend=()=>button.textContent='♫ Réécouter la récitation';utterance.onerror=()=>button.textContent='♫ Réessayer la récitation';}
+   const utterance=new SpeechSynthesisUtterance('اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ');
+   utterance.lang='ar-SA';utterance.rate=.78;utterance.pitch=1;
+   if(button){button.textContent='♫ اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ';utterance.onend=()=>button.textContent='♫ Réécouter Basmala et salawat';utterance.onerror=()=>button.textContent='♫ Réécouter la récitation';}
    window.speechSynthesis.speak(utterance);
   };
-  audio.onerror=()=>{audio.onerror=null;fallback();};
-  audio.onended=()=>{if(button)button.textContent='♫ Réécouter la récitation';};
+  audio.onended=()=>{saySalawat();};
+  audio.onerror=()=>{audio.onerror=null;saySalawat();};
   const playback=audio.play();
-  if(playback&&typeof playback.catch==='function')playback.catch(()=>{audio.onerror=null;fallback();});
+  if(playback&&typeof playback.then==='function'){
+   playback.then(()=>{audioStarted=true;}).catch(()=>{
+    if(button)button.textContent='♫ Touchez l’écran pour activer le son';
+    if(!audio.dataset.gestureBound){
+     audio.dataset.gestureBound='1';
+     const resume=()=>{if(audioStarted)return;audioStarted=true;playBasmala();};
+     ['pointerdown','touchstart','keydown'].forEach(type=>document.addEventListener(type,resume,{once:true,passive:true}));
+    }
+   });
+  }
  }
  animateLetters();loadFounderPortrait();
  const audioButton=document.getElementById('founderAudioButton');audioButton?.addEventListener('click',playBasmala);
+ // Attempt audible playback immediately; browsers may require a first user gesture.
+ playBasmala();
  let closed=false;
  const close=()=>{if(closed)return;closed=true;window.speechSynthesis?.cancel?.();document.getElementById('founderBasmalaAudio')?.pause();root.classList.add('is-leaving');window.setTimeout(()=>{root.hidden=true;document.body.classList.remove('founder-intro-active')},650)};
  document.body.classList.add('founder-intro-active');
