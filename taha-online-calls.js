@@ -72,6 +72,7 @@
       const iframePermissions = 'camera *; microphone *; autoplay *; display-capture *; fullscreen *; clipboard-write *; speaker-selection *';
       const micButton = byId('tahaCallMicToggle');
       const cameraButton = byId('tahaCallCameraToggle');
+      const screenButton = byId('tahaCallScreenShareToggle');
       const directButton = byId('tahaCallOpenStandalone');
       let micMuted = false;
       let cameraMuted = room.mode === 'audio';
@@ -89,6 +90,21 @@
         if (!activeApi || room.mode === 'audio') return;
         try { activeApi.executeCommand('toggleVideo'); } catch (_) {}
       };
+      // This shared control is shown to both teacher and student in the same live room.
+      // Jitsi requests the browser's native screen/window/tab picker after a user gesture.
+      if (screenButton) {
+        screenButton.disabled = false;
+        screenButton.textContent = 'Partager mon écran';
+        screenButton.onclick = () => {
+          if (!activeApi) return;
+          try {
+            activeApi.executeCommand('toggleShareScreen');
+            status('tahaCallMediaStatus','Choisissez l’écran, la fenêtre ou l’onglet à partager dans la fenêtre du navigateur.');
+          } catch (_) {
+            status('tahaCallMediaStatus','Le partage d’écran n’est pas disponible dans ce navigateur. Essayez depuis un ordinateur ou un navigateur compatible.');
+          }
+        };
+      }
       const iframeObserver = new MutationObserver(() => {
         const frame = mount.querySelector('iframe');
         if (!frame) return;
@@ -153,7 +169,11 @@
         status('tahaCallMediaStatus',micMuted ? 'Votre microphone est coupé. Vous pouvez le réactiver.' : 'Votre microphone est activé.');
       });
       activeApi.addEventListener('screenSharingStatusChanged', event => {
-        status('tahaCallMediaStatus',event.on ? 'Partage d’écran activé : les participants voient votre écran.' : 'Partage d’écran arrêté.');
+        if (screenButton) {
+          screenButton.textContent = event.on ? 'Arrêter le partage d’écran' : 'Partager mon écran';
+          screenButton.setAttribute('aria-pressed',event.on ? 'true' : 'false');
+        }
+        status('tahaCallMediaStatus',event.on ? 'Partage d’écran activé : les autres participants voient votre écran.' : 'Partage d’écran arrêté.');
       });
       activeApi.addEventListener('participantJoined', event => {
         status('tahaCallMediaStatus','Un participant a rejoint le cours.');
