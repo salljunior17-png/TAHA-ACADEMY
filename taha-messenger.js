@@ -1,7 +1,7 @@
 (()=> {
 const URL='https://wtxuzsycptlhzezfdulr.supabase.co',KEY='sb_publishable__H6smlWB3TYFqg1pAAxUMg_zUmTOYY0';
 const $=id=>document.getElementById(id);
-let client=null,user=null,activeId=null,activeContact=null,channel=null,contacts=[],initialized=false,recorder=null,recordStream=null;
+let client=null,user=null,activeId=null,activeContact=null,channel=null,statusChannel=null,contacts=[],initialized=false,recorder=null,recordStream=null,handlersBound=false;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const say=s=>{if($('tahaMessengerFeedback'))$('tahaMessengerFeedback').textContent=s};
 function setChatEnabled(on){['tahaMessengerText','tahaMessengerSendButton','tahaMessengerFile','tahaMessengerRecord'].forEach(id=>{if($(id))$(id).disabled=!on});$('tahaMessengerAudio').disabled=!on;$('tahaMessengerVideo').disabled=!on}
@@ -81,7 +81,7 @@ async function toggleRecording(){
   recorder.start();button.textContent='■ Arrêter le vocal';status.textContent='Enregistrement en cours…';
  }catch(error){say('Microphone indisponible : '+(error.message||'autorisez le microphone.'))}
 }
-function call(mode){
+async function call(mode){
  if(!activeContact){say('Choisissez d’abord un contact.');return}
  if(window.tahaCallContext?.profile&&['admin','director'].includes(window.tahaCallContext.profile.role)){
   const student=(window.tahaAdminStudents||[]).find(x=>x.auth_user_id===activeContact.user_id);
@@ -89,23 +89,35 @@ function call(mode){
   if(typeof window.createTahaStudentCallInvite==='function'){window.createTahaStudentCallInvite(student,mode);say('Préparation de l’appel '+(mode==='audio'?'audio':'vidéo')+' TAHA Online…');return}
  }
  if(window.tahaCallContext?.profile&&['student','parent'].includes(window.tahaCallContext.profile.role)){
-  $('tahaCallStudentPanel')?.scrollIntoView({behavior:'smooth',block:'center'});
-  say('Pour appeler le professeur, utilisez le lien TAHA Online transmis par votre professeur, puis demandez à rejoindre la salle.');return;
+  const panel=$('tahaCallStudentPanel');panel?.scrollIntoView({behavior:'smooth',block:'center'});
+  if(typeof window.joinTahaStudentActiveCall==='function'){
+   say('Demande de connexion au cours '+(mode==='audio'?'audio':'vidéo')+' TAHA Online…');
+   await window.joinTahaStudentActiveCall();return;
+  }
+  say('Le module TAHA Online n’est pas encore prêt. Actualisez la page puis réessayez.');return;
  }
  say('Le module d’appel TAHA Online doit être ouvert avec votre session.');
 }
 async function start(){
  if(initialized)return;
  if(!window.supabase?.createClient){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';s.onload=resolve;s.onerror=reject;document.head.appendChild(s)})}
- client=window.supabase.createClient(URL,KEY);const {data}=await client.auth.getSession();user=data.session?.user;
- if(!user){say('Connectez-vous à votre compte TAHA pour utiliser la messagerie.');return}
- initialized=true;setChatEnabled(false);say('Connecté à TAHA MESSENGER. Choisissez un contact.');
+ const ctx=window.tahaCallContext;
+ client=ctx?.client||window.tahaClient||window.supabase.createClient(URL,KEY);
+ const session=await client.auth.getSession();user=ctx?.user||session.data?.session?.user;
+ if(!user){say('Connectez-vous à votre compte TAHA, puis ouvrez la messagerie.');return}
+ const profile=ctx?.profile;
+ if(profile&&!['admin','director','student','parent'].includes(profile.role)){say('Ce compte n’a pas accès à TAHA MESSENGER.');return}
+ initialized=true;setChatEnabled(false);say('Connecté à TAHA MESSENGER. Chargement de vos contacts…');
  await Promise.all([loadDirectory(),loadStatuses()]);
- $('tahaMessengerStatusForm').addEventListener('submit',async e=>{e.preventDefault();const input=$('tahaMessengerStatusText'),body=input.value.trim();if(!body)return;const {error}=await client.from('taha_messenger_statuses').insert({user_id:user.id,body});if(error){say('Publication impossible : '+error.message);return}input.value='';say('Votre statut est publié pour 24 heures.');loadStatuses()});
+ if(!handlersBound){handlersBound=true;
+ $('tahaMessengerStatusForm').addEventListener('submit',async e=>{e.preventDefault();const input=$('tahaMessengerStatusText'),body=input.value.trim();if(!body)return;const {error}=await client.from('taha_messenger_statuses').insert({user_id:user.id,body});if(error){say('Publication impossible : '+error.message);return}input.value='';say('Votre statut est publié pour 24 heures.');await loadStatuses()});
  $('tahaMessengerSend').addEventListener('submit',sendText);$('tahaMessengerSearch').addEventListener('input',renderContacts);
  $('tahaMessengerFile').addEventListener('change',e=>{if(e.target.files?.[0])sendAttachment(e.target.files[0])});
  $('tahaMessengerRecord').addEventListener('click',toggleRecording);
  $('tahaMessengerAudio').addEventListener('click',()=>call('audio'));$('tahaMessengerVideo').addEventListener('click',()=>call('video'));
+ }
+ if(statusChannel)await client.removeChannel(statusChannel);
+ statusChannel=client.channel('taha-messenger-statuses').on('postgres_changes',{event:'*',schema:'public',table:'taha_messenger_statuses'},loadStatuses).subscribe();
 }
 document.addEventListener('DOMContentLoaded',()=>{
  const launch=$('tahaMessengerLaunch'),panel=$('tahaMessenger');if(!launch||!panel)return;
