@@ -446,6 +446,19 @@
     }
   };
 
+  async function notifyTeacherCallRequest(roomId, participantName) {
+    const session = await ctx.client.auth.getSession();
+    const accessToken = session.data?.session?.access_token;
+    if (!accessToken) return {delivered:0};
+    const response = await fetch(SUPABASE_URL + '/functions/v1/taha-call-request-push', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+accessToken},
+      body:JSON.stringify({room_id:roomId,participant_name:participantName})
+    });
+    const result = await response.json().catch(()=>({}));
+    if (!response.ok || !result.ok) throw new Error(result.error || 'Notification du professeur impossible.');
+    return result;
+  }
   async function requestAccess(token) {
     const button = byId('tahaCallRequestAccess');
     if (!token) {
@@ -461,7 +474,13 @@
     try {
       const name = byId('tahaCallParticipantName').value.trim() || ctx.student?.full_name || ctx.user?.email || 'Élève TAHA';
       const result = await gateway({action:'request',invite_token:token,participant_name:name});
-      status('tahaCallStudentStatus','Demande envoyée. Attendez que le professeur vous accepte.');
+      status('tahaCallStudentStatus','Demande envoyée. Le professeur est averti : attendez son acceptation.');
+      try {
+        const push = await notifyTeacherCallRequest(result.room_id || result.call_room_id || result.room?.id, name);
+        if (push.delivered > 0) status('tahaCallStudentStatus','Demande envoyée. Notification d’appel transmise au professeur. Attendez son acceptation.');
+      } catch (pushError) {
+        console.warn('Teacher call-request push failed',pushError);
+      }
       await pollDecision(result.request_id,result.request_token);
     } catch (error) {
       status('tahaCallStudentStatus',error.message || 'Impossible d’envoyer la demande.');
