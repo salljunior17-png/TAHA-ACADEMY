@@ -453,7 +453,7 @@
     const response = await fetch(SUPABASE_URL + '/functions/v1/taha-call-request-push', {
       method:'POST',
       headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+accessToken},
-      body:JSON.stringify({room_id:roomId,participant_name:participantName})
+      body:JSON.stringify({invite_token:roomId,participant_name:participantName})
     });
     const result = await response.json().catch(()=>({}));
     if (!response.ok || !result.ok) throw new Error(result.error || 'Notification du professeur impossible.');
@@ -476,7 +476,7 @@
       const result = await gateway({action:'request',invite_token:token,participant_name:name});
       status('tahaCallStudentStatus','Demande envoyée. Le professeur est averti : attendez son acceptation.');
       try {
-        const push = await notifyTeacherCallRequest(result.room_id || result.call_room_id || result.room?.id, name);
+        const push = await notifyTeacherCallRequest(token, name);
         if (push.delivered > 0) status('tahaCallStudentStatus','Demande envoyée. Notification d’appel transmise au professeur. Attendez son acceptation.');
       } catch (pushError) {
         console.warn('Teacher call-request push failed',pushError);
