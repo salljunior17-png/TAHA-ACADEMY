@@ -61,7 +61,7 @@
       const buttons = room.mode === 'audio'
         ? ['microphone','desktop','chat','raisehand','participants-pane','hangup']
         : ['microphone','camera','desktop','chat','raisehand','participants-pane','tileview','hangup'];
-      const iframePermissions = 'camera; microphone; autoplay; display-capture; fullscreen; clipboard-write; speaker-selection';
+      const iframePermissions = 'camera https://meet.jit.si; microphone https://meet.jit.si; autoplay https://meet.jit.si; display-capture https://meet.jit.si; fullscreen https://meet.jit.si; clipboard-write https://meet.jit.si; speaker-selection https://meet.jit.si';
       const iframeObserver = new MutationObserver(() => {
         const frame = mount.querySelector('iframe');
         if (!frame) return;
@@ -94,6 +94,13 @@
         },
         interfaceConfigOverwrite: {SHOW_JITSI_WATERMARK:false, SHOW_BRAND_WATERMARK:false, MOBILE_APP_PROMO:false}
       });
+      // Apply cross-origin device permissions synchronously, before the Jitsi iframe finishes navigating.
+      const jitsiFrame = mount.querySelector('iframe');
+      if (jitsiFrame) {
+        jitsiFrame.setAttribute('allow', iframePermissions);
+        jitsiFrame.setAttribute('allowfullscreen', '');
+        jitsiFrame.setAttribute('title', 'Salle de cours TAHA Academy Online');
+      }
       activeApi.addEventListener('videoConferenceJoined', () => {
         status('tahaCallMediaStatus','Connecté à la salle. Microphone, caméra et partage d’écran sont disponibles selon les autorisations de votre appareil.');
         if (isHost && room.room_password) {
@@ -101,10 +108,10 @@
         }
       });
       activeApi.addEventListener('cameraError', event => {
-        status('tahaCallMediaStatus','Caméra inaccessible : vérifiez l’autorisation de caméra du navigateur et qu’aucune autre application ne l’utilise.');
+        status('tahaCallMediaStatus','Accès caméra refusé par le navigateur. Autorisez la caméra pour TAHA et meet.jit.si dans les réglages du site, puis rechargez la salle.');
       });
       activeApi.addEventListener('micError', event => {
-        status('tahaCallMediaStatus','Micro inaccessible : vérifiez l’autorisation du microphone dans Safari ou Chrome.');
+        status('tahaCallMediaStatus','Accès microphone refusé par le navigateur. Autorisez le microphone pour TAHA et meet.jit.si dans les réglages du site, puis rechargez la salle.');
       });
       activeApi.addEventListener('videoMuteStatusChanged', event => {
         status('tahaCallMediaStatus',event.muted ? 'Caméra coupée. Appuyez sur l’icône caméra pour l’activer.' : 'Caméra activée.');
