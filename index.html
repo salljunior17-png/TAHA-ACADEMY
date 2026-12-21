@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="styles.css?v=146">
-    <script src="taha-online-calls.js?v=15" defer></script>
+    <script src="taha-online-calls.js?v=16" defer></script>
     <script src="app.js?v=201" defer></script>
     <script src="taha-box-navigation.js?v=2" defer></script>
     <script src="taha-messenger.js?v=8" defer></script>
@@ -300,7 +300,7 @@
               <label>Élève concerné<select name="student_id" id="tahaCallStudentTarget"><option value="">Cours collectif / aucun élève ciblé</option></select></label>
               <label>Type de séance<select name="mode"><option value="video">Audio et vidéo</option><option value="audio">Audio uniquement</option></select></label>
               <label>Heure de début du cours (choisissez la date et l’heure)<input name="scheduled_at" type="datetime-local"><small>Vous choisissez librement le jour et l’heure de début. Laissez vide pour créer le cours sans horaire fixé.</small></label>
-              <label>Durée du cours (en minutes)<input name="planned_duration_minutes" type="number" inputmode="numeric" min="1" max="1440" step="1" value="120" required><small>Entrez le nombre exact de minutes : par exemple 45, 60, 90, 120 ou 150. Par défaut : 120 minutes (2 heures). La durée ne coupe jamais automatiquement l’appel.</small></label>
+              <div class="taha-call-duration-fields"><label>Durée — heures<input name="duration_hours" type="number" inputmode="numeric" min="0" max="24" step="1" value="2" required></label><label>Durée — minutes<input name="duration_extra_minutes" type="number" inputmode="numeric" min="0" max="59" step="1" value="0" required></label></div><small>Choisissez les heures et les minutes : 1 h 30, 2 h, 2 h 15, etc. Par défaut : 2 heures. La durée ne coupe jamais automatiquement l’appel.</small>
               <button class="primary-btn" type="submit">Créer la salle et le lien sécurisé</button>
             </form>
             <div class="taha-call-invite-actions" id="tahaCallInviteActions" hidden>
