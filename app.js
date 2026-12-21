@@ -1459,10 +1459,11 @@ async function loadStudentFolder(studentId,adminView=false){
    }).sort((x,y)=>String(x.start_at||'').localeCompare(String(y.start_at||'')));
    const todayAttendance=(attendance.data||[]).find(row=>String(row.lesson_date||'').slice(0,10)===todayKey&&!row.course_id);
    const timeDate=(value,fallback)=>{const parts=String(value||fallback).slice(0,5).split(':').map(Number);return new Date(now.getFullYear(),now.getMonth(),now.getDate(),parts[0]||0,parts[1]||0,0,0)};
-   const currentSchedule=todaySchedules.find(item=>{
+   const isCheckinOpen=item=>{
     const start=timeDate(item.start_at,'09:00'),end=item.end_at?timeDate(item.end_at,''):new Date(start.getTime()+60*60000);
     return now>=new Date(start.getTime()-15*60000)&&now<=new Date(end.getTime()+60*60000);
-   })||todaySchedules[0];
+   };
+   const currentSchedule=todaySchedules.find(isCheckinOpen)||todaySchedules.find(item=>timeDate(item.start_at,'09:00')>now)||todaySchedules[todaySchedules.length-1];
    const attendanceLabel=todayAttendance?.status==='present'?'Présent':todayAttendance?.status==='absent'?'Absent':todayAttendance?.status==='late'?'En retard':todayAttendance?.status==='excused'?'Excusé':'Pas encore pointé';
    checkin.innerHTML='<div class="taha-attendance-checkin-head"><span class="eyebrow">POINTAGE DU JOUR</span><b>Confirmez votre présence au cours</b><small>'+todayKey.split('-').reverse().join('/')+'</small></div><div class="taha-attendance-checkin-state" role="status">'+(todayAttendance?'Votre dernier choix : <strong>'+attendanceLabel+'</strong>.':'Aucun pointage enregistré pour aujourd’hui.')+'</div>';
    if(!currentSchedule){
