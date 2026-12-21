@@ -1673,3 +1673,7 @@ body.taha-home-mode main>.callout{display:none!important}
 .lesson-mastery-panel p{margin:0;color:#66583b;font-size:13px}
 .lesson-mastery-panel audio{width:100%}
 @media(max-width:560px){.lesson-mastery-student-actions{display:grid;grid-template-columns:1fr}.lesson-mastery-student-actions button{width:100%}}
+
+.student-payment-declaration input[type=file],.student-box-form input[type=file]{display:block;width:100%;max-width:100%;padding:10px;border:1px solid #d4ded8;border-radius:10px;background:#fff}
+.payment-receipt-open{display:inline-flex;margin-top:8px;padding:7px 10px;border:1px solid #d5e1da;border-radius:9px;background:#f7faf8;font-weight:750}
+.student-payment-declaration{display:grid;gap:11px}
