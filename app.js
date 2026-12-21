@@ -955,7 +955,7 @@ async function loadStudentDirectory(){
  box.querySelectorAll('[data-attendance-save]').forEach(btn=>btn.addEventListener('click',async()=>{const id=btn.dataset.attendanceSave,status=box.querySelector('[data-attendance-select="'+id+'"]').value;btn.disabled=true;const {error}=await tahaClient.from('attendance').insert({student_id:id,lesson_date:new Date().toISOString().slice(0,10),status,note:'Saisie depuis le tableau de bord TAHA'});if(error){alert('Présence non enregistrée : '+error.message);btn.disabled=false;return}await loadStudentDirectory()}));
 }
 function tahaMasteryTrack(subject){
- const value=String(subject||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('fr');
+ const value=String(subject||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr');
  if(/fiqh|akhdari|akhdary/.test(value))return 'akhdari';
  if(/coran|quran|hourane|alquran/.test(value))return 'quran';
  return null;
@@ -1346,6 +1346,7 @@ async function loadStudentFolder(studentId,adminView=false){
      }catch(err){if(uploadedPath)await tahaClient.storage.from('taha-student-documents').remove([uploadedPath]);status.textContent='Erreur : '+(err.message||'modification impossible');save.disabled=false;}
     });
     deleteButton.addEventListener('click',async()=>{
+     if(lesson.mastery_validated_at){alert('Cette leçon a déjà été validée et contribue au parcours. Elle ne peut pas être supprimée afin de conserver le pourcentage acquis.');return;}
      if(!confirm('Supprimer uniquement cette leçon de ce dossier élève ? Cette action ne supprimera pas les autres leçons.'))return;
      deleteButton.disabled=true;deleteButton.textContent='Suppression…';
      try{
