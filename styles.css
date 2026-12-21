@@ -1196,3 +1196,5 @@ body.taha-student-entry:has(#authPanel:not([hidden])) #loginForm{width:100%;marg
 @media(max-height:740px){.founder-cinematic-scene{height:122px}.founder-cinematic-scene .founder-cinematic-portrait{width:86px;height:86px}.founder-animated-mushaf{transform:translateX(-50%) scale(.78)}.founder-cinematic-subtitle{margin:4px auto}.founder-cinematic-contacts{margin:6px 0}}
 @media(max-width:480px){.founder-cinematic{padding:12px}.founder-cinematic:before{inset:2%}.founder-cinematic:after{inset:4%}.founder-cinematic-scene{height:145px}.founder-cinematic-contacts{gap:10px;font-size:12px}.founder-cinematic-audio{gap:7px}}
 @media(prefers-reduced-motion:reduce){.founder-cinematic [data-letter-animate] .letter{opacity:1;transform:none;animation:none}}
+
+.founder-cinematic [data-letter-animate] .word-reveal{display:inline-block;opacity:0;transform:translateY(10px);animation:letterArrive .42s cubic-bezier(.2,.75,.2,1) forwards;animation-delay:var(--letter-delay,0ms)}
