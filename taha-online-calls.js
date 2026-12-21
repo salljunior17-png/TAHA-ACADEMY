@@ -79,7 +79,7 @@
         height: '100%',
         userInfo: {displayName: room.participant_name || ctx.student?.full_name || ctx.user?.email || 'TAHA Academy'},
         configOverwrite: {
-          prejoinConfig: {enabled:true, hideDisplayName:false},
+          prejoinConfig: {enabled:false, hideDisplayName:false},
           startWithAudioMuted:false,
           startWithVideoMuted:room.mode === 'audio',
           disableDeepLinking:true,
@@ -374,15 +374,19 @@
       callAudioContext = callAudioContext || new AudioContextClass();
       if (callAudioContext.state === 'suspended') callAudioContext.resume();
       const now = callAudioContext.currentTime;
-      [0,0.28,0.56].forEach((offset) => {
+      // Original, gentle notification melody (not Qur'anic recitation).
+      const notes = [659.25, 783.99, 987.77, 783.99, 659.25];
+      notes.forEach((frequency, index) => {
+        const offset = index * 0.19;
         const oscillator = callAudioContext.createOscillator();
         const gain = callAudioContext.createGain();
-        oscillator.type = 'sine'; oscillator.frequency.value = 880;
+        oscillator.type = 'triangle';
+        oscillator.frequency.setValueAtTime(frequency, now + offset);
         gain.gain.setValueAtTime(0.0001, now + offset);
-        gain.gain.exponentialRampToValueAtTime(0.18, now + offset + 0.025);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.19);
+        gain.gain.exponentialRampToValueAtTime(0.13, now + offset + 0.035);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.17);
         oscillator.connect(gain); gain.connect(callAudioContext.destination);
-        oscillator.start(now + offset); oscillator.stop(now + offset + 0.2);
+        oscillator.start(now + offset); oscillator.stop(now + offset + 0.18);
       });
     } catch (_) {}
   }
@@ -397,27 +401,34 @@
   }
   let incomingOverlayRequestId = null;
   let incomingRingtoneTimer = null;
+  let incomingRequestsById = new Map();
+  async function acceptIncomingRequest(requestId) {
+    await gateway({action:'decide',request_id:requestId,decision:'approved'});
+    const request = incomingRequestsById.get(requestId);
+    const linkedRoom = request?.taha_call_rooms;
+    const roomId = request?.call_room_id || linkedRoom?.id;
+    let room = linkedRoom && linkedRoom.room_name ? linkedRoom : null;
+    if (!room && roomId) {
+      const result = await ctx.client.from('taha_call_rooms')
+        .select('id,title,room_name,room_password,mode,status,scheduled_at,student_id,planned_duration_minutes')
+        .eq('id',roomId).single();
+      if (result.error || !result.data) throw result.error || new Error('Salle acceptée, mais introuvable.');
+      room = result.data;
+    }
+    if (!room) throw new Error('Demande acceptée, mais les informations de la salle sont manquantes. Ouvrez la salle depuis « Mes appels ».');
+    hideIncomingCallOverlay();
+    status('tahaCallAdminStatus','Appel accepté. Ouverture immédiate de la salle vidéo…');
+    showRoom(room,true);
+    await loadRequests();
+  }
   function stopIncomingRingtone() {
     if (incomingRingtoneTimer) { clearInterval(incomingRingtoneTimer); incomingRingtoneTimer = null; }
   }
   function ringIncomingRequest() {
     if (!callAudioContext || callAudioContext.state !== 'running') return;
-    const playPair = () => {
-      try {
-        const now = callAudioContext.currentTime;
-        [0,0.34].forEach(offset => {
-          const osc = callAudioContext.createOscillator(), gain = callAudioContext.createGain();
-          osc.type = 'sine'; osc.frequency.value = 740;
-          gain.gain.setValueAtTime(0.0001,now+offset);
-          gain.gain.exponentialRampToValueAtTime(0.2,now+offset+0.025);
-          gain.gain.exponentialRampToValueAtTime(0.0001,now+offset+0.22);
-          osc.connect(gain); gain.connect(callAudioContext.destination);
-          osc.start(now+offset); osc.stop(now+offset+0.23);
-        });
-      } catch (_) {}
-    };
+    const playPair = () => playCallAlert();
     playPair();
-    if (!incomingRingtoneTimer) incomingRingtoneTimer = setInterval(playPair,1800);
+    if (!incomingRingtoneTimer) incomingRingtoneTimer = setInterval(playPair,2200);
   }
   function showIncomingCallOverlay(request) {
     if (!request || !request.id || !['admin','director'].includes(ctx?.profile?.role)) return;
@@ -438,10 +449,7 @@
         const answer=overlay.querySelector('#tahaIncomingCallAnswer');
         answer.disabled=true; answer.textContent='Connexion…';
         try {
-          await gateway({action:'decide',request_id:id,decision:'approved'});
-          hideIncomingCallOverlay();
-          status('tahaCallAdminStatus','Élève accepté. Ouverture du cours…');
-          await loadRequests();
+          await acceptIncomingRequest(id);
         } catch(error) { status('tahaCallAdminStatus',error.message||'Impossible de décrocher.'); answer.disabled=false; answer.textContent='✓ DÉCROCHER'; }
       });
       overlay.querySelector('#tahaIncomingCallDismiss').addEventListener('click',()=>{hideIncomingCallOverlay();});
@@ -469,6 +477,7 @@
     try {
       const result = await gateway({action:'list'});
       const requests = result.requests || [];
+      incomingRequestsById = new Map(requests.map(request => [request.id,request]));
       if (requests.length) showIncomingCallOverlay(requests[0]);
       else hideIncomingCallOverlay();
       const currentIds = new Set(requests.map(request => request.id));
@@ -491,8 +500,8 @@
       box.querySelectorAll('[data-call-decision]').forEach(button => button.addEventListener('click',async() => {
         button.disabled = true;
         try {
-          await gateway({action:'decide',request_id:button.dataset.requestId,decision:button.dataset.callDecision});
-          await loadRequests();
+          if (button.dataset.callDecision === 'approved') await acceptIncomingRequest(button.dataset.requestId);
+          else { await gateway({action:'decide',request_id:button.dataset.requestId,decision:'rejected'}); await loadRequests(); }
         } catch (error) { status('tahaCallAdminStatus',error.message); button.disabled = false; }
       }));
     } catch (error) { box.textContent = error.message; }
@@ -614,6 +623,13 @@
       if(phone.length===9&&/^[37]/.test(phone))phone='221'+phone;
       const message='Bonjour '+(student.first_name||student.full_name||'élève')+', votre professeur vous appelle maintenant sur TAHA Academy Online ('+(mode==='audio'?'appel audio':'appel vidéo')+').\n\nOuvrez ce lien : '+link+'\nCode élève : '+(student.student_code||'votre code personnel')+'\nAdresse de connexion : '+(student.login_email||student.email||'votre adresse habituelle')+'\nSaisissez uniquement votre code élève, puis appuyez sur « Se connecter ». Ouvrez votre boîte et appuyez sur « Rejoindre mon cours en direct ». Le professeur acceptera votre entrée.\n\nNe partagez pas votre mot de passe.';
       showRoom(created.data,true);
+      try {
+        const push = await notifyIndividualCallStarted(created.data);
+        if (push.delivered > 0) say('Appel ouvert. Notification envoyée à '+push.delivered+' appareil(s) lié(s) à cet élève.');
+      } catch (pushError) {
+        console.warn('Individual call push failed',pushError);
+        say('Salle ouverte sur votre écran. Notification téléphone non confirmée : '+(pushError.message||''));
+      }
       if(phone) {
         const wa='https://wa.me/'+phone+'?text='+encodeURIComponent(message);
         if(popup)popup.location.href=wa;else say('Salle créée et appel lancé. WhatsApp a été bloqué : copiez le lien pour l’envoyer. '+link);
@@ -622,7 +638,7 @@
         try { await navigator.clipboard.writeText(message); } catch(_) {}
         say('Salle créée et appel lancé. Aucun numéro WhatsApp n’est renseigné pour cet élève. Invitation à copier : '+link);
       }
-      say('Appel '+(mode==='audio'?'audio':'vidéo')+' lancé. Invitation WhatsApp préparée pour '+(student.full_name||'cet élève')+'. Appuyez sur Envoyer dans WhatsApp pour déclencher sa notification.');
+      say('Appel '+(mode==='audio'?'audio':'vidéo')+' lancé pour '+(student.full_name||'cet élève')+'. La salle s’ouvre directement ici ; envoyez aussi l’invitation WhatsApp pour que l’élève rejoigne.');
       await loadAdminRooms();
     } catch(error) {
       if(popup)popup.close();
