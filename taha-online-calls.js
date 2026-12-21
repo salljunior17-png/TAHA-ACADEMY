@@ -61,7 +61,7 @@
       const buttons = room.mode === 'audio'
         ? ['microphone','desktop','chat','raisehand','participants-pane','hangup']
         : ['microphone','camera','desktop','chat','raisehand','participants-pane','tileview','hangup'];
-      const iframePermissions = 'camera; microphone; autoplay; display-capture; fullscreen; clipboard-write; speaker-selection';
+      const iframePermissions = 'camera https://meet.jit.si; microphone https://meet.jit.si; autoplay https://meet.jit.si; display-capture https://meet.jit.si; fullscreen https://meet.jit.si; clipboard-write https://meet.jit.si; speaker-selection https://meet.jit.si';
       const micButton = byId('tahaCallMicToggle');
       const cameraButton = byId('tahaCallCameraToggle');
       const directButton = byId('tahaCallOpenStandalone');
@@ -599,7 +599,7 @@
       const result = await gateway({action:'request',invite_token:token,participant_name:name});
       status('tahaCallStudentStatus','Demande envoyée. Le professeur est averti : attendez son acceptation.');
       try {
-        const push = await notifyTeacherCallRequest(token, name);
+        const push = await notifyTeacherCallRequest(result.room_id, name);
         if (push.delivered > 0) status('tahaCallStudentStatus','Demande envoyée. Notification d’appel transmise au professeur. Attendez son acceptation.');
       } catch (pushError) {
         console.warn('Teacher call-request push failed',pushError);
