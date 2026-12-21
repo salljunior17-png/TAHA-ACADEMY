@@ -858,3 +858,8 @@ body.taha-student-entry #loginForm h3{font-size:25px;text-align:center}
 body.taha-student-entry #loginForm label{font-size:13px;gap:8px}
 body.taha-student-entry #loginForm input{width:100%;min-height:48px;font-size:16px}
 body.taha-student-entry #loginForm button[type=submit]{min-height:48px;width:100%}
+
+/* Student link: code-only login view; administrator login stays unchanged */
+body.taha-student-entry #loginPasswordLabel[hidden]{display:none!important}
+body.taha-student-entry #loginForm{gap:14px}
+body.taha-student-entry .student-code-only-note{margin:0;color:var(--muted);font-size:13px;line-height:1.5;text-align:center}
