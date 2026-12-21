@@ -276,17 +276,33 @@
   async function archiveRoom(roomId) {
     const room = window.tahaCallRoomsCache?.find(item => item.id === roomId);
     if (!room) return status('tahaCallAdminStatus','Salle introuvable. Actualisez la liste.');
-    if (room.status === 'live') return status('tahaCallAdminStatus','Terminez d’abord cette séance avant de la retirer de la liste.');
-    if (!confirm('Retirer la salle « ' + room.title + ' » de la liste ? Elle sera archivée, sans supprimer les élèves ni leurs données.')) return;
+    const wasLive = room.status === 'live';
+    const prompt = wasLive
+      ? 'Terminer maintenant cette séance pour tous les participants et retirer définitivement cette salle de la liste ?'
+      : 'Retirer directement la salle « ' + room.title + ' » de la liste ? Elle sera archivée.';
+    if (!confirm(prompt)) return;
     try {
       const archived = await ctx.client.from('taha_call_rooms')
         .update({status:'ended',ended_at:new Date().toISOString()})
-        .eq('id',roomId).neq('status','live');
+        .eq('id',roomId);
       if (archived.error) throw archived.error;
-      status('tahaCallAdminStatus','Salle archivée. Les données des élèves sont conservées.');
+      // Revoke every invitation for this room so nobody can join after it is archived.
+      const revoked = await ctx.client.from('taha_call_invites')
+        .update({revoked_at:new Date().toISOString()})
+        .eq('call_room_id',roomId).is('revoked_at',null);
+      if (revoked.error) throw revoked.error;
+      if (activeRoom?.id === roomId) {
+        if (activeApi) { try { activeApi.executeCommand('hangup'); activeApi.dispose(); } catch (_) {} activeApi = null; }
+        if (byId('tahaCallLivePanel')) byId('tahaCallLivePanel').hidden = true;
+        activeRoom = null;
+        activeIsHost = false;
+      }
+      status('tahaCallAdminStatus',wasLive
+        ? 'Séance terminée pour tous et salle retirée de la liste. Les données des élèves sont conservées.'
+        : 'Salle retirée de la liste. Les données des élèves sont conservées.');
       await loadAdminRooms();
     } catch (error) {
-      status('tahaCallAdminStatus','Impossible de retirer cette salle : ' + (error.message || 'erreur inconnue'));
+      status('tahaCallAdminStatus','Impossible de terminer et retirer cette salle : ' + (error.message || 'erreur inconnue'));
     }
   }
   async function loadAdminRooms() {
