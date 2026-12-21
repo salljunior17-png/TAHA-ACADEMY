@@ -16,13 +16,25 @@
   <link rel="stylesheet" href="styles.css?v=127">
     <script src="taha-online-calls.js?v=14" defer></script>
     <script src="app.js?v=191" defer></script>\n    <script src="taha-messenger.js?v=1" defer></script>
+    <script src="founder-intro.js?v=1" defer></script>
 </head>
 <body>
+  <div class="founder-cinematic" id="founderCinematic" role="dialog" aria-modal="true" aria-label="Présentation du fondateur de TAHA ACADEMY">
+    <div class="founder-cinematic-glow"></div><div class="founder-cinematic-content">
+      <span class="founder-cinematic-kicker">BIENVENUE SUR TAHA ACADEMY</span>
+      <div class="founder-cinematic-portrait" aria-hidden="true"><span>م</span><i>✦</i></div>
+      <p class="founder-cinematic-role">FONDATEUR · PROFESSEUR · CRÉATEUR</p>
+      <h1>El Hadji Malick Sall</h1><p class="founder-cinematic-ar" lang="ar" dir="rtl">الحاج مالك صل الرّوفسكيّ</p>
+      <p class="founder-cinematic-subtitle">La connaissance, la transmission et l’accompagnement au service de l’apprentissage.</p>
+      <div class="founder-cinematic-contacts"><a href="tel:+221786070768">78 607 07 68</a><span>✦</span><a href="tel:+221769093140">76 909 31 40</a></div>
+      <div class="founder-cinematic-progress"><span></span></div><button class="founder-cinematic-skip" id="founderIntroSkip" type="button">Entrer sur le site <b>→</b></button>
+    </div><span class="founder-cinematic-foot">TAHA ACADEMY · DAKAR, SÉNÉGAL</span>
+  </div>
   <header class="topbar">
     <a class="brand" href="#" aria-label="TAHA ACADEMY accueil"><span class="brand-mark">ط</span><span>TAHA <b>ACADEMY</b><small>Apprendre avec méthode</small></span></a>
     <button class="menu-toggle" id="menuToggle" aria-label="Ouvrir le menu">☰</button>
     <nav id="mainNav">
-      <a href="#accueil">Accueil</a><a href="#renseignements">Renseignements / Inscription</a><a href="#cours">Parcours de cours</a><a href="#alphabet">Alphabet arabe</a><a href="#tajwid">Tajwīd</a><a href="#debutants">Bases islamiques</a><a href="#quran">Coran complet</a><a href="#vie-spirituelle">Vie spirituelle</a><a href="#emploi-temps">Emploi du temps</a><a href="#grand-groupe">Cours collectifs</a><a href="#assistant-ia">Assistant IA</a><a href="#espace-eleves">Espace élèves</a>
+      <a href="#accueil">Accueil</a><a href="#fondateur">Le Fondateur</a><a href="#renseignements">Renseignements / Inscription</a><a href="#cours">Parcours de cours</a><a href="#alphabet">Alphabet arabe</a><a href="#tajwid">Tajwīd</a><a href="#debutants">Bases islamiques</a><a href="#quran">Coran complet</a><a href="#vie-spirituelle">Vie spirituelle</a><a href="#emploi-temps">Emploi du temps</a><a href="#grand-groupe">Cours collectifs</a><a href="#assistant-ia">Assistant IA</a><a href="#espace-eleves">Espace élèves</a>
     </nav>
     <div class="header-controls"><label class="language-control"><span class="sr-only">Langue</span><select id="tahaLanguageSelect" aria-label="Choisir la langue"><option value="fr">🇫🇷 Français</option><option value="ar">🇸🇦 العربية</option><option value="en">🇬🇧 English</option><option value="wo">🇸🇳 Wolof</option></select></label><a class="header-auth-btn" id="headerAuthBtn" href="#loginForm">Se connecter</a><button class="install-app-btn" id="installAppBtn" type="button">Installer l’application</button><a class="contact-link" href="https://wa.me/221786070768" target="_blank" rel="noreferrer">Contacter le professeur</a></div>
   </header>
@@ -63,23 +75,19 @@
         </form>
       </div>
     </section>
-    <section class="founder-section" id="fondateur" aria-label="Fondateur et administration de TAHA ACADEMY">
-      <article class="founder-card">
-        <div class="founder-seal" aria-hidden="true">م</div>
+    <section class="founder-section founder-profile-section" id="fondateur" aria-label="Le fondateur et professeur de TAHA ACADEMY">
+      <article class="founder-card founder-profile-card">
+        <div class="founder-profile-portrait" aria-label="Emplacement de la photo du fondateur"><span>م</span><small>PORTRAIT DU FONDATEUR</small></div>
         <div class="founder-copy">
-          <span class="eyebrow">FONDATEUR · ADMINISTRATEUR</span>
-          <h2>El Hadji Malick Sall</h2>
-          <p>Fondateur et administrateur de TAHA ACADEMY. Direction pédagogique et accompagnement des élèves dans l’apprentissage du Coran et des sciences islamiques.</p>
-          <span class="founder-signature">TAHA ACADEMY · Rufisque – Dakar, Sénégal</span>
+          <span class="eyebrow">LE FONDATEUR · LE PROFESSEUR · LE CRÉATEUR</span>
+          <h2>El Hadji Malick Sall Ar-Rufisquiyyou</h2>
+          <p class="founder-ar-name" lang="ar" dir="rtl">الحاج مالك صل الرّوفسكيّ</p>
+          <p>Fondateur et créateur de TAHA ACADEMY, professeur et responsable de l’accompagnement pédagogique. Une plateforme conçue pour faciliter l’apprentissage du Coran et des connaissances islamiques, avec un suivi organisé et un accès adapté à chaque élève.</p>
+          <div class="founder-contact-lines"><a href="tel:+221786070768">☎ 78 607 07 68</a><a href="tel:+221769093140">☎ 76 909 31 40</a></div>
+          <span class="founder-signature">TAHA ACADEMY · Dakar, Sénégal</span>
         </div>
       </article>
-      <a class="dashboard-feature-card" href="#espace-eleves">
-        <span class="dashboard-feature-icon" aria-hidden="true">▦</span>
-        <span class="eyebrow">ESPACE DE GESTION</span>
-        <strong>Tableau de bord</strong>
-        <span>Accès administrateur, dossiers des élèves, cours, présences, progression et paiements.</span>
-        <b>Ouvrir le tableau de bord <span aria-hidden="true">→</span></b>
-      </a>
+      <a class="dashboard-feature-card" href="#espace-eleves"><span class="dashboard-feature-icon" aria-hidden="true">▦</span><span class="eyebrow">ESPACE DE GESTION</span><strong>Tableau de bord</strong><span>Accès administrateur, dossiers des élèves, cours, présences, progression et paiements.</span><b>Ouvrir le tableau de bord <span aria-hidden="true">→</span></b></a>
     </section>
     <section class="section alphabet-section" id="alphabet">
       <div class="section-heading"><div><span class="eyebrow">COURS 01 · LECTURE ARABE</span><h2>Les 28 lettres arabes</h2></div><p>Sélectionnez une lettre pour voir son nom et écouter sa prononciation si votre appareil dispose d’une voix arabe.</p></div>
