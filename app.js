@@ -1325,8 +1325,8 @@ async function loadStudentFolder(studentId,adminView=false){
       catch(_){window.prompt('Copiez le lien personnel de cet élève :',personalAccessUrl);}
      });
      accessPanel.querySelector('#copyStudentPersonalCode')?.addEventListener('click',async()=>{
-      const code=String(s.student_code||'').trim().toUpperCase();if(!code){status.textContent='Aucun code élève attribué.';return;}
-      try{await navigator.clipboard.writeText(code);status.textContent='Code élève copié.';}catch(_){window.prompt('Copiez le code élève :',code);}
+      const code=String(s.student_code||'').trim().toUpperCase(),codeStatus=accessPanel.querySelector('#studentAccessCredentialsStatus');if(!code){codeStatus.textContent='Aucun code élève attribué.';return;}
+      try{await navigator.clipboard.writeText(code);codeStatus.textContent='Code élève copié.';}catch(_){window.prompt('Copiez le code élève :',code);}
      });
      accessPanel.querySelector('#resetStudentAccessPassword')?.addEventListener('click',async()=>{
       const button=accessPanel.querySelector('#resetStudentAccessPassword'),status=accessPanel.querySelector('#studentAccessCredentialsStatus');
