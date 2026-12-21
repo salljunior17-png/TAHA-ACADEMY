@@ -606,7 +606,7 @@
         expires_at:new Date(Date.now()+24*60*60*1000).toISOString()
       });
       if(invitation.error)throw invitation.error;
-      const params=new URLSearchParams({call:token});
+      const params=new URLSearchParams({espace:'eleve',call:token});
       if(student.student_code)params.set('student_code',student.student_code);
       const link=location.origin+'/?'+params.toString()+'#espace-eleves';
       let phone=String(student.guardian_phone||student.phone||'').replace(/[^0-9]/g,'');
