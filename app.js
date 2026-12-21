@@ -107,18 +107,21 @@ function renderLetters(){
  const shown=letters.map((l,i)=>({l,i})).filter(x=>x.i>=ranges[0]&&x.i<ranges[1]);
  grid.innerHTML=shown.map(({l,i})=>'<button type="button" class="letter '+(i===activeLetter?'active':'')+'" data-letter="'+i+'" aria-label="Lettre '+(i+1)+' : '+l[1]+'" aria-pressed="'+(i===activeLetter)+'"><span class="letter-order">'+(i+1)+'</span>'+l[0]+'</button>').join('');
  grid.querySelectorAll('[data-letter]').forEach(b=>b.addEventListener('click',()=>selectLetter(+b.dataset.letter)));
- tabs?.querySelectorAll('[data-letter-group]').forEach(b=>b.addEventListener('click',()=>{
-  activeLetterGroup=b.dataset.letterGroup;
-  if(activeLetterGroup!=='all'){
-   const first=Number(activeLetterGroup)*7;
-   if(activeLetter<first||activeLetter>=first+7)activeLetter=first;
-  }
-  tabs.querySelectorAll('[data-letter-group]').forEach(tab=>{const active=tab===b;tab.classList.toggle('active',active);tab.setAttribute('aria-pressed',String(active));});
-  renderLetters();
-  $('alphabetGroupLabel').textContent=activeLetterGroup==='all'?'Les 28 lettres, dans l’ordre':'Classe '+(Number(activeLetterGroup)+1)+' · lettres '+(ranges[0]+1)+' à '+ranges[1];
-  $('alphabetGroupCount').textContent=shown.length+' lettres';
-  selectLetter(activeLetter);
- }));
+ if(tabs&&!tabs.dataset.bound){
+  tabs.dataset.bound='1';
+  tabs.addEventListener('click',event=>{
+   const button=event.target.closest('[data-letter-group]');
+   if(!button)return;
+   activeLetterGroup=button.dataset.letterGroup;
+   if(activeLetterGroup!=='all'){
+    const first=Number(activeLetterGroup)*7;
+    if(activeLetter<first||activeLetter>=first+7)activeLetter=first;
+   }
+   tabs.querySelectorAll('[data-letter-group]').forEach(tab=>{const active=tab===button;tab.classList.toggle('active',active);tab.setAttribute('aria-pressed',String(active));});
+   renderLetters();
+  });
+ }
+ tabs?.querySelectorAll('[data-letter-group]').forEach(b=>{const active=b.dataset.letterGroup===activeLetterGroup;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
  $('alphabetGroupLabel').textContent=activeLetterGroup==='all'?'Les 28 lettres, dans l’ordre':'Classe '+(Number(activeLetterGroup)+1)+' · lettres '+(ranges[0]+1)+' à '+ranges[1];
  $('alphabetGroupCount').textContent=shown.length+' lettres';
  selectLetter(activeLetter);
