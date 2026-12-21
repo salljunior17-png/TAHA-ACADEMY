@@ -1505,3 +1505,32 @@ body.taha-student-entry:has(#authPanel:not([hidden])) #loginForm{width:100%;marg
  .alphabet-extra-lessons .tajweed-panel,.alphabet-extra-lessons .shape-exercise{grid-column:auto}
 }
 @media(max-width:380px){.alphabet-learning-card .letter-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.alphabet-class-tabs button{font-size:10px}}
+
+
+/* TAHA — organisation générale : une boîte claire par matière et par espace */
+.learning-hub-section{background:linear-gradient(180deg,#f4f7f1 0%,#fbfaf5 100%)}
+.learning-hub-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:stretch}
+.learning-hub-card{position:relative;display:flex;min-width:0;min-height:218px;flex-direction:column;align-items:flex-start;padding:21px 20px 19px;border:1px solid #dce6d9;border-radius:21px;background:#fffefa;color:var(--deep);text-decoration:none;box-shadow:0 9px 24px rgba(13,54,39,.055);transition:transform .2s,border-color .2s,box-shadow .2s}
+.learning-hub-card:hover,.learning-hub-card:focus-visible{transform:translateY(-4px);border-color:#9bb9a3;box-shadow:0 16px 32px rgba(13,54,39,.11);outline:none}
+.learning-hub-icon{display:grid;place-items:center;width:48px;height:48px;margin-bottom:17px;border:1px solid #e5dcc5;border-radius:15px;background:#f7f5eb;color:#17634c;font:700 25px/1.2 'Amiri',serif}
+.learning-hub-card .eyebrow{color:#8a7650;font-size:9px;font-weight:800;letter-spacing:.14em}
+.learning-hub-card h3{margin:6px 0 7px;color:#174b39;font-size:18px;line-height:1.25}
+.learning-hub-card p{margin:0 0 18px;color:#6c786f;font-size:12px;line-height:1.65}
+.learning-hub-card>b{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin-top:auto;padding-top:12px;border-top:1px solid #edf0e9;color:#17634c;font-size:11px}
+.learning-hub-card>b span{font-size:17px}
+.learning-hub-alphabet{border-color:#d8c99f;background:linear-gradient(150deg,#fffefa,#f8f5e9)}
+.spiritual-section>.prayer-times-card{margin:0 0 18px;padding:20px;border:1px solid #dfe8dc;border-radius:22px;background:#fffefa;box-shadow:0 10px 28px rgba(13,54,39,.055)}
+.prayer-times-card .spiritual-card-heading{margin-bottom:16px}
+.prayer-times-card .spiritual-card-heading h3{margin:4px 0;color:#174b39;font-size:21px}
+.prayer-times-card .spiritual-card-heading p{margin:4px 0;color:#6c786f;font-size:12px}
+.spiritual-section .spiritual-card{min-width:0;border:1px solid #e0e8dc;border-radius:21px;background:#fffefa;box-shadow:0 8px 24px rgba(13,54,39,.045)}
+.spiritual-section .spiritual-columns{align-items:stretch}
+.spiritual-section .adhan-player-card,.spiritual-section .names-card{margin-top:16px}
+.timetable-section,.group-section,.quran-section,.beginner-section,.student-section{scroll-margin-top:95px}
+.timetable-section>.schedule-toolbar,.timetable-section>.public-schedule,.group-section>.group-banner,.group-section>.lecture-grid,.group-section>.group-share-card,.group-section>.group-admin-panel,.group-section>.group-note{border-radius:18px}
+.timetable-section>.schedule-toolbar,.timetable-section>.public-schedule{padding:18px;border:1px solid #e1e8dc;background:#fffefa}
+.group-section>.group-banner,.group-section>.group-share-card,.group-section>.group-admin-panel,.group-section>.group-note{padding:18px;border:1px solid #e1e8dc;background:#fffefa}
+#tahaCallModule{margin:22px auto;padding:22px;border:1px solid #dce7d8;border-radius:24px;background:#fffefa;box-shadow:0 12px 34px rgba(13,54,39,.06)}
+.dashboard-action-launcher,.taha-masterclass-box,.taha-admin-student-inbox,.dashboard-enrollment-card,.course-inbox-section,.dashboard-overview,.progress-register,.course-alert-panel{border-radius:20px}
+@media(max-width:1000px){.learning-hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.learning-hub-grid{grid-template-columns:1fr;gap:11px}.learning-hub-card{min-height:0;padding:17px;border-radius:17px}.learning-hub-icon{width:42px;height:42px;margin-bottom:12px}.spiritual-section>.prayer-times-card{padding:15px;border-radius:18px}.spiritual-section .spiritual-card{padding:15px}}
