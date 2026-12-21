@@ -175,7 +175,11 @@
     if (!activeRoom || !activeIsHost) return;
     if (!confirm('Terminer cette séance pour tous les participants ?')) return;
     try {
-      const result = await ctx.client.from('taha_call_rooms').update({status:'ended',ended_at:new Date().toISOString()}).eq('id',activeRoom.id);
+      const reusableMasterclass = activeRoom.title === 'Cours magistral' && !activeRoom.student_id;
+      const result = await ctx.client.from('taha_call_rooms').update({
+        status:reusableMasterclass ? 'scheduled' : 'ended',
+        ended_at:new Date().toISOString()
+      }).eq('id',activeRoom.id);
       if (result.error) throw result.error;
       if (activeApi) { try { activeApi.executeCommand('hangup'); activeApi.dispose(); } catch (_) {} activeApi = null; }
       byId('tahaCallLivePanel').hidden = true;
@@ -195,11 +199,23 @@
       '<article class="taha-call-room-card"><div><b>' + escapeHtml(room.title) + '</b><small>' +
       (room.mode === 'audio' ? 'Audio' : 'Audio + vidéo') + ' · ' + escapeHtml(room.status) +
       (room.scheduled_at ? ' · ' + escapeHtml(new Date(room.scheduled_at).toLocaleString()) : '') +
-      '</small></div><button type="button" data-call-start="' + room.id + '">Lancer / ouvrir</button></article>'
+      '</small></div><div class="taha-call-request-actions"><button type="button" data-call-start="' + room.id + '">' + (room.status === 'live' ? 'Ouvrir la salle' : 'Lancer le cours') + '</button>' +
+      (room.title === 'Cours magistral' && !room.student_id ? '<button type="button" data-call-mode="' + room.id + '">' + (room.mode === 'audio' ? 'Passer en vidéo' : 'Passer en audio') + '</button>' : '') +
+      '</div></article>'
     ).join('') || '<p>Aucune salle active. Créez votre première séance ci-dessus.</p>';
     box.querySelectorAll('[data-call-start]').forEach(button => button.addEventListener('click',() => {
       const room = (result.data || []).find(x => x.id === button.dataset.callStart);
       if (room) startRoom(room);
+    }));
+    box.querySelectorAll('[data-call-mode]').forEach(button => button.addEventListener('click',async() => {
+      button.disabled = true;
+      const room = (result.data || []).find(x => x.id === button.dataset.callMode);
+      if (!room) return;
+      const nextMode = room.mode === 'audio' ? 'video' : 'audio';
+      const changed = await ctx.client.from('taha_call_rooms').update({mode:nextMode}).eq('id',room.id);
+      if (changed.error) { status('tahaCallAdminStatus','Impossible de changer le mode : ' + changed.error.message); button.disabled = false; return; }
+      status('tahaCallAdminStatus','Cours magistral réglé en mode ' + (nextMode === 'audio' ? 'audio uniquement' : 'audio et vidéo') + '.');
+      await loadAdminRooms();
     }));
   }
   function playCallAlert() {
