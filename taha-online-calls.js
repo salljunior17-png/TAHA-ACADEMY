@@ -62,6 +62,25 @@
         ? ['microphone','desktop','chat','raisehand','participants-pane','hangup']
         : ['microphone','camera','desktop','chat','raisehand','participants-pane','tileview','hangup'];
       const iframePermissions = 'camera https://meet.jit.si; microphone https://meet.jit.si; autoplay https://meet.jit.si; display-capture https://meet.jit.si; fullscreen https://meet.jit.si; clipboard-write https://meet.jit.si; speaker-selection https://meet.jit.si';
+      const micButton = byId('tahaCallMicToggle');
+      const cameraButton = byId('tahaCallCameraToggle');
+      const directButton = byId('tahaCallOpenStandalone');
+      let micMuted = false;
+      let cameraMuted = room.mode === 'audio';
+      if (micButton) { micButton.disabled = false; micButton.textContent = 'Couper mon micro'; }
+      if (cameraButton) { cameraButton.disabled = room.mode === 'audio'; cameraButton.textContent = room.mode === 'audio' ? 'Caméra indisponible en appel audio' : 'Couper ma caméra'; }
+      if (directButton) {
+        directButton.hidden = false;
+        directButton.onclick = () => window.open('https://meet.jit.si/' + encodeURIComponent(room.room_name), '_blank', 'noopener');
+      }
+      if (micButton) micButton.onclick = () => {
+        if (!activeApi) return;
+        try { activeApi.executeCommand('toggleAudio'); } catch (_) {}
+      };
+      if (cameraButton) cameraButton.onclick = () => {
+        if (!activeApi || room.mode === 'audio') return;
+        try { activeApi.executeCommand('toggleVideo'); } catch (_) {}
+      };
       const iframeObserver = new MutationObserver(() => {
         const frame = mount.querySelector('iframe');
         if (!frame) return;
@@ -108,16 +127,22 @@
         }
       });
       activeApi.addEventListener('cameraError', event => {
-        status('tahaCallMediaStatus','Accès caméra refusé par le navigateur. Autorisez la caméra pour TAHA et meet.jit.si dans les réglages du site, puis rechargez la salle.');
+        status('tahaCallMediaStatus','Le navigateur refuse l’accès caméra. Sur iPhone : Réglages > Safari > Caméra > Autoriser, puis dans les réglages du site meet.jit.si, choisissez Autoriser. Ouvrez ensuite la salle directement si nécessaire.');
+        if (directButton) directButton.hidden = false;
       });
       activeApi.addEventListener('micError', event => {
-        status('tahaCallMediaStatus','Accès microphone refusé par le navigateur. Autorisez le microphone pour TAHA et meet.jit.si dans les réglages du site, puis rechargez la salle.');
+        status('tahaCallMediaStatus','Le navigateur refuse l’accès microphone. Sur iPhone : Réglages > Safari > Microphone > Autoriser, puis dans les réglages du site meet.jit.si, choisissez Autoriser. Ouvrez ensuite la salle directement si nécessaire.');
+        if (directButton) directButton.hidden = false;
       });
       activeApi.addEventListener('videoMuteStatusChanged', event => {
-        status('tahaCallMediaStatus',event.muted ? 'Caméra coupée. Appuyez sur l’icône caméra pour l’activer.' : 'Caméra activée.');
+        cameraMuted = !!event.muted;
+        if (cameraButton && room.mode !== 'audio') cameraButton.textContent = cameraMuted ? 'Activer ma caméra' : 'Couper ma caméra';
+        status('tahaCallMediaStatus',cameraMuted ? 'Votre caméra est coupée. Vous pouvez la réactiver.' : 'Votre caméra est activée.');
       });
       activeApi.addEventListener('audioMuteStatusChanged', event => {
-        status('tahaCallMediaStatus',event.muted ? 'Micro coupé. Appuyez sur l’icône micro pour parler.' : 'Micro activé.');
+        micMuted = !!event.muted;
+        if (micButton) micButton.textContent = micMuted ? 'Activer mon micro' : 'Couper mon micro';
+        status('tahaCallMediaStatus',micMuted ? 'Votre microphone est coupé. Vous pouvez le réactiver.' : 'Votre microphone est activé.');
       });
       activeApi.addEventListener('screenSharingStatusChanged', event => {
         status('tahaCallMediaStatus',event.on ? 'Partage d’écran activé : les participants voient votre écran.' : 'Partage d’écran arrêté.');
