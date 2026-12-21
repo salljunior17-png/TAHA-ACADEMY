@@ -90,6 +90,14 @@ function buildTahaStudentAccessUrl(studentCode){
   const form=$('loginForm');
   if(form&&!$('studentCodeOnlyNote')){const note=document.createElement('p');note.id='studentCodeOnlyNote';note.className='student-code-only-note';note.textContent=tahaStudentEntryParams.get('student_code')?'Votre code personnel est déjà renseigné. Appuyez sur « Se connecter » pour ouvrir votre boîte.':'Entrez uniquement votre code élève pour ouvrir votre boîte pédagogique.';form.insertBefore(note,submit);}
   if(form)form.scrollIntoView({block:'center'});
+  // Le lien personnel ouvre directement la boîte : connexion automatique avec le code fourni dans ce lien.
+  const personalCode=(tahaStudentEntryParams.get('student_code')||'').trim().toUpperCase();
+  if(form&&personalCode&&/^TAHA-[A-Z0-9]{8}$/.test(personalCode)&&!form.dataset.personalAutoLogin){
+   form.dataset.personalAutoLogin='yes';
+   window.setTimeout(()=>{
+    if(!currentTahaUser)form.requestSubmit?form.requestSubmit():form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
+   },250);
+  }
  }
 })();
 
