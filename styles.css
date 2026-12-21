@@ -919,3 +919,24 @@ body.taha-student-entry:has(#authPanel:not([hidden])) #loginForm{width:100%;marg
 .spiritual-audio-btn{margin-top:10px;min-height:36px;padding:8px 13px;font-size:12px}
 .asma-item .spiritual-audio-btn{width:100%;white-space:nowrap}
 .dua-feature .spiritual-audio-btn{display:inline-flex;align-items:center;justify-content:center}
+
+
+/* TAHA — espace professionnel des exercices et évaluations */
+.student-box-exercises{border:1px solid #dce9e1;border-radius:18px;padding:clamp(16px,3vw,26px);background:linear-gradient(145deg,#fbfdfb,#f4f8f4)}
+.student-box-exercises>h4{font-size:1.25rem;color:var(--deep);margin:0 0 18px}
+.student-box-exercises .student-box-record-list{display:grid;gap:16px}
+.student-box-exercises .student-box-record{background:#fff;border:1px solid #e0e9e2;border-radius:15px;padding:17px;box-shadow:0 8px 24px rgba(10,49,39,.045);min-width:0}
+.student-box-exercises .student-box-record> b{display:block;font-size:1.05rem;color:var(--deep);margin-bottom:7px}
+.student-box-exercises .student-box-record>small{display:block;color:#64756c;line-height:1.6}
+.student-box-exercises .student-box-record>p{line-height:1.65;overflow-wrap:anywhere}
+.student-box-exercises .exercise-submission-summary{margin-top:14px;padding:14px;border-radius:12px;background:#f3f8f4;border:1px solid #dbe9df}
+.student-box-exercises .exercise-error-corrections{margin-top:12px;padding:13px;background:#fff8e9;border:1px solid #efdfb8;border-radius:10px}
+.student-box-exercises .exercise-error-corrections p{padding:9px 0;border-bottom:1px solid #eadfca;line-height:1.6}
+.student-box-exercises .exercise-error-corrections p:last-child{border-bottom:0}
+.exercise-submit-form,.exercise-review-form{margin-top:15px;padding:16px;border:1px solid #dce8df;border-radius:13px;background:#fff}
+.exercise-submit-form h5,.exercise-review-form h5{margin:0 0 12px;color:var(--deep);font-size:1rem}
+.exercise-submit-form label,.exercise-review-form label{display:grid;gap:7px;margin:10px 0;font-weight:650;color:#314b40}
+.exercise-submit-form textarea,.exercise-review-form textarea,.student-box-manager select,.student-box-manager input{width:100%;max-width:100%}
+.exercise-submit-form input[type=file],.student-box-manager input[type=file]{padding:12px;background:#f7faf7;border:1px dashed #a9c4b3;border-radius:10px}
+.exercise-submit-form button,.exercise-review-form button{margin-top:8px}
+@media(max-width:640px){.student-box-exercises{padding:14px}.student-box-exercises .student-box-record{padding:13px}.exercise-submit-form,.exercise-review-form{padding:12px}}
