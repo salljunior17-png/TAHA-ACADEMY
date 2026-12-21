@@ -1311,7 +1311,7 @@ async function loadStudentFolder(studentId,adminView=false){
      accessPanel.querySelector('#shareStudentPersonalAccess')?.addEventListener('click',()=>{
       const status=accessPanel.querySelector('#studentAccessCredentialsStatus');
       if(!latestTemporaryPassword){status.textContent='Générez d’abord un mot de passe temporaire pour pouvoir partager les identifiants complets.';return;}
-      const message='Bonjour '+(s.first_name||s.full_name||'')+', voici votre accès personnel à TAHA ACADEMY.\nLien : '+personalAccessUrl+'\nAdresse de connexion : '+(s.login_email||s.email||'')+'\nCode élève : '+(s.student_code||'')+'\nMot de passe temporaire : '+latestTemporaryPassword+'\nConnectez-vous et conservez ce mot de passe en sécurité.';
+      const message=['Bonjour '+(s.first_name||s.full_name||'')+', voici votre accès personnel à TAHA ACADEMY.','Lien : '+personalAccessUrl,'Adresse de connexion : '+(s.login_email||s.email||''),'Code élève : '+(s.student_code||''),'Mot de passe temporaire : '+latestTemporaryPassword,'Connectez-vous et conservez ce mot de passe en sécurité.'].join(String.fromCharCode(10));
       const phone=tahaWhatsAppNumber(s.guardian_phone||s.phone||'');
       if(phone)window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank','noopener');
       else{try{navigator.clipboard.writeText(message).then(()=>{status.textContent='Identifiants copiés. Aucun numéro WhatsApp n’est renseigné.';}).catch(()=>window.prompt('Copiez les identifiants :',message));}catch(_){window.prompt('Copiez les identifiants :',message);}}
