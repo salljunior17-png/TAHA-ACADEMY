@@ -128,7 +128,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const open=()=>{panel.hidden=false;if(launch)launch.hidden=true;start().catch(e=>say('Connexion au service impossible : '+e.message));panel.scrollIntoView({behavior:'smooth',block:'start'})};
  launch?.addEventListener('click',open);document.querySelectorAll('[data-taha-messenger-home]').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();open()}));$('tahaMessengerBack').addEventListener('click',()=>{panel.hidden=true;if(launch)launch.hidden=false});
  $('studentMessengerQuicklink')?.addEventListener('click',e=>{e.preventDefault();open()});
- document.querySelectorAll('[data-messenger-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-messenger-tab]').forEach(x=>x.classList.toggle('active',x===b));if(b.dataset.messengerTab==='status')loadStatuses()}));
+ document.querySelectorAll('[data-messenger-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-messenger-tab]').forEach(x=>x.classList.toggle('active',x===b));if(b.dataset.messengerTab==='status'){document.querySelector('.taha-messenger-layout').hidden=true;document.querySelector('.taha-messenger-status').hidden=false;loadStatuses()}else{document.querySelector('.taha-messenger-layout').hidden=false;document.querySelector('.taha-messenger-status').hidden=true}}));
 });
 })();
 // Messenger account improvements are tracked in the linked TAHA profile.
