@@ -1,5 +1,5 @@
 (()=> {
-let client=null,user=null,call=null,pc=null,local=null,remote=null,watcher=null,incoming=null,side=null,seen=new Set(),overlay=null;
+let client=null,user=null,call=null,pc=null,local=null,remote=null,watcher=null,incoming=null,side=null,seen=new Set(),overlay=null,pendingCandidates=[];
 function ui(){
  if(overlay)return overlay;
  overlay=document.createElement('div');overlay.id='tahaMessengerCallUi';overlay.hidden=true;
@@ -17,7 +17,7 @@ async function prepare(mode){
  remote=new MediaStream();const el=ui();el.querySelector('#tmRemote').srcObject=remote;el.querySelector('#tmLocal').srcObject=local;
  pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});
  local.getTracks().forEach(t=>pc.addTrack(t,local));pc.ontrack=e=>e.streams[0].getTracks().forEach(t=>remote.addTrack(t));
- pc.onicecandidate=e=>{if(e.candidate&&call)pushCandidate(e.candidate.toJSON()).catch(()=>{})};
+ pc.onicecandidate=e=>{if(e.candidate){const c=e.candidate.toJSON();if(call)pushCandidate(c).catch(()=>{});else pendingCandidates.push(c)}};
  pc.onconnectionstatechange=()=>{if(pc&&pc.connectionState==='failed')show('Connexion échouée','Vérifiez votre réseau puis réessayez.')};
 }
 async function pushCandidate(c){const field=side==='caller'?'caller_candidates':'callee_candidates';const {data}=await client.from('taha_messenger_calls').select(field).eq('id',call.id).single();const arr=data?.[field]||[];arr.push(c);await client.from('taha_messenger_calls').update({[field]:arr}).eq('id',call.id)}
@@ -39,7 +39,7 @@ async function start(mode,ctx){
  client=ctx.client;user=ctx.user;if(!ctx.conversationId||!ctx.contact?.user_id)throw new Error('Choisissez un contact et ouvrez sa discussion.');
  if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection)throw new Error('Les appels nécessitent un navigateur récent en HTTPS.');
  try{side='caller';seen.clear();await prepare(mode);const offer=await pc.createOffer();await pc.setLocalDescription(offer);
- const {data,error}=await client.from('taha_messenger_calls').insert({conversation_id:ctx.conversationId,caller_id:user.id,callee_id:ctx.contact.user_id,mode,status:'ringing',offer:pc.localDescription.toJSON()}).select('*').single();if(error)throw error;call=data;watch();show('Appel sortant','Appel '+(mode==='video'?'vidéo':'audio')+' vers '+ctx.contact.display_name+'…');setTimeout(()=>{if(call?.status==='ringing')end()},45000);
+ const {data,error}=await client.from('taha_messenger_calls').insert({conversation_id:ctx.conversationId,caller_id:user.id,callee_id:ctx.contact.user_id,mode,status:'ringing',offer:pc.localDescription.toJSON()}).select('*').single();if(error)throw error;call=data;watch();for(const c of pendingCandidates.splice(0))pushCandidate(c).catch(()=>{});show('Appel sortant','Appel '+(mode==='video'?'vidéo':'audio')+' vers '+ctx.contact.display_name+'…');setTimeout(()=>{if(call?.status==='ringing')end()},45000);
  }catch(e){close();throw e}
 }
 async function listen(ctx){
