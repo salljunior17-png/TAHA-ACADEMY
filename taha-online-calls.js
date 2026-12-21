@@ -61,7 +61,7 @@
       const buttons = room.mode === 'audio'
         ? ['microphone','desktop','chat','raisehand','participants-pane','hangup']
         : ['microphone','camera','desktop','chat','raisehand','participants-pane','tileview','hangup'];
-      const iframePermissions = 'camera https://meet.jit.si; microphone https://meet.jit.si; autoplay https://meet.jit.si; display-capture https://meet.jit.si; fullscreen https://meet.jit.si; clipboard-write https://meet.jit.si; speaker-selection https://meet.jit.si';
+      const iframePermissions = 'camera *; microphone *; autoplay *; display-capture *; fullscreen *; clipboard-write *; speaker-selection *';
       const micButton = byId('tahaCallMicToggle');
       const cameraButton = byId('tahaCallCameraToggle');
       const directButton = byId('tahaCallOpenStandalone');
@@ -127,11 +127,11 @@
         }
       });
       activeApi.addEventListener('cameraError', event => {
-        status('tahaCallMediaStatus','Le navigateur refuse l’accès caméra. Sur iPhone : Réglages > Safari > Caméra > Autoriser, puis dans les réglages du site meet.jit.si, choisissez Autoriser. Ouvrez ensuite la salle directement si nécessaire.');
+        status('tahaCallMediaStatus','Accès caméra refusé dans la salle intégrée. Appuyez sur « Ouvrir la salle vidéo directement » puis autorisez Caméra pour meet.jit.si dans le navigateur.');
         if (directButton) directButton.hidden = false;
       });
       activeApi.addEventListener('micError', event => {
-        status('tahaCallMediaStatus','Le navigateur refuse l’accès microphone. Sur iPhone : Réglages > Safari > Microphone > Autoriser, puis dans les réglages du site meet.jit.si, choisissez Autoriser. Ouvrez ensuite la salle directement si nécessaire.');
+        status('tahaCallMediaStatus','Accès microphone refusé dans la salle intégrée. Appuyez sur « Ouvrir la salle vidéo directement » puis autorisez Microphone pour meet.jit.si dans le navigateur.');
         if (directButton) directButton.hidden = false;
       });
       activeApi.addEventListener('videoMuteStatusChanged', event => {
