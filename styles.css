@@ -1534,3 +1534,31 @@ body.taha-student-entry:has(#authPanel:not([hidden])) #loginForm{width:100%;marg
 .dashboard-action-launcher,.taha-masterclass-box,.taha-admin-student-inbox,.dashboard-enrollment-card,.course-inbox-section,.dashboard-overview,.progress-register,.course-alert-panel{border-radius:20px}
 @media(max-width:1000px){.learning-hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.learning-hub-grid{grid-template-columns:1fr;gap:11px}.learning-hub-card{min-height:0;padding:17px;border-radius:17px}.learning-hub-icon{width:42px;height:42px;margin-bottom:12px}.spiritual-section>.prayer-times-card{padding:15px;border-radius:18px}.spiritual-section .spiritual-card{padding:15px}}
+
+
+/* Accueil simplifié : chaque rubrique est une boîte ouvrable */
+[hidden]{display:none!important}
+.taha-home-boxes{padding:clamp(25px,4vw,48px) clamp(16px,4vw,42px) 54px;background:linear-gradient(180deg,#f3f7f1 0%,#fbfaf5 100%)}
+.taha-home-heading{max-width:760px;margin:0 auto 25px;text-align:center}
+.taha-home-heading h2{margin:7px 0;color:#174b39;font-size:clamp(25px,4vw,36px)}
+.taha-home-heading p{margin:0;color:#68776e;font-size:14px;line-height:1.7}
+.taha-home-box-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;max-width:1240px;margin:0 auto}
+.taha-home-box{display:flex;min-width:0;min-height:205px;flex-direction:column;align-items:flex-start;padding:20px;border:1px solid #dce6d9;border-radius:20px;background:#fffefa;color:#174b39;text-decoration:none;box-shadow:0 8px 22px rgba(13,54,39,.055);transition:transform .2s,border-color .2s,box-shadow .2s}
+.taha-home-box:hover,.taha-home-box:focus-visible{transform:translateY(-4px);border-color:#9ab9a2;box-shadow:0 15px 30px rgba(13,54,39,.11);outline:none}
+.taha-home-box-icon{display:grid;place-items:center;width:47px;height:47px;margin-bottom:14px;border:1px solid #e6dcc4;border-radius:14px;background:#f8f5eb;color:#17634c;font:700 24px/1.2 'Amiri',serif}
+.taha-home-box .eyebrow{color:#917b50;font-size:9px;font-weight:800;letter-spacing:.13em}
+.taha-home-box h3{margin:6px 0 7px;color:#174b39;font-size:17px;line-height:1.3}
+.taha-home-box p{margin:0 0 16px;color:#6b786f;font-size:12px;line-height:1.6}
+.taha-home-box>b{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin-top:auto;padding-top:11px;border-top:1px solid #edf0e9;color:#17634c;font-size:11px}
+.taha-home-box>b span{font-size:17px}
+.taha-home-box:nth-child(4){border-color:#d8c99f;background:linear-gradient(150deg,#fffefa,#f8f5e9)}
+.taha-section-back{display:inline-flex;align-items:center;gap:8px;margin:0 0 20px;padding:10px 15px;border:1px solid #d7e2d6;border-radius:12px;background:#fffefa;color:#17634c;font-weight:800;font-size:12px;cursor:pointer}
+.taha-section-back:hover{background:#edf5ed;border-color:#9ab9a2}
+body.taha-page-mode main>.hero,body.taha-page-mode main>.taha-home-boxes{display:none!important}
+body.taha-page-mode main>.callout{display:none!important}
+body.taha-home-mode main>.hero,body.taha-home-mode main>.taha-home-boxes{display:block}
+body.taha-home-mode main>section:not(.hero):not(.taha-home-boxes){display:none!important}
+body.taha-home-mode main>.callout{display:none!important}
+@media(max-width:1000px){.taha-home-box-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){.taha-home-box-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.taha-home-box{min-height:190px;padding:15px;border-radius:16px}.taha-home-box-icon{width:41px;height:41px;margin-bottom:11px}.taha-home-box h3{font-size:15px}.taha-home-box p{font-size:11px}}
+@media(max-width:420px){.taha-home-box-grid{grid-template-columns:1fr}.taha-home-box{min-height:0}.taha-home-box p{margin-bottom:12px}}
