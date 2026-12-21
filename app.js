@@ -15,7 +15,7 @@ const lessons = [
  {title:'Le pèlerinage (ḥajj)',category:'Adoration',intro:'Le ḥajj est un pilier de l’islam pour celui qui en a la capacité et remplit les conditions.',steps:['Apprendre les conditions et les rites avant le départ.','Entrer en état de sacralisation (iḥrām) au lieu prescrit.','Accomplir les rites dans leur ordre et leurs temps.','Respecter les interdictions de l’iḥrām et les règles propres à chaque rite.'],note:'Le ḥajj comporte des piliers, obligations et sunnas. Une formation complète est nécessaire avant le voyage.'},
  {title:'La prière funéraire (ṣalāt al-janāza)',category:'Prière',intro:'La prière funéraire est une prière particulière accomplie pour le musulman décédé.',steps:['Se tenir debout lorsque l’on en a la capacité.','Formuler l’intention de prier pour le défunt.','Prononcer les takbīr selon la modalité enseignée.','Faire les invocations pour le défunt.','Terminer par le salām selon la pratique étudiée.'],note:'Les formulations, positions et divergences de détail sont expliquées dans le cours de fiqh.'}
 ];
-let activeLetter=0, activeLesson=0, quizIndex=1, shapeIndex=1;
+let activeLetter=0, activeLesson=0, quizIndex=1, shapeIndex=1, activeLetterGroup='all';
 const letterForms=[
 ['ا','ا','ـا','ـا'],['ب','بـ','ـبـ','ـب'],['ت','تـ','ـتـ','ـت'],['ث','ثـ','ـثـ','ـث'],['ج','جـ','ـجـ','ـج'],['ح','حـ','ـحـ','ـح'],['خ','خـ','ـخـ','ـخ'],
 ['د','د','ـد','ـد'],['ذ','ذ','ـذ','ـذ'],['ر','ر','ـر','ـر'],['ز','ز','ـز','ـز'],['س','سـ','ـسـ','ـس'],['ش','شـ','ـشـ','ـش'],['ص','صـ','ـصـ','ـص'],
@@ -101,8 +101,29 @@ function buildTahaStudentAccessUrl(studentCode){
  }
 })();
 
-function renderLetters(){ $('letterGrid').innerHTML=letters.map((l,i)=>'<button class="letter '+(i===activeLetter?'active':'')+'" data-letter="'+i+'" aria-label="'+l[1]+'">'+l[0]+'</button>').join('');document.querySelectorAll('[data-letter]').forEach(b=>b.addEventListener('click',()=>selectLetter(+b.dataset.letter)));selectLetter(activeLetter)}
-function selectLetter(i){activeLetter=i;const l=letters[i],f=letterForms[i];$('bigLetter').textContent=l[0];$('letterName').textContent=l[1];$('letterHint').textContent='La lettre '+l[1]+'. Écoutez son nom, observez ses quatre formes et entraînez-vous à les reconnaître.';document.querySelectorAll('.letter').forEach((b,n)=>b.classList.toggle('active',n===i));$('letterForms').innerHTML=[['Isolée',f[0]],['Début',f[1]],['Milieu',f[2]],['Fin',f[3]]].map(x=>'<div class="form-card"><span>'+x[0]+'</span><strong>'+x[1]+'</strong><button data-say="'+x[1]+'" aria-label="Écouter la forme">🔊 Écouter</button></div>').join('');document.querySelectorAll('[data-say]').forEach(b=>b.addEventListener('click',()=>speak(b.dataset.say)))}
+function renderLetters(){
+ const grid=$('letterGrid'),tabs=$('alphabetClassTabs');
+ const ranges=activeLetterGroup==='all'?[0,28]:[Number(activeLetterGroup)*7,Number(activeLetterGroup)*7+7];
+ const shown=letters.map((l,i)=>({l,i})).filter(x=>x.i>=ranges[0]&&x.i<ranges[1]);
+ grid.innerHTML=shown.map(({l,i})=>'<button type="button" class="letter '+(i===activeLetter?'active':'')+'" data-letter="'+i+'" aria-label="Lettre '+(i+1)+' : '+l[1]+'" aria-pressed="'+(i===activeLetter)+'"><span class="letter-order">'+(i+1)+'</span>'+l[0]+'</button>').join('');
+ grid.querySelectorAll('[data-letter]').forEach(b=>b.addEventListener('click',()=>selectLetter(+b.dataset.letter)));
+ tabs?.querySelectorAll('[data-letter-group]').forEach(b=>b.addEventListener('click',()=>{
+  activeLetterGroup=b.dataset.letterGroup;
+  if(activeLetterGroup!=='all'){
+   const first=Number(activeLetterGroup)*7;
+   if(activeLetter<first||activeLetter>=first+7)activeLetter=first;
+  }
+  tabs.querySelectorAll('[data-letter-group]').forEach(tab=>{const active=tab===b;tab.classList.toggle('active',active);tab.setAttribute('aria-pressed',String(active));});
+  renderLetters();
+  $('alphabetGroupLabel').textContent=activeLetterGroup==='all'?'Les 28 lettres, dans l’ordre':'Classe '+(Number(activeLetterGroup)+1)+' · lettres '+(ranges[0]+1)+' à '+ranges[1];
+  $('alphabetGroupCount').textContent=shown.length+' lettres';
+  selectLetter(activeLetter);
+ }));
+ $('alphabetGroupLabel').textContent=activeLetterGroup==='all'?'Les 28 lettres, dans l’ordre':'Classe '+(Number(activeLetterGroup)+1)+' · lettres '+(ranges[0]+1)+' à '+ranges[1];
+ $('alphabetGroupCount').textContent=shown.length+' lettres';
+ selectLetter(activeLetter);
+}
+function selectLetter(i){activeLetter=i;const l=letters[i],f=letterForms[i];$('bigLetter').textContent=l[0];$('letterName').textContent=l[1];$('letterHint').textContent='Lettre '+(i+1)+' sur 28 : '+l[1]+'. Écoutez son nom, observez ses quatre formes et entraînez-vous à les reconnaître.';document.querySelectorAll('.letter').forEach(b=>{const active=Number(b.dataset.letter)===i;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});$('letterForms').innerHTML=[['Isolée',f[0]],['Début',f[1]],['Milieu',f[2]],['Fin',f[3]]].map(x=>'<div class="form-card"><span>'+x[0]+'</span><strong>'+x[1]+'</strong><button type="button" data-say="'+x[1]+'" aria-label="Écouter la forme">🔊 Écouter</button></div>').join('');document.querySelectorAll('[data-say]').forEach(b=>b.addEventListener('click',()=>speak(b.dataset.say)));}
 function speak(text){if(!('speechSynthesis'in window)){alert('La lecture audio n’est pas disponible sur cet appareil.');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ar-SA';u.rate=.75;const voice=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith('ar'));if(voice)u.voice=voice;speechSynthesis.speak(u)}
 $('speakLetter').addEventListener('click',()=>speak(letters[activeLetter][2]));
 function renderShapeQuiz(){shapeIndex=(shapeIndex+7)%28;const correct=letters[shapeIndex],form=letterForms[shapeIndex][2];$('shapeQuestion').textContent=form;$('shapePrompt').textContent='À quelle lettre appartient cette forme du milieu ?';const opts=[correct,letters[(shapeIndex+3)%28],letters[(shapeIndex+9)%28]].sort(()=>Math.random()-.5);$('shapeOptions').innerHTML=opts.map(c=>'<button data-shape="'+c[0]+'">'+c[0]+'</button>').join('');$('shapeFeedback').textContent='';document.querySelectorAll('[data-shape]').forEach(b=>b.addEventListener('click',()=>{$('shapeFeedback').textContent=b.dataset.shape===correct[0]?'Excellent ! Vous avez reconnu la forme.':'Pas encore. Regardez la lettre et réessayez.';$('shapeFeedback').style.color=b.dataset.shape===correct[0]?'#0c604c':'#9b573b';if(b.dataset.shape===correct[0])setTimeout(renderShapeQuiz,1100)}))}
