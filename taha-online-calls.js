@@ -53,9 +53,17 @@
     if (studentFolder && !studentFolder.hidden && !studentFolder.contains(panel)) studentFolder.appendChild(panel);
     panel.hidden = false;
     byId('tahaCallEndRoom').hidden = !isHost;
-    mount.innerHTML = '<div class="taha-call-loading">Connexion à la salle TAHA Academy Online…</div>';
+    mount.innerHTML = '<div class="taha-call-loading">Vérification du microphone et de la caméra…</div>';
     status('tahaCallLiveTitle', room.title || 'Cours en direct');
-    loadJitsi().then(() => {
+    // Ask permission from a direct call/accept action before creating the cross-origin Jitsi frame.
+    const mediaReady = navigator.mediaDevices?.getUserMedia
+      ? navigator.mediaDevices.getUserMedia({audio:true, video:room.mode !== 'audio' ? {facingMode:'user'} : false})
+          .then(stream => { stream.getTracks().forEach(track => track.stop()); return true; })
+      : Promise.reject(new Error('Ce navigateur ne permet pas l’accès aux appareils.'));
+    mediaReady.then(() => {
+      status('tahaCallMediaStatus','Microphone et caméra autorisés sur TAHA. Connexion à la salle vidéo…');
+      return loadJitsi();
+    }).then(() => {
       mount.innerHTML = '';
       if (activeApi) { try { activeApi.dispose(); } catch (_) {} activeApi = null; }
       const buttons = room.mode === 'audio'
@@ -161,7 +169,19 @@
         status('tahaCallMediaStatus','Erreur de réunion. Rechargez la salle et vérifiez la connexion Internet.');
       });
     }).catch(error => {
-      mount.innerHTML = '<p class="taha-call-error">' + escapeHtml(error.message) + '</p>';
+      const directButton = byId('tahaCallOpenStandalone');
+      if (directButton) {
+        directButton.hidden = false;
+        directButton.textContent = 'Ouvrir la salle vidéo directement';
+        directButton.onclick = () => window.open('https://meet.jit.si/' + encodeURIComponent(room.room_name), '_blank', 'noopener');
+      }
+      const reason = error?.name === 'NotAllowedError' || error?.name === 'PermissionDeniedError'
+        ? 'Accès refusé. Autorisez Microphone et Caméra pour TAHA dans les réglages du navigateur, puis pour meet.jit.si si demandé. Vous pouvez aussi ouvrir la salle directement.'
+        : error?.name === 'NotFoundError'
+          ? 'Aucun microphone ou aucune caméra compatible détecté sur cet appareil.'
+          : 'Impossible d’accéder au microphone ou à la caméra : ' + (error?.message || 'vérifiez les réglages et réessayez.');
+      status('tahaCallMediaStatus',reason);
+      mount.innerHTML = '<p class="taha-call-error">' + escapeHtml(reason) + '</p>';
     });
   }
   async function createRoom(event) {
