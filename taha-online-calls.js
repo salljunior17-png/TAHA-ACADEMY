@@ -225,6 +225,7 @@
         created_by:ctx.user.id
       };
       if (!roomPayload.title) throw new Error('Donnez un titre au cours.');
+      if (!Number.isInteger(roomPayload.planned_duration_minutes) || roomPayload.planned_duration_minutes < 1 || roomPayload.planned_duration_minutes > 1440) throw new Error('Indiquez une durée comprise entre 1 et 1440 minutes.');
       const inserted = await ctx.client.from('taha_call_rooms').insert(roomPayload).select('id,title,room_name,room_password,mode,status,scheduled_at,student_id,planned_duration_minutes').single();
       if (inserted.error || !inserted.data) throw inserted.error || new Error('Impossible de créer la salle.');
       const token = randomHex(32);
