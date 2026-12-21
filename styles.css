@@ -1198,3 +1198,32 @@ body.taha-student-entry:has(#authPanel:not([hidden])) #loginForm{width:100%;marg
 @media(prefers-reduced-motion:reduce){.founder-cinematic [data-letter-animate] .letter{opacity:1;transform:none;animation:none}}
 
 .founder-cinematic [data-letter-animate] .word-reveal{display:inline-block;opacity:0;transform:translateY(10px);animation:letterArrive .42s cubic-bezier(.2,.75,.2,1) forwards;animation-delay:var(--letter-delay,0ms)}
+
+
+/* Ouverture majestueuse du rideau + présentation typographique raffinée */
+.founder-cinematic{isolation:isolate;transition:opacity 1.15s ease,visibility 1.15s ease}
+.founder-cinematic:before,.founder-cinematic:after{z-index:1}
+.founder-cinematic-content{z-index:2}
+.founder-curtain{position:absolute;z-index:5;top:0;bottom:0;width:51%;pointer-events:none;background:linear-gradient(90deg,#031b17 0%,#0b3a2d 16%,#15563f 42%,#0b3a2d 70%,#041d18 100%);box-shadow:inset -18px 0 28px rgba(0,0,0,.28),inset 1px 0 rgba(238,211,154,.45);overflow:hidden}
+.founder-curtain:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 2px,transparent 2px 24px,rgba(0,0,0,.13) 24px 39px);opacity:.8}
+.founder-curtain:after{content:"۞";position:absolute;top:50%;font:clamp(42px,8vw,90px) Amiri,serif;color:rgba(226,198,135,.42);text-shadow:0 0 28px rgba(231,203,142,.18);transform:translateY(-50%)}
+.founder-curtain-left{left:0;transform:translateX(0);transform-origin:left center;animation:founderCurtainLeft 1.65s cubic-bezier(.72,0,.22,1) .18s forwards}
+.founder-curtain-left:after{right:12%}
+.founder-curtain-right{right:0;transform:translateX(0);box-shadow:inset 18px 0 28px rgba(0,0,0,.28),inset -1px 0 rgba(238,211,154,.45);animation:founderCurtainRight 1.65s cubic-bezier(.72,0,.22,1) .18s forwards}
+.founder-curtain-right:after{left:12%}
+@keyframes founderCurtainLeft{to{transform:translateX(-101%)}}
+@keyframes founderCurtainRight{to{transform:translateX(101%)}}
+.founder-cinematic-kicker{font-family:Manrope,sans-serif;font-size:clamp(9px,1.15vw,12px);letter-spacing:.34em;color:#f1d9a5}
+.founder-cinematic-content h1{font-family:Manrope,sans-serif;font-weight:800;letter-spacing:-.055em;background:linear-gradient(100deg,#fff 8%,#f6e7c4 48%,#d8b66f 85%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 5px 18px rgba(0,0,0,.2))}
+.founder-cinematic-ar{font-family:Amiri,serif;font-weight:700;letter-spacing:.01em;text-shadow:0 2px 18px rgba(237,210,153,.2)}
+.founder-verse-frame{position:relative;width:fit-content;max-width:100%;margin:8px auto 4px;padding:8px clamp(20px,4vw,42px) 10px;border-top:1px solid rgba(228,199,133,.48);border-bottom:1px solid rgba(228,199,133,.48);background:linear-gradient(90deg,transparent,rgba(218,187,120,.09),transparent)}
+.founder-verse-label{display:block;margin-bottom:1px;color:#e8cf98;font:9px Manrope,sans-serif;letter-spacing:.2em}
+.founder-cinematic-bismillah{font-family:Amiri,serif!important;font-size:clamp(29px,4.4vw,43px)!important;font-weight:700;line-height:1.6;margin:0!important;color:#fff0c7!important;text-shadow:0 0 25px rgba(246,218,156,.35)!important}
+.founder-verse-ornament{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);padding:0 9px;background:#0b4034;color:#e6c77f;font:18px Amiri,serif}
+.founder-cinematic-audio{margin:13px auto 0}
+.founder-audio-button{padding:10px 19px;border-color:#e5ca8e;background:linear-gradient(135deg,#e8d19a,#b28b4b);color:#123c30;font:800 11px Manrope,sans-serif;letter-spacing:.035em;box-shadow:0 8px 24px rgba(0,0,0,.22),0 0 0 4px rgba(229,202,142,.09)}
+.founder-audio-button:hover{transform:translateY(-2px);background:linear-gradient(135deg,#fff0c9,#d6b36b)}
+.founder-cinematic-contacts a{color:#f7e5bd;text-decoration:none;letter-spacing:.04em}
+.founder-cinematic-progress{margin-top:14px}
+@media(max-width:600px){.founder-curtain{width:52%}.founder-curtain:after{font-size:48px}.founder-cinematic-content h1{font-size:clamp(25px,8vw,38px)}.founder-cinematic-bismillah{font-size:clamp(27px,7vw,35px)!important}.founder-verse-frame{padding-inline:13px}.founder-cinematic-audio{margin-top:10px}}
+@media(prefers-reduced-motion:reduce){.founder-curtain{animation:none;transform:translateX(-101%)}.founder-curtain-right{transform:translateX(101%)}}
