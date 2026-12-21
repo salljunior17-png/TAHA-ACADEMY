@@ -221,7 +221,7 @@
         mode:values.get('mode') || 'video',
         status:'scheduled',
         scheduled_at:values.get('scheduled_at') || null,
-        planned_duration_minutes:Number(values.get('planned_duration_minutes') || 60),
+        planned_duration_minutes:Number(values.get('planned_duration_minutes') || 120),
         created_by:ctx.user.id
       };
       if (!roomPayload.title) throw new Error('Donnez un titre au cours.');
@@ -693,7 +693,7 @@
         title:(mode === 'audio' ? 'Appel audio — ' : 'Appel vidéo — ') + (student.full_name || 'Élève TAHA'),
         student_id:student.id, room_name:roomName, room_password:password,
         mode:mode === 'audio' ? 'audio' : 'video', status:'live',
-        planned_duration_minutes:60, started_at:new Date().toISOString(), created_by:ctx.user.id
+        planned_duration_minutes:120, started_at:new Date().toISOString(), created_by:ctx.user.id
       }).select('id,title,room_name,room_password,mode,status,scheduled_at,student_id,planned_duration_minutes').single();
       if(created.error || !created.data)throw created.error || new Error('Impossible de créer la salle.');
       const token=randomHex(32);
