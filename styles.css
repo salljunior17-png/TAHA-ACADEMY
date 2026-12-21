@@ -1316,3 +1316,99 @@ body.taha-student-entry:has(#authPanel:not([hidden])) #loginForm{width:100%;marg
   .founder-cinematic [data-letter-animate] .letter,
   .founder-cinematic [data-letter-animate] .word-reveal { animation: none !important; opacity: 1 !important; transform: none !important; }
 }
+
+
+/* Founder cinematic refresh: clean editorial typography, zero text shadow */
+.founder-cinematic,
+.founder-cinematic * ,
+.founder-profile-card,
+.founder-profile-card * {
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 !important;
+}
+.founder-cinematic {
+  background:
+    radial-gradient(ellipse at 50% 34%, rgba(185,145,74,.16), transparent 42%),
+    linear-gradient(145deg, #071d19 0%, #0b2c25 48%, #061713 100%) !important;
+}
+.founder-cinematic-glow {
+  opacity: .38 !important;
+  filter: none !important;
+  background: radial-gradient(circle, rgba(224,190,119,.22), transparent 68%) !important;
+}
+.founder-cinematic-content {
+  gap: clamp(8px, 1.35vh, 16px) !important;
+}
+.founder-cinematic-kicker {
+  color: #e6d3a8 !important;
+  font: 600  .72rem/1.4 "DM Sans", sans-serif !important;
+  letter-spacing: .22em !important;
+}
+.founder-cinematic-content h1 {
+  color: #fff4dc !important;
+  -webkit-text-fill-color: #fff4dc !important;
+  font-family: "Cormorant Garamond", Georgia, serif !important;
+  font-size: clamp(2.15rem, 5.2vw, 4.4rem) !important;
+  font-weight: 600 !important;
+  letter-spacing: .025em !important;
+  line-height: 1.02 !important;
+  background: none !important;
+  filter: none !important;
+  animation: founder-title-arrive 850ms cubic-bezier(.2,.75,.25,1) both !important;
+}
+.founder-cinematic-ar {
+  color: #e9d5ad !important;
+  font-family: "Noto Naskh Arabic", Amiri, serif !important;
+  font-size: clamp(1.55rem, 4vw, 2.55rem) !important;
+  font-weight: 600 !important;
+  line-height: 1.9 !important;
+  filter: none !important;
+}
+.founder-cinematic-bismillah {
+  color: #f5e8ca !important;
+  font-family: "Noto Naskh Arabic", Amiri, serif !important;
+  font-size: clamp(1.5rem, 3.5vw, 2.25rem) !important;
+  font-weight: 600 !important;
+  line-height: 1.9 !important;
+}
+.founder-cinematic-role,
+.founder-cinematic-subtitle,
+.founder-cinematic-contacts,
+.founder-cinematic-foot,
+.founder-verse-label {
+  color: rgba(255,248,231,.88) !important;
+  filter: none !important;
+}
+.founder-cinematic-subtitle {
+  font-family: "DM Sans", sans-serif !important;
+  font-size: clamp(.82rem, 1.5vw, 1rem) !important;
+  line-height: 1.65 !important;
+  letter-spacing: .015em !important;
+}
+.founder-cinematic-contacts a {
+  color: #f0d7a5 !important;
+  font-weight: 600 !important;
+}
+.founder-verse-frame {
+  border-color: rgba(222,190,127,.42) !important;
+  background: rgba(4,20,16,.28) !important;
+  box-shadow: none !important;
+}
+.founder-cinematic-portrait {
+  filter: none !important;
+  box-shadow: 0 0 0 1px rgba(229,203,151,.55) !important;
+}
+.founder-cinematic-content [data-letter-animate] .letter,
+.founder-cinematic-content [data-letter-animate] .word-reveal {
+  text-shadow: none !important;
+  animation-timing-function: cubic-bezier(.2,.75,.25,1) !important;
+}
+@keyframes founder-title-arrive {
+  from { opacity: 0; transform: translateY(13px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 600px) {
+  .founder-cinematic-content { padding: 22px 18px !important; }
+  .founder-cinematic-content h1 { font-size: clamp(2rem, 9vw, 3rem) !important; }
+  .founder-cinematic-ar { font-size: clamp(1.45rem, 7vw, 2rem) !important; }
+}
