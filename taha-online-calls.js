@@ -468,11 +468,13 @@
     if (incomingRingtoneTimer) { clearInterval(incomingRingtoneTimer); incomingRingtoneTimer = null; }
   }
   function ringIncomingRequest() {
-    if (!callAudioContext || callAudioContext.state !== 'running') return;
-    const playPair = () => playCallAlert();
+    // Vibration must not depend on WebAudio: some browsers suspend audio until
+    // the teacher explicitly unlocks it with the "Activer les alertes" button.
+    const vibrate = () => { try { if (navigator.vibrate) navigator.vibrate([1000,180,1000,180,1500]); } catch (_) {} };
+    const playPair = () => { if (callAudioContext && callAudioContext.state === 'running') playCallAlert(); };
     playPair();
-    if (!incomingRingtoneTimer) incomingRingtoneTimer = setInterval(() => { playPair(); try { if (navigator.vibrate) navigator.vibrate([1000,180,1000,180,1500]); } catch (_) {} },2200);
-    try { if (navigator.vibrate) navigator.vibrate([1000,180,1000,180,1500]); } catch (_) {}
+    vibrate();
+    if (!incomingRingtoneTimer) incomingRingtoneTimer = setInterval(() => { playPair(); vibrate(); },2200);
   }
   function showIncomingCallOverlay(request) {
     if (!request || !request.id || !['admin','director'].includes(ctx?.profile?.role)) return;
