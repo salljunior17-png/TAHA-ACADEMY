@@ -757,11 +757,11 @@ async function loadStudentDirectory(){
   const s=students.find(x=>String(x.id)===String(btn.dataset.shareStudent));if(!s)return;
   const link=buildTahaStudentAccessUrl(s.student_code);
   const code=s.student_code||'À attribuer';
-  const login=s.login_email||s.email||'Utilisez votre code élève';
-  const message='Bonjour '+(s.first_name||s.full_name||'')+', voici votre accès personnel à TAHA ACADEMY.\\nLien : '+link+'\\nCode élève : '+code+'\\nAdresse de connexion : '+login+'\\nSaisissez votre mot de passe communiqué séparément par le professeur. Ne le partagez avec personne.';
-  const phone=tahaWhatsAppNumber(s.guardian_phone||s.phone||'');
+  const message='Bonjour '+(s.first_name||s.full_name||'')+', voici le lien pour accéder à votre boîte personnelle TAHA ACADEMY.\\n\\n1. Ouvrez ce lien : '+link+'\\n2. Saisissez uniquement votre code élève : '+code+'\\n3. Appuyez sur « Se connecter ».';
+  const phone=tahaWhatsAppNumber(s.phone||s.guardian_phone||'');
+  if(!s.student_code){alert('Aucun code élève n’est attribué à cet élève. Attribuez d’abord son code dans sa fiche.');return;}
   if(phone)window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank','noopener');
-  else if(navigator.clipboard?.writeText){navigator.clipboard.writeText(message).then(()=>alert('Les informations d’accès ont été copiées. Aucun numéro WhatsApp n’est renseigné pour cet élève.')).catch(()=>alert(message));}
+  else if(navigator.clipboard?.writeText){navigator.clipboard.writeText(message).then(()=>alert('Le message contenant le lien et le code a été copié. Aucun numéro WhatsApp élève/parent n’est renseigné dans cette fiche.')).catch(()=>alert(message));}
   else alert(message);
  }));
  box.querySelectorAll('[data-student]').forEach(btn=>btn.addEventListener('click',event=>{
