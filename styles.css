@@ -1227,3 +1227,26 @@ body.taha-student-entry:has(#authPanel:not([hidden])) #loginForm{width:100%;marg
 .founder-cinematic-progress{margin-top:14px}
 @media(max-width:600px){.founder-curtain{width:52%}.founder-curtain:after{font-size:48px}.founder-cinematic-content h1{font-size:clamp(25px,8vw,38px)}.founder-cinematic-bismillah{font-size:clamp(27px,7vw,35px)!important}.founder-verse-frame{padding-inline:13px}.founder-cinematic-audio{margin-top:10px}}
 @media(prefers-reduced-motion:reduce){.founder-curtain{animation:none;transform:translateX(-101%)}.founder-curtain-right{transform:translateX(101%)}}
+
+
+/* Typographie éditoriale premium pour la fiche publique du fondateur */
+.founder-profile-section{gap:24px;align-items:stretch}
+.founder-profile-card{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;gap:clamp(24px,4vw,54px);padding:clamp(24px,4vw,48px);border:1px solid rgba(194,160,91,.48);border-radius:28px;background:radial-gradient(ellipse at 90% 10%,rgba(211,183,123,.14),transparent 40%),linear-gradient(130deg,#0a3c30 0%,#0e5942 52%,#092c25 100%);box-shadow:0 24px 65px rgba(5,48,36,.18);color:#fff}
+.founder-profile-card:before{content:"۞";position:absolute;z-index:-1;right:3%;top:-35%;font:clamp(180px,30vw,360px) Amiri,serif;color:rgba(231,205,150,.045);pointer-events:none}
+.founder-profile-portrait{width:clamp(150px,21vw,245px);min-height:clamp(190px,25vw,290px);aspect-ratio:4/5;flex:0 0 auto;border:2px solid #dfc17e;border-radius:22px;background:linear-gradient(145deg,#e7d19b,#a7803e 60%,#164b39);box-shadow:0 18px 45px rgba(0,0,0,.28),0 0 0 7px rgba(222,192,125,.1)}
+.founder-profile-portrait img{object-position:center 25%}
+.founder-profile-portrait>span{font-size:88px;color:#173f31}
+.founder-profile-portrait small{background:rgba(4,38,30,.86);color:#f3dfb3;font:700 9px Manrope,sans-serif;letter-spacing:.16em}
+.founder-profile-card .founder-copy{position:relative;z-index:1;flex:1;min-width:0}
+.founder-profile-card .founder-copy .eyebrow{display:inline-flex;align-items:center;gap:10px;color:#e9ce91;font:800 10px Manrope,sans-serif;letter-spacing:.22em}
+.founder-profile-card .founder-copy .eyebrow:before{content:"";width:26px;height:1px;background:#d8b66f}
+.founder-profile-card .founder-copy h2{margin:13px 0 5px;color:#fff;font:700 clamp(30px,4vw,49px)/1.08 "Cormorant Garamond",serif;letter-spacing:-.02em}
+.founder-profile-card .founder-copy .founder-ar-name{margin:8px 0 17px;color:#f0d9a5;font:700 clamp(29px,4vw,40px)/1.6 "Noto Naskh Arabic",Amiri,serif}
+.founder-profile-card .founder-copy .founder-lead{margin:0 0 10px;color:#f1d9a5;font:600 clamp(18px,2vw,23px)/1.35 "Cormorant Garamond",serif;letter-spacing:.015em}
+.founder-profile-card .founder-copy p:not(.founder-ar-name){max-width:650px;color:rgba(255,255,255,.82);font:400 14px/1.9 "DM Sans",sans-serif}
+.founder-contact-lines{gap:12px;margin:22px 0 16px}
+.founder-contact-lines a{padding:11px 16px;border:1px solid rgba(225,197,133,.48);border-radius:999px;background:rgba(255,255,255,.07);color:#f6e4bd;font:700 12px Manrope,sans-serif;letter-spacing:.035em;transition:background .2s,transform .2s}
+.founder-contact-lines a:hover{background:rgba(225,197,133,.18);transform:translateY(-2px)}
+.founder-signature{display:inline-block;margin-top:4px;color:#d7bc83;font:700 9px Manrope,sans-serif;letter-spacing:.2em;text-transform:uppercase}
+.founder-profile-section>.dashboard-feature-card{border:1px solid #e1d0a9;border-radius:22px;box-shadow:0 15px 35px rgba(9,65,48,.08)}
+@media(max-width:700px){.founder-profile-card{flex-direction:column;align-items:center;text-align:center;padding:24px 19px}.founder-profile-portrait{width:170px;min-height:210px}.founder-profile-card .founder-copy .eyebrow{justify-content:center;letter-spacing:.14em;font-size:9px}.founder-profile-card .founder-copy .eyebrow:before{display:none}.founder-profile-card .founder-copy h2{font-size:36px}.founder-profile-card .founder-copy .founder-ar-name{font-size:32px}.founder-profile-card .founder-copy p:not(.founder-ar-name){font-size:13px}.founder-contact-lines{justify-content:center}.founder-signature{letter-spacing:.12em}}
