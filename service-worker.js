@@ -50,10 +50,24 @@ self.addEventListener("fetch", event => {
 self.addEventListener("push", event => {
   let data = {title:"TAHA ACADEMY",body:"Un rappel spirituel vous attend.",url:"/#vie-spirituelle",tag:"taha-spiritual"};
   try { if (event.data) data = {...data, ...event.data.json()}; } catch (_) { if (event.data) data.body = event.data.text(); }
-  event.waitUntil(self.registration.showNotification(data.title, {body:data.body,tag:data.tag||"taha-reminder",renotify:true,requireInteraction:true,icon:"/icons/taha-icon.svg",badge:"/icons/taha-icon.svg",vibrate:[500,250,500,250,900],data:{url:data.url||"/#vie-spirituelle"}}));
+  const incomingCall = data.kind === "incoming_call";
+  event.waitUntil(self.registration.showNotification(data.title, {
+    body:data.body,
+    tag:data.tag||"taha-reminder",
+    renotify:true,
+    requireInteraction:true,
+    icon:"/icons/taha-icon.svg",
+    badge:"/icons/taha-icon.svg",
+    vibrate:incomingCall ? [700,300,700,300,1200] : [500,250,500,250,900],
+    actions:incomingCall ? [{action:"answer",title:"Décrocher"},{action:"open",title:"Ouvrir TAHA"}] : [],
+    data:{url:data.url||"/#vie-spirituelle",kind:data.kind||"reminder"}
+  }));
 });
 self.addEventListener("notificationclick", event => {
   event.notification.close();
+  // Tapping "Décrocher" opens the authenticated TAHA call page. The page
+  // requests entry and the teacher still approves; the browser cannot answer
+  // a microphone/video call silently from a background notification.
   const url = event.notification.data?.url || "/#vie-spirituelle";
   event.waitUntil((async () => {
     const list = await clients.matchAll({type:"window",includeUncontrolled:true});
