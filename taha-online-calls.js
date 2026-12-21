@@ -218,6 +218,22 @@
       await loadAdminRooms();
     } catch (error) { status('tahaCallAdminStatus',error.message || 'Impossible de terminer la séance.'); }
   }
+  async function archiveRoom(roomId) {
+    const room = window.tahaCallRoomsCache?.find(item => item.id === roomId);
+    if (!room) return status('tahaCallAdminStatus','Salle introuvable. Actualisez la liste.');
+    if (room.status === 'live') return status('tahaCallAdminStatus','Terminez d’abord cette séance avant de la retirer de la liste.');
+    if (!confirm('Retirer la salle « ' + room.title + ' » de la liste ? Elle sera archivée, sans supprimer les élèves ni leurs données.')) return;
+    try {
+      const archived = await ctx.client.from('taha_call_rooms')
+        .update({status:'ended',ended_at:new Date().toISOString()})
+        .eq('id',roomId).neq('status','live');
+      if (archived.error) throw archived.error;
+      status('tahaCallAdminStatus','Salle archivée. Les données des élèves sont conservées.');
+      await loadAdminRooms();
+    } catch (error) {
+      status('tahaCallAdminStatus','Impossible de retirer cette salle : ' + (error.message || 'erreur inconnue'));
+    }
+  }
   async function loadAdminRooms() {
     if (!ctx || !['admin','director'].includes(ctx.profile.role)) return;
     const box = byId('tahaCallRoomList');
@@ -226,17 +242,24 @@
       .select('id,title,room_name,room_password,mode,status,scheduled_at,student_id')
       .neq('status','ended').order('created_at',{ascending:false}).limit(30);
     if (result.error) { box.textContent = 'Impossible de charger les salles : ' + result.error.message; return; }
+    window.tahaCallRoomsCache = result.data || [];
     box.innerHTML = (result.data || []).map(room =>
       '<article class="taha-call-room-card"><div><b>' + escapeHtml(room.title) + '</b><small>' +
       (room.mode === 'audio' ? 'Audio' : 'Audio + vidéo') + ' · ' + escapeHtml(room.status) +
       (room.scheduled_at ? ' · ' + escapeHtml(new Date(room.scheduled_at).toLocaleString()) : '') +
       '</small></div><div class="taha-call-request-actions"><button type="button" data-call-start="' + room.id + '">' + (room.status === 'live' ? 'Ouvrir la salle' : 'Lancer le cours') + '</button>' +
       (room.title === 'Cours magistral' && !room.student_id ? '<button type="button" data-call-mode="' + room.id + '">' + (room.mode === 'audio' ? 'Passer en vidéo' : 'Passer en audio') + '</button>' : '') +
+      '<button type="button" class="taha-call-delete-room" data-call-delete="' + room.id + '" aria-label="Archiver cette salle" title="Archiver cette salle">⋮ Supprimer</button>' +
       '</div></article>'
     ).join('') || '<p>Aucune salle active. Créez votre première séance ci-dessus.</p>';
     box.querySelectorAll('[data-call-start]').forEach(button => button.addEventListener('click',() => {
       const room = (result.data || []).find(x => x.id === button.dataset.callStart);
       if (room) startRoom(room);
+    }));
+    box.querySelectorAll('[data-call-delete]').forEach(button => button.addEventListener('click',async() => {
+      button.disabled = true;
+      await archiveRoom(button.dataset.callDelete);
+      button.disabled = false;
     }));
     box.querySelectorAll('[data-call-mode]').forEach(button => button.addEventListener('click',async() => {
       button.disabled = true;
