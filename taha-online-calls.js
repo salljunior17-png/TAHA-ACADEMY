@@ -527,14 +527,46 @@
       try { if (navigator.vibrate) navigator.vibrate([900,220,900,220,1400]); } catch (_) {}
     } catch (_) {}
   }
-  async function enableCallAlerts() {
+  async function enableCallAlerts(statusId = 'tahaCallAlertStatus') {
+    const say = message => status(statusId, message);
     try {
+      if (!ctx?.user) throw new Error('Connectez-vous à votre compte TAHA avant d’activer les appels.');
+      if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+        throw new Error('Les appels en arrière-plan ne sont pas pris en charge par ce navigateur. Installez TAHA sur l’écran d’accueil et utilisez un navigateur compatible.');
+      }
+      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      const installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+      if (isIOS && !installed) throw new Error('Sur iPhone, ajoutez d’abord TAHA à l’écran d’accueil, ouvrez son icône, puis activez les appels.');
+      let permission = Notification.permission;
+      if (permission !== 'granted') permission = await Notification.requestPermission();
+      if (permission !== 'granted') throw new Error('Autorisez les notifications TAHA dans les réglages du téléphone.');
+      const registration = await navigator.serviceWorker.register('/service-worker.js');
+      const ready = await navigator.serviceWorker.ready;
+      const keyResponse = await fetch(SUPABASE_URL + '/functions/v1/taha-spiritual-push?action=public-key', {headers:{apikey:SUPABASE_KEY}});
+      const keyData = await keyResponse.json().catch(() => ({}));
+      if (!keyResponse.ok || !keyData.publicKey) throw new Error('Clé de notification indisponible.');
+      const b64 = keyData.publicKey, pad = '='.repeat((4 - b64.length % 4) % 4);
+      const raw = atob(b64.replace(/-/g,'+').replace(/_/g,'/') + pad);
+      const applicationServerKey = Uint8Array.from(raw, c => c.charCodeAt(0));
+      let subscription = await ready.pushManager.getSubscription();
+      if (!subscription) subscription = await ready.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});
+      const session = await ctx.client.auth.getSession();
+      const token = session.data?.session?.access_token;
+      if (!token) throw new Error('Session TAHA expirée. Reconnectez-vous.');
+      const saved = await fetch(SUPABASE_URL + '/functions/v1/taha-spiritual-push', {
+        method:'POST',
+        headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+token},
+        body:JSON.stringify({action:'subscribe',subscription:subscription.toJSON()})
+      });
+      const savedData = await saved.json().catch(() => ({}));
+      if (!saved.ok || !savedData.subscribed) throw new Error(savedData.error || 'Impossible d’enregistrer ce téléphone pour les appels.');
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (AudioContextClass) { callAudioContext = callAudioContext || new AudioContextClass(); await callAudioContext.resume(); }
-      if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission();
-      status('tahaCallAlertStatus', 'Alertes sonores activées. Les notifications push et vibrations dépendent aussi des autorisations et du système du téléphone.');
+      say('Appels en arrière-plan activés sur cet appareil. Les notifications peuvent sonner écran verrouillé si Internet et les autorisations restent actifs.');
       playCallAlert();
-    } catch (_) { status('tahaCallAlertStatus', 'Le navigateur ne permet pas d’activer les alertes sur cet appareil.'); }
+    } catch (error) {
+      say(error.message || 'Impossible d’activer les notifications d’appel sur cet appareil.');
+    }
   }
   let incomingOverlayRequestId = null;
   let incomingRingtoneTimer = null;
@@ -862,7 +894,8 @@
         try { await navigator.clipboard.writeText(input.value); status('tahaCallAdminStatus','Lien copié. Vous pouvez l’envoyer à l’élève.'); }
         catch (_) { input.select(); status('tahaCallAdminStatus','Sélectionnez et copiez le lien affiché.'); }
       });
-      byId('tahaCallEnableAlerts')?.addEventListener('click',enableCallAlerts);
+      byId('tahaCallEnableAlerts')?.addEventListener('click',()=>enableCallAlerts('tahaCallAlertStatus'));
+      byId('tahaCallStudentEnableAlerts')?.addEventListener('click',()=>enableCallAlerts('tahaCallStudentAlertStatus'));
       loadAdminRooms(); loadRequests(); renderMasterclassRecipients(); refreshMasterclassLink();
       window.setInterval(() => { if (ctx?.profile?.role === 'admin' || ctx?.profile?.role === 'director') loadRequests(); },5000);
     }
