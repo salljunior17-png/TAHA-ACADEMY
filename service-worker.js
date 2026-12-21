@@ -1,4 +1,4 @@
-const CACHE_NAME = "taha-academy-shell-v12";
+const CACHE_NAME = "taha-academy-shell-v13";
 const CORE = ["/", "/index.html", "/manifest.webmanifest", "/icons/taha-192.png", "/icons/taha-512.png"];
 self.addEventListener("install", event => {
   // Do not make installation wait for the large JavaScript bundle or remote APIs.
@@ -65,9 +65,9 @@ self.addEventListener("push", event => {
 });
 self.addEventListener("notificationclick", event => {
   event.notification.close();
-  // Tapping "Décrocher" opens the authenticated TAHA call page. The page
-  // requests entry and the teacher still approves; the browser cannot answer
-  // a microphone/video call silently from a background notification.
+  // Both "Décrocher" and "Ouvrir TAHA" open the secure invitation. The user
+  // must still authenticate and explicitly join; a web notification cannot
+  // silently take microphone/camera control like native telephony.
   const url = event.notification.data?.url || "/#vie-spirituelle";
   event.waitUntil((async () => {
     const list = await clients.matchAll({type:"window",includeUncontrolled:true});
