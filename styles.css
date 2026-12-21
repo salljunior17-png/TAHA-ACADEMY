@@ -775,7 +775,7 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}b
 @media(max-width:640px){.taha-call-alert-controls{align-items:stretch;flex-direction:column}.taha-call-alert-controls button{width:100%}}
 
 /* Private lesson listening confirmations */
-.lesson-listen-status{margin:9px 0 0;padding:8px 10px;border-radius:9px;background:#edf6ef;color:#176044;font-size:12px;font-weight:750}.lesson-listen-feedback{display:block;margin-top:7px;color:#536b5d;font-size:11px}
+.lesson-listen-status{margin:9px 0 0;padding:8px 10px;border-radius:9px;background:#edf6ef;color:#176044;font-size:12px;font-weight:750}.lesson-listen-feedback{display:block;margin-top:7px;color:#536b5d;font-size:11px}.lesson-listen-alert{background:#fff1dc;color:#8a4b08;border:1px solid #f0c77c}.lesson-listen-control{display:grid;justify-items:start;gap:5px;margin-top:8px}
 
 
 /* Espaces de leçons séparés par matière dans chaque dossier élève. */
