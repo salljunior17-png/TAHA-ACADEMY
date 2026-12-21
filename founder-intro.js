@@ -28,7 +28,7 @@
    if(typeof tahaClient==='undefined'||!tahaClient)return;
    const {data,error}=await tahaClient.storage.from('student-photos').createSignedUrl(founderPhotoPath,3600);
    if(error||!data?.signedUrl)throw error||new Error('Photo indisponible');
-   ['founderIntroPhoto','founderProfilePhoto'].forEach(id=>{
+   ['founderIntroPhoto','founderProfilePhoto','founderHomePhoto'].forEach(id=>{
     const img=document.getElementById(id);
     if(img){img.src=data.signedUrl;img.classList.add('is-loaded');img.addEventListener('error',()=>img.classList.remove('is-loaded'),{once:true});}
    });
