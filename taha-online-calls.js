@@ -53,6 +53,9 @@
     if (studentFolder && !studentFolder.hidden && !studentFolder.contains(panel)) studentFolder.appendChild(panel);
     panel.hidden = false;
     byId('tahaCallEndRoom').hidden = !isHost;
+    byId('tahaCallLeaveRoom').hidden = isHost;
+    const pauseButton = byId('tahaCallPauseRoom');
+    if (pauseButton) { pauseButton.hidden = false; pauseButton.textContent = '⏸ Mettre mon cours en pause'; pauseButton.dataset.paused = 'no'; }
     mount.innerHTML = '<div class="taha-call-loading">Vérification du microphone et de la caméra…</div>';
     status('tahaCallLiveTitle', room.title || 'Cours en direct');
     // Ask permission from a direct call/accept action before creating the cross-origin Jitsi frame.
@@ -397,9 +400,37 @@
       if (result.error) throw result.error;
       if (activeApi) { try { activeApi.executeCommand('hangup'); activeApi.dispose(); } catch (_) {} activeApi = null; }
       byId('tahaCallLivePanel').hidden = true;
-      status('tahaCallAdminStatus','Séance terminée. Le lien ne permet plus de rejoindre cette salle.');
+      status('tahaCallAdminStatus','Cours terminé pour tous les participants.');
       await loadAdminRooms();
     } catch (error) { status('tahaCallAdminStatus',error.message || 'Impossible de terminer la séance.'); }
+  }
+  async function leaveRoom() {
+    if (activeIsHost || !activeRoom) return;
+    if (!confirm('Quitter ce cours maintenant ? Le professeur et les autres participants pourront continuer.')) return;
+    const leavingApi = activeApi;
+    activeApi = null;
+    if (leavingApi) { try { leavingApi.executeCommand('hangup'); leavingApi.dispose(); } catch (_) {} }
+    byId('tahaCallLivePanel').hidden = true;
+    status('tahaCallStudentStatus','Vous avez quitté le cours. Le professeur peut continuer avec les autres participants.');
+    activeRoom = null;
+  }
+  function toggleCoursePause() {
+    if (!activeApi) return;
+    const button = byId('tahaCallPauseRoom');
+    const paused = button?.dataset.paused === 'yes';
+    try {
+      activeApi.executeCommand('toggleAudio');
+      if (activeRoom?.mode !== 'audio') activeApi.executeCommand('toggleVideo');
+      if (button) {
+        button.dataset.paused = paused ? 'no' : 'yes';
+        button.textContent = paused ? '⏸ Mettre mon cours en pause' : '▶ Reprendre mon cours';
+      }
+      status('tahaCallMediaStatus', paused
+        ? 'Votre micro et votre caméra sont réactivés.'
+        : 'Votre micro et votre caméra sont en pause. Le cours continue pour les autres participants.');
+    } catch (error) {
+      status('tahaCallMediaStatus','Impossible de modifier la pause audio/vidéo. Réessayez.');
+    }
   }
   async function archiveRoom(roomId) {
     const room = window.tahaCallRoomsCache?.find(item => item.id === roomId);
@@ -825,6 +856,7 @@
       byId('tahaMasterclassSendWhatsApp')?.addEventListener('click',sendMasterclassWhatsApp);
       byId('tahaMasterclassSelectAll')?.addEventListener('change',event => { byId('tahaMasterclassRecipients')?.querySelectorAll('input[type=checkbox]:not(:disabled)').forEach(input => input.checked = event.target.checked); });
       byId('tahaCallEndRoom')?.addEventListener('click',endRoom);
+      byId('tahaCallPauseRoom')?.addEventListener('click',toggleCoursePause);
       byId('tahaCallCopyLink')?.addEventListener('click',async() => {
         const input = byId('tahaCallInviteLink');
         try { await navigator.clipboard.writeText(input.value); status('tahaCallAdminStatus','Lien copié. Vous pouvez l’envoyer à l’élève.'); }
@@ -834,6 +866,7 @@
       loadAdminRooms(); loadRequests(); renderMasterclassRecipients(); refreshMasterclassLink();
       window.setInterval(() => { if (ctx?.profile?.role === 'admin' || ctx?.profile?.role === 'director') loadRequests(); },5000);
     }
+    byId('tahaCallLeaveRoom')?.addEventListener('click',leaveRoom);
     const studentSelect = byId('tahaCallStudentTarget');
     if (studentSelect && window.tahaAdminStudents) {
       studentSelect.innerHTML = '<option value="">Cours collectif / aucun élève ciblé</option>' +
