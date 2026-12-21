@@ -167,7 +167,7 @@
     return (window.tahaAdminStudents || []).filter(student => student.status === 'active');
   }
   function normalizeWaPhone(student) {
-    let phone = String(student.guardian_phone || student.phone || student.whatsapp || '').replace(/\\D/g,'');
+    let phone = String(student.guardian_phone || student.phone || student.whatsapp || '').replace(/\D/g,'');
     if (phone.startsWith('00')) phone = phone.slice(2);
     if (phone.length === 9 && /^[37]/.test(phone)) phone = '221' + phone;
     return phone;
