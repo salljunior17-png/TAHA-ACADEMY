@@ -106,7 +106,7 @@ async function start(){
  const session=await client.auth.getSession();user=ctx?.user||session.data?.session?.user;
  if(!user){say('Connectez-vous à votre compte TAHA, puis ouvrez la messagerie.');return}
  const profile=ctx?.profile;
- if(profile&&!['admin','director','student','parent'].includes(profile.role)){say('Ce compte n’a pas accès à TAHA MESSENGER.');return}
+ if(profile&&!['admin','director','teacher','student'].includes(profile.role)){say('Ce compte n’a pas accès à TAHA MESSENGER.');return}
  initialized=true;setChatEnabled(false);say('Connecté à TAHA MESSENGER. Chargement de vos contacts…');
  await Promise.all([loadDirectory(),loadStatuses()]);
  if(!handlersBound){handlersBound=true;
