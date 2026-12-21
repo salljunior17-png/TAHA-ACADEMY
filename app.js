@@ -183,6 +183,7 @@ const TAHA_SUPABASE_URL='https://wtxuzsycptlhzezfdulr.supabase.co';
 const TAHA_SUPABASE_KEY='sb_publishable__H6smlWB3TYFqg1pAAxUMg_zUmTOYY0';
 const tahaValidCallInviteUrl=url=>{try{const u=new URL(url,location.origin);return u.protocol==='https:'&&u.origin===location.origin&&/^[a-f0-9]{64}$/i.test(u.searchParams.get('call')||'')}catch{return false}};
 let tahaClient=window.supabase?.createClient(TAHA_SUPABASE_URL,TAHA_SUPABASE_KEY);
+if(tahaClient)window.tahaClient=tahaClient;
 let currentTahaUser=null,currentTahaProfile=null,currentTahaStudent=null;
 
 // Alertes personnelles : un élève ne s'abonne qu'aux nouvelles leçons de son propre dossier.
@@ -612,7 +613,10 @@ async function loadTahaSession(){
   $('adminTools').hidden=true;$('studentPortalQuicklinks').hidden=false;$('studentFolder').hidden=false;
   try{await loadStudentFolder(profile.student_id);const requestedExercise=new URLSearchParams(window.location.search).get('exercise');if(requestedExercise){const target=$('studentFolder').querySelector('#student-exercise-'+CSS.escape(requestedExercise));if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.style.outline='3px solid #2b8a59';target.style.outlineOffset='5px';}}}catch(err){$('studentFolder').innerHTML='<div class="folder-error" role="alert"><b>Votre dossier élève ne peut pas être chargé.</b><p>'+escapeTaha(err?.message||'Erreur inconnue')+'</p><button type="button" class="secondary-btn" onclick="location.reload()">Réessayer</button></div>';}if(profile.student_id){startTahaStudentLessonAlerts(profile.student_id);startTahaExerciseAlerts(profile);startTahaStudentPaymentAlerts(profile);}
  }
- window.initTahaOnlineCalls?.({client:tahaClient,profile,user:currentTahaUser,student:currentTahaStudent});
+ const tahaSessionContext={client:tahaClient,profile,user:currentTahaUser,student:currentTahaStudent};
+  window.tahaClient=tahaClient;
+  window.tahaCallContext=tahaSessionContext;
+  window.initTahaOnlineCalls?.(tahaSessionContext);
 }
 
 /* Bibliothèque TAHA — livres et documents PDF partagés avec les comptes connectés. */
