@@ -58,7 +58,7 @@ self.addEventListener("push", event => {
     requireInteraction:true,
     icon:"/icons/taha-icon.svg",
     badge:"/icons/taha-icon.svg",
-    vibrate:incomingCall ? [700,300,700,300,1200] : [500,250,500,250,900],
+    vibrate:incomingCall ? [900,250,900,250,1400,350,900,250,1400] : [500,250,500,250,900],
     actions:incomingCall ? [{action:"answer",title:"Décrocher"},{action:"open",title:"Ouvrir TAHA"}] : [],
     data:{url:data.url||"/#vie-spirituelle",kind:data.kind||"reminder"}
   }));
