@@ -70,7 +70,7 @@
  // Attempt audible playback immediately; browsers may require a first user gesture.
  playBasmala();
  let closed=false;
- const close=()=>{if(closed)return;closed=true;window.speechSynthesis?.cancel?.();document.getElementById('founderBasmalaAudio')?.pause();root.classList.add('is-leaving');window.setTimeout(()=>{root.hidden=true;document.body.classList.remove('founder-intro-active')},650)};
+ const close=()=>{if(closed)return;closed=true;root.classList.add('is-leaving');window.setTimeout(()=>{root.hidden=true;document.body.classList.remove('founder-intro-active')},650)};
  document.body.classList.add('founder-intro-active');
  document.getElementById('founderIntroSkip')?.addEventListener('click',close);
  window.setTimeout(close,durationMs);
