@@ -576,7 +576,7 @@
     const response = await fetch(SUPABASE_URL + '/functions/v1/taha-call-request-push', {
       method:'POST',
       headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+accessToken},
-      body:JSON.stringify({invite_token:roomId,participant_name:participantName})
+      body:JSON.stringify({invite_token:inviteToken,participant_name:participantName})
     });
     const result = await response.json().catch(()=>({}));
     if (!response.ok || !result.ok) throw new Error(result.error || 'Notification du professeur impossible.');
