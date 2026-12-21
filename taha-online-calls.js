@@ -569,7 +569,7 @@
     }
   };
 
-  async function notifyTeacherCallRequest(roomId, participantName) {
+  async function notifyTeacherCallRequest(inviteToken, participantName) {
     const session = await ctx.client.auth.getSession();
     const accessToken = session.data?.session?.access_token;
     if (!accessToken) return {delivered:0};
@@ -599,7 +599,7 @@
       const result = await gateway({action:'request',invite_token:token,participant_name:name});
       status('tahaCallStudentStatus','Demande envoyée. Le professeur est averti : attendez son acceptation.');
       try {
-        const push = await notifyTeacherCallRequest(result.room_id, name);
+        const push = await notifyTeacherCallRequest(token, name);
         if (push.delivered > 0) status('tahaCallStudentStatus','Demande envoyée. Notification d’appel transmise au professeur. Attendez son acceptation.');
       } catch (pushError) {
         console.warn('Teacher call-request push failed',pushError);
