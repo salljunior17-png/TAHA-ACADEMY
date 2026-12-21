@@ -61,14 +61,14 @@
       const buttons = room.mode === 'audio'
         ? ['microphone','desktop','chat','raisehand','participants-pane','hangup']
         : ['microphone','camera','desktop','chat','raisehand','participants-pane','tileview','hangup'];
-      const iframePermissions = 'camera https://meet.jit.si; microphone https://meet.jit.si; autoplay https://meet.jit.si; display-capture https://meet.jit.si; fullscreen https://meet.jit.si; clipboard-write https://meet.jit.si; speaker-selection https://meet.jit.si';
+      const iframePermissions = 'camera; microphone; autoplay; display-capture; fullscreen; clipboard-write; speaker-selection';
       const micButton = byId('tahaCallMicToggle');
       const cameraButton = byId('tahaCallCameraToggle');
       const directButton = byId('tahaCallOpenStandalone');
       let micMuted = false;
       let cameraMuted = room.mode === 'audio';
-      if (micButton) { micButton.disabled = false; micButton.textContent = 'Couper mon micro'; }
-      if (cameraButton) { cameraButton.disabled = room.mode === 'audio'; cameraButton.textContent = room.mode === 'audio' ? 'Caméra indisponible en appel audio' : 'Couper ma caméra'; }
+      if (micButton) { micButton.disabled = false; micButton.textContent = 'Mettre mon micro en pause'; micButton.setAttribute('aria-label','Mettre mon microphone en pause'); }
+      if (cameraButton) { cameraButton.disabled = room.mode === 'audio'; cameraButton.textContent = room.mode === 'audio' ? 'Caméra indisponible en appel audio' : 'Mettre ma vidéo en pause'; cameraButton.setAttribute('aria-label','Mettre ma caméra en pause'); }
       if (directButton) {
         directButton.hidden = false;
         directButton.onclick = () => window.open('https://meet.jit.si/' + encodeURIComponent(room.room_name), '_blank', 'noopener');
@@ -136,12 +136,12 @@
       });
       activeApi.addEventListener('videoMuteStatusChanged', event => {
         cameraMuted = !!event.muted;
-        if (cameraButton && room.mode !== 'audio') cameraButton.textContent = cameraMuted ? 'Activer ma caméra' : 'Couper ma caméra';
+        if (cameraButton && room.mode !== 'audio') { cameraButton.textContent = cameraMuted ? 'Reprendre ma vidéo' : 'Mettre ma vidéo en pause'; cameraButton.setAttribute('aria-label',cameraMuted ? 'Reprendre ma caméra' : 'Mettre ma caméra en pause'); }
         status('tahaCallMediaStatus',cameraMuted ? 'Votre caméra est coupée. Vous pouvez la réactiver.' : 'Votre caméra est activée.');
       });
       activeApi.addEventListener('audioMuteStatusChanged', event => {
         micMuted = !!event.muted;
-        if (micButton) micButton.textContent = micMuted ? 'Activer mon micro' : 'Couper mon micro';
+        if (micButton) { micButton.textContent = micMuted ? 'Réactiver mon micro' : 'Mettre mon micro en pause'; micButton.setAttribute('aria-label',micMuted ? 'Réactiver mon microphone' : 'Mettre mon microphone en pause'); }
         status('tahaCallMediaStatus',micMuted ? 'Votre microphone est coupé. Vous pouvez le réactiver.' : 'Votre microphone est activé.');
       });
       activeApi.addEventListener('screenSharingStatusChanged', event => {
