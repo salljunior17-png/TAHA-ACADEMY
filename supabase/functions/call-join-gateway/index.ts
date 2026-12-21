@@ -37,7 +37,7 @@ Deno.serve(async (req: Request) => {
       if (!invite) return invalid();
       const authorization = req.headers.get("Authorization") || "";
       const jwt = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
-      if (!jwt) return json({ success: false, error: "Connectez-vous avec votre code élève et votre mot de passe avant de demander l’accès." }, 401);
+      if (!jwt) return json({ success: false, error: "Connectez-vous avec votre code élève avant de demander l’accès." }, 401);
       const authClient = createClient(url, anonKey, { auth: { autoRefreshToken: false, persistSession: false } });
       const { data: authData, error: authError } = await authClient.auth.getUser(jwt);
       if (authError || !authData?.user) return json({ success: false, error: "Session élève invalide. Reconnectez-vous." }, 401);
