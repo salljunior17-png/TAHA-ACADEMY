@@ -1779,7 +1779,10 @@ document.addEventListener('click',async ev=>{
  const launch=$('tahaAiLaunch'),win=$('tahaAiWindow'),close=$('tahaAiClose'),form=$('tahaAiForm'),input=$('tahaAiInput'),messages=$('tahaAiMessages'),send=$('tahaAiSend');
  if(!launch||!win||!form||!input||!messages)return;
  const history=[];
+ let voiceQuestionPending=false;
  const add=(text,kind)=>{const p=document.createElement('p');p.className='ai-message '+(kind==='user'?'ai-user':'ai-answer');p.textContent=text;messages.appendChild(p);messages.scrollTop=messages.scrollHeight;return p};
+ const speakAnswer=text=>{if(!('speechSynthesis' in window))return;try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text||''));u.lang=/[\\u0600-\\u06FF]/.test(text)?'ar-SA':(/[\\u0E00-\\u0E7F]/.test(text)?'th-TH':'fr-FR');u.rate=1;window.speechSynthesis.speak(u)}catch(e){}};
+
  const toggle=open=>{win.hidden=!open;launch.setAttribute('aria-expanded',String(open));if(open)input.focus()};
  launch.addEventListener('click',()=>toggle(win.hidden));close?.addEventListener('click',()=>toggle(false));
  async function askQuestion(value){
@@ -1789,11 +1792,11 @@ document.addEventListener('click',async ev=>{
   add(question,'user');history.push({role:'user',content:question});input.value='';send.disabled=true;send.textContent='Réponse en cours…';const pending=add('Je prépare une réponse pédagogique…','assistant');
   try{
    const session=await tahaClient.auth.getSession();const token=session.data?.session?.access_token;if(!token)throw new Error('Votre session a expiré. Reconnectez-vous.');
-   const res=await fetch(TAHA_SUPABASE_URL+'/functions/v1/taha-assistant',{method:'POST',headers:{'Content-Type':'application/json','apikey':TAHA_SUPABASE_KEY,'Authorization':'Bearer '+token},body:JSON.stringify({question})});
+   const res=await fetch(TAHA_SUPABASE_URL+'/functions/v1/taha-assistant',{method:'POST',headers:{'Content-Type':'application/json','apikey':TAHA_SUPABASE_KEY,'Authorization':'Bearer '+token},body:JSON.stringify({question,history:history.slice(-12)})});
    const data=await res.json();if(!res.ok)throw new Error(data.error||'Le service IA est momentanément indisponible.');
-   pending.textContent=data.answer;history.push({role:'assistant',content:data.answer});
+   pending.textContent=data.answer;history.push({role:'assistant',content:data.answer});if(voiceQuestionPending)speakAnswer(data.answer);
   }catch(err){pending.textContent=err.message||'Erreur de connexion. Réessayez.'}
-  finally{send.disabled=false;send.textContent='Envoyer la question';input.focus()}
+  finally{voiceQuestionPending=false;send.disabled=false;send.textContent='Envoyer la question';input.focus()}
  }
  form.addEventListener('submit',ev=>{ev.preventDefault();askQuestion(input.value)});
  document.querySelectorAll('[data-ai-question]').forEach(button=>button.addEventListener('click',()=>{toggle(true);askQuestion(button.dataset.aiQuestion)}));
@@ -1805,14 +1808,14 @@ document.addEventListener('click',async ev=>{
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){input.focus();add('La dictée directe du navigateur n’est pas disponible ici. Sur iPhone, touchez le microphone du clavier iOS pour dicter dans cette zone.','assistant');return}
   if(activeRecognition){activeRecognition.stop();activeRecognition=null;mic.textContent='🎙️ Dicter au microphone';mic.setAttribute('aria-pressed','false');return}
-  const r=new SR();activeRecognition=r;
+  const r=new SR();activeRecognition=r;voiceQuestionPending=true;
   const lang=currentTahaProfile?.preferred_language;
   r.lang=lang==='ar'?'ar-SA':lang==='wo'?'fr-SN':(/[\u0600-\u06FF]/.test(input.value)?'ar-SA':'fr-FR');
   r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
   mic.disabled=true;mic.textContent='🎙️ Écoute…';mic.setAttribute('aria-pressed','true');
   r.onresult=e=>{let finalText='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)finalText+=e.results[i][0].transcript}if(finalText){const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.setRangeText((input.value&&start>0?' ':'')+finalText,start,end,'end');input.dispatchEvent(new Event('input',{bubbles:true}));}};
   r.onerror=e=>{const msg=e.error==='not-allowed'?'Autorisez le microphone dans les réglages du navigateur.':e.error==='no-speech'?'Aucune voix détectée. Réessayez.':'Le microphone ne répond pas. Utilisez aussi le micro du clavier iPhone.';add(msg,'assistant')};
-  r.onend=()=>{activeRecognition=null;mic.disabled=false;mic.textContent='🎙️ Dicter au microphone';mic.setAttribute('aria-pressed','false');input.focus()};
+  r.onend=()=>{activeRecognition=null;mic.disabled=false;mic.textContent='🎙️ Dicter au microphone';mic.setAttribute('aria-pressed','false');input.focus();if(voiceQuestionPending&&input.value.trim())form.requestSubmit()};
   try{r.start()}catch(e){activeRecognition=null;mic.disabled=false;mic.textContent='🎙️ Dicter au microphone';mic.setAttribute('aria-pressed','false');add('Impossible de démarrer le microphone. Vérifiez les autorisations du navigateur.','assistant')}
  });
 })();
