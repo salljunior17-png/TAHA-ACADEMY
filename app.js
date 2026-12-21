@@ -72,8 +72,9 @@ $('loginForm')?.addEventListener('submit',async e=>{
 
 function tahaWhatsAppNumber(value){let n=String(value||'').replace(/[^0-9]/g,'');if(n.startsWith('00'))n=n.slice(2);if(n.length===9&&/^[37]/.test(n))n='221'+n;return n.length>=11&&n.startsWith('221')?n:n;}
 function buildTahaStudentAccessUrl(studentCode){
- // Un seul lien commun pour tous les élèves : aucun identifiant n'est placé dans l'URL.
- return 'https://taha-academy-sigma.vercel.app/?espace=eleve#espace-eleves';
+ // Lien personnel avec code prérempli ; l'élève confirme lui-même la connexion.
+ const code=String(studentCode||'').trim().toUpperCase();
+ return 'https://taha-academy-sigma.vercel.app/?espace=eleve'+(code?'&student_code='+encodeURIComponent(code):'')+'#espace-eleves';
 }
 (function configureStudentLogin(){
  const studentEntry=tahaStudentEntryParams.get('espace')==='eleve';
@@ -81,13 +82,13 @@ function buildTahaStudentAccessUrl(studentCode){
   const label=$('loginIdentifierLabel');
   if(label){const labelText=Array.from(label.childNodes).find(node=>node.nodeType===Node.TEXT_NODE);if(labelText)labelText.nodeValue='Code élève ';else label.insertBefore(document.createTextNode('Code élève '),label.firstChild);label.setAttribute('aria-label','Code élève');}
   const field=$('loginEmail');
-  if(field){field.value='';field.placeholder='Saisissez votre code élève';field.autocomplete='username';field.inputMode='text';field.setAttribute('aria-label','Code élève');}
+  if(field){field.value=(tahaStudentEntryParams.get('student_code')||'').trim().toUpperCase();field.placeholder='Saisissez votre code élève';field.autocomplete='username';field.inputMode='text';field.maxLength=13;field.setAttribute('aria-label','Code élève');}
   const password=$('loginPassword');
   if(password){password.required=false;password.disabled=true;password.closest('label')?.setAttribute('hidden','');}
   const submit=$('loginForm')?.querySelector('button[type="submit"]');
   if(submit)submit.textContent='Se connecter';
   const form=$('loginForm');
-  if(form&&!$('studentCodeOnlyNote')){const note=document.createElement('p');note.id='studentCodeOnlyNote';note.className='student-code-only-note';note.textContent='Entrez uniquement votre code élève pour ouvrir votre boîte pédagogique.';form.insertBefore(note,submit);}
+  if(form&&!$('studentCodeOnlyNote')){const note=document.createElement('p');note.id='studentCodeOnlyNote';note.className='student-code-only-note';note.textContent=tahaStudentEntryParams.get('student_code')?'Votre code personnel est déjà renseigné. Appuyez sur « Se connecter » pour ouvrir votre boîte.':'Entrez uniquement votre code élève pour ouvrir votre boîte pédagogique.';form.insertBefore(note,submit);}
   if(form)form.scrollIntoView({block:'center'});
  }
 })();
@@ -1017,10 +1018,14 @@ async function loadStudentFolder(studentId,adminView=false){
   const access=document.createElement('section');access.className='student-access-admin-card';
   const accessUrl=buildTahaStudentAccessUrl(s.student_code);
   const accessPhone=tahaWhatsAppNumber(s.guardian_phone||s.phone||'');
-  access.innerHTML='<span class="eyebrow">ACCÈS INDIVIDUEL · ADMINISTRATEUR</span><h4>Lien personnel de cet élève</h4><p>Adresse de connexion : <b>'+escapeTaha(s.login_email||s.email||'Non renseignée')+'</b></p><p>Code élève : <b>'+escapeTaha(s.student_code||'Non attribué')+'</b></p><p>Ce lien préremplit le code. Le mot de passe doit être remis séparément à l’élève ou à son parent.</p><div class="student-access-admin-actions"><a class="primary-btn" href="'+escapeTaha(accessUrl)+'" target="_blank" rel="noreferrer">Ouvrir son lien individuel</a><button type="button" class="secondary-btn" data-copy-student-access>Copier le lien</button>'+(accessPhone?'<button type="button" class="secondary-btn" data-whatsapp-student-access>Envoyer le lien sur WhatsApp</button>':'<span class="student-access-no-phone">Numéro WhatsApp de l’élève ou du parent à renseigner.</span>')+'</div>';
+  access.innerHTML='<span class="eyebrow">ACCÈS INDIVIDUEL · ADMINISTRATEUR</span><h4>Lien personnel de cet élève</h4><p>Adresse de connexion : <b>'+escapeTaha(s.login_email||s.email||'Non renseignée')+'</b></p><p>Code élève : <b>'+escapeTaha(s.student_code||'Non attribué')+'</b></p><p>Ce lien préremplit le code. Le mot de passe doit être remis séparément à l’élève ou à son parent.</p><div class="student-access-admin-actions"><a class="primary-btn" href="'+escapeTaha(accessUrl)+'" target="_blank" rel="noreferrer">Ouvrir son lien individuel</a><button type="button" class="secondary-btn" data-copy-student-access>Copier le lien personnel</button><button type="button" class="secondary-btn" data-copy-student-code>Copier le code élève</button>'+(accessPhone?'<button type="button" class="secondary-btn" data-whatsapp-student-access>Envoyer le lien sur WhatsApp</button>':'<span class="student-access-no-phone">Numéro WhatsApp de l’élève ou du parent à renseigner.</span>')+'</div>';
   folderGrid.prepend(access);
   access.querySelector('[data-copy-student-access]')?.addEventListener('click',async()=>{
    try{await navigator.clipboard.writeText(accessUrl);alert('Lien individuel copié.');}catch{prompt('Copiez le lien individuel :',accessUrl);}
+  });
+  access.querySelector('[data-copy-student-code]')?.addEventListener('click',async()=>{
+   const code=String(s.student_code||'').trim().toUpperCase();if(!code){alert('Aucun code élève attribué.');return;}
+   try{await navigator.clipboard.writeText(code);access.querySelector('[data-copy-student-code]').textContent='Code copié ✓';}catch{window.prompt('Copiez le code élève :',code);}
   });
   access.querySelector('[data-whatsapp-student-access]')?.addEventListener('click',()=>{
    const message='Bonjour '+(s.first_name||s.full_name||'')+', voici votre accès personnel à TAHA ACADEMY.\\nLien : '+accessUrl+'\\nCode élève : '+(s.student_code||'À attribuer')+'\\nAdresse de connexion : '+(s.login_email||s.email||'Utilisez votre code élève')+'\\nSaisissez votre mot de passe communiqué séparément par le professeur. Ne le partagez avec personne.';
@@ -1312,12 +1317,16 @@ async function loadStudentFolder(studentId,adminView=false){
      const accessPanel=document.createElement('section');
      accessPanel.className='student-box-manager student-access-credentials';
      const personalAccessUrl=buildTahaStudentAccessUrl(s.student_code);
-     accessPanel.innerHTML='<h4>Accès sécurisé de cet élève</h4><p><b>Adresse de connexion :</b> <code>'+escapeTaha(s.login_email||s.email||'Non renseignée')+'</code></p><p><b>Code élève :</b> <code>'+escapeTaha(s.student_code||'Non attribué')+'</code></p><label>Lien personnel de connexion<input id="studentPersonalAccessUrl" type="url" readonly value="'+escapeTaha(personalAccessUrl)+'"></label><div class="student-access-actions"><button type="button" class="secondary-btn" id="copyStudentPersonalLink">Copier le lien personnel</button><button type="button" class="secondary-btn" id="resetStudentAccessPassword">Générer un nouveau mot de passe</button><button type="button" class="primary-btn" id="shareStudentPersonalAccess">Partager les identifiants sur WhatsApp</button></div><p class="credential-warning">Pour protéger le compte, le mot de passe existant n’est jamais affiché ni placé dans le lien. Vous pouvez générer un nouveau mot de passe temporaire ici ; il sera affiché une seule fois.</p><div id="studentAccessCredentialsStatus" role="status" aria-live="polite"></div>';
+     accessPanel.innerHTML='<h4>Accès sécurisé de cet élève</h4><p><b>Adresse de connexion :</b> <code>'+escapeTaha(s.login_email||s.email||'Non renseignée')+'</code></p><p><b>Code élève :</b> <code>'+escapeTaha(s.student_code||'Non attribué')+'</code></p><label>Lien personnel de connexion<input id="studentPersonalAccessUrl" type="url" readonly value="'+escapeTaha(personalAccessUrl)+'"></label><div class="student-access-actions"><button type="button" class="secondary-btn" id="copyStudentPersonalLink">Copier le lien personnel</button><button type="button" class="secondary-btn" id="copyStudentPersonalCode">Copier le code élève</button><button type="button" class="secondary-btn" id="resetStudentAccessPassword">Générer un nouveau mot de passe</button><button type="button" class="primary-btn" id="shareStudentPersonalAccess">Partager les identifiants sur WhatsApp</button></div><p class="credential-warning">Pour protéger le compte, le mot de passe existant n’est jamais affiché ni placé dans le lien. Vous pouvez générer un nouveau mot de passe temporaire ici ; il sera affiché une seule fois.</p><div id="studentAccessCredentialsStatus" role="status" aria-live="polite"></div>';
      tools.appendChild(accessPanel);
      let latestTemporaryPassword='';
      accessPanel.querySelector('#copyStudentPersonalLink')?.addEventListener('click',async()=>{
       try{await navigator.clipboard.writeText(personalAccessUrl);accessPanel.querySelector('#copyStudentPersonalLink').textContent='Lien copié ✓';}
       catch(_){window.prompt('Copiez le lien personnel de cet élève :',personalAccessUrl);}
+     });
+     accessPanel.querySelector('#copyStudentPersonalCode')?.addEventListener('click',async()=>{
+      const code=String(s.student_code||'').trim().toUpperCase();if(!code){status.textContent='Aucun code élève attribué.';return;}
+      try{await navigator.clipboard.writeText(code);status.textContent='Code élève copié.';}catch(_){window.prompt('Copiez le code élève :',code);}
      });
      accessPanel.querySelector('#resetStudentAccessPassword')?.addEventListener('click',async()=>{
       const button=accessPanel.querySelector('#resetStudentAccessPassword'),status=accessPanel.querySelector('#studentAccessCredentialsStatus');
