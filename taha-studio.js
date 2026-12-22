@@ -6,7 +6,7 @@ let client=null,user=null,profile=null,students=[],selectedFile=null,finalBlob=n
 let sourceKind='none',sourceObjectUrl=null,audioTrackUrl=null,cameraRecorder=null,cameraChunks=[],cameraRecordingBlob=null,torchEnabled=false,micAudioSource=null,audioGainNode=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const status=(message,bad=false)=>{const el=$('tahaStudioStatus');if(el){el.textContent=message;el.dataset.error=bad?'true':'false'}};
-const isAdmin=()=>profile?.role==='admin'&&profile?.email==='salljunior17@gmail.com';
+const isAdmin=()=>['admin','director'].includes(profile?.role);
 const setVisible=(id,on)=>{const el=$(id);if(el)el.hidden=!on};
 function stopRender(){if(renderFrame)cancelAnimationFrame(renderFrame);renderFrame=0}
 function drawFrame(){
@@ -340,11 +340,11 @@ async function loadStudents(){
  select.innerHTML='<option value="">Ma bibliothèque privée (non envoyée)</option>'+students.map(s=>'<option value="'+s.id+'">'+esc(s.full_name||[s.first_name,s.last_name].filter(Boolean).join(' '))+'</option>').join('');
 }
 async function init(){
- if(!window.tahaClient)return;
+ if(!window.tahaClient){console.warn('TAHA STUDIO: client Supabase pas encore prêt');return;}
  client=window.tahaClient;
  const {data:{user:u}}=await client.auth.getUser();if(!u)return;user=u;
  const {data:p,error}=await client.from('profiles').select('user_id,role,email,student_id').eq('user_id',u.id).maybeSingle();
- if(error||!p)return;profile=p;
+ if(error||!p){console.warn('TAHA STUDIO: profil non chargé',error);setVisible('tahaStudioLaunchCard',false);return;}profile=p;
  if(isAdmin()){
   setVisible('tahaStudioLaunchCard',true);setVisible('tahaStudioStudentLibrarySection',false);
   await loadStudents();
@@ -356,7 +356,15 @@ async function init(){
  }
 }
 function bind(){
- $('tahaStudioLaunchCard')?.addEventListener('click',async()=>{setVisible('tahaStudioWorkspace',true);$('tahaStudioWorkspace').scrollIntoView({behavior:'smooth',block:'start'});await loadLibrary()});
+ $('tahaStudioLaunchCard')?.addEventListener('click',async()=>{
+  const workspace=$('tahaStudioWorkspace');
+  if(!workspace){console.error('TAHA STUDIO: zone de travail introuvable');return}
+  setVisible('tahaStudioWorkspace',true);
+  workspace.scrollIntoView({behavior:'smooth',block:'start'});
+  status('Ouverture de TAHA STUDIO…');
+  try{await loadLibrary();status('TAHA STUDIO est ouvert. Vous pouvez enregistrer une nouvelle vidéo ou consulter Mes vidéos.')}
+  catch(error){console.error('TAHA STUDIO ouverture:',error);status('Le studio est ouvert, mais la bibliothèque rencontre une erreur : '+(error?.message||'erreur inconnue'),true)}
+ });
  $('tahaStudioClose')?.addEventListener('click',()=>setVisible('tahaStudioWorkspace',false));
  $('tahaStudioGoRecord')?.addEventListener('click',()=>$('tahaStudioCapturePanel')?.scrollIntoView({behavior:'smooth',block:'start'}));
  $('tahaStudioGoLibrary')?.addEventListener('click',()=>$('tahaStudioLibraryPanel')?.scrollIntoView({behavior:'smooth',block:'start'}));
