@@ -238,9 +238,15 @@ async function makeFinalVideo(){
   const start=Math.max(0,Number($('tahaStudioTrimStart')?.value||0));
   const endInput=Number($('tahaStudioTrimEnd')?.value||0);
   const end=endInput>0?Math.min(endInput,Number.isFinite(video.duration)?video.duration:endInput):(Number.isFinite(video.duration)?video.duration:0);
-  const cutStart=Number($('tahaStudioCutStart')?.value||0),cutEnd=Number($('tahaStudioCutEnd')?.value||0);
+  let cutStart=Number($('tahaStudioCutStart')?.value||0),cutEnd=Number($('tahaStudioCutEnd')?.value||0);
   if(end>0&&end-start<0.25){status('La fin doit être au moins 0,25 seconde après le début.',true);return}
-  if((cutStart>0||cutEnd>0)&&(!(cutEnd>cutStart)||cutStart<start||cutEnd>end)){status('Le passage à supprimer doit être compris entre le début et la fin conservés.',true);return}
+  // Une coupe intermédiaire incomplète ou hors des limites ne doit jamais bloquer la création entière.
+  if((cutStart>0||cutEnd>0)&&(!(cutEnd>cutStart)||cutStart<start||cutEnd>end)){
+   cutStart=0;cutEnd=0;
+   const cutA=$('tahaStudioCutStart'),cutB=$('tahaStudioCutEnd');
+   if(cutA)cutA.value='0';if(cutB)cutB.value='0';
+   status('Repères de coupe intermédiaire invalides : ils ont été réinitialisés. La vidéo complète sera créée sans supprimer ce passage.');
+  }
  }
  editConfirmed=false;finalBlob=null;['tahaStudioReviewPicture','tahaStudioReviewSound','tahaStudioReviewCuts'].forEach(id=>{const check=$(id);if(check)check.checked=false});const confirmButton=$('tahaStudioConfirmEdit');if(confirmButton)confirmButton.disabled=true;const saveBefore=$('tahaStudioSave');if(saveBefore)saveBefore.disabled=true;setVisible('tahaStudioConfirmEdit',false);
  if(sourceKind==='none'){status('Enregistrez une vidéo ou importez un fichier avant le montage.',true);return}
