@@ -1744,3 +1744,21 @@ body.taha-student-entry #dashboardPanel[hidden]{display:none!important}
 .taha-messenger-saved-contact small{color:#748278;font-size:10px}
 .taha-messenger-saved-contact button{white-space:nowrap}
 @media(max-width:600px){.taha-messenger-contact-actions>*{flex:1 1 100%}.taha-messenger-saved-contact{align-items:flex-start;flex-direction:column}.taha-messenger-saved-contact button{width:100%}}
+
+
+/* TAHA — trois portes matière avec compteur de nouveaux messages. */
+.student-subject-folder{display:block;overflow:hidden;border:1px solid rgba(25,93,70,.2);border-radius:18px;background:linear-gradient(145deg,#fff,#f4faf6);box-shadow:0 8px 24px rgba(22,64,48,.06)}
+.student-subject-folder-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;cursor:pointer;padding:17px 18px;min-height:76px}
+.student-subject-folder-summary::-webkit-details-marker{display:none}
+.student-subject-folder-summary:after{content:"⌄";font-size:24px;color:#17664d;transition:transform .18s ease}
+.student-subject-folder[open]>.student-subject-folder-summary:after{transform:rotate(180deg)}
+.student-subject-folder-title{display:grid;gap:5px}
+.student-subject-folder-title h5{margin:0;font-size:1.05rem;color:#173f33}
+.student-subject-folder-title span{font-size:.8rem;color:#66776d}
+.subject-unread-badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:#fff0ed;color:#c22f28;border:1px solid #ffd0ca;padding:6px 10px;font-size:.78rem;font-weight:800;white-space:nowrap;animation:subjectUnreadPulse 1.8s ease-in-out infinite}
+@keyframes subjectUnreadPulse{0%,100%{box-shadow:0 0 0 0 rgba(194,47,40,.12)}50%{box-shadow:0 0 0 5px rgba(194,47,40,0)}}
+.student-subject-folder[open]>.student-subject-folder-summary{border-bottom:1px solid rgba(25,93,70,.14);background:#f2f8f4}
+.student-subject-folder>summary+*{margin-top:12px}
+.student-subject-folder>summary~section,.student-subject-folder>.student-subject-recorder{margin-left:14px;margin-right:14px}
+.student-subject-folder>.student-subject-media-library{padding:0 14px 14px}
+@media(max-width:520px){.student-subject-folder-summary{padding:14px;align-items:flex-start}.subject-unread-badge{font-size:.72rem}}
