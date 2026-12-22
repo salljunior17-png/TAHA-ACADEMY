@@ -1848,3 +1848,18 @@ body.taha-student-entry #dashboardPanel[hidden]{display:none!important}
 .taha-studio-student-video{overflow:hidden;margin:12px 0;border:1px solid #dce7de;border-radius:14px;background:#fff}
 .taha-studio-student-video-frame .taha-studio-video-overlay{z-index:1}
 @media(max-width:760px){.taha-video-studio-grid{grid-template-columns:1fr}.taha-video-library-grid{grid-template-columns:1fr}.taha-video-studio-heading,.taha-video-library-heading{flex-direction:column}.taha-video-style-fields{grid-template-columns:1fr}.taha-video-style-fields label:last-child{grid-column:auto}.taha-video-card-actions{display:grid;grid-template-columns:1fr}.taha-video-private-pill{align-self:flex-start}}
+
+/* TAHA private live setup */
+.taha-studio-live-admin{margin-top:22px;padding:18px;border:1px solid #e1d4d0;border-radius:18px;background:linear-gradient(145deg,#fff8f6,#fff)}
+.taha-live-private-pill{padding:8px 11px;border-radius:999px;background:#fff0ed;color:#a33427;font-size:11px;font-weight:800}
+.taha-studio-live-form{display:grid;gap:12px;margin:14px 0;padding:15px;border:1px solid #eadfda;border-radius:14px;background:#fff}
+.taha-studio-live-form>label{display:grid;gap:6px;color:#354d42;font-size:12px;font-weight:800}
+.taha-studio-live-form input:not([type=checkbox]),.taha-studio-live-form textarea{width:100%;padding:11px;border:1px solid #d9e1dc;border-radius:10px;font:inherit}
+.taha-live-audience-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:#274b39}
+#tahaLiveStatus{margin:0;padding:11px;border-radius:10px;background:#fff5e8;color:#79501b;font-size:12px;line-height:1.5}
+.taha-live-session-list{display:grid;gap:9px;margin-top:12px}
+.taha-live-session{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px;border:1px solid #e7e6df;border-radius:12px;background:#fff}
+.taha-live-session p{margin:5px 0;color:#68796f;font-size:12px}
+.taha-live-session small{color:#879187;font-size:11px}
+.taha-live-status{max-width:220px;padding:7px 9px;border-radius:8px;background:#fff2e8;color:#87501f;font-size:11px;font-weight:800;text-align:center}
+@media(max-width:680px){.taha-live-session{align-items:flex-start;flex-direction:column}.taha-live-status{max-width:none}}
