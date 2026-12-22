@@ -2,7 +2,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const BUCKET='taha-student-documents';
-let client=null,user=null,profile=null,students=[],selectedFile=null,finalBlob=null,mediaStream=null,recorder=null,chunks=[],renderFrame=0,audioContext=null,audioSource=null,audioDestination=null,videoCapture=null,overlayPhoto=null,overlayPhotoUrl=null;
+let client=null,user=null,profile=null,students=[],selectedFile=null,finalBlob=null,mediaStream=null,recorder=null,chunks=[],renderFrame=0,audioContext=null,audioSource=null,videoAudioSource=null,audioDestination=null,videoCapture=null,overlayPhoto=null,overlayPhotoUrl=null;
 let sourceKind='none',sourceObjectUrl=null,audioTrackUrl=null,cameraRecorder=null,cameraChunks=[],cameraRecordingBlob=null,torchEnabled=false,micAudioSource=null,audioGainNode=null,recordedAt=null,recordedDownloadUrl=null,editConfirmed=false,trimStopHandler=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const status=(message,bad=false)=>{const el=$('tahaStudioStatus');if(el){el.textContent=message;el.dataset.error=bad?'true':'false'}};
@@ -79,23 +79,46 @@ function revokeSource(){if(sourceObjectUrl){URL.revokeObjectURL(sourceObjectUrl)
 function loadOverlayPhoto(file){if(!file)return;invalidateFinalEdit();if(!file.type.startsWith('image/')){status('Choisissez une photo (JPG, PNG ou WebP).',true);return}if(overlayPhotoUrl)URL.revokeObjectURL(overlayPhotoUrl);overlayPhotoUrl=URL.createObjectURL(file);const img=new Image();img.onload=()=>{overlayPhoto=img;status('Photo ajoutée à côté de la vidéo. Elle apparaîtra dans le montage final.');startRender()};img.onerror=()=>status('Cette photo ne peut pas être ouverte.',true);img.src=overlayPhotoUrl;}
 function resetAudioMix(){
  if(audioContext){try{audioContext.close()}catch{}}
- audioContext=null;audioSource=null;audioDestination=null;micAudioSource=null;audioGainNode=null;
+ audioContext=null;audioSource=null;videoAudioSource=null;audioDestination=null;micAudioSource=null;audioGainNode=null;
 }
 async function getAudioTracks(){
  const tracks=[];
  const video=$('tahaStudioSourceVideo');
- const capture=!mediaStream?(video?.captureStream?.()||video?.mozCaptureStream?.()):null;
- if(capture)tracks.push(...capture.getAudioTracks());
- const micTracks=mediaStream?.getAudioTracks()||[];
  const audio=$('tahaStudioSourceAudio');
- if(micTracks.length||audio?.src){
+ const micTracks=mediaStream?.getAudioTracks()||[];
+ const videoHasAudio=sourceKind==='video'&&video?.src&&!video.muted;
+ if(videoHasAudio&&videoAudioSource&&audioGainNode)audioGainNode.gain.value=Number($('tahaStudioVolume')?.value||100)/100;
+ if(videoHasAudio||micTracks.length||audio?.src){
   try{
-   if(!audioContext){audioContext=new (window.AudioContext||window.webkitAudioContext)();audioDestination=audioContext.createMediaStreamDestination();audioGainNode=audioContext.createGain();audioGainNode.gain.value=Number($('tahaStudioVolume')?.value||100)/100;audioGainNode.connect(audioDestination);audioGainNode.connect(audioContext.destination)}
+   if(!audioContext){
+    audioContext=new (window.AudioContext||window.webkitAudioContext)();
+    audioDestination=audioContext.createMediaStreamDestination();
+    audioGainNode=audioContext.createGain();
+    audioGainNode.gain.value=Number($('tahaStudioVolume')?.value||100)/100;
+    audioGainNode.connect(audioDestination);
+    audioGainNode.connect(audioContext.destination);
+   }
    if(audioContext.state==='suspended')await audioContext.resume();
-   if(micTracks.length&&!micAudioSource){micAudioSource=audioContext.createMediaStreamSource(new MediaStream(micTracks));micAudioSource.connect(audioGainNode)}
-   if(audio?.src&&!audioSource){audioSource=audioContext.createMediaElementSource(audio);audioSource.connect(audioGainNode)}
+   // Sur iPhone/Safari, HTMLMediaElement.captureStream() est souvent absent.
+   // Le routage WebAudio conserve alors la piste son de la vidéo dans le rendu final.
+   if(videoHasAudio&&!videoAudioSource){
+    videoAudioSource=audioContext.createMediaElementSource(video);
+    videoAudioSource.connect(audioGainNode);
+   }
+   if(micTracks.length&&!micAudioSource){
+    micAudioSource=audioContext.createMediaStreamSource(new MediaStream(micTracks));
+    micAudioSource.connect(audioGainNode);
+   }
+   if(audio?.src&&!audioSource){
+    audioSource=audioContext.createMediaElementSource(audio);
+    audioSource.connect(audioGainNode);
+   }
    tracks.push(...audioDestination.stream.getAudioTracks());
-  }catch(e){console.warn('Mixage audio séparé indisponible',e)}
+  }catch(e){console.warn('Mixage audio vidéo indisponible',e);status('Attention : le navigateur n’a pas autorisé le mixage audio. Vérifiez la lecture et le son avant de confirmer.',true)}
+ }
+ // Compatibilité pour les navigateurs qui exposent captureStream mais pas WebAudio.
+ if(!tracks.length&&video?.captureStream){
+  try{tracks.push(...video.captureStream().getAudioTracks())}catch(e){console.warn('Capture audio de la vidéo indisponible',e)}
  }
  return [...new Map(tracks.map(t=>[t.id,t])).values()];
 }
@@ -207,7 +230,7 @@ async function loadAudioTrack(file){
  const audio=$('tahaStudioSourceAudio');audio.pause();if(audioTrackUrl)URL.revokeObjectURL(audioTrackUrl);resetAudioMix();audioTrackUrl=URL.createObjectURL(file);audio.src=audioTrackUrl;if(sourceKind==='none')sourceKind='audio';audio.controls=true;setVisible('tahaStudioPreviewAudio',true);$('tahaStudioFileName').textContent='Piste audio ajoutée : '+file.name+' · '+(file.size/1048576).toFixed(1)+' Mo';status('Piste audio prête. Elle sera mixée avec la vidéo lors de la création du montage.');startRender();
 }
 function chooseMime(){
- return ['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(t=>window.MediaRecorder?.isTypeSupported?.(t))||'';
+ return ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>window.MediaRecorder?.isTypeSupported?.(t))||'';
 }
 async function makeFinalVideo(){
  const video=$('tahaStudioSourceVideo'),canvas=$('tahaStudioCanvas');
@@ -292,7 +315,7 @@ function downloadFinalToDevice(){
  a.href=url;a.download=title+'.'+ext;a.style.display='none';
  document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),60000);
- status('Téléchargement de la VIDÉO FINALE lancé. Sur iPhone : ouvrez le fichier téléchargé, touchez Partager, puis Enregistrer la vidéo. Sur Android : choisissez Télécharger ou Enregistrer dans Fichiers.');
+ status('Téléchargement de la VIDÉO FINALE lancé. Sur iPhone : ouvrez le fichier MP4, touchez Partager puis Enregistrer la vidéo pour l’ajouter à Photos. Sur Android : choisissez Télécharger ou Enregistrer dans Galerie/Fichiers.');
 }
 async function uploadCurrent(){
  if(!editConfirmed||!finalBlob){status('La vidéo doit être montée, visionnée puis confirmée avant son enregistrement ou sa publication.',true);return}
