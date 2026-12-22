@@ -2534,3 +2534,47 @@ async function loadTahaStudentStudioMedia(studentId){const section=$('tahaStudio
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",setupInstall,{once:true});else setupInstall();
 })();
+
+/* TAHA in-app return navigation: keep the authenticated session and all loaded data. */
+(()=>{
+ const backTargets=[
+  ['#studentFolder','← Retour à mes élèves / mon espace','folder'],
+  ['#tahaStudioWorkspace','← Retour au tableau de bord','dashboard'],
+  ['#tahaBooksLibrary','← Retour au tableau de bord','dashboard'],
+  ['#tahaCallModule','← Retour au tableau de bord','dashboard'],
+  ['#tahaMasterclassBox','← Retour au tableau de bord','dashboard'],
+  ['#tahaVideoStudio','← Retour au tableau de bord','dashboard'],
+  ['#tahaMessenger','← Retour au tableau de bord','dashboard'],
+  ['#tahaAdminStudentInbox','← Retour au tableau de bord','dashboard'],
+  ['#courseInquiryInbox','← Retour au tableau de bord','dashboard'],
+  ['#studentJourney','← Retour au tableau de bord','dashboard']
+ ];
+ function addBackButtons(){
+  const dashboard=document.getElementById('dashboardPanel');
+  if(!dashboard||dashboard.hidden)return;
+  backTargets.forEach(([selector,label,kind])=>{
+   const panel=dashboard.querySelector(selector);
+   if(!panel||panel.hidden||panel.querySelector(':scope > .taha-inapp-back'))return;
+   const button=document.createElement('button');
+   button.type='button';button.className='secondary-btn taha-inapp-back';button.textContent=label;
+   button.addEventListener('click',()=>{
+    if(kind==='folder'&&document.body.classList.contains('taha-student-entry')){
+     document.querySelector('#studentPortalQuicklinks')?.scrollIntoView({behavior:'smooth',block:'start'});return;
+    }
+    if(kind==='folder'){
+     panel.hidden=true;
+     document.getElementById('studentDirectory')?.scrollIntoView({behavior:'smooth',block:'start'});
+     return;
+    }
+    if(selector==='#tahaBooksLibrary'){document.getElementById('closeTahaBooks')?.click();}
+    if(selector==='#tahaStudioWorkspace'){document.getElementById('tahaStudioClose')?.click();}
+    document.getElementById('dashboardOverview')?.scrollIntoView({behavior:'smooth',block:'start'});
+   });
+   panel.insertBefore(button,panel.firstChild);
+  });
+ }
+ const observer=new MutationObserver(addBackButtons);
+ const start=()=>{const dashboard=document.getElementById('dashboardPanel');if(!dashboard)return;observer.observe(dashboard,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});addBackButtons();};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+ window.addEventListener('taha-dashboard-ready',addBackButtons);
+})();
