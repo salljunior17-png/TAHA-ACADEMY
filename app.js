@@ -189,6 +189,10 @@ let currentTahaUser=null,currentTahaProfile=null,currentTahaStudent=null;
 // Alertes personnelles : un élève ne s'abonne qu'aux nouvelles leçons de son propre dossier.
 let tahaStudentLessonChannel=null,tahaAdminLessonReceiptChannel=null;
 function stopTahaAdminLessonReceiptAlerts(){if(tahaAdminLessonReceiptChannel&&tahaClient){tahaClient.removeChannel(tahaAdminLessonReceiptChannel).catch(()=>{});tahaAdminLessonReceiptChannel=null;}}
+async function tahaHasBackgroundPushSubscription(){
+ try{const reg=tahaServiceWorkerRegistration||await navigator.serviceWorker.ready;return !!(await reg.pushManager.getSubscription());}
+ catch(_){return false;}
+}
 function startTahaAdminLessonReceiptAlerts(){
  stopTahaAdminLessonReceiptAlerts();
  if(!tahaClient||!currentTahaProfile||!['admin','director'].includes(currentTahaProfile.role))return;
@@ -204,6 +208,7 @@ function startTahaAdminLessonReceiptAlerts(){
     const title='TAHA ACADEMY — Leçon écoutée';
     const body=(student.full_name||'Un élève')+' a confirmé avoir écouté : '+(lesson.lesson_title||lesson.subject||'la leçon')+'.';
     playTahaAlarm();
+    if(await tahaHasBackgroundPushSubscription())return;
     if(tahaServiceWorkerRegistration)await tahaServiceWorkerRegistration.showNotification(title,{body,tag:'taha-listened-'+receipt.lesson_id,renotify:true,requireInteraction:true,icon:'/icons/taha-icon.svg',data:{url:'/?student='+encodeURIComponent(receipt.student_id)+'&lesson_id='+encodeURIComponent(receipt.lesson_id)+'#espace-eleves'}});
     else if('Notification'in window&&Notification.permission==='granted'){
      const n=new Notification(title,{body,tag:'taha-listened-'+receipt.lesson_id});
@@ -217,7 +222,7 @@ function stopTahaLessonMasteryAdminAlerts(){if(tahaLessonMasteryAdminChannel&&ta
 function startTahaLessonMasteryAdminAlerts(profile){
  stopTahaLessonMasteryAdminAlerts();if(!tahaClient||!profile||!['admin','director'].includes(profile.role))return;
  tahaLessonMasteryAdminChannel=tahaClient.channel('taha-admin-lesson-mastery-requests').on('postgres_changes',{event:'INSERT',schema:'public',table:'student_lesson_mastery_requests'},async payload=>{
-  const row=payload.new||{};try{const [{data:student},{data:lesson}]=await Promise.all([tahaClient.from('students').select('full_name').eq('id',row.student_id).maybeSingle(),tahaClient.from('student_lesson_records').select('lesson_title,subject').eq('id',row.lesson_id).maybeSingle()]);const title='TAHA ACADEMY — Maîtrise à vérifier',body=(student?.full_name||'Un élève')+' déclare maîtriser : '+(lesson?.lesson_title||'une leçon')+'.';playTahaAlarm();const url='/?student='+encodeURIComponent(row.student_id)+'&lesson_id='+encodeURIComponent(row.lesson_id)+'#espace-eleves',options={body,tag:'taha-mastery-request-'+row.id,renotify:true,requireInteraction:true,icon:'/icons/taha-icon.svg',badge:'/icons/taha-icon.svg',vibrate:[450,180,450,180,850],data:{url}};if(tahaServiceWorkerRegistration?.showNotification)await tahaServiceWorkerRegistration.showNotification(title,options);else if('Notification'in window&&Notification.permission==='granted'){const n=new Notification(title,options);n.onclick=()=>{window.focus();location.href=url;n.close();};}}catch(error){console.warn('Notification demande de maîtrise indisponible',error);}
+  const row=payload.new||{};try{const [{data:student},{data:lesson}]=await Promise.all([tahaClient.from('students').select('full_name').eq('id',row.student_id).maybeSingle(),tahaClient.from('student_lesson_records').select('lesson_title,subject').eq('id',row.lesson_id).maybeSingle()]);const title='TAHA ACADEMY — Maîtrise à vérifier',body=(student?.full_name||'Un élève')+' déclare maîtriser : '+(lesson?.lesson_title||'une leçon')+'.';playTahaAlarm();if(await tahaHasBackgroundPushSubscription())return;const url='/?student='+encodeURIComponent(row.student_id)+'&lesson_id='+encodeURIComponent(row.lesson_id)+'#espace-eleves',options={body,tag:'taha-mastery-request-'+row.id,renotify:true,requireInteraction:true,icon:'/icons/taha-icon.svg',badge:'/icons/taha-icon.svg',vibrate:[450,180,450,180,850],data:{url}};if(tahaServiceWorkerRegistration?.showNotification)await tahaServiceWorkerRegistration.showNotification(title,options);else if('Notification'in window&&Notification.permission==='granted'){const n=new Notification(title,options);n.onclick=()=>{window.focus();location.href=url;n.close();};}}catch(error){console.warn('Notification demande de maîtrise indisponible',error);}
  }).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Canal des demandes de maîtrise indisponible:',status);});
 }
 let tahaExerciseAdminChannel=null,tahaExerciseStudentChannel=null;
@@ -550,7 +555,7 @@ async function activateTahaBackgroundPush(statusNode){
   let subscription=await ready.pushManager.getSubscription();
   if(!subscription)subscription=await ready.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});
   const session=await tahaClient.auth.getSession(),token=session.data?.session?.access_token;
-  if(!token)throw new Error('Session administrateur expirée. Reconnectez-vous.');
+  if(!token)throw new Error('Session TAHA expirée. Reconnectez-vous.');
   const headers={'Content-Type':'application/json','apikey':TAHA_SUPABASE_KEY,'Authorization':'Bearer '+token};
   const saved=await fetch(edge,{method:'POST',headers,body:JSON.stringify({action:'subscribe',subscription:subscription.toJSON()})});
   const result=await saved.json().catch(()=>({}));if(!saved.ok||!result.subscribed)throw new Error(result.error||'Impossible d’enregistrer cet appareil.');
@@ -619,6 +624,15 @@ async function loadTahaSession(){
   if(requestedStudent){$('studentFolder').hidden=false;try{await loadStudentFolder(requestedStudent,true)}catch(err){$('studentFolder').innerHTML='<div class="folder-error" role="alert"><b>Impossible d’ouvrir le dossier.</b><p>'+escapeTaha(err?.message||'Erreur inconnue')+'</p><button type="button" class="secondary-btn" onclick="location.reload()">Réessayer</button></div>';}}
  }else{
   $('adminTools').hidden=true;$('studentPortalQuicklinks').hidden=false;$('studentFolder').hidden=false;
+  const studentQuicklinks=$('studentPortalQuicklinks');
+  if(studentQuicklinks&&!$('tahaStudentEnablePush')){
+   const pushCard=document.createElement('div');pushCard.className='student-portal-push-card';
+   pushCard.style.cssText='margin:12px 0;padding:14px;border:1px solid #d9e7df;border-radius:14px;background:#f5faf7;';
+   const pushButton=document.createElement('button');pushButton.type='button';pushButton.id='tahaStudentEnablePush';pushButton.className='secondary-btn';pushButton.textContent='🔔 Activer les notifications et rappels';
+   const pushStatus=document.createElement('p');pushStatus.id='tahaStudentPushStatus';pushStatus.style.cssText='margin:8px 0 0;font-size:13px;';pushStatus.textContent='Activez les notifications sur ce téléphone pour recevoir les rappels de cours et de paiement.';
+   pushCard.append(pushButton,pushStatus);studentQuicklinks.prepend(pushCard);
+   pushButton.addEventListener('click',()=>activateTahaBackgroundPush(pushStatus));
+  }
   try{await loadStudentFolder(profile.student_id);const requestedExercise=new URLSearchParams(window.location.search).get('exercise');if(requestedExercise){const target=$('studentFolder').querySelector('#student-exercise-'+CSS.escape(requestedExercise));if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.style.outline='3px solid #2b8a59';target.style.outlineOffset='5px';}}}catch(err){$('studentFolder').innerHTML='<div class="folder-error" role="alert"><b>Votre dossier élève ne peut pas être chargé.</b><p>'+escapeTaha(err?.message||'Erreur inconnue')+'</p><button type="button" class="secondary-btn" onclick="location.reload()">Réessayer</button></div>';}if(profile.student_id){startTahaStudentLessonAlerts(profile.student_id);startTahaExerciseAlerts(profile);startTahaStudentPaymentAlerts(profile);}
  }
  const tahaSessionContext={client:tahaClient,profile,user:currentTahaUser,student:currentTahaStudent};
