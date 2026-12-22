@@ -1870,3 +1870,20 @@ body.taha-student-entry #dashboardPanel[hidden]{display:none!important}
 .taha-studio-step>p{margin:0;color:#65766f;font-size:12px;line-height:1.55}
 #tahaStudioCanvas{aspect-ratio:16/9}
 @media(max-width:600px){#tahaStudioRecordStart,#tahaStudioRecordPause,#tahaStudioRecordResume{min-height:46px}}
+
+/* TAHA Studio — partage ciblé par boîte et par matière */
+.taha-studio-share-open{width:100%;margin-top:12px}
+.taha-studio-share-panel{display:grid;gap:10px;margin-top:12px;padding:13px;border:1px solid #d6e4d9;border-radius:13px;background:#f6faf6}
+.taha-studio-share-panel>b{color:#174b39}
+.taha-studio-share-panel>p{margin:0;color:#64766b;font-size:12px;line-height:1.5}
+.taha-studio-share-students{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px;max-height:220px;overflow:auto;padding:3px}
+.taha-studio-share-student{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid #e0e9e1;border-radius:9px;background:#fff;color:#234a3a;font-size:12px}
+.taha-studio-share-student input{width:17px;height:17px;accent-color:#176b50}
+.taha-studio-share-subject{display:grid;gap:6px;color:#315b49;font-size:12px;font-weight:800}
+.taha-studio-share-subject select{width:100%;padding:10px;border:1px solid #d7e2d6;border-radius:9px;background:#fff;color:#173d31}
+.taha-studio-share-actions{display:flex;gap:8px;flex-wrap:wrap}
+.taha-studio-share-status{margin:0;padding:8px;border-radius:8px;background:#edf5ee;color:#315d43;font-size:12px}
+.taha-studio-subject-group{margin:16px 0;padding:14px;border:1px solid #dce8df;border-radius:14px;background:#f8fbf8}
+.taha-studio-subject-group>h4{margin:0 0 10px;color:#174b39}
+.taha-studio-subject-media{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+@media(max-width:600px){.taha-studio-share-students{grid-template-columns:1fr}.taha-studio-share-actions>*{flex:1 1 100%}}
