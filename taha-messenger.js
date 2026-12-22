@@ -1,7 +1,7 @@
 (()=> {
 const URL='https://wtxuzsycptlhzezfdulr.supabase.co',KEY='sb_publishable__H6smlWB3TYFqg1pAAxUMg_zUmTOYY0';
 const $=id=>document.getElementById(id);
-let client=null,user=null,activeId=null,activeContact=null,channel=null,statusChannel=null,forumChannel=null,contacts=[],savedContacts=[],recentChatsCache=[],initialized=false,recorder=null,recordStream=null,handlersBound=false,myRole='student',forumReplyTo=null,forumReplyName='',forumRecorder=null,forumRecordStream=null;
+let client=null,user=null,activeId=null,activeContact=null,channel=null,statusChannel=null,forumChannel=null,contacts=[],savedContacts=[],recentChatsCache=[],initialized=false,startPromise=null,recorder=null,recordStream=null,handlersBound=false,myRole='student',forumReplyTo=null,forumReplyName='',forumRecorder=null,forumRecordStream=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const say=s=>{if($('tahaMessengerFeedback'))$('tahaMessengerFeedback').textContent=s};
 function setChatEnabled(on){['tahaMessengerText','tahaMessengerSendButton','tahaMessengerFile','tahaMessengerRecord','tahaMessengerAudio','tahaMessengerVideo'].forEach(id=>{if($(id))$(id).disabled=!on})}
@@ -182,13 +182,19 @@ async function publishForumMedia(file){
 
 
 window.tahaMessengerOpenUser=async function(userId,mode=''){
- const panel=$('tahaMessenger');if(!panel)throw new Error('Espace TAHA MESSENGER introuvable.');
- panel.hidden=false;
+ const panel=$('tahaMessenger'),launch=$('tahaMessengerLaunch');
+ if(!panel)throw new Error('Espace TAHA MESSENGER introuvable.');
+ if(!userId)throw new Error('Ce profil élève n’est pas associé à un compte TAHA.');
+ panel.hidden=false;if(launch)launch.hidden=true;
+ const chatTab=document.querySelector('[data-messenger-tab="chats"]');chatTab?.click();
+ panel.scrollIntoView({behavior:'smooth',block:'start'});
  await start();
- const contact=contacts.find(c=>String(c.user_id)===String(userId));
- if(!contact)throw new Error('Cet élève n’a pas encore de compte Messenger actif ou son profil est inaccessible.');
+ let contact=contacts.find(c=>String(c.user_id)===String(userId));
+ if(!contact){await loadDirectory();contact=contacts.find(c=>String(c.user_id)===String(userId));}
+ if(!contact)throw new Error('Aucun compte Messenger actif ne correspond à cet élève. Vérifiez que son compte TAHA est bien lié à sa fiche.');
  const button=[...document.querySelectorAll('.taha-messenger-contact')].find(x=>x.dataset.id===String(userId));
  await openContact(contact.user_id,contact.display_name,button,contact);
+ const input=$('tahaMessengerText');if(mode!=='audio'&&mode!=='video'){input?.focus({preventScroll:true});}
  panel.scrollIntoView({behavior:'smooth',block:'start'});
  if(mode==='audio'||mode==='video')await call(mode);
  return true;
