@@ -2089,3 +2089,28 @@ body.taha-studio-open #tahaStudioWorkspace .taha-studio-library{min-width:0;alig
 #dashboardPanel .taha-inapp-back{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;margin:0 0 14px;padding:9px 14px;border:1px solid #c9dcf5;border-radius:12px;background:#edf5ff;color:#0754a8;font-size:13px;font-weight:800;box-shadow:0 3px 10px rgba(7,67,133,.06)}
 #dashboardPanel .taha-inapp-back:hover{background:#dcecff;border-color:#8bb8eb}
 @media(max-width:600px){#dashboardPanel .taha-inapp-back{position:relative;z-index:2;width:100%;min-height:42px;margin-bottom:12px}}
+
+
+/* TAHA dashboard refresh — green and white, presentation-only */
+.taha-dashboard-sidebar{position:fixed;z-index:45;left:0;top:0;bottom:0;width:244px;padding:20px 14px;overflow:auto;background:linear-gradient(180deg,#073d32 0%,#0c604c 58%,#16745a 100%);color:#fff;box-shadow:10px 0 32px rgba(7,61,50,.12)}
+.taha-sidebar-brand{display:flex;align-items:center;gap:12px;padding:8px 10px 24px;margin-bottom:18px;border-bottom:1px solid rgba(255,255,255,.18);color:#fff}
+.taha-sidebar-logo{display:grid;place-items:center;width:54px;height:54px;border-radius:17px;background:linear-gradient(145deg,#f3dfaa,#c9a45c);color:#073d32;font-family:'Amiri',serif;font-size:34px;font-weight:800}
+.taha-sidebar-brand>span:last-child{display:grid;line-height:1.1}.taha-sidebar-brand b{font-size:20px;letter-spacing:.05em}.taha-sidebar-brand strong{font-size:17px;color:#f0d99f}.taha-sidebar-brand small{margin-top:6px;font-size:9px;color:rgba(255,255,255,.72)}
+.taha-dashboard-sidebar nav{display:grid;gap:6px}.taha-dashboard-sidebar nav a{display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:12px;color:rgba(255,255,255,.88);font-size:13px;font-weight:750;transition:background .18s,transform .18s}.taha-dashboard-sidebar nav a span{display:grid;place-items:center;width:24px;font-size:18px}.taha-dashboard-sidebar nav a:hover,.taha-dashboard-sidebar nav a.active{background:linear-gradient(110deg,#16845f,#20a875);color:#fff;transform:translateX(2px)}
+#dashboardPanel{position:relative;min-height:calc(100vh - 90px);margin:18px 18px 35px 262px;padding:22px 24px 30px;border:1px solid #e0ebe2;border-radius:24px;background:linear-gradient(180deg,#fff 0%,#f7fbf7 100%);box-shadow:0 18px 50px rgba(7,61,50,.08)}
+#dashboardPanel .dashboard-top{padding:12px 18px 20px;margin:-22px -24px 22px;border-radius:23px 23px 0 0;background:linear-gradient(110deg,#0b6a50,#16845f);color:#fff}
+#dashboardPanel .dashboard-top h3,#dashboardPanel .dashboard-top .eyebrow{color:#fff}
+#dashboardPanel .dashboard-top .secondary-btn{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff}
+#dashboardPanel .student-portal-quicklinks{border:1px solid #dce9df;background:#eff7f0;border-radius:15px}
+#dashboardPanel .dashboard-overview article{border-color:#dfeae1;box-shadow:0 7px 18px rgba(7,61,50,.045)}
+#dashboardPanel .dashboard-overview article:nth-child(2){background:#f0faf1}#dashboardPanel .dashboard-overview article:nth-child(3){background:#f2f8f2}#dashboardPanel .dashboard-overview article:nth-child(4){background:#fbfaf2}
+#dashboardPanel .dashboard-action-card{border:1px solid #dce9df;border-radius:18px;background:linear-gradient(145deg,#fff,#f2f8f2);box-shadow:0 8px 22px rgba(7,61,50,.06);transition:transform .2s,box-shadow .2s}
+#dashboardPanel .dashboard-action-card:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(7,61,50,.11)}
+#dashboardPanel .dashboard-action-card>span{background:#e7f3e9;color:#0c604c}
+#dashboardPanel .dashboard-quicklinks{background:#edf6ee;border:1px solid #dce9df}
+#dashboardPanel .dashboard-quicklinks a{border-color:#d4e5d7;color:#0c604c}
+#dashboardPanel .admin-tools{border-radius:18px}
+.founder-profile-section{background:linear-gradient(180deg,#f2f8f2,#fff)}
+.founder-profile-card{border-color:#dce9df;box-shadow:0 16px 42px rgba(7,61,50,.08)}
+@media(max-width:900px){.taha-dashboard-sidebar{position:relative;top:auto;left:auto;bottom:auto;width:auto;margin:-22px -24px 20px;padding:12px;border-radius:18px 18px 0 0}.taha-sidebar-brand{padding:4px 8px 12px;margin-bottom:10px}.taha-sidebar-logo{width:42px;height:42px;font-size:27px}.taha-dashboard-sidebar nav{display:flex;overflow-x:auto;gap:5px;padding-bottom:4px}.taha-dashboard-sidebar nav a{white-space:nowrap;flex:0 0 auto;padding:9px 11px;font-size:11px}.taha-dashboard-sidebar nav a span{width:auto}}
+@media(max-width:760px){#dashboardPanel{margin:10px;padding:14px;border-radius:18px}#dashboardPanel .dashboard-top{margin:-14px -14px 16px;padding:14px;border-radius:17px 17px 0 0}.taha-dashboard-sidebar{margin:-14px -14px 16px;border-radius:17px 17px 0 0}}
