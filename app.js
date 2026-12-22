@@ -2091,7 +2091,7 @@ function nextTahaClass(day,time,minutes=15,classDate=null){
    return created.data.id;
  }
  async function loadGroupRoster(){
-   if(!tahaClient||!currentTahaUser||!['admin','director'].includes(currentTahaProfile?.role))return;
+   if(!tahaClient||!currentTahaUser||currentTahaProfile?.role!=='admin')return;
    const choice=$('groupStudentChoices'),members=$('groupMemberList');
    if(!choice||!members)return;
    choice.textContent='Chargement des élèves…';
