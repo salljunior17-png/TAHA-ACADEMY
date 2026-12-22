@@ -1773,3 +1773,18 @@ body.taha-student-entry #dashboardPanel[hidden]{display:none!important}
 .student-subject-exercise-list{display:grid;gap:12px;padding:12px;border-top:1px solid #dce9e1}
 .student-subject-exercise-list>.student-box-record{margin:0;background:#fff}
 .student-subject-exercise-list .exercise-submit-form,.student-subject-exercise-list .exercise-review-form{margin-top:12px}
+
+
+/* Parcours personnel : progression strictement limitée aux matières de l'élève ouvert */
+.student-personal-journey{margin:18px 0 22px;padding:18px;border:1px solid rgba(18,105,82,.16);border-radius:20px;background:linear-gradient(135deg,rgba(18,105,82,.055),rgba(255,255,255,.92));}
+.student-personal-journey-heading h4{margin:4px 0 5px;font-size:1.12rem;color:#145b49}
+.student-personal-journey-heading p{margin:0 0 14px;color:#64736d;font-size:.88rem}
+.student-personal-journey-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.student-personal-journey-card{min-width:0;padding:14px;border:1px solid rgba(18,105,82,.13);border-radius:15px;background:#fff;box-shadow:0 5px 18px rgba(14,60,47,.045)}
+.student-personal-journey-card>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.student-personal-journey-card b{font-size:.95rem;color:#24483d}
+.student-personal-journey-card strong{font-size:1.22rem;color:#12694f;font-variant-numeric:tabular-nums}
+.student-personal-journey-card>i{display:block;height:8px;margin:12px 0 8px;overflow:hidden;border-radius:99px;background:#e7eee9}
+.student-personal-journey-card>i em{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#167b5d,#65b98c)}
+.student-personal-journey-card small{display:block;color:#74817b;font-size:.78rem;line-height:1.4}
+@media(max-width:640px){.student-personal-journey{padding:14px}.student-personal-journey-grid{grid-template-columns:1fr}.student-personal-journey-card{padding:12px}}
