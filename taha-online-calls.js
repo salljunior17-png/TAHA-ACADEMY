@@ -54,6 +54,8 @@
     if (studentFolder && !studentFolder.hidden && !studentFolder.contains(panel)) studentFolder.appendChild(panel);
     panel.hidden = false;
     byId('tahaCallEndRoom').hidden = !isHost;
+    byId('tahaCallMicToggle').disabled = false;
+    byId('tahaCallCameraToggle').disabled = room.mode === 'audio';
     byId('tahaCallLeaveRoom').hidden = isHost;
     const pauseButton = byId('tahaCallPauseRoom');
     if (pauseButton) { pauseButton.hidden = false; pauseButton.textContent = '⏸ Mettre mon cours en pause'; pauseButton.dataset.paused = 'no'; }
@@ -74,14 +76,14 @@
       const buttons = room.mode === 'audio'
         ? ['microphone','desktop','chat','raisehand','participants-pane']
         : ['microphone','camera','desktop','chat','raisehand','participants-pane','tileview'];
-      const iframePermissions = 'camera *; microphone *; autoplay *; display-capture *; fullscreen *; clipboard-write *; speaker-selection *';
+      const iframePermissions = 'camera https://meet.jit.si; microphone https://meet.jit.si; autoplay *; display-capture *; fullscreen *; clipboard-write *; speaker-selection *';
       const micButton = byId('tahaCallMicToggle');
       const cameraButton = byId('tahaCallCameraToggle');
       const directButton = byId('tahaCallOpenStandalone');
       let micMuted = false;
       let cameraMuted = room.mode === 'audio';
-      if (micButton) { micButton.disabled = false; micButton.textContent = 'Mettre mon micro en pause'; micButton.setAttribute('aria-label','Mettre mon microphone en pause'); }
-      if (cameraButton) { cameraButton.disabled = room.mode === 'audio'; cameraButton.textContent = room.mode === 'audio' ? 'Caméra indisponible en appel audio' : 'Mettre ma vidéo en pause'; cameraButton.setAttribute('aria-label','Mettre ma caméra en pause'); }
+      if (micButton) { micButton.disabled = false; micButton.textContent = '🎙️ Couper le micro'; micButton.setAttribute('aria-label','Mettre mon microphone en pause'); }
+      if (cameraButton) { cameraButton.disabled = room.mode === 'audio'; cameraButton.textContent = room.mode === 'audio' ? 'Caméra indisponible' : '📷 Couper la caméra'; cameraButton.setAttribute('aria-label','Mettre ma caméra en pause'); }
       if (directButton) {
         directButton.hidden = false;
         directButton.onclick = () => window.open('https://meet.jit.si/' + encodeURIComponent(room.room_name), '_blank', 'noopener');
@@ -157,12 +159,12 @@
       });
       activeApi.addEventListener('videoMuteStatusChanged', event => {
         cameraMuted = !!event.muted;
-        if (cameraButton && room.mode !== 'audio') { cameraButton.textContent = cameraMuted ? 'Reprendre ma vidéo' : 'Mettre ma vidéo en pause'; cameraButton.setAttribute('aria-label',cameraMuted ? 'Reprendre ma caméra' : 'Mettre ma caméra en pause'); }
+        if (cameraButton && room.mode !== 'audio') { cameraButton.textContent = cameraMuted ? '▶ Réactiver caméra' : '📷 Couper la caméra'; cameraButton.setAttribute('aria-label',cameraMuted ? 'Reprendre ma caméra' : 'Mettre ma caméra en pause'); }
         status('tahaCallMediaStatus',cameraMuted ? 'Votre caméra est coupée. Vous pouvez la réactiver.' : 'Votre caméra est activée.');
       });
       activeApi.addEventListener('audioMuteStatusChanged', event => {
         micMuted = !!event.muted;
-        if (micButton) { micButton.textContent = micMuted ? 'Réactiver mon micro' : 'Mettre mon micro en pause'; micButton.setAttribute('aria-label',micMuted ? 'Réactiver mon microphone' : 'Mettre mon microphone en pause'); }
+        if (micButton) { micButton.textContent = micMuted ? '▶ Réactiver micro' : '🎙️ Couper le micro'; micButton.setAttribute('aria-label',micMuted ? 'Réactiver mon microphone' : 'Mettre mon microphone en pause'); }
         status('tahaCallMediaStatus',micMuted ? 'Votre microphone est coupé. Vous pouvez le réactiver.' : 'Votre microphone est activé.');
       });
       activeApi.addEventListener('screenSharingStatusChanged', event => {
