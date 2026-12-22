@@ -605,6 +605,12 @@ async function loadTahaSession(){
  const {data:profile,error}=await tahaClient.from('profiles').select('user_id,email,role,student_id').eq('user_id',session.user.id).maybeSingle();
  if(error||!profile){setAuthMessage('Profil non trouvé. Contactez l’administrateur TAHA.');return}
  currentTahaProfile=profile;
+  // Fail closed: never let an unlinked student account open an unassigned or shared student folder.
+  if(['student','parent'].includes(profile.role)&&!profile.student_id){
+   $('dashboardPanel').hidden=true;$('authPanel').hidden=false;
+   setAuthMessage('Ce compte élève n’est pas encore relié à une boîte pédagogique personnelle. Contactez l’administrateur TAHA pour associer le bon dossier.');
+   return;
+  }
   const isTahaAdmin=['admin','director'].includes(profile.role);
   document.body.classList.toggle('taha-student-entry',['student','parent'].includes(profile.role)||tahaStudentEntryParams.has('student_code')||tahaStudentEntryParams.has('call')||tahaStudentEntryParams.get('espace')==='eleve');
   document.body.classList.toggle('taha-call-entry',tahaStudentEntryParams.has('call'));
