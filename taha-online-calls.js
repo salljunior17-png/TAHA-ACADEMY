@@ -59,15 +59,13 @@
     if (pauseButton) { pauseButton.hidden = false; pauseButton.textContent = '⏸ Mettre mon cours en pause'; pauseButton.dataset.paused = 'no'; }
     mount.innerHTML = '<div class="taha-call-loading">Vérification du microphone et de la caméra…</div>';
     status('tahaCallLiveTitle', room.title || 'Cours en direct');
-    // Ask permission from a direct call/accept action before creating the cross-origin Jitsi frame.
-    const mediaReady = navigator.mediaDevices?.getUserMedia
-      ? navigator.mediaDevices.getUserMedia({audio:true, video:room.mode !== 'audio' ? {facingMode:'user'} : false})
-          .then(stream => { stream.getTracks().forEach(track => track.stop()); return true; })
-      : Promise.reject(new Error('Ce navigateur ne permet pas l’accès aux appareils.'));
-    mediaReady.then(() => {
-      status('tahaCallMediaStatus','Microphone et caméra autorisés sur TAHA. Connexion à la salle vidéo…');
-      return loadJitsi();
-    }).then(() => {
+    // Ne pas demander getUserMedia sur l’origine TAHA avant Jitsi.
+    // Sur iOS/Safari et dans les navigateurs intégrés, cet appel préalable peut être
+    // refusé (permissions propres à l’origine ou absence de geste utilisateur) et
+    // empêcher complètement l’ouverture de la salle. Jitsi demande les appareils
+    // depuis son propre iframe, autorisé ci-dessous avant sa navigation.
+    status('tahaCallMediaStatus','Ouverture de la salle sécurisée… Autorisez le microphone et la caméra si votre navigateur le demande.');
+    loadJitsi().then(() => {
       mount.innerHTML = '';
       if (activeApi) { try { activeApi.dispose(); } catch (_) {} activeApi = null; }
       // Le bouton hangup intégré de Jitsi permettait à un participant de quitter
