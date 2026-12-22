@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id);
 const BUCKET='taha-student-documents';
 let client=null,user=null,profile=null,students=[],selectedFile=null,finalBlob=null,mediaStream=null,recorder=null,chunks=[],renderFrame=0,audioContext=null,audioSource=null,audioDestination=null,videoCapture=null;
-let sourceKind='none',sourceObjectUrl=null;
+let sourceKind='none',sourceObjectUrl=null,audioTrackUrl=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const status=(message,bad=false)=>{const el=$('tahaStudioStatus');if(el){el.textContent=message;el.dataset.error=bad?'true':'false'}};
 const isAdmin=()=>profile?.role==='admin'&&profile?.email==='salljunior17@gmail.com';
@@ -41,7 +41,7 @@ function wrapText(ctx,text,x,y,maxWidth,lineHeight){
  if(line)ctx.fillText(line,x,yy);
 }
 function startRender(){stopRender();drawFrame()}
-function revokeSource(){if(sourceObjectUrl){URL.revokeObjectURL(sourceObjectUrl);sourceObjectUrl=null}}
+function revokeSource(){if(sourceObjectUrl){URL.revokeObjectURL(sourceObjectUrl);sourceObjectUrl=null}if(audioTrackUrl){URL.revokeObjectURL(audioTrackUrl);audioTrackUrl=null}}
 function resetAudioMix(){
  if(audioContext){try{audioContext.close()}catch{}}
  audioContext=null;audioSource=null;audioDestination=null;
@@ -64,6 +64,7 @@ async function getAudioTracks(){
 }
 async function startCamera(){
  try{
+  const audio=$('tahaStudioSourceAudio');audio.pause();audio.removeAttribute('src');audio.load();if(audioTrackUrl){URL.revokeObjectURL(audioTrackUrl);audioTrackUrl=null}resetAudioMix();
   if(!navigator.mediaDevices?.getUserMedia)throw new Error('Caméra non disponible sur ce navigateur.');
   stopCamera();
   mediaStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:$('tahaStudioFacing').value,width:{ideal:1280},height:{ideal:720}},audio:true});
@@ -97,6 +98,11 @@ async function loadFile(file){
  $('tahaStudioMediaTitle').value=file.name.replace(/\.[^.]+$/,'').slice(0,180);
  status('Fichier prêt. Ajoutez vos titres et préparez le montage.');
  startRender();
+}
+async function loadAudioTrack(file){
+ if(!file||!file.type.startsWith('audio/')){status('Choisissez un fichier audio.',true);return}
+ if(file.size>100*1024*1024){status('Piste audio trop volumineuse : maximum 100 Mo.',true);return}
+ const audio=$('tahaStudioSourceAudio');audio.pause();if(audioTrackUrl)URL.revokeObjectURL(audioTrackUrl);resetAudioMix();audioTrackUrl=URL.createObjectURL(file);audio.src=audioTrackUrl;audio.controls=true;setVisible('tahaStudioPreviewAudio',true);$('tahaStudioFileName').textContent='Piste audio ajoutée : '+file.name+' · '+(file.size/1048576).toFixed(1)+' Mo';status('Piste audio prête. Elle sera mixée avec la vidéo lors de la création du montage.');startRender();
 }
 function chooseMime(){
  return ['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(t=>window.MediaRecorder?.isTypeSupported?.(t))||'';
@@ -203,6 +209,7 @@ function bind(){
  $('tahaStudioLaunchCard')?.addEventListener('click',async()=>{setVisible('tahaStudioWorkspace',true);$('tahaStudioWorkspace').scrollIntoView({behavior:'smooth',block:'start'});await loadLibrary()});
  $('tahaStudioClose')?.addEventListener('click',()=>setVisible('tahaStudioWorkspace',false));
  $('tahaStudioFile')?.addEventListener('change',e=>loadFile(e.target.files?.[0]));
+ $('tahaStudioAudioTrackFile')?.addEventListener('change',e=>loadAudioTrack(e.target.files?.[0]));
  $('tahaStudioFacing')?.addEventListener('change',()=>{if(sourceKind==='camera')startCamera()});
  $('tahaStudioStartCamera')?.addEventListener('click',startCamera);
  $('tahaStudioStopCamera')?.addEventListener('click',stopCameraRecording);
