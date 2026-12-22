@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="styles.css?v=148">
-    <script src="taha-online-calls.js?v=20" defer></script>
+    <script src="taha-online-calls.js?v=21" defer></script>
     <script src="app.js?v=201" defer></script>
     <script src="taha-box-navigation.js?v=2" defer></script>
     <script src="taha-messenger.js?v=10" defer></script>
@@ -336,6 +336,7 @@
             <label>Lien ou code d’invitation<input id="tahaCallInviteToken" inputmode="text" autocomplete="off" placeholder="Collez le lien du cours TAHA ici"></label>
             <label>Nom affiché (facultatif)<input id="tahaCallParticipantName" maxlength="100" placeholder="Votre nom"></label>
             <button class="primary-btn" type="button" id="tahaCallRequestAccess">Demander à rejoindre le cours</button>
+            <div class="taha-call-alert-controls"><strong>Besoin de parler au professeur ?</strong><p>Depuis votre boîte élève, demandez directement un appel audio ou vidéo. Le professeur reçoit votre demande et accepte pour ouvrir la salle.</p><label>Type d’appel<select id="tahaStudentCallMode"><option value="video">Audio + vidéo</option><option value="audio">Audio uniquement</option></select></label><button class="primary-btn" type="button" id="tahaStudentRequestTeacherCall">📹 Demander un appel vidéo au professeur</button></div>
             <div class="taha-call-alert-controls"><strong>Première étape obligatoire pour chaque élève</strong><p>Lors de votre première connexion, activez la sonnerie sur ce téléphone et acceptez les notifications. Cette activation permet à TAHA de vous prévenir des cours magistraux et appels lorsque le site est fermé.</p><button type="button" class="primary-btn" id="tahaCallStudentEnableAlerts">🔔 Activer la sonnerie des appels (obligatoire)</button><p id="tahaCallStudentAlertStatus" role="status" aria-live="polite">Vérification de l’activation de ce téléphone…</p></div>
             <p class="taha-call-status" id="tahaCallStudentStatus" role="status"></p>
           </section>
