@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id);
 const BUCKET='taha-student-documents';
 let client=null,user=null,profile=null,students=[],selectedFile=null,finalBlob=null,mediaStream=null,recorder=null,chunks=[],renderFrame=0,audioContext=null,audioSource=null,audioDestination=null,videoCapture=null,overlayPhoto=null,overlayPhotoUrl=null;
-let sourceKind='none',sourceObjectUrl=null,audioTrackUrl=null,cameraRecorder=null,cameraChunks=[],cameraRecordingBlob=null,torchEnabled=false,micAudioSource=null,audioGainNode=null;
+let sourceKind='none',sourceObjectUrl=null,audioTrackUrl=null,cameraRecorder=null,cameraChunks=[],cameraRecordingBlob=null,torchEnabled=false,micAudioSource=null,audioGainNode=null,recordedAt=null,recordedDownloadUrl=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const status=(message,bad=false)=>{const el=$('tahaStudioStatus');if(el){el.textContent=message;el.dataset.error=bad?'true':'false'}};
 const isAdmin=()=>['admin','director'].includes(profile?.role);
@@ -132,11 +132,17 @@ async function beginCameraRecording(){
   cameraRecorder.onerror=e=>status('Erreur caméra : '+(e.error?.message||'enregistrement impossible'),true);
   cameraRecorder.onstop=async()=>{
    cameraRecordingBlob=new Blob(cameraChunks,{type:cameraRecorder.mimeType||'video/webm'});
-   const file=new File([cameraRecordingBlob],'taha-camera-original.'+(cameraRecordingBlob.type.includes('mp4')?'mp4':'webm'),{type:cameraRecordingBlob.type});
+   recordedAt=new Date();
+   const file=new File([cameraRecordingBlob],'taha-academy-'+recordedAt.toISOString().replace(/[:.]/g,'-')+'.'+(cameraRecordingBlob.type.includes('mp4')?'mp4':'webm'),{type:cameraRecordingBlob.type});
+   if(recordedDownloadUrl)URL.revokeObjectURL(recordedDownloadUrl);recordedDownloadUrl=URL.createObjectURL(file);
+   const stamp=recordedAt.toLocaleString('fr-FR',{dateStyle:'full',timeStyle:'short'});
+   const stampEl=$('tahaStudioRecordedAt');if(stampEl)stampEl.textContent='Enregistrée le '+stamp;
+   const download=$('tahaStudioDownload');if(download)download.hidden=false;
+   if(!$('tahaStudioMediaTitle').value.trim())$('tahaStudioMediaTitle').value='Vidéo TAHA · '+recordedAt.toLocaleDateString('fr-FR');
    selectedFile=file;finalBlob=null;
    const url=URL.createObjectURL(file);
-   stopCamera();
-   const video=$('tahaStudioSourceVideo');video.srcObject=null;video.src=url;video.muted=false;video.controls=true;
+   const video=$('tahaStudioSourceVideo');video.srcObject=null;video.src=url;
+   stopCamera();video.muted=false;video.controls=true;
    sourceObjectUrl=url;sourceKind='video';await video.play().catch(()=>{});
    setVisible('tahaStudioPreviewVideo',true);setVisible('tahaStudioPreviewAudio',false);
    $('tahaStudioFileName').textContent='Prise caméra terminée · '+(file.size/1048576).toFixed(1)+' Mo';
@@ -218,14 +224,14 @@ async function makeFinalVideo(){
  }catch(e){status('Montage impossible : '+(e.message||e),true)}
 }
 function stopExport(){if(recorder&&recorder.state!=='inactive')recorder.stop();setVisible('tahaStudioStopExport',false);setVisible('tahaStudioMakeExport',true)}
-function stopCameraRecording(){if(cameraRecorder&&cameraRecorder.state!=='inactive'){cameraRecorder.stop();return}stopExport();stopCamera();const b=$('tahaStudioRecordStart');if(b)b.disabled=true;}
+function stopCameraRecording(){if(cameraRecorder&&cameraRecorder.state!=='inactive'){cameraRecorder.stop();status('Finalisation de la vidéo…');return}stopExport();stopCamera();const b=$('tahaStudioRecordStart');if(b)b.disabled=true;}
 function prepareAnotherVideo(){
  if(cameraRecorder&&cameraRecorder.state!=='inactive')cameraRecorder.stop();
  if(recorder&&recorder.state!=='inactive')recorder.stop();
  stopCamera();stopRender();revokeSource();resetAudioMix();
  const video=$('tahaStudioSourceVideo'),audio=$('tahaStudioSourceAudio'),out=$('tahaStudioFinalPreview');
  [video,audio,out].forEach(el=>{if(!el)return;el.pause();el.removeAttribute('src');if(el.srcObject)el.srcObject=null;el.load()});
- selectedFile=null;finalBlob=null;cameraRecordingBlob=null;cameraChunks=[];chunks=[];sourceKind='none';overlayPhoto=null;
+ selectedFile=null;finalBlob=null;cameraRecordingBlob=null;cameraChunks=[];chunks=[];sourceKind='none';recordedAt=null;if(recordedDownloadUrl){URL.revokeObjectURL(recordedDownloadUrl);recordedDownloadUrl=null}const recordedLabel=$('tahaStudioRecordedAt');if(recordedLabel)recordedLabel.textContent='';const downloadButton=$('tahaStudioDownload');if(downloadButton)downloadButton.hidden=true;overlayPhoto=null;
  if(overlayPhotoUrl){URL.revokeObjectURL(overlayPhotoUrl);overlayPhotoUrl=null}
  ['tahaStudioFile','tahaStudioAudioTrackFile','tahaStudioPhotoFile'].forEach(id=>{const el=$(id);if(el)el.value=''});
  $('tahaStudioFileName').textContent='Aucun fichier sélectionné. Vous pouvez enregistrer directement avec votre caméra.';
@@ -241,11 +247,13 @@ function prepareAnotherVideo(){
 }
 
 async function uploadCurrent(){
- const title=$('tahaStudioMediaTitle').value.trim(),description=$('tahaStudioDescription').value.trim();
+ const title=$('tahaStudioMediaTitle').value.trim(),userDescription=$('tahaStudioDescription').value.trim();
+ const stamp=recordedAt?recordedAt.toLocaleString('fr-FR',{dateStyle:'full',timeStyle:'short'}):new Date().toLocaleString('fr-FR',{dateStyle:'full',timeStyle:'short'});
+ const description=[userDescription,recordedAt?'Enregistrée le '+stamp:''].filter(Boolean).join('\n\n');
  if(!title){status('Donnez un titre à votre vidéo ou audio.',true);return}
  const file=finalBlob?new File([finalBlob],title.replace(/[^\w\- ]/g,'_')+'.webm',{type:finalBlob.type}):selectedFile;
  if(!file){status('Enregistrez ou importez d’abord un fichier.',true);return}
- if(sourceKind==='video'&&!finalBlob){status('Terminez d’abord la décoration : cliquez sur « Créer la vidéo décorée », vérifiez l’aperçu, puis enregistrez.',true);return}
+ if(sourceKind==='video'&&!finalBlob&&!selectedFile){status('La vidéo enregistrée est introuvable. Recommencez la prise.',true);return}
  const studentId=$('tahaStudioStudent').value||null;
  const base=(studentId?studentId:'studio-library')+'/studio/'+user.id+'/'+crypto.randomUUID();
  status('Enregistrement sécurisé du média en cours…');
@@ -385,7 +393,8 @@ function bind(){
  $('tahaStudioFacing')?.addEventListener('change',()=>{if(sourceKind==='camera')startCamera()});
  $('tahaStudioStartCamera')?.addEventListener('click',startCamera);
  $('tahaStudioTorch')?.addEventListener('click',toggleTorch);
- $('tahaStudioRecordStart')?.addEventListener('click',beginCameraRecording);
+ $('tahaStudioRecordStart')?.addEventListener('click',async()=>{if(!mediaStream)await startCamera();if(mediaStream)await beginCameraRecording()});
+ $('tahaStudioDownload')?.addEventListener('click',()=>{if(!recordedDownloadUrl){status('Aucune vidéo prête à télécharger.',true);return}const a=document.createElement('a');a.href=recordedDownloadUrl;a.download=selectedFile?.name||'taha-academy-video.webm';document.body.appendChild(a);a.click();a.remove();status('Téléchargement lancé. Sur iPhone, si le fichier s’ouvre au lieu de se télécharger, utilisez Partager puis Enregistrer la vidéo.');});
  $('tahaStudioRecordPause')?.addEventListener('click',pauseCameraRecording);
  $('tahaStudioRecordResume')?.addEventListener('click',resumeCameraRecording);
  $('tahaStudioTheme')?.addEventListener('change',startRender);
@@ -396,6 +405,7 @@ function bind(){
  $('tahaStudioStopExport')?.addEventListener('click',stopExport);
  $('tahaStudioSave')?.addEventListener('click',uploadCurrent);
  if($('tahaStudioSave'))$('tahaStudioSave').disabled=true;
+ if($('tahaStudioDownload'))$('tahaStudioDownload').hidden=true;
  $('tahaStudioRefreshLibrary')?.addEventListener('click',loadLibrary);
  ['tahaStudioOverlayTitle','tahaStudioOverlaySubtitle'].forEach(id=>$(id)?.addEventListener('input',()=>{if(!renderFrame)startRender()}));
  $('tahaStudioSourceVideo')?.addEventListener('loadedmetadata',startRender);
