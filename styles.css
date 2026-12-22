@@ -2244,3 +2244,7 @@ body{background:#f5f8f4;color:#123d31}
  .taha-call-stage .taha-call-jitsi{height:58vh;min-height:320px}
  .taha-call-stage .taha-call-jitsi iframe{min-height:320px}
 }
+
+/* Portail élève : accès prioritaires au fondateur, à sa boîte et à TAHA Messenger */
+.student-portal-quicklinks a.student-founder-quicklink{background:#e7f3ec;border-color:#8db9a0;color:#104c3c;font-weight:900}
+.student-portal-quicklinks a[href="#studentFolder"],.student-portal-quicklinks a[href="#tahaMessenger"]{font-weight:900}
