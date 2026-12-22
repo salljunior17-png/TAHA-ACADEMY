@@ -42,10 +42,14 @@ async function openContact(id,name,button,contact){
  say('Conversation ouverte. Messages et médias sont synchronisés en direct.');
 }
 async function loadDirectory(){
- const [directory,chats]=await Promise.all([client.rpc('taha_messenger_directory'),client.rpc('taha_messenger_my_chats')]);
+ // La liste des contacts doit rester disponible même si le chargement de l'historique échoue.
+ const directory=await client.rpc('taha_messenger_directory');
  if(directory.error){const target=$('tahaMessengerContacts');if(target)target.innerHTML='<p>Contacts indisponibles : '+esc(directory.error.message)+'</p>';throw directory.error}
- if(chats.error){const target=$('tahaMessengerContacts');if(target)target.innerHTML='<p>Discussions indisponibles : '+esc(chats.error.message)+'</p>';throw chats.error}
- contacts=directory.data||[];recentChatsCache=chats.data||[];await renderContacts();
+ contacts=directory.data||[];
+ const chats=await client.rpc('taha_messenger_my_chats');
+ if(chats.error){recentChatsCache=[];say('Contacts chargés. Historique temporairement indisponible : '+chats.error.message);}
+ else recentChatsCache=chats.data||[];
+ await renderContacts();
 }
 async function renderContacts(){
  const q=$('tahaMessengerSearch').value.trim().toLowerCase();
