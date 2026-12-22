@@ -307,35 +307,6 @@ async function activateTahaBackgroundPush(statusNode){
   if(i&&statusNode!==i)i.textContent='Notifications push activées sur cet appareil.';
  }catch(error){setStatus(error.message||'Activation des notifications impossible.');}
 }
-
-async function activateTahaStudentCallPush(statusNode){
- const status=message=>{if(statusNode)statusNode.textContent=message;};
- try{
-  if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window))throw new Error('Ce navigateur ne prend pas en charge les notifications push.');
-  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent),installed=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-  if(isIOS&&!installed)throw new Error('Sur iPhone : ajoutez d’abord TAHA à l’écran d’accueil depuis Safari, ouvrez son icône, puis revenez ici.');
-  if(!currentTahaUser)throw new Error('Connectez-vous à votre boîte élève avant d’activer les alertes.');
-  let permission=Notification.permission;if(permission!=='granted')permission=await Notification.requestPermission();
-  if(permission!=='granted')throw new Error('Autorisation refusée. Activez les notifications TAHA dans les réglages du téléphone.');
-  tahaServiceWorkerRegistration=await navigator.serviceWorker.register('/service-worker.js');
-  const ready=await navigator.serviceWorker.ready,edge=TAHA_SUPABASE_URL+'/functions/v1/taha-spiritual-push';
-  const keyResponse=await fetch(edge+'?action=public-key',{headers:{apikey:TAHA_SUPABASE_KEY}});
-  const keyData=await keyResponse.json();if(!keyResponse.ok||!keyData.publicKey)throw new Error('Clé de notification indisponible.');
-  const b64=keyData.publicKey,pad='='.repeat((4-b64.length%4)%4),raw=atob(b64.replace(/-/g,'+').replace(/_/g,'/')+pad);
-  const applicationServerKey=Uint8Array.from(raw,c=>raw.charCodeAt(0));
-  let subscription=await ready.pushManager.getSubscription();
-  if(!subscription)subscription=await ready.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});
-  const session=await tahaClient.auth.getSession(),token=session.data?.session?.access_token;
-  if(!token)throw new Error('Votre session a expiré. Reconnectez-vous à votre boîte élève.');
-  const headers={'Content-Type':'application/json','apikey':TAHA_SUPABASE_KEY,'Authorization':'Bearer '+token};
-  const saved=await fetch(edge,{method:'POST',headers,body:JSON.stringify({action:'subscribe',subscription:subscription.toJSON()})});
-  const result=await saved.json().catch(()=>({}));if(!saved.ok||!result.subscribed)throw new Error(result.error||'Impossible d’enregistrer cet appareil.');
-  const test=await fetch(edge,{method:'POST',headers,body:JSON.stringify({action:'test_push'})});
-  const testResult=await test.json().catch(()=>({}));if(!test.ok||!testResult.ok||!testResult.accepted)throw new Error(testResult.error||'Le téléphone n’a pas accepté la notification de test.');
-  status('Notifications d’appel activées. Test accepté par le service push ('+testResult.accepted+'). Les alertes dépendent aussi des réglages du téléphone et de sa connexion.');
- }catch(error){status(error.message||'Activation des notifications impossible.');}
-}
-
 $('enableCourseInquiryNotifications')?.addEventListener('click',()=>activateTahaBackgroundPush($('courseInquiryNotificationStatus')));
 $('enrollmentForm')?.addEventListener('submit',async e=>{
  e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),feedback=$('enrollmentFeedback');
@@ -481,7 +452,7 @@ async function loadStudentFolder(studentId,adminView=false){
  const reminders={fr:'Rappel TAHA ACADEMY : '+studentName+', cours '+reminderDate+(reminderTime?' à '+reminderTime:'')+(surahText?' · '+surahText:'')+'.'+(courseLink?'\nLien direct du cours : '+courseLink:'')+'\nEspace élève TAHA : '+studentPortal+'\nÀ bientôt !',wo:'TAHA ACADEMY: Ñu ngi lay fàttali coursu '+studentName+' '+reminderDate+(reminderTime?' ci '+reminderTime:'')+(surahText?' · '+surahText:'')+'.'+(courseLink?'\nLink bu dugg ci cours: '+courseLink:'')+'\nEspace élève: '+studentPortal+' Jërejëf, ba suba!',ar:'تذكير من أكاديمية طه: درس '+studentName+' يوم '+reminderDate+(reminderTime?'، الساعة '+reminderTime:'')+(surahText?'، '+surahText:'')+'.'+(courseLink?'\nرابط الدخول المباشر إلى الدرس: '+courseLink:'')+'\nفضاء الطالب: '+studentPortal+'\nنراكم على خير.'};
  const parentReminder=reminders.fr;
  $('studentFolder').innerHTML='<div class="folder-header"><div><span class="eyebrow">DOSSIER PERSONNEL</span><h3>'+escapeTaha(s.full_name)+'</h3><p>'+escapeTaha(s.class_level||'Élève TAHA ACADEMY')+' · Début : '+escapeTaha(s.start_date||'À renseigner')+'</p><a class="folder-link" href="/?student='+encodeURIComponent(s.id)+'#espace-eleves">Lien privé du dossier · connexion requise</a></div>'+(wa?'<div class="folder-wa-actions"><a class="primary-btn" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(reminders.fr)+'">Rappel FR</a><a class="secondary-btn" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(reminders.wo)+'">Wolof</a><a class="secondary-btn" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(reminders.ar)+'">العربية</a></div>':'')+'</div>'+
- '<div class="reminder-row">'+(!adminView?'<button class="secondary-btn" id="enableStudentCallPush">📞 Activer les alertes d’appel sur mon téléphone</button><span id="studentCallPushStatus" role="status">Recevez une alerte quand le professeur vous appelle, même si TAHA est fermé.</span>':'')+'<button class="secondary-btn" id="enableClassReminders">🔔 Activer les notifications et l’alarme</button><span id="reminderStatus">Rappel avant le cours selon le délai défini par le professeur.</span></div><div class="folder-grid"><article><h4>Informations</h4><p>Âge : '+escapeTaha(s.age||'À renseigner')+'</p><p>Date de naissance : '+escapeTaha(s.date_of_birth||'À renseigner')+'</p><p>Classe : '+escapeTaha(s.class_level||'À renseigner')+'</p><p>Parent : '+escapeTaha(s.guardian_name||'À renseigner')+'</p><p>Téléphone du parent : '+escapeTaha(s.guardian_phone||'À renseigner')+'</p><p>Téléphone élève : '+escapeTaha(s.phone||'À renseigner')+'</p><p>E-mail de contact : '+escapeTaha(s.email||'À renseigner')+'</p><p>Adresse de connexion : '+escapeTaha(s.login_email||'À renseigner')+'</p><p>Code élève : '+escapeTaha(s.student_code||'À attribuer')+'</p><p>Inscription : '+escapeTaha(s.start_date||'À renseigner')+'</p><p>Langue : '+escapeTaha(s.preferred_language||'fr')+'</p><p>Statut : '+escapeTaha(s.status)+'</p></article>'+
+ '<div class="reminder-row"><button class="secondary-btn" id="enableClassReminders">🔔 Activer les notifications et l’alarme</button><span id="reminderStatus">Rappel avant le cours selon le délai défini par le professeur.</span></div><div class="folder-grid"><article><h4>Informations</h4><p>Âge : '+escapeTaha(s.age||'À renseigner')+'</p><p>Date de naissance : '+escapeTaha(s.date_of_birth||'À renseigner')+'</p><p>Classe : '+escapeTaha(s.class_level||'À renseigner')+'</p><p>Parent : '+escapeTaha(s.guardian_name||'À renseigner')+'</p><p>Téléphone du parent : '+escapeTaha(s.guardian_phone||'À renseigner')+'</p><p>Téléphone élève : '+escapeTaha(s.phone||'À renseigner')+'</p><p>E-mail de contact : '+escapeTaha(s.email||'À renseigner')+'</p><p>Adresse de connexion : '+escapeTaha(s.login_email||'À renseigner')+'</p><p>Code élève : '+escapeTaha(s.student_code||'À attribuer')+'</p><p>Inscription : '+escapeTaha(s.start_date||'À renseigner')+'</p><p>Langue : '+escapeTaha(s.preferred_language||'fr')+'</p><p>Statut : '+escapeTaha(s.status)+'</p></article>'+
  '<article><h4>Sourates et progression</h4><div id="progressLinks"></div></article>'+
  '<article><h4>Suivi mensuel des études</h4>'+(monthlyRecords.data?.length?'<ul>'+monthlyRecords.data.map(x=>'<li><b>'+escapeTaha(x.record_month)+'</b> · '+escapeTaha(x.subject||'Études')+'<br>Leçons : '+escapeTaha(x.lessons||'—')+'<br>Exercices : '+escapeTaha(x.exercises||'—')+'<br>Évaluation : '+escapeTaha(x.assessment||'—')+' · Note : '+escapeTaha(x.score??'—')+'<br>Devoirs : '+escapeTaha(x.homework||'—')+'<br>Observation : '+escapeTaha(x.teacher_observation||'—')+'</li>').join('')+'</ul>':'<p class="empty-state">Aucun bilan mensuel enregistré.</p>')+'</article>'+
  '<article><h4>Leçons et observations</h4>'+listTaha(notes.data,x=>x.title+' : '+x.body)+'</article>'+
@@ -527,7 +498,6 @@ async function loadStudentFolder(studentId,adminView=false){
   bindForm('documentForm',async fd=>{const file=fd.get('file');const path=studentId+'/'+Date.now()+'-'+file.name;const {error:up}=await tahaClient.storage.from('taha-student-documents').upload(path,file,{upsert:false});if(up)throw up;const {error}=await tahaClient.from('student_documents').insert({student_id:studentId,title:file.name,file_path:path,file_type:file.type,uploaded_by:currentTahaUser.id});if(error)throw error});
  }
  $('studentFolder').querySelector('#backStudentList')?.addEventListener('click',()=>loadStudentDirectory());
- $('studentFolder').querySelector('#enableStudentCallPush')?.addEventListener('click',()=>activateTahaStudentCallPush($('studentCallPushStatus')));
  $('studentFolder').querySelector('#enableClassReminders')?.addEventListener('click',async()=>{localStorage.setItem('tahaStudentReminders_'+studentId,'yes');await activateTahaNotifications(schedules.data||[],[{id:studentId,full_name:s.full_name}],$('reminderStatus'))});
  if(!adminView&&localStorage.getItem('tahaStudentReminders_'+studentId)==='yes'&&typeof Notification!=='undefined'&&Notification.permission==='granted')scheduleTahaCourseAlerts(schedules.data||[],[{id:studentId,full_name:s.full_name}]);
 }
