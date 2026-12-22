@@ -6,25 +6,37 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const say=s=>{if($('tahaMessengerFeedback'))$('tahaMessengerFeedback').textContent=s};
 function setChatEnabled(on){['tahaMessengerText','tahaMessengerSendButton','tahaMessengerFile','tahaMessengerRecord','tahaMessengerAudio','tahaMessengerVideo'].forEach(id=>{if($(id))$(id).disabled=!on})}
 function attachmentMarkup(row,url){
- if(!row.attachment_path||!url)return '';
+ if(!row.attachment_path)return '';
  const mime=String(row.attachment_mime||'');const name=esc(row.attachment_name||'Pièce jointe');
+ if(!url)return '<div class="taha-message-media-loading" role="status">Préparation du média…</div>';
  if(mime.startsWith('image/'))return '<a class="taha-message-attachment" href="'+url+'" target="_blank" rel="noopener"><img src="'+url+'" alt="'+name+'" loading="lazy"></a>';
- if(mime.startsWith('video/'))return '<video class="taha-message-video" controls playsinline preload="metadata" src="'+url+'"></video>';
- if(mime.startsWith('audio/'))return '<audio class="taha-message-audio" controls preload="metadata" src="'+url+'"></audio>';
+ if(mime.startsWith('video/'))return '<video class="taha-message-video" controls playsinline webkit-playsinline preload="auto" src="'+url+'" aria-label="'+name+'"></video>';
+ if(mime.startsWith('audio/'))return '<audio class="taha-message-audio" controls preload="auto" src="'+url+'"></audio>';
  return '<a class="taha-message-file" href="'+url+'" target="_blank" rel="noopener">📎 '+name+'</a>';
 }
-async function renderMessage(row){
- const mine=row.sender_id===user.id;let url='';
- if(row.attachment_path){const signed=await client.storage.from('taha-messenger-media').createSignedUrl(row.attachment_path,3600);url=signed.data?.signedUrl||''}
+function renderMessage(row){
+ const mine=row.sender_id===user.id;
  const receipt=mine?(row.read_at?' · Lu':' · Envoyé'):'';
- return '<article class="taha-messenger-bubble '+(mine?'mine':'')+'">'+(row.body?'<div>'+esc(row.body)+'</div>':'')+attachmentMarkup(row,url)+'<time>'+new Date(row.created_at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})+esc(receipt)+'</time>'+(mine?'<div class="taha-message-actions">'+(row.body&&row.body!=='Message vocal'?'<button type="button" data-message-edit="'+esc(row.id)+'">Modifier</button>':'')+(row.attachment_path?'<button type="button" data-message-replace="'+esc(row.id)+'">Remplacer le média</button>':'')+'<button type="button" data-message-delete="'+esc(row.id)+'">Supprimer</button></div>':'')+'</article>';
+ return '<article class="taha-messenger-bubble '+(mine?'mine':'')+'">'+(row.body?'<div>'+esc(row.body)+'</div>':'')+(row.attachment_path?'<div data-taha-media-for="'+esc(row.id)+'">'+attachmentMarkup(row,'')+'</div>':'')+'<time>'+new Date(row.created_at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})+esc(receipt)+'</time>'+(mine?'<div class="taha-message-actions">'+(row.body&&row.body!=='Message vocal'?'<button type="button" data-message-edit="'+esc(row.id)+'">Modifier</button>':'')+(row.attachment_path?'<button type="button" data-message-replace="'+esc(row.id)+'">Remplacer le média</button>':'')+'<button type="button" data-message-delete="'+esc(row.id)+'">Supprimer</button></div>':'')+'</article>';
+}
+async function hydrateMessageMedia(rows,box){
+ await Promise.all((rows||[]).filter(row=>row.attachment_path).map(async row=>{
+  const target=box.querySelector('[data-taha-media-for="'+CSS.escape(String(row.id))+'"]');if(!target)return;
+  const {data,error}=await client.storage.from('taha-messenger-media').createSignedUrl(row.attachment_path,3600);
+  if(error||!data?.signedUrl){target.innerHTML='<p class="taha-message-media-loading">Média temporairement indisponible. Réessayez en actualisant la conversation.</p>';return}
+  target.innerHTML=attachmentMarkup(row,data.signedUrl);
+  const media=target.querySelector('video,audio');
+  if(media){media.addEventListener('error',()=>{const msg=document.createElement('small');msg.className='taha-message-media-loading';msg.textContent='Lecture impossible. Vérifiez le format ou réessayez.';target.appendChild(msg)},{once:true});}
+ }));
 }
 async function loadMessages(){
  if(!activeId)return;const box=$('tahaMessengerMessages');if(!box)return;
  const {data,error}=await client.from('taha_messenger_messages').select('id,sender_id,body,created_at,read_at,attachment_path,attachment_name,attachment_mime,attachment_size').eq('conversation_id',activeId).order('created_at').limit(150);
  if(error){say('Lecture impossible : '+error.message);return}
- const rendered=await Promise.all((data||[]).map(renderMessage));
+ const rendered=(data||[]).map(renderMessage);
  box.innerHTML=rendered.join('')||'<p class="taha-messenger-empty">Début de votre conversation. Envoyez le premier message.</p>';
+ // Afficher les messages texte immédiatement; charger les URL des médias en arrière-plan.
+ void hydrateMessageMedia(data||[],box);
  box.querySelectorAll('[data-message-edit]').forEach(b=>b.addEventListener('click',async()=>{const row=(data||[]).find(x=>x.id===b.dataset.messageEdit);if(!row)return;const next=window.prompt('Modifier votre message :',row.body||'');if(next===null)return;const body=next.trim();if(!body){say('Un message ne peut pas être vide.');return}const {error}=await client.from('taha_messenger_messages').update({body}).eq('id',row.id).eq('sender_id',user.id);if(error){say('Modification impossible : '+error.message);return}say('Message modifié.');await loadMessages()}));
  box.querySelectorAll('[data-message-replace]').forEach(b=>b.addEventListener('click',()=>{const row=(data||[]).find(x=>x.id===b.dataset.messageReplace);if(!row)return;const picker=document.createElement('input');picker.type='file';picker.accept='image/*,video/*,audio/*,.pdf';picker.onchange=async()=>{const file=picker.files?.[0];if(!file)return;if(file.size>25*1024*1024){say('Fichier trop volumineux : maximum 25 Mo.');return}const name=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100)||'media';const path=activeId+'/'+user.id+'/'+crypto.randomUUID()+'-'+name;say('Remplacement du média…');const upload=await client.storage.from('taha-messenger-media').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});if(upload.error){say('Remplacement impossible : '+upload.error.message);return}const {error}=await client.from('taha_messenger_messages').update({body:file.type.startsWith('audio/')?'Message vocal':file.name,attachment_path:path,attachment_name:file.name,attachment_mime:file.type||'application/octet-stream',attachment_size:file.size}).eq('id',row.id).eq('sender_id',user.id);if(error){await client.storage.from('taha-messenger-media').remove([path]);say('Remplacement impossible : '+error.message);return}if(row.attachment_path)await client.storage.from('taha-messenger-media').remove([row.attachment_path]);say('Média remplacé.');await loadMessages()};picker.click()}));
  box.querySelectorAll('[data-message-delete]').forEach(b=>b.addEventListener('click',async()=>{if(!window.confirm('Supprimer définitivement ce message pour les deux participants ?'))return;const row=(data||[]).find(x=>x.id===b.dataset.messageDelete);const {error}=await client.from('taha_messenger_messages').delete().eq('id',b.dataset.messageDelete).eq('sender_id',user.id);if(error){say('Suppression impossible : '+error.message);return}if(row?.attachment_path)await client.storage.from('taha-messenger-media').remove([row.attachment_path]);say('Message supprimé.');await loadMessages()}));
