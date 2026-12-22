@@ -1189,14 +1189,14 @@ async function loadStudentFolder(studentId,adminView=false){
   };
   const renderSubjectMedia=(rows,kind)=>{const items=rows.map(x=>({x,index:mediaRows.indexOf(x)})).filter(item=>mediaKind(item.x)===kind).sort((a,b)=>new Date(b.x.created_at||b.x.lesson_date||0)-new Date(a.x.created_at||a.x.lesson_date||0));const label=kind==='vocal'?'Enregistrements vocaux':kind==='audio'?'Fichiers audio':kind==='video'?'Vidéos':kind==='photo'?'Photos':'Fichiers';return '<section class="student-subject-media-group"><h6>'+label+' ('+items.length+')</h6>'+(items.length?'<div class="student-subject-media-list">'+items.map(({x,index},i)=>{const receipt=lessonReceipts.get(String(x.id));const listenControl=adminView?'<p class="lesson-listen-status '+(receipt?'lesson-listen-alert':'')+'">'+(receipt?'❗ Élève a confirmé l’écoute le '+safeDate(receipt.listened_at):'En attente de confirmation d’écoute.')+'</p>':(receipt?'<p class="lesson-listen-status">✓ Vous avez confirmé avoir écouté cette leçon.</p>':'<div class="lesson-listen-control"><button type="button" class="secondary-btn" data-confirm-lesson-listened="'+escapeTaha(x.id)+'">J’ai écouté cette leçon</button><small class="lesson-listen-feedback" role="status"></small></div>');return '<article id="student-lesson-'+escapeTaha(x.id)+'" class="student-subject-media-item"><b><span class="student-item-number">'+String(i+1).padStart(2,'0')+'.</span> '+escapeTaha(x.lesson_title||label)+'</b><small>'+mediaDateTime(x.created_at||x.lesson_date)+'</small><div class="student-subject-media-actions"><button type="button" class="secondary-btn" data-open-subject-media="'+index+'">Ouvrir '+(kind==='vocal'?'le vocal':kind==='audio'?'le fichier audio':kind==='video'?'la vidéo':kind==='photo'?'la photo':'le fichier')+'</button>'+(adminView?'<button type="button" class="secondary-btn" data-share-lesson="'+escapeTaha(x.id)+'">↗ Partager</button><button type="button" class="secondary-btn student-media-delete" data-delete-subject-media="'+index+'" aria-label="Supprimer ce média">⋮ Supprimer</button>':'')+'</div>'+listenControl+renderMasteryControl(x)+'</article>'}).join('')+'</div>':'<p class="empty-state">Aucun '+(kind==='vocal'?'vocal':kind==='audio'?'fichier audio':kind==='video'?'vidéo':kind==='photo'?'photo':'fichier')+' enregistré ici.</p>')+'</section>'};
   const lessonSection=document.createElement('article');lessonSection.className='student-box-section';
-  const lessonSubjects=new Map(['Coran','Tajwid','Fiqh','Hadith','Aqida','Langue arabe','Éducation islamique','Autres matières'].map(name=>[name,[]]));
+  const subjectOrder=['Coran','Fiqh','Laayanté biir'];
+  const lessonSubjects=new Map(subjectOrder.map(name=>[name,[]]));
   lessonRows.forEach(row=>{
-   const subject=String(row.subject||'Autres matières').trim()||'Autres matières';
-   if(!lessonSubjects.has(subject))lessonSubjects.set(subject,[]);
-   lessonSubjects.get(subject).push(row);
+   const rawSubject=String(row.subject||'').trim();
+   const subject=/^coran(?:\s*[·-].*)?$/i.test(rawSubject)?'Coran':rawSubject;
+   if(lessonSubjects.has(subject))lessonSubjects.get(subject).push(row);
   });
-  const subjectOrder=['Coran','Tajwid','Fiqh','Hadith','Aqida','Langue arabe','Éducation islamique','Autres matières'];
-  const subjectFolders=[...lessonSubjects.entries()].sort((a,b)=>{const ai=subjectOrder.indexOf(a[0]),bi=subjectOrder.indexOf(b[0]);return (ai<0?999:ai)-(bi<0?999:bi)||(ai<0?a[0].localeCompare(b[0],'fr'):0)});
+  const subjectFolders=subjectOrder.map(name=>[name,lessonSubjects.get(name)]);
   subjectFolders.forEach(([,rows])=>rows.sort((a,b)=>new Date(b.created_at||b.lesson_date||0)-new Date(a.created_at||a.lesson_date||0)));
   const renderLessonCard=x=>{
    const mastery=masteryRequests.get(String(x.id));
@@ -1248,21 +1248,24 @@ async function loadStudentFolder(studentId,adminView=false){
    }));
    lessonSection.querySelectorAll('[data-share-lesson]').forEach(button=>button.addEventListener('click',async()=>{
     const lesson=lessonRows.find(row=>String(row.id)===String(button.dataset.shareLesson));if(!lesson)return;
-    const level=String(s.class_level||'').trim();
-    if(!level){alert('Renseignez d’abord le niveau de cet élève pour proposer un partage aux élèves du même niveau.');return;}
     button.disabled=true;button.textContent='Recherche des élèves…';
     let uploadedPaths=[],createdLessonIds=[];
     try{
-     const {data:targets,error:targetError}=await tahaClient.from('students').select('id,full_name,class_level,status').eq('status','active').eq('class_level',level).neq('id',studentId).order('full_name');
+     const {data:targets,error:targetError}=await tahaClient.from('students').select('id,full_name,class_level,status').eq('status','active').neq('id',studentId).order('full_name',{ascending:true});
      if(targetError)throw targetError;
-     if(!targets?.length){alert('Aucun autre élève actif du niveau « '+level+' » n’a été trouvé.');return;}
-     const choices=targets.map((item,index)=>(index+1)+'. '+item.full_name).join('\n');
-     const answer=window.prompt('Partager « '+(lesson.lesson_title||'cette leçon')+' » avec un ou plusieurs élèves du niveau '+level+'.\n\n'+choices+'\n\nSaisissez les numéros séparés par des virgules (ex. 1,3).');
+     if(!targets?.length){alert('Aucun autre élève actif n’a été trouvé.');return;}
+     const choices=targets.map((item,index)=>(index+1)+'. '+item.full_name+(item.class_level?' — '+item.class_level:'')).join('\n');
+     const answer=window.prompt('Partager « '+(lesson.lesson_title||'cette leçon')+' » avec un ou plusieurs élèves. Tous les élèves actifs sont affichés par ordre alphabétique.\n\n'+choices+'\n\nSaisissez les numéros séparés par des virgules (ex. 1,3).');
      if(answer===null)return;
      const indexes=[...new Set(answer.split(',').map(v=>Number(v.trim())-1).filter(v=>Number.isInteger(v)&&v>=0&&v<targets.length))];
      if(!indexes.length)throw new Error('Aucun élève valide n’a été sélectionné.');
      const selected=indexes.map(i=>targets[i]);
-     if(!confirm('Confirmer le partage de cette leçon avec : '+selected.map(x=>x.full_name).join(', ')+' ? Les boîtes originales resteront intactes.'))return;
+     const subjectChoices=subjectOrder.map((name,index)=>(index+1)+'. '+name).join('\n');
+     const subjectAnswer=window.prompt('Choisissez la matière de destination pour cette leçon :\n\n'+subjectChoices+'\n\nSaisissez 1, 2 ou 3.');
+     if(subjectAnswer===null)return;
+     const targetSubject=subjectOrder[Number(subjectAnswer.trim())-1];
+     if(!targetSubject)throw new Error('Matière de destination invalide.');
+     if(!confirm('Confirmer le partage de « '+(lesson.lesson_title||'cette leçon')+' » dans « '+targetSubject+' » pour : '+selected.map(x=>x.full_name).join(', ')+' ? Les boîtes originales resteront intactes.'))return;
      button.textContent='Partage en cours…';
      for(const target of selected){
       const media={};
@@ -1277,12 +1280,12 @@ async function loadStudentFolder(studentId,adminView=false){
        uploadedPaths.push(targetPath);
        media[kind+'_path']=targetPath;media[kind+'_type']=lesson[kind+'_type'];media[kind+'_name']=lesson[kind+'_name']||name;media[kind+'_size']=lesson[kind+'_size'];
       }
-      const payload={student_id:target.id,lesson_date:lesson.lesson_date||new Date().toISOString().slice(0,10),lesson_title:lesson.lesson_title||'Leçon partagée',subject:lesson.subject||'Autres matières',lesson_notes:lesson.lesson_notes||'',teacher_notes:lesson.teacher_notes||'',attendance_status:'present',progress_percent:0,created_by:currentTahaUser.id,...media};
+      const payload={student_id:target.id,lesson_date:lesson.lesson_date||new Date().toISOString().slice(0,10),lesson_title:lesson.lesson_title||'Leçon partagée',subject:targetSubject,lesson_notes:lesson.lesson_notes||'',teacher_notes:lesson.teacher_notes||'',attendance_status:'present',progress_percent:0,created_by:currentTahaUser.id,...media};
       const {data:inserted,error:insertError}=await tahaClient.from('student_lesson_records').insert(payload).select('id').single();
       if(insertError)throw new Error('Enregistrement dans la boîte de '+target.full_name+' impossible : '+insertError.message);
       if(inserted?.id)createdLessonIds.push(inserted.id);
      }
-     alert('Leçon partagée avec '+selected.map(x=>x.full_name).join(', ')+'. Les contenus audio, vidéo et photo ont été copiés dans leurs boîtes personnelles. La leçon originale est conservée.');
+     alert('Leçon partagée dans « '+targetSubject+' » avec '+selected.map(x=>x.full_name).join(', ')+'. Les médias ont été copiés dans leurs boîtes personnelles. La leçon originale est conservée.');
      await loadStudentFolder(studentId,true);await loadStudentDirectory();
     }catch(error){
      if(createdLessonIds.length){const rollback=await tahaClient.from('student_lesson_records').delete().in('id',createdLessonIds);if(rollback.error)console.warn('Annulation des lignes de partage incomplètes impossible:',rollback.error.message);}
