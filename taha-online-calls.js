@@ -96,16 +96,22 @@
         if (!activeApi || room.mode === 'audio') return;
         try { activeApi.executeCommand('toggleVideo'); } catch (_) {}
       };
-      const iframeObserver = new MutationObserver(() => {
-        const frame = mount.querySelector('iframe');
-        if (!frame) return;
-        frame.setAttribute('allow', iframePermissions);
-        frame.setAttribute('allowfullscreen', '');
-        frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-        frame.setAttribute('title', 'Salle de cours TAHA Academy Online');
-        iframeObserver.disconnect();
-      });
-      iframeObserver.observe(mount, {childList:true,subtree:true});
+      // Jitsi crée son iframe lui-même. Poser "allow" après son insertion est trop tard :
+      // le navigateur peut déjà avoir évalué Permissions Policy et bloqué caméra/micro.
+      // Intercepter uniquement l'insertion dans ce conteneur pour définir les permissions AVANT navigation.
+      const nativeAppend = mount.appendChild.bind(mount);
+      const nativeInsert = mount.insertBefore.bind(mount);
+      const prepareJitsiFrame = node => {
+        if (node?.tagName === 'IFRAME') {
+          node.setAttribute('allow', iframePermissions);
+          node.setAttribute('allowfullscreen', '');
+          node.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+          node.setAttribute('title', 'Salle de cours TAHA Academy Online');
+        }
+        return node;
+      };
+      mount.appendChild = node => nativeAppend(prepareJitsiFrame(node));
+      mount.insertBefore = (node, before) => nativeInsert(prepareJitsiFrame(node), before);
       activeApi = new window.JitsiMeetExternalAPI('meet.jit.si', {
         roomName: room.room_name,
         parentNode: mount,
@@ -128,7 +134,9 @@
         },
         interfaceConfigOverwrite: {SHOW_JITSI_WATERMARK:false, SHOW_BRAND_WATERMARK:false, MOBILE_APP_PROMO:false}
       });
-      // Apply cross-origin device permissions synchronously, before the Jitsi iframe finishes navigating.
+      // Restaure les méthodes natives après création du cadre; les permissions sont déjà posées.
+      mount.appendChild = nativeAppend;
+      mount.insertBefore = nativeInsert;
       const jitsiFrame = mount.querySelector('iframe');
       if (jitsiFrame) {
         jitsiFrame.setAttribute('allow', iframePermissions);
