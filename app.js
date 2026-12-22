@@ -1209,7 +1209,7 @@ async function loadStudentFolder(studentId,adminView=false){
     const level=String(s.class_level||'').trim();
     if(!level){alert('Renseignez d’abord le niveau de cet élève pour proposer un partage aux élèves du même niveau.');return;}
     button.disabled=true;button.textContent='Recherche des élèves…';
-    let uploadedPaths=[];
+    let uploadedPaths=[],createdLessonIds=[];
     try{
      const {data:targets,error:targetError}=await tahaClient.from('students').select('id,full_name,class_level,status').eq('status','active').eq('class_level',level).neq('id',studentId).order('full_name');
      if(targetError)throw targetError;
@@ -1236,12 +1236,14 @@ async function loadStudentFolder(studentId,adminView=false){
        media[kind+'_path']=targetPath;media[kind+'_type']=lesson[kind+'_type'];media[kind+'_name']=lesson[kind+'_name']||name;media[kind+'_size']=lesson[kind+'_size'];
       }
       const payload={student_id:target.id,lesson_date:lesson.lesson_date||new Date().toISOString().slice(0,10),lesson_title:lesson.lesson_title||'Leçon partagée',subject:lesson.subject||'Autres matières',lesson_notes:lesson.lesson_notes||'',teacher_notes:lesson.teacher_notes||'',attendance_status:'present',progress_percent:0,created_by:currentTahaUser.id,...media};
-      const {error:insertError}=await tahaClient.from('student_lesson_records').insert(payload);
+      const {data:inserted,error:insertError}=await tahaClient.from('student_lesson_records').insert(payload).select('id').single();
       if(insertError)throw new Error('Enregistrement dans la boîte de '+target.full_name+' impossible : '+insertError.message);
+      if(inserted?.id)createdLessonIds.push(inserted.id);
      }
      alert('Leçon partagée avec '+selected.map(x=>x.full_name).join(', ')+'. Les contenus audio, vidéo et photo ont été copiés dans leurs boîtes personnelles. La leçon originale est conservée.');
      await loadStudentFolder(studentId,true);await loadStudentDirectory();
     }catch(error){
+     if(createdLessonIds.length){const rollback=await tahaClient.from('student_lesson_records').delete().in('id',createdLessonIds);if(rollback.error)console.warn('Annulation des lignes de partage incomplètes impossible:',rollback.error.message);}
      if(uploadedPaths.length){const cleanup=await tahaClient.storage.from('taha-student-documents').remove(uploadedPaths);if(cleanup.error)console.warn('Nettoyage des copies incomplètes impossible:',cleanup.error.message);}
      alert('Partage non terminé : '+(error.message||'erreur inconnue')+'. La leçon originale reste intacte.');
     }finally{button.disabled=false;button.textContent='↗ Partager';}
