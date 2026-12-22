@@ -1798,3 +1798,53 @@ body.taha-student-entry #dashboardPanel[hidden]{display:none!important}
 #documentForm label,#noteForm label{display:grid;gap:6px}
 #documentVoiceStatus{font-size:.86rem;color:#60756a;line-height:1.45}
 #documentVoiceRecord{min-height:44px}
+
+/* TAHA Studio vidéo — espace privé du professeur et vidéos attribuées. */
+.taha-video-studio{margin:24px 0;padding:clamp(16px,3vw,26px);border:1px solid #d7e5da;border-radius:22px;background:linear-gradient(145deg,#f7fbf7,#fff);box-shadow:0 12px 30px rgba(16,65,45,.06);scroll-margin-top:20px}
+.taha-video-studio-heading,.taha-video-library-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.taha-video-studio-heading h3{margin:5px 0;color:#124b39;font-size:clamp(22px,3vw,30px)}
+.taha-video-studio-heading p,.taha-video-library-heading p{max-width:760px;color:#607469;font-size:13px;line-height:1.65}
+.taha-video-private-pill{flex-shrink:0;padding:9px 12px;border:1px solid #d7e5da;border-radius:999px;background:#edf6ee;color:#18563d;font-size:12px;font-weight:800}
+.taha-video-studio-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,.8fr);gap:16px;margin-top:18px}
+.taha-video-editor,.taha-video-share-panel{display:grid;align-content:start;gap:12px;padding:17px;border:1px solid #dce8df;border-radius:17px;background:#fff}
+.taha-video-editor h4,.taha-video-share-panel h4,.taha-video-library h4{margin:0;color:#174b39;font-size:17px}
+.taha-video-editor label{display:grid;gap:6px;color:#274d3c;font-size:12px;font-weight:800}
+.taha-video-editor input,.taha-video-editor textarea,.taha-video-editor select{width:100%;min-width:0;padding:11px;border:1px solid #d4e0d6;border-radius:10px;background:#fff;color:#1b3d30;font:inherit}
+.taha-video-editor small,.taha-video-share-panel p,.taha-video-library-heading p{color:#687b70;font-size:12px;line-height:1.55}
+.taha-video-style-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.taha-video-style-fields label:last-child{grid-column:1/-1}
+.taha-video-preview-wrap{display:grid;gap:6px}
+.taha-video-preview{position:relative;overflow:hidden;aspect-ratio:16/9;border-radius:14px;background:#0e2019}
+.taha-video-preview video{width:100%;height:100%;object-fit:contain}
+.taha-video-preview-overlay,.taha-video-card-overlay,.taha-studio-video-overlay{position:absolute;inset:auto 0 0;display:grid;gap:4px;padding:28px 16px 14px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.82));pointer-events:none}
+.taha-video-preview-overlay b,.taha-video-card-overlay b,.taha-studio-video-overlay b{font-size:clamp(16px,2.2vw,24px);letter-spacing:.02em}
+.taha-video-preview-overlay span,.taha-video-card-overlay span,.taha-studio-video-overlay span{font-size:12px;opacity:.92}
+.taha-video-preview[data-theme="green"] .taha-video-preview-overlay{border-bottom:4px solid #c5a65b}
+.taha-video-preview[data-theme="light"] .taha-video-preview-overlay{color:#153d2c;background:linear-gradient(transparent,rgba(255,255,255,.94))}
+.taha-video-preview[data-theme="dark"] .taha-video-preview-overlay{background:linear-gradient(transparent,rgba(0,0,0,.94))}
+#tahaVideoStudioStatus,.taha-video-card-status{margin:0;color:#526c5d;font-size:12px;line-height:1.55}
+.taha-video-share-panel{background:#f8fbf8}
+.taha-video-recipient-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;border:1px solid #dbe7dd;border-radius:10px;background:#fff}
+.taha-video-recipient-toolbar label{font-size:12px;font-weight:800;color:#234b38}
+.taha-video-recipients{display:grid;gap:7px;max-height:390px;overflow:auto}
+.taha-video-recipient{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:9px 10px;border:1px solid #e0e9e1;border-radius:10px;background:#fff;color:#244b39;font-size:12px}
+.taha-video-recipient small{color:#78877e}
+.taha-video-share-note{padding:11px;border-radius:10px;background:#edf5ee}
+.taha-video-library{margin-top:22px;padding-top:18px;border-top:1px solid #e1eae2}
+.taha-video-library-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:12px}
+.taha-video-library-card{overflow:hidden;border:1px solid #dce7de;border-radius:15px;background:#fff}
+.taha-video-library-player,.taha-studio-student-video-frame{position:relative;aspect-ratio:16/9;display:grid;place-items:center;background:#13271e;color:#fff}
+.taha-video-library-player video,.taha-studio-student-video-frame video{width:100%;height:100%;object-fit:contain}
+.taha-video-library-copy,.taha-studio-student-video-copy{display:grid;gap:7px;padding:13px}
+.taha-video-library-copy p,.taha-studio-student-video-copy p{margin:0;color:#65786c;font-size:12px;line-height:1.5}
+.taha-video-library-copy small,.taha-studio-student-video-copy small{color:#7a897f;font-size:11px}
+.taha-video-card-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:5px}
+.taha-video-card-actions button{font-size:11px;padding:9px 11px}
+.taha-video-empty{padding:18px;border:1px dashed #cbdccd;border-radius:12px;color:#64776a}
+.taha-video-studio-dashboard-card{border-color:#c5d9c9;background:linear-gradient(145deg,#eaf5eb,#fffdf7)}
+.taha-video-studio-dashboard-card>span{background:#174f3b;color:#f4dfaa}
+.taha-studio-student-library{margin:22px 0;padding:18px;border:1px solid #d8e7dc;border-radius:18px;background:#f7fbf7}
+.taha-studio-student-library h3{margin:5px 0;color:#164b38}
+.taha-studio-student-video{overflow:hidden;margin:12px 0;border:1px solid #dce7de;border-radius:14px;background:#fff}
+.taha-studio-student-video-frame .taha-studio-video-overlay{z-index:1}
+@media(max-width:760px){.taha-video-studio-grid{grid-template-columns:1fr}.taha-video-library-grid{grid-template-columns:1fr}.taha-video-studio-heading,.taha-video-library-heading{flex-direction:column}.taha-video-style-fields{grid-template-columns:1fr}.taha-video-style-fields label:last-child{grid-column:auto}.taha-video-card-actions{display:grid;grid-template-columns:1fr}.taha-video-private-pill{align-self:flex-start}}
