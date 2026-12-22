@@ -54,6 +54,7 @@ $('loginForm')?.addEventListener('submit',async e=>{
    if(error)throw error;
    if(!data?.session)throw new Error('Aucune session n’a été créée. Réessayez.');
   }
+  tahaStudentLoginVerifiedThisPage=true;
   await loadTahaSession();
   if(!currentTahaProfile)setAuthMessage('Connexion reçue, mais votre profil TAHA n’est pas associé. Contactez l’administrateur.');
  }catch(err){
@@ -121,6 +122,7 @@ const TAHA_SUPABASE_URL='https://wtxuzsycptlhzezfdulr.supabase.co';
 const TAHA_SUPABASE_KEY='sb_publishable__H6smlWB3TYFqg1pAAxUMg_zUmTOYY0';
 let tahaClient=window.supabase?.createClient(TAHA_SUPABASE_URL,TAHA_SUPABASE_KEY);
 let currentTahaUser=null,currentTahaProfile=null,currentTahaStudent=null;
+let tahaStudentLoginVerifiedThisPage=false;
 
 // Charge une seconde source du SDK si le CDN principal est bloqué sur le téléphone.
 let tahaClientPromise=null;
@@ -358,10 +360,24 @@ async function loadTahaSession(){
  currentTahaUser=session.user;
  const {data:profile,error}=await tahaClient.from('profiles').select('user_id,email,role,student_id').eq('user_id',session.user.id).maybeSingle();
  if(error||!profile){setAuthMessage('Profil non trouvé. Contactez l’administrateur TAHA.');return}
- currentTahaProfile=profile;$('authPanel').hidden=true;$('dashboardPanel').hidden=false;
- $('userRole').textContent='ESPACE '+profile.role.toUpperCase();$('welcomeName').textContent=session.user.email||'Bienvenue';
- if(['admin','director'].includes(profile.role)){ $('adminTools').hidden=false; $('studentFolder').hidden=true; await loadStudentDirectory(); await loadCourseInquiries(); subscribeCourseInquiryRealtime(); subscribeTahaPaymentRealtime(); const requestedStudent=new URLSearchParams(window.location.search).get('student'); if(requestedStudent){$('studentFolder').hidden=false;await loadStudentFolder(requestedStudent,true)} }
- else { $('adminTools').hidden=true; $('studentFolder').hidden=false; await loadStudentFolder(profile.student_id); }
+  if(!['admin','director'].includes(profile.role)&&!tahaStudentLoginVerifiedThisPage){
+   await tahaClient.auth.signOut({scope:'local'}).catch(()=>{});
+   currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;
+   $('authPanel').hidden=false;$('dashboardPanel').hidden=true;$('studentFolder').hidden=true;
+   setAuthMessage('Pour protéger votre dossier, saisissez votre code élève et votre mot de passe, puis appuyez sur « Vérifier et ouvrir ma boîte ».');
+   return;
+  }
+  currentTahaProfile=profile;$('authPanel').hidden=true;$('dashboardPanel').hidden=false;
+  $('userRole').textContent='ESPACE '+profile.role.toUpperCase();$('welcomeName').textContent=['admin','director'].includes(profile.role)?(session.user.email||'Bienvenue'):'Bienvenue dans votre espace élève';
+  if(['admin','director'].includes(profile.role)){ $('adminTools').hidden=false; $('studentFolder').hidden=true; await loadStudentDirectory(); await loadCourseInquiries(); subscribeCourseInquiryRealtime(); subscribeTahaPaymentRealtime(); const requestedStudent=new URLSearchParams(window.location.search).get('student'); if(requestedStudent){$('studentFolder').hidden=false;await loadStudentFolder(requestedStudent,true)} }
+  else {
+   $('adminTools').hidden=true;
+   const nav=$('dashboardQuicklinks');
+   if(nav)nav.innerHTML='<b>Votre espace personnel</b><a href="#fondateur">👤 Profil du fondateur</a><a href="#studentFolder">📚 Ma boîte pédagogique</a><a href="#studentFolder">▶ Mes leçons et mes cours</a><a href="#tahaMessenger">💬 TAHA Messenger</a>';
+   $('studentFolder').hidden=false;$('dashboardPanel').classList.add('student-curtain-open');
+   await loadStudentFolder(profile.student_id);
+   setTimeout(()=>$('dashboardPanel')?.classList.remove('student-curtain-open'),1800);
+  }
 }
 $('enableAdminCourseAlerts')?.addEventListener('click',()=>activateTahaBackgroundPush($('adminReminderStatus')));
 $('logoutBtn')?.addEventListener('click',async()=>{await tahaClient.auth.signOut();currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;$('dashboardPanel').hidden=true;$('authPanel').hidden=false;setAuthMessage('Vous êtes déconnecté.')});
@@ -539,7 +555,7 @@ $('studentForm')?.addEventListener('submit',async e=>{
  }catch(err){out.textContent='Erreur : '+(err?.message||'Impossible de créer le compte.');}
  btn.disabled=false;
 });
-tahaClient?.auth.onAuthStateChange((_event,session)=>{if(!session){$('authPanel').hidden=false;$('dashboardPanel').hidden=true}});
+tahaClient?.auth.onAuthStateChange((_event,session)=>{if(!session){currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;$('authPanel').hidden=false;$('dashboardPanel').hidden=true;$('studentFolder').hidden=true;tahaStudentLoginVerifiedThisPage=false}});
 ensureTahaClient().then(()=>loadTahaSession()).catch(error=>{setAuthMessage('Le service de connexion ne répond pas encore. Vérifiez Internet puis réessayez.');console.error('TAHA Supabase init:',error);});
 
 const lessonTranslations = {
