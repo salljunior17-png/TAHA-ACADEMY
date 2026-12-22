@@ -102,7 +102,7 @@ async function loadFile(file){
 async function loadAudioTrack(file){
  if(!file||!file.type.startsWith('audio/')){status('Choisissez un fichier audio.',true);return}
  if(file.size>100*1024*1024){status('Piste audio trop volumineuse : maximum 100 Mo.',true);return}
- const audio=$('tahaStudioSourceAudio');audio.pause();if(audioTrackUrl)URL.revokeObjectURL(audioTrackUrl);resetAudioMix();audioTrackUrl=URL.createObjectURL(file);audio.src=audioTrackUrl;audio.controls=true;setVisible('tahaStudioPreviewAudio',true);$('tahaStudioFileName').textContent='Piste audio ajoutée : '+file.name+' · '+(file.size/1048576).toFixed(1)+' Mo';status('Piste audio prête. Elle sera mixée avec la vidéo lors de la création du montage.');startRender();
+ const audio=$('tahaStudioSourceAudio');audio.pause();if(audioTrackUrl)URL.revokeObjectURL(audioTrackUrl);resetAudioMix();audioTrackUrl=URL.createObjectURL(file);audio.src=audioTrackUrl;if(sourceKind==='none')sourceKind='audio';audio.controls=true;setVisible('tahaStudioPreviewAudio',true);$('tahaStudioFileName').textContent='Piste audio ajoutée : '+file.name+' · '+(file.size/1048576).toFixed(1)+' Mo';status('Piste audio prête. Elle sera mixée avec la vidéo lors de la création du montage.');startRender();
 }
 function chooseMime(){
  return ['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(t=>window.MediaRecorder?.isTypeSupported?.(t))||'';
