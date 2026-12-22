@@ -1688,3 +1688,41 @@ body.taha-student-entry footer{display:none!important}
 body.taha-student-entry #espace-eleves{display:block!important}
 body.taha-student-entry #authPanel{display:block!important}
 body.taha-student-entry #dashboardPanel[hidden]{display:none!important}
+
+
+/* TAHA STUDIO — private conference recording and lesson media */
+.taha-studio-launch-card{display:none}.taha-studio-launch-card:not([hidden]){display:flex}
+.taha-studio-workspace,.taha-studio-student-library{margin:22px 0;padding:clamp(16px,3vw,28px);border:1px solid #d8e4d9;border-radius:22px;background:linear-gradient(145deg,#fbfcf7,#f2f7f1);color:#174b39}
+.taha-studio-head,.taha-studio-library-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.taha-studio-head h3,.taha-studio-student-library h3{margin:5px 0;color:#174b39;font-size:clamp(24px,4vw,32px)}
+.taha-studio-head p,.taha-studio-student-library>p{margin:0;color:#6b786f;font-size:13px;line-height:1.6}
+.taha-studio-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,.8fr);gap:18px;align-items:start}
+.taha-studio-editor,.taha-studio-library{min-width:0}
+.taha-studio-step{display:grid;gap:10px;padding:16px;margin-bottom:13px;border:1px solid #e0e8de;border-radius:16px;background:#fff}
+.taha-studio-step>b{font-size:14px;color:#174b39}
+.taha-studio-step label{display:grid;gap:6px;color:#53675a;font-size:12px;font-weight:700}
+.taha-studio-step input:not([type=file]),.taha-studio-step textarea,.taha-studio-step select,.taha-studio-controls select{width:100%;padding:11px;border:1px solid #d7e2d6;border-radius:10px;background:#fff;color:#173d31;font:inherit}
+.taha-studio-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.taha-studio-controls>*{flex:0 1 auto}
+.taha-studio-file{position:relative;display:inline-flex!important;align-items:center;justify-content:center;min-height:42px;padding:10px 14px;border-radius:10px;background:#e9f2e9;color:#14513f!important;cursor:pointer}
+.taha-studio-file input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.taha-studio-preview{overflow:hidden;display:grid;place-items:center;min-height:190px;margin:12px 0;border:1px solid #244c3c;border-radius:16px;background:#082f28}
+.taha-studio-preview canvas{display:block;width:100%;height:auto;max-height:520px;object-fit:contain}
+.taha-studio-preview video,.taha-studio-preview audio{width:100%;max-height:240px}
+#tahaStudioFinalPreview{display:block;width:100%;max-height:420px;border-radius:12px;background:#092e26}
+#tahaStudioStatus{padding:10px;border-radius:10px;background:#eff5ed;color:#315d43;font-size:12px}
+#tahaStudioStatus[data-error=true]{background:#fff0ed;color:#9b392e}
+.taha-studio-library{padding:15px;border:1px solid #dfe7dc;border-radius:16px;background:#fff}
+.taha-studio-library-head h4{margin:4px 0;color:#174b39}
+#tahaStudioLibrary{display:grid;gap:12px;max-height:900px;overflow:auto}
+.taha-studio-media-card,.taha-studio-student-card{overflow:hidden;border:1px solid #e2e9df;border-radius:13px;background:#fff}
+.taha-studio-media-player video,.taha-studio-media-player audio,.taha-studio-student-card video,.taha-studio-student-card audio{display:block;width:100%;max-height:260px;background:#092e26}
+.taha-studio-media-copy{padding:12px}
+.taha-studio-media-copy>b,.taha-studio-student-card h4{color:#174b39}
+.taha-studio-media-copy p,.taha-studio-student-card p{margin:5px 0;color:#637469;font-size:12px}
+.taha-studio-media-copy small,.taha-studio-student-card small{display:block;margin-top:7px;color:#7c887e;font-size:10px}
+#tahaStudioStudentMedia{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:15px}
+.taha-studio-student-card{padding:12px}
+.taha-studio-student-card h4{margin:0 0 9px;font-size:15px}
+@media(max-width:850px){.taha-studio-grid{grid-template-columns:1fr}.taha-studio-library{order:2}}
+@media(max-width:600px){.taha-studio-workspace,.taha-studio-student-library{padding:13px;border-radius:16px}.taha-studio-controls>*{flex:1 1 100%}.taha-studio-controls button,.taha-studio-controls select{width:100%}.taha-studio-head{align-items:flex-start}.taha-studio-preview{min-height:130px}}
