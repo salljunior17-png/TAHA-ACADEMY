@@ -5,6 +5,7 @@
   let ctx = null, activeApi = null, activeRoom = null, activeIsHost = false;
   let initUserId = '', pollingTimer = null, jitsiLoader = null;
   let requestsInitialized = false, seenCallRequestIds = new Set(), callAudioContext = null;
+  let masterclassWhatsappQueue = [];
 
   const byId = id => document.getElementById(id);
   const status = (id, message) => {
@@ -290,41 +291,104 @@
     const all = byId('tahaMasterclassSelectAll');
     if (all) all.checked = false;
   }
+  async function ensureMasterclassRoomAndInvite() {
+    if (!ctx?.client || !ctx?.user || !['admin','director'].includes(ctx.profile?.role)) {
+      throw new Error('Connectez-vous avec le compte administrateur TAHA.');
+    }
+    let {data:room,error:roomError} = await ctx.client.from('taha_call_rooms')
+      .select('id,title,room_name,room_password,mode,status,scheduled_at,student_id,planned_duration_minutes')
+      .eq('title','Cours magistral').is('student_id',null).neq('status','ended')
+      .order('created_at',{ascending:false}).limit(1).maybeSingle();
+    if (roomError) throw roomError;
+    if (!room) {
+      const roomName = 'taha-academy-masterclass-' + randomHex(24);
+      const created = await ctx.client.from('taha_call_rooms').insert({
+        title:'Cours magistral',
+        student_id:null,
+        room_name:roomName,
+        room_password:randomHex(12),
+        mode:'video',
+        status:'scheduled',
+        planned_duration_minutes:120,
+        created_by:ctx.user.id
+      }).select('id,title,room_name,room_password,mode,status,scheduled_at,student_id,planned_duration_minutes').single();
+      if (created.error || !created.data) throw created.error || new Error('Impossible de préparer la salle du cours magistral.');
+      room = created.data;
+    }
+    let {data:invite,error:inviteError} = await ctx.client.from('taha_call_invites')
+      .select('id,invite_token,expires_at,revoked_at')
+      .eq('call_room_id',room.id).is('revoked_at',null)
+      .gt('expires_at',new Date().toISOString())
+      .order('created_at',{ascending:false}).limit(1).maybeSingle();
+    if (inviteError) throw inviteError;
+    if (!invite) {
+      const token = randomHex(32);
+      const createdInvite = await ctx.client.from('taha_call_invites').insert({
+        call_room_id:room.id,
+        invite_token:token,
+        created_by:ctx.user.id,
+        expires_at:new Date(Date.now()+30*24*60*60*1000).toISOString()
+      }).select('id,invite_token,expires_at,revoked_at').single();
+      if (createdInvite.error || !createdInvite.data) throw createdInvite.error || new Error('Impossible de créer le lien du cours magistral.');
+      invite = createdInvite.data;
+    }
+    return {room,invite};
+  }
   async function refreshMasterclassLink() {
     const linkNode = byId('tahaMasterclassAccessLink');
-    if (!ctx || !linkNode) return;
+    if (!ctx || !linkNode) return false;
+    linkNode.dataset.ready = 'no';
     try {
-      const roomResult = await ctx.client.from('taha_call_rooms')
-        .select('id,title,student_id')
-        .eq('title','Cours magistral').is('student_id',null).neq('status','ended')
-        .order('created_at',{ascending:false}).limit(1).maybeSingle();
-      if (roomResult.error || !roomResult.data) throw roomResult.error || new Error('Salle introuvable');
-      const inviteResult = await ctx.client.from('taha_call_invites')
-        .select('invite_token,expires_at,revoked_at')
-        .eq('call_room_id',roomResult.data.id).is('revoked_at',null)
-        .gt('expires_at',new Date().toISOString())
-        .order('created_at',{ascending:false}).limit(1).maybeSingle();
-      if (inviteResult.error || !inviteResult.data) throw inviteResult.error || new Error('Lien d’invitation introuvable');
-      linkNode.href = location.origin + '/?espace=eleve&call=' + encodeURIComponent(inviteResult.data.invite_token) + '#espace-eleves';
+      const {room,invite} = await ensureMasterclassRoomAndInvite();
+      linkNode.href = location.origin + '/?espace=eleve&call=' + encodeURIComponent(invite.invite_token) + '#espace-eleves';
       linkNode.dataset.ready = 'yes';
+      linkNode.dataset.roomId = room.id;
+      return true;
     } catch (error) {
       linkNode.dataset.ready = 'no';
-      status('tahaMasterclassPushStatus','Le lien du cours n’a pas pu être actualisé : ' + (error.message || 'erreur inconnue'));
+      status('tahaMasterclassPushStatus','Préparation du lien impossible : ' + (error.message || 'erreur inconnue'));
+      return false;
     }
   }
   async function sendMasterclassWhatsApp() {
     const linkNode = byId('tahaMasterclassAccessLink');
     const chosen = Array.from(byId('tahaMasterclassRecipients')?.querySelectorAll('input[type=checkbox]:checked') || []);
     if (!chosen.length) return status('tahaMasterclassPushStatus','Cochez au moins un élève à inviter.');
-    if (!linkNode?.href || linkNode.dataset.ready !== 'yes') await refreshMasterclassLink();
-    if (linkNode?.dataset.ready !== 'yes') return status('tahaMasterclassPushStatus','Impossible de préparer le lien. Actualisez puis réessayez.');
-    const message = 'Bonjour, votre professeur vous invite au Cours magistral de TAHA ACADEMY. Ouvrez ce lien : ' + linkNode.href + ' puis saisissez uniquement votre code élève pour rejoindre la salle audio/vidéo.';
-    const urls = chosen.map(input => ({phone:input.dataset.waPhone, url:'https://wa.me/' + input.dataset.waPhone + '?text=' + encodeURIComponent(message)}));
-    let opened = 0;
-    urls.forEach(item => { const tab = window.open(item.url,'_blank'); if (tab) opened++; });
-    status('tahaMasterclassPushStatus',opened + ' conversation(s) WhatsApp ouverte(s) sur ' + urls.length + '. Dans chaque conversation, appuyez sur « Envoyer » : WhatsApp exige cette confirmation.');
+    if (!linkNode?.href || linkNode.dataset.ready !== 'yes') {
+      const ready = await refreshMasterclassLink();
+      if (!ready) return;
+    }
+    const message = 'Bonjour, votre professeur vous invite au Cours magistral de TAHA ACADEMY. Ouvrez ce lien : ' + linkNode.href + ' puis connectez-vous avec votre code élève. Votre demande sera envoyée au professeur, qui acceptera votre entrée dans la salle audio/vidéo.';
+    masterclassWhatsappQueue = chosen.map(input => ({
+      name:input.closest('label')?.querySelector('span')?.textContent?.trim() || 'Élève',
+      url:'https://wa.me/' + input.dataset.waPhone + '?text=' + encodeURIComponent(message)
+    }));
+    const next = byId('tahaMasterclassNextWhatsApp');
+    if (next) next.hidden = false;
+    openNextMasterclassWhatsApp();
   }
-  async function notifyMasterclassStarted(room) {
+  function openNextMasterclassWhatsApp() {
+    const next = byId('tahaMasterclassNextWhatsApp');
+    if (!masterclassWhatsappQueue.length) {
+      if (next) next.hidden = true;
+      status('tahaMasterclassPushStatus','Toutes les conversations WhatsApp sélectionnées ont été ouvertes. Dans chacune, appuyez sur « Envoyer » pour transmettre le lien.');
+      return;
+    }
+    const item = masterclassWhatsappQueue.shift();
+    const tab = window.open(item.url,'_blank');
+    if (!tab) {
+      masterclassWhatsappQueue.unshift(item);
+      status('tahaMasterclassPushStatus','Le navigateur a bloqué WhatsApp. Autorisez les fenêtres surgissantes pour TAHA, puis appuyez sur « Ouvrir le prochain WhatsApp ».');
+      if (next) { next.hidden = false; next.textContent = 'Réessayer WhatsApp'; }
+      return;
+    }
+    if (next) {
+      next.hidden = masterclassWhatsappQueue.length === 0;
+      next.textContent = 'Ouvrir le prochain WhatsApp (' + masterclassWhatsappQueue.length + ' restant(s))';
+    }
+    status('tahaMasterclassPushStatus','Conversation WhatsApp ouverte pour ' + item.name + '. Appuyez sur « Envoyer » dans WhatsApp.' + (masterclassWhatsappQueue.length ? ' Puis revenez ici et ouvrez le prochain contact.' : ''));
+  }
+    async function notifyMasterclassStarted(room) {
     const session = await ctx.client.auth.getSession();
     const token = session.data?.session?.access_token;
     if (!token) throw new Error('Session TAHA expirée. Reconnectez-vous pour prévenir les élèves.');
@@ -383,10 +447,23 @@
     } catch (error) { status('tahaCallAdminStatus',error.message || 'Impossible de lancer le cours.'); }
   }
   window.tahaStartMasterclass = async function() {
-    if (!ctx || !['admin','director'].includes(ctx.profile.role)) return status('tahaCallAdminStatus','Connectez-vous comme professeur.');
-    const result = await ctx.client.from('taha_call_rooms').select('id,title,room_name,room_password,mode,status,scheduled_at,student_id,planned_duration_minutes').eq('title','Cours magistral').is('student_id',null).neq('status','ended').order('created_at',{ascending:false}).limit(1).maybeSingle();
-    if (result.error || !result.data) return status('tahaCallAdminStatus','Salle Cours magistral introuvable. Actualisez les salles.');
-    await startRoom(result.data);
+    const button = byId('tahaMasterclassStartButton');
+    if (!ctx || !['admin','director'].includes(ctx.profile?.role)) return status('tahaMasterclassPushStatus','Connectez-vous avec le compte administrateur TAHA.');
+    if (button) { button.disabled = true; button.textContent = 'Préparation du cours…'; }
+    try {
+      const {room,invite} = await ensureMasterclassRoomAndInvite();
+      const linkNode = byId('tahaMasterclassAccessLink');
+      if (linkNode) {
+        linkNode.href = location.origin + '/?espace=eleve&call=' + encodeURIComponent(invite.invite_token) + '#espace-eleves';
+        linkNode.dataset.ready = 'yes';
+        linkNode.dataset.roomId = room.id;
+      }
+      await startRoom(room);
+    } catch (error) {
+      status('tahaMasterclassPushStatus','Démarrage impossible : ' + (error.message || 'erreur inconnue'));
+    } finally {
+      if (button) { button.disabled = false; button.textContent = '🎥 Démarrer le cours et prévenir les élèves'; }
+    }
   };
   async function endRoom() {
     if (!activeRoom || !activeIsHost) return;
@@ -895,6 +972,14 @@
       byId('tahaCallRefreshRooms')?.addEventListener('click',loadAdminRooms);
       byId('tahaMasterclassStartButton')?.addEventListener('click',()=>window.tahaStartMasterclass());
       byId('tahaMasterclassSendWhatsApp')?.addEventListener('click',sendMasterclassWhatsApp);
+      byId('tahaMasterclassNextWhatsApp')?.addEventListener('click',openNextMasterclassWhatsApp);
+      byId('tahaMasterclassAccessLink')?.addEventListener('click',async event => {
+        const link = byId('tahaMasterclassAccessLink');
+        if (link?.dataset.ready === 'yes') return;
+        event.preventDefault();
+        const ready = await refreshMasterclassLink();
+        if (ready && link?.href) window.open(link.href,'_blank','noopener,noreferrer');
+      });
       byId('tahaMasterclassSelectAll')?.addEventListener('change',event => { byId('tahaMasterclassRecipients')?.querySelectorAll('input[type=checkbox]:not(:disabled)').forEach(input => input.checked = event.target.checked); });
       byId('tahaCallEndRoom')?.addEventListener('click',endRoom);
       byId('tahaCallPauseRoom')?.addEventListener('click',toggleCoursePause);
