@@ -17,7 +17,7 @@ async function renderMessage(row){
  const mine=row.sender_id===user.id;let url='';
  if(row.attachment_path){const signed=await client.storage.from('taha-messenger-media').createSignedUrl(row.attachment_path,3600);url=signed.data?.signedUrl||''}
  const receipt=mine?(row.read_at?' · Lu':' · Envoyé'):'';
- return '<article class="taha-messenger-bubble '+(mine?'mine')+'">'+(row.body?'<div>'+esc(row.body)+'</div>':'')+attachmentMarkup(row,url)+'<time>'+new Date(row.created_at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})+esc(receipt)+'</time></article>';
+ return '<article class="taha-messenger-bubble '+(mine?'mine':'')+'">'+(row.body?'<div>'+esc(row.body)+'</div>':'')+attachmentMarkup(row,url)+'<time>'+new Date(row.created_at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})+esc(receipt)+'</time></article>';
 }
 async function loadMessages(){
  if(!activeId)return;const box=$('tahaMessengerMessages');if(!box)return;
