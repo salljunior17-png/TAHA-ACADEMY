@@ -1,7 +1,7 @@
 (()=> {
 const URL='https://wtxuzsycptlhzezfdulr.supabase.co',KEY='sb_publishable__H6smlWB3TYFqg1pAAxUMg_zUmTOYY0';
 const $=id=>document.getElementById(id);
-let client=null,user=null,activeId=null,activeContact=null,channel=null,statusChannel=null,forumChannel=null,contacts=[],savedContacts=[],initialized=false,recorder=null,recordStream=null,handlersBound=false,myRole='student',forumReplyTo=null,forumReplyName='',forumRecorder=null,forumRecordStream=null;
+let client=null,user=null,activeId=null,activeContact=null,channel=null,statusChannel=null,forumChannel=null,contacts=[],savedContacts=[],recentChatsCache=[],initialized=false,recorder=null,recordStream=null,handlersBound=false,myRole='student',forumReplyTo=null,forumReplyName='',forumRecorder=null,forumRecordStream=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const say=s=>{if($('tahaMessengerFeedback'))$('tahaMessengerFeedback').textContent=s};
 function setChatEnabled(on){['tahaMessengerText','tahaMessengerSendButton','tahaMessengerFile','tahaMessengerRecord','tahaMessengerAudio','tahaMessengerVideo'].forEach(id=>{if($(id))$(id).disabled=!on})}
@@ -42,16 +42,15 @@ async function openContact(id,name,button,contact){
  say('Conversation ouverte. Messages et médias sont synchronisés en direct.');
 }
 async function loadDirectory(){
- const {data,error}=await client.rpc('taha_messenger_directory');
- if(error){const target=$('tahaMessengerContacts');if(target)target.innerHTML='<p>Contacts indisponibles : '+esc(error.message)+'</p>';throw error}
- contacts=data||[];await renderContacts();
+ const [directory,chats]=await Promise.all([client.rpc('taha_messenger_directory'),client.rpc('taha_messenger_my_chats')]);
+ if(directory.error){const target=$('tahaMessengerContacts');if(target)target.innerHTML='<p>Contacts indisponibles : '+esc(directory.error.message)+'</p>';throw directory.error}
+ if(chats.error){const target=$('tahaMessengerContacts');if(target)target.innerHTML='<p>Discussions indisponibles : '+esc(chats.error.message)+'</p>';throw chats.error}
+ contacts=directory.data||[];recentChatsCache=chats.data||[];await renderContacts();
 }
 async function renderContacts(){
  const q=$('tahaMessengerSearch').value.trim().toLowerCase();
  const list=contacts.filter(c=>(c.display_name+' '+c.role).toLowerCase().includes(q));
- const result=await client.rpc('taha_messenger_my_chats');
- if(result.error){say('Chargement des discussions impossible : '+result.error.message);$('tahaMessengerContacts').innerHTML='<p>Impossible de charger les discussions. Fermez puis rouvrez TAHA MESSENGER.</p>';return}
- const recent=(result.data||[]).filter(c=>(c.display_name+' '+c.peer_role).toLowerCase().includes(q));
+ const recent=(recentChatsCache||[]).filter(c=>(c.display_name+' '+c.peer_role).toLowerCase().includes(q));
  const recentHtml=recent.map(c=>'<button class="taha-messenger-contact" type="button" data-id="'+esc(c.peer_id)+'"><span class="taha-messenger-avatar">'+esc((c.display_name||'T').slice(0,1).toUpperCase())+'</span><span><b>'+esc(c.display_name)+'</b><small>'+esc(c.last_message||'Discussion')+'</small>'+(window.tahaOnlineUserIds?.has?.(c.peer_id)?'<small class="taha-contact-online">En ligne</small>':'')+'</span>'+(Number(c.unread_count)>0?'<em>'+Number(c.unread_count)+'</em>':'')+'</button>').join('');
  const newHtml=list.filter(c=>!recent.some(r=>r.peer_id===c.user_id)).map(c=>'<button class="taha-messenger-contact" type="button" data-id="'+esc(c.user_id)+'"><span class="taha-messenger-avatar">'+esc((c.display_name||'T').slice(0,1).toUpperCase())+'</span><span><b>'+esc(c.display_name)+'</b><small>'+esc(['admin','director','teacher'].includes(c.role)?'Personnel TAHA':'Élève TAHA')+'</small>'+(window.tahaOnlineUserIds?.has?.(c.user_id)?'<small class="taha-contact-online">En ligne</small>':'')+'</span></button>').join('');
  $('tahaMessengerContacts').innerHTML=(recentHtml?'<h5>Mes discussions</h5>'+recentHtml:'')+(newHtml?'<h5>Nouveaux contacts</h5>'+newHtml:'')||'<p>Aucun contact disponible.</p>';
@@ -207,7 +206,10 @@ async function start(){
  if(!['admin','director','teacher','student'].includes(myRole)){say('Ce compte n’a pas accès à TAHA MESSENGER.');return}
  setChatEnabled(false);say('Connecté à TAHA MESSENGER. Préparation de votre compte…');
  const account=await client.rpc('taha_messenger_register_account');if(account.error)throw account.error;
- await Promise.all([loadDirectory(),loadStatuses(),loadSavedMessengerContacts(),loadStudentForum()]);window.tahaMessengerListenCalls?.({client,user});
+ // Afficher d'abord les contacts et discussions. Les contenus secondaires se chargent ensuite sans bloquer l'ouverture.
+ await loadDirectory();
+ Promise.allSettled([loadStatuses(),loadSavedMessengerContacts(),loadStudentForum()]).then(results=>{const failed=results.find(x=>x.status==='rejected');if(failed)console.warn('TAHA Messenger contenu secondaire:',failed.reason)});
+ window.tahaMessengerListenCalls?.({client,user});
  if(!handlersBound){handlersBound=true;
  $('tahaMessengerStatusForm').addEventListener('submit',async e=>{e.preventDefault();const input=$('tahaMessengerStatusText'),file=$('tahaMessengerStatusFile')?.files?.[0],body=input.value.trim();if(!body&&!file)return;if(file&&file.size>25*1024*1024){say('Statut trop volumineux : maximum 25 Mo.');return}let attachment_path=null;if(file){const name=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-80)||'statut';attachment_path='statuses/'+user.id+'/'+crypto.randomUUID()+'-'+name;const upload=await client.storage.from('taha-messenger-media').upload(attachment_path,file,{contentType:file.type,upsert:false});if(upload.error){say('Envoi du statut impossible : '+upload.error.message);return}}const {error}=await client.from('taha_messenger_statuses').insert({user_id:user.id,body:body||(file?.type.startsWith('video/')?'Vidéo partagée':'Photo partagée'),attachment_path,attachment_mime:file?.type||null,attachment_name:file?.name||null});if(error){say('Publication impossible : '+error.message);return}input.value='';if(file)$('tahaMessengerStatusFile').value='';say('Votre statut est publié pour 24 heures.');await loadStatuses()});
  $('tahaMessengerSend').addEventListener('submit',sendText);$('tahaMessengerSearch').addEventListener('input',renderContacts);$('tahaStudentForumForm')?.addEventListener('submit',publishStudentForumPost);$('tahaStudentForumReplying')?.addEventListener('click',()=>{forumReplyTo=null;forumReplyName='';$('tahaStudentForumReplying').hidden=true});$('tahaStudentForumRecord')?.addEventListener('click',toggleForumRecording);
