@@ -221,7 +221,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  launch?.addEventListener('click',open);
  document.querySelectorAll('[data-taha-messenger-home]').forEach(link=>link.addEventListener('click',open));
  $('tahaMessengerBack')?.addEventListener('click',()=>{panel.hidden=true;if(launch)launch.hidden=false;document.getElementById('tahaHomeBoxes')?.scrollIntoView({behavior:'smooth',block:'start'})});
- $('studentMessengerQuicklink')?.addEventListener('click',open);
+ // Le lien élève utilise déjà data-taha-messenger-home et le gestionnaire commun ci-dessus.
  document.querySelectorAll('[data-messenger-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-messenger-tab]').forEach(x=>x.classList.toggle('active',x===b));const tab=b.dataset.messengerTab;document.querySelector('.taha-messenger-layout').hidden=tab!=='chats';document.querySelector('.taha-messenger-status').hidden=tab!=='status';$('tahaStudentForum').hidden=tab!=='forum';if(tab==='status')loadStatuses();if(tab==='forum')loadStudentForum()}));
 });
 })();
