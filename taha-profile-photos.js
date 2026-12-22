@@ -1,7 +1,7 @@
 (function(){
  'use strict';
  const $=(sel,root=document)=>root.querySelector(sel);
- let modal=null,activeTarget=null,activeImage=null,zoom=1,offsetX=0,offsetY=0,drag=null;
+ let modal=null,activeTarget=null,activeImage=null,zoom=1,offsetX=0,offsetY=0,drag=null,cropResolve=null;
  const context=()=>window.tahaProfilePhotoContext?.()||null;
  const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function ensureModal(){
@@ -28,7 +28,7 @@
   ctx.clearRect(0,0,size,size);ctx.fillStyle='#e9eee8';ctx.fillRect(0,0,size,size);
   ctx.drawImage(activeImage,(size-w)/2+offsetX,(size-h)/2+offsetY,w,h);
  }
- function closeModal(){if(modal)modal.hidden=true;activeTarget=null;activeImage=null;drag=null}
+ function closeModal(){if(modal)modal.hidden=true;if(cropResolve){const resolveCrop=cropResolve;cropResolve=null;resolveCrop(null)}activeTarget=null;activeImage=null;drag=null}
  function openCrop(file,target){
   if(!file||!file.type.startsWith('image/'))return;
   if(file.size>15*1024*1024){alert('Choisissez une image de 15 Mo maximum.');return}
@@ -40,7 +40,9 @@
  }
  async function savePhoto(){
   const ctx=context(),m=modal,button=$('[data-photo-save]',m),status=$('.taha-photo-crop-status',m);
-  if(!ctx?.client||!ctx.user||!ctx.profile||!activeImage||!activeTarget)return;
+  if(!activeImage||!activeTarget)return;
+  if(activeTarget.kind==='create-student'&&cropResolve){button.disabled=true;status.textContent='Préparation du cadrage…';try{const blob=await new Promise(resolve=>$('canvas',m).toBlob(resolve,'image/jpeg',.92));if(!blob)throw new Error('Le recadrage n’a pas pu être préparé.');const resolveCrop=cropResolve;cropResolve=null;closeModal();resolveCrop(blob)}catch(err){status.textContent=err.message;button.disabled=false}return;}
+  if(!ctx?.client||!ctx.user||!ctx.profile)return;
   button.disabled=true;status.textContent='Préparation de la photo…';
   try{
    const canvas=$('canvas',m),blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.9));
@@ -107,6 +109,6 @@
  const observer=new MutationObserver(()=>refresh());
  observer.observe(document.documentElement,{childList:true,subtree:true});
  document.addEventListener('DOMContentLoaded',refresh);
- window.tahaProfilePhotos={refresh};
+ window.tahaProfilePhotos={refresh,cropFile(file){return new Promise((resolve,reject)=>{if(!file||!file.type.startsWith('image/')){reject(new Error('Choisissez une image valide.'));return}cropResolve=resolve;openCrop(file,{kind:'create-student'});if(!activeImage){cropResolve=null;reject(new Error('Impossible d’ouvrir cette image.'))}})}};
  setTimeout(refresh,0);
 })();
