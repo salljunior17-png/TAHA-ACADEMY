@@ -174,6 +174,20 @@ async function publishForumMedia(file){
  if(error){say('Vocal transféré mais publication impossible : '+error.message);return}say('Message vocal envoyé à tous les élèves.');await loadStudentForum();
 }
 
+
+window.tahaMessengerOpenUser=async function(userId,mode=''){
+ const panel=$('tahaMessenger');if(!panel)throw new Error('Espace TAHA MESSENGER introuvable.');
+ panel.hidden=false;
+ await start();
+ const contact=contacts.find(c=>String(c.user_id)===String(userId));
+ if(!contact)throw new Error('Cet élève n’a pas encore de compte Messenger actif ou son profil est inaccessible.');
+ const button=[...document.querySelectorAll('.taha-messenger-contact')].find(x=>x.dataset.id===String(userId));
+ await openContact(contact.user_id,contact.display_name,button,contact);
+ panel.scrollIntoView({behavior:'smooth',block:'start'});
+ if(mode==='audio'||mode==='video')await call(mode);
+ return true;
+};
+
 async function start(){
  if(initialized)return;
  if(!window.supabase?.createClient){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';s.onload=resolve;s.onerror=reject;document.head.appendChild(s)})}
