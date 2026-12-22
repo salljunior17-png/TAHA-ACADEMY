@@ -122,10 +122,10 @@ async function toggleRecording(){
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){say('Les messages vocaux ne sont pas pris en charge par ce navigateur.');return}
  try{
   recordStream=await navigator.mediaDevices.getUserMedia({audio:true});
-  const mime=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'].find(x=>MediaRecorder.isTypeSupported(x));
+  const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'].find(x=>MediaRecorder.isTypeSupported(x));
   recorder=new MediaRecorder(recordStream,mime?{mimeType:mime}:undefined);const chunks=[];
   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  recorder.onstop=async()=>{recordStream?.getTracks().forEach(t=>t.stop());recordStream=null;const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});if(blob.size)await sendAttachment(new File([blob],'message-vocal.webm',{type:blob.type}));button.textContent='🎙️ Vocal';status.textContent='';};
+  recorder.onstop=async()=>{recordStream?.getTracks().forEach(t=>t.stop());recordStream=null;const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});if(blob.size){const ext=blob.type.includes('mp4')?'m4a':blob.type.includes('ogg')?'ogg':'webm';await sendAttachment(new File([blob],'message-vocal.'+ext,{type:blob.type}));}button.textContent='🎙️ Vocal';status.textContent='';};
   recorder.start();button.textContent='■ Arrêter le vocal';status.textContent='Enregistrement en cours…';
  }catch(error){say('Microphone indisponible : '+(error.message||'autorisez le microphone.'))}
 }
@@ -167,9 +167,9 @@ async function toggleForumRecording(){
  const button=$('tahaStudentForumRecord'),status=$('tahaStudentForumRecordStatus');
  if(forumRecorder&&forumRecorder.state==='recording'){forumRecorder.stop();button.textContent='🎙 Vocal';status.textContent='Envoi du vocal…';return}
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){say('Les vocaux ne sont pas pris en charge par ce navigateur.');return}
- try{forumRecordStream=await navigator.mediaDevices.getUserMedia({audio:true});const mime=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'].find(x=>MediaRecorder.isTypeSupported(x));forumRecorder=new MediaRecorder(forumRecordStream,mime?{mimeType:mime}:undefined);const chunks=[];
+ try{forumRecordStream=await navigator.mediaDevices.getUserMedia({audio:true});const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'].find(x=>MediaRecorder.isTypeSupported(x));forumRecorder=new MediaRecorder(forumRecordStream,mime?{mimeType:mime}:undefined);const chunks=[];
   forumRecorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  forumRecorder.onstop=async()=>{forumRecordStream?.getTracks().forEach(t=>t.stop());forumRecordStream=null;const blob=new Blob(chunks,{type:forumRecorder.mimeType||'audio/webm'});if(blob.size){const file=new File([blob],'vocal-eleve.webm',{type:blob.type});$('tahaStudentForumFile').files;await publishForumMedia(file)}button.textContent='🎙 Vocal';status.textContent='';};
+  forumRecorder.onstop=async()=>{forumRecordStream?.getTracks().forEach(t=>t.stop());forumRecordStream=null;const blob=new Blob(chunks,{type:forumRecorder.mimeType||'audio/webm'});if(blob.size){const ext=blob.type.includes('mp4')?'m4a':blob.type.includes('ogg')?'ogg':'webm';const file=new File([blob],'vocal-eleve.'+ext,{type:blob.type});$('tahaStudentForumFile').files;await publishForumMedia(file)}button.textContent='🎙 Vocal';status.textContent='';};
   forumRecorder.start();button.textContent='■ Arrêter';status.textContent='Enregistrement…';
  }catch(error){say('Microphone indisponible : '+(error.message||'autorisez le microphone.'))}
 }
