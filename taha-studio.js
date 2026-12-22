@@ -286,7 +286,7 @@ function prepareAnotherVideo(){
 function downloadFinalToDevice(){
  const blob=finalBlob||cameraRecordingBlob;
  if(!blob){status('Créez d’abord la vidéo finale avant de la télécharger.',true);return}
- const title=($('tahaStudioMediaTitle')?.value||'taha-academy-video').trim().replace(/[^\\w\\- ]/g,'_')||'taha-academy-video';
+ const title=($('tahaStudioMediaTitle')?.value||'taha-academy-video').trim().replace(/[^\w\- ]/g,'_')||'taha-academy-video';
  const ext=(blob.type||'').includes('mp4')?'mp4':'webm';
  const url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download=title+'.'+ext;a.style.display='none';
@@ -296,8 +296,6 @@ function downloadFinalToDevice(){
 }
 async function uploadCurrent(){
  if(!editConfirmed||!finalBlob){status('La vidéo doit être montée, visionnée puis confirmée avant son enregistrement ou sa publication.',true);return}
- // Le clic de l’utilisateur déclenche aussi le téléchargement local de la version finale, sans attendre le réseau.
- downloadFinalToDevice();
  const title=$('tahaStudioMediaTitle').value.trim(),userDescription=$('tahaStudioDescription').value.trim();
  const stamp=recordedAt?recordedAt.toLocaleString('fr-FR',{dateStyle:'full',timeStyle:'short'}):new Date().toLocaleString('fr-FR',{dateStyle:'full',timeStyle:'short'});
  const description=[userDescription,recordedAt?'Enregistrée le '+stamp:''].filter(Boolean).join('\n\n');
@@ -307,6 +305,8 @@ async function uploadCurrent(){
  if(sourceKind==='video'&&!finalBlob&&!selectedFile){status('La vidéo enregistrée est introuvable. Recommencez la prise.',true);return}
  const studentId=$('tahaStudioStudent').value||null;
  if(studentId&&!window.confirm('Confirmer la publication de cette vidéo dans la boîte pédagogique de l’élève sélectionné ?'))return;
+ // Le même clic sauvegarde aussi le fichier final sur le téléphone, après validation de la destination.
+ downloadFinalToDevice();
  const base=(studentId?studentId:'studio-library')+'/studio/'+user.id+'/'+crypto.randomUUID();
  status('Enregistrement sécurisé du média en cours…');
  let sourcePath=null;
