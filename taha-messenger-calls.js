@@ -1,5 +1,5 @@
 (()=> {
-let client=null,user=null,call=null,pc=null,local=null,remote=null,watcher=null,incoming=null,side=null,seen=new Set(),overlay=null,pendingCandidates=[];
+let client=null,user=null,call=null,pc=null,local=null,remote=null,watcher=null,incoming=null,side=null,seen=new Set(),overlay=null,pendingCandidates=[],ringTimer=null,ringAudio=null,ringPoll=null;
 function ui(){
  if(overlay)return overlay;
  overlay=document.createElement('div');overlay.id='tahaMessengerCallUi';overlay.hidden=true;
@@ -11,7 +11,7 @@ function ui(){
  return overlay;
 }
 function show(title,info,incomingMode=false){const el=ui();el.hidden=false;el.querySelector('#tmCallTitle').textContent=title;el.querySelector('#tmCallInfo').textContent=info;el.querySelector('#tmIncomingActions').hidden=!incomingMode;el.querySelector('#tmActiveActions').hidden=incomingMode}
-function close(){if(watcher&&client)client.removeChannel(watcher);watcher=null;if(pc){pc.ontrack=null;pc.onicecandidate=null;pc.close();pc=null}local?.getTracks().forEach(t=>t.stop());local=null;remote=null;call=null;side=null;seen.clear();pendingCandidates=[];if(overlay){const r=overlay.querySelector('#tmRemote'),l=overlay.querySelector('#tmLocal');if(r){r.pause();r.srcObject=null}if(l){l.pause();l.srcObject=null}overlay.hidden=true}}
+function stopRing(){if(ringTimer){clearInterval(ringTimer);ringTimer=null}if(ringAudio){try{ringAudio.close()}catch(_){}ringAudio=null}if(ringPoll){clearInterval(ringPoll);ringPoll=null}if(navigator.vibrate)navigator.vibrate(0)}\nfunction ring(){stopRing();const tick=()=>{try{ringAudio=ringAudio||new (window.AudioContext||window.webkitAudioContext)();if(ringAudio.state==='suspended')ringAudio.resume();const osc=ringAudio.createOscillator(),gain=ringAudio.createGain();osc.type='sine';osc.frequency.value=880;gain.gain.setValueAtTime(0.0001,ringAudio.currentTime);gain.gain.exponentialRampToValueAtTime(0.12,ringAudio.currentTime+0.04);gain.gain.exponentialRampToValueAtTime(0.0001,ringAudio.currentTime+0.65);osc.connect(gain);gain.connect(ringAudio.destination);osc.start();osc.stop(ringAudio.currentTime+0.7)}catch(_){}if(navigator.vibrate)navigator.vibrate([350,180,350])};tick();ringTimer=setInterval(tick,1800)}\nfunction close(){stopRing();if(watcher&&client)client.removeChannel(watcher);watcher=null;if(pc){pc.ontrack=null;pc.onicecandidate=null;pc.close();pc=null}local?.getTracks().forEach(t=>t.stop());local=null;remote=null;call=null;side=null;seen.clear();pendingCandidates=[];if(overlay){const r=overlay.querySelector('#tmRemote'),l=overlay.querySelector('#tmLocal');if(r){r.pause();r.srcObject=null}if(l){l.pause();l.srcObject=null}overlay.hidden=true}}
 async function prepare(mode){
  local=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:mode==='video'?{facingMode:'user',width:{ideal:1280},height:{ideal:720}}:false});
  remote=new MediaStream();const el=ui();el.querySelector('#tmRemote').srcObject=remote;el.querySelector('#tmLocal').srcObject=local;
@@ -33,7 +33,7 @@ function watch(){if(watcher)client.removeChannel(watcher);watcher=client.channel
 async function accept(){
  try{side='callee';seen.clear();await prepare(call.mode);await pc.setRemoteDescription(call.offer);const answer=await pc.createAnswer();await pc.setLocalDescription(answer);const {error}=await client.from('taha_messenger_calls').update({answer:pc.localDescription.toJSON(),status:'accepted'}).eq('id',call.id);if(error)throw error;watch();show('Appel en cours','Vous êtes connecté à votre correspondant.')}catch(e){show('Appel impossible',e.message)}
 }
-async function reject(){if(call)await client.from('taha_messenger_calls').update({status:'rejected'}).eq('id',call.id);close()}
+async function reject(){stopRing();if(call)await client.from('taha_messenger_calls').update({status:'rejected'}).eq('id',call.id);close()}
 async function end(){if(call)await client.from('taha_messenger_calls').update({status:'ended'}).eq('id',call.id);close()}
 async function start(mode,ctx){
  client=ctx.client;user=ctx.user;if(!ctx.conversationId||!ctx.contact?.user_id)throw new Error('Choisissez un contact et ouvrez sa discussion.');
@@ -45,7 +45,11 @@ async function start(mode,ctx){
 }
 async function listen(ctx){
  client=ctx.client;user=ctx.user;if(incoming)client.removeChannel(incoming);
- incoming=client.channel('taha-messenger-incoming-'+user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'taha_messenger_calls',filter:'callee_id=eq.'+user.id},e=>{if(call||!['ringing'].includes(e.new?.status))return;call=e.new;side='callee';show('Appel entrant','Un membre TAHA vous appelle en '+(call.mode==='video'?'vidéo':'audio')+'.',true)}).subscribe();
+ const present=row=>{if(call||!row||row.status!=='ringing'||row.callee_id!==user.id)return;call=row;side='callee';show('Appel entrant','Un membre TAHA vous appelle en '+(call.mode==='video'?'vidéo':'audio')+'. Appuyez sur Répondre.',true);ring();try{if('Notification'in window&&Notification.permission==='granted')new Notification('Appel entrant TAHA',{body:'Un membre vous appelle. Ouvrez TAHA pour répondre.',tag:'taha-call-'+row.id})}catch(_){}};
+ incoming=client.channel('taha-messenger-incoming-'+user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'taha_messenger_calls',filter:'callee_id=eq.'+user.id},e=>present(e.new)).subscribe();
+ // Secours si Realtime manque un événement ou se reconnecte : rechercher les appels entrants en attente.
+ const poll=async()=>{if(call||!user)return;const {data,error}=await client.from('taha_messenger_calls').select('*').eq('callee_id',user.id).eq('status','ringing').order('created_at',{ascending:false}).limit(1).maybeSingle();if(!error&&data)present(data)};
+ await poll();ringPoll=setInterval(poll,2500);
 }
 window.tahaMessengerDirectCall=start;window.tahaMessengerListenCalls=listen;window.tahaMessengerEndDirectCall=end;
 })();
