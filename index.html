@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="styles.css?v=168">
+  <link rel="stylesheet" href="styles.css?v=169">
     <script src="taha-online-calls.js?v=23" defer></script>
     <script src="app.js?v=220" defer></script>
     <script src="taha-profile-photos.js?v=5" defer></script>
@@ -36,6 +36,16 @@
       <div class="founder-cinematic-audio"><button class="founder-audio-button" id="founderAudioButton" type="button" aria-label="Écouter la récitation de la Basmala">♫ Écouter la récitation</button><span lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</span><audio id="founderBasmalaAudio" preload="auto" src="https://everyayah.com/data/Alafasy_128kbps/001001.mp3"></audio></div><div class="founder-cinematic-progress"><span></span></div><button class="founder-cinematic-skip" id="founderIntroSkip" type="button">Entrer sur le site <b>→</b></button>
     </div><span class="founder-cinematic-foot">TAHA ACADEMY · DAKAR, SÉNÉGAL</span>
   </div>
+
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="TAHA ACADEMY accueil"><span class="brand-mark">ط</span><span>TAHA <b>ACADEMY</b><small>Apprendre avec méthode</small></span></a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Ouvrir le menu">☰</button>
+    <nav id="mainNav">
+      <a href="#accueil">Accueil</a><a href="#fondateur">Le Fondateur</a><a href="#renseignements">Renseignements / Inscription</a><a href="#cours">Parcours de cours</a><a href="#alphabet">Alphabet arabe</a><a href="#tajwid">Tajwīd</a><a href="#debutants">Bases islamiques</a><a href="#quran">Coran complet</a><a href="#vie-spirituelle">Vie spirituelle</a><a href="#emploi-temps">Emploi du temps</a><a href="#grand-groupe">Cours collectifs</a><a href="#assistant-ia">Assistant IA</a><a href="#espace-eleves">Espace élèves</a>
+    </nav>
+    <div class="header-controls"><label class="language-control"><span class="sr-only">Langue</span><select id="tahaLanguageSelect" aria-label="Choisir la langue"><option value="fr">🇫🇷 Français</option><option value="ar">🇸🇦 العربية</option><option value="en">🇬🇧 English</option><option value="wo">🇸🇳 Wolof</option></select></label><a class="header-auth-btn" id="headerAuthBtn" href="#loginForm">Se connecter</a><button class="install-app-btn" id="installAppBtn" type="button">Installer l’application</button><a class="contact-link" href="https://wa.me/221786070768" target="_blank" rel="noreferrer">Contacter le professeur</a></div>
+  </header>
+  <main>
   <section class="founder-after-intro" aria-label="Informations sur le fondateur, créateur et professeur">
     <div class="founder-after-intro-inner">
       <div class="founder-after-intro-photo-wrap"><div class="founder-after-intro-photo" aria-label="Photo de profil du fondateur"><img id="founderHomePhoto" alt="Portrait du fondateur de TAHA ACADEMY"><span>م</span></div><button type="button" class="founder-photo-add" id="tahaFounderPhotoEdit" hidden><span aria-hidden="true">📷</span> Ajouter une photo</button></div>
@@ -48,15 +58,7 @@
       </div>
     </div>
   </section>
-  <header class="topbar">
-    <a class="brand" href="#" aria-label="TAHA ACADEMY accueil"><span class="brand-mark">ط</span><span>TAHA <b>ACADEMY</b><small>Apprendre avec méthode</small></span></a>
-    <button class="menu-toggle" id="menuToggle" aria-label="Ouvrir le menu">☰</button>
-    <nav id="mainNav">
-      <a href="#accueil">Accueil</a><a href="#fondateur">Le Fondateur</a><a href="#renseignements">Renseignements / Inscription</a><a href="#cours">Parcours de cours</a><a href="#alphabet">Alphabet arabe</a><a href="#tajwid">Tajwīd</a><a href="#debutants">Bases islamiques</a><a href="#quran">Coran complet</a><a href="#vie-spirituelle">Vie spirituelle</a><a href="#emploi-temps">Emploi du temps</a><a href="#grand-groupe">Cours collectifs</a><a href="#assistant-ia">Assistant IA</a><a href="#espace-eleves">Espace élèves</a>
-    </nav>
-    <div class="header-controls"><label class="language-control"><span class="sr-only">Langue</span><select id="tahaLanguageSelect" aria-label="Choisir la langue"><option value="fr">🇫🇷 Français</option><option value="ar">🇸🇦 العربية</option><option value="en">🇬🇧 English</option><option value="wo">🇸🇳 Wolof</option></select></label><a class="header-auth-btn" id="headerAuthBtn" href="#loginForm">Se connecter</a><button class="install-app-btn" id="installAppBtn" type="button">Installer l’application</button><a class="contact-link" href="https://wa.me/221786070768" target="_blank" rel="noreferrer">Contacter le professeur</a></div>
-  </header>
-  <main>
+
     <section class="hero" id="accueil">
       <div class="hero-copy">
         <span class="eyebrow">PLATEFORME D’APPRENTISSAGE</span>
