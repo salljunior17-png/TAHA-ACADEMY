@@ -75,6 +75,7 @@
    if(isAdmin&&!editingStudent){
     ctx.profile.photo_path=path;
     document.querySelectorAll('[data-taha-admin-profile-photo]').forEach(img=>{img.src=signed.signedUrl;img.hidden=false});
+    ['founderHomePhoto','founderProfilePhoto','founderIntroPhoto'].forEach(id=>{const img=document.getElementById(id);if(img){img.src=signed.signedUrl;img.classList.add('is-loaded')}});
    }else{
     document.querySelectorAll('[data-student-photo="'+CSS.escape(studentId)+'"]').forEach(img=>{img.src=signed.signedUrl;img.hidden=false;const fallback=img.parentElement?.querySelector('.student-avatar-fallback');if(fallback)fallback.hidden=true});
     document.querySelectorAll('.folder-student-photo').forEach(el=>{if(el.closest('#studentFolder')){el.innerHTML='<img src="'+escapeHtml(signed.signedUrl)+'" alt="Photo de profil de l’élève">';}});
@@ -100,6 +101,11 @@
   const ctx=context();if(!ctx?.profile)return;
   const isAdmin=['admin','director'].includes(ctx.profile.role),isStudent=['student','parent'].includes(ctx.profile.role);
   if(isAdmin){
+   const founderPhoto=$('#founderHomePhoto');
+   if(founderPhoto)makeClickable(founderPhoto,{kind:'admin'},'Changer ma photo de profil');
+   const founderEdit=$('#tahaFounderPhotoEdit');
+   if(founderEdit&&!founderEdit.dataset.tahaPhotoBound){founderEdit.dataset.tahaPhotoBound='yes';founderEdit.addEventListener('click',()=>addPicker({kind:'admin'}));}
+   if(ctx.profile.photo_path){ctx.client.storage.from('student-photos').createSignedUrl(ctx.profile.photo_path,3600).then(({data,error})=>{if(!error&&data?.signedUrl){['founderHomePhoto','founderProfilePhoto','founderIntroPhoto'].forEach(id=>{const img=document.getElementById(id);if(img){img.src=data.signedUrl;img.classList.add('is-loaded')}})}}).catch(()=>{});}
    const top=$('.dashboard-top');
    if(top&&!$('[data-taha-admin-photo-control]',top)){
     const control=document.createElement('button');control.type='button';control.className='taha-admin-profile-control';control.dataset.tahaAdminPhotoControl='1';control.innerHTML='<img data-taha-admin-profile-photo alt="Votre photo de profil" hidden><span class="taha-admin-profile-fallback">م</span><span><b>Mon profil</b><small>Changer ma photo</small></span>';
