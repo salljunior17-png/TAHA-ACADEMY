@@ -101,6 +101,7 @@
   const ctx=context();if(!ctx?.profile)return;
   const isAdmin=['admin','director'].includes(ctx.profile.role),isStudent=['student','parent'].includes(ctx.profile.role);
   if(isAdmin){
+   const founderEditButton=$('#tahaFounderPhotoEdit');if(founderEditButton)founderEditButton.hidden=false;
    const founderPhoto=$('#founderHomePhoto');
    if(founderPhoto)makeClickable(founderPhoto,{kind:'admin'},'Changer ma photo de profil');
    const founderEdit=$('#tahaFounderPhotoEdit');
