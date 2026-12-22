@@ -1968,7 +1968,7 @@ $('studentForm')?.addEventListener('submit',async e=>{
     if(!studentRow&&data.student_id)studentRow={id:data.student_id};
     if(!studentRow)throw new Error('Fiche créée, mais identifiant de dossier introuvable.');
     const path=studentRow.id+'/'+Date.now()+'-'+photo.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-    const upload=await tahaClient.storage.from('student-photos').upload(path,photo,{upsert:false,contentType:photo.type});
+    const upload=await tahaClient.storage.from('student-photos').upload(path,croppedPhoto,{upsert:false,contentType:'image/jpeg'});
     if(upload.error)throw upload.error;
     const saved=await tahaClient.from('students').update({photo_path:path}).eq('id',studentRow.id);
     if(saved.error)throw saved.error;
