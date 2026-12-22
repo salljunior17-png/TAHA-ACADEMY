@@ -13,12 +13,12 @@ function ui(){
 function show(title,info,incomingMode=false){const el=ui();el.hidden=false;el.querySelector('#tmCallTitle').textContent=title;el.querySelector('#tmCallInfo').textContent=info;el.querySelector('#tmIncomingActions').hidden=!incomingMode;el.querySelector('#tmActiveActions').hidden=incomingMode}
 function close(){if(watcher&&client)client.removeChannel(watcher);watcher=null;if(pc){pc.close();pc=null}local?.getTracks().forEach(t=>t.stop());local=null;remote=null;call=null;side=null;seen.clear();if(overlay)overlay.hidden=true}
 async function prepare(mode){
- local=await navigator.mediaDevices.getUserMedia({audio:true,video:mode==='video'});
+ local=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:mode==='video'?{facingMode:'user',width:{ideal:1280},height:{ideal:720}}:false});
  remote=new MediaStream();const el=ui();el.querySelector('#tmRemote').srcObject=remote;el.querySelector('#tmLocal').srcObject=local;
  pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});
  local.getTracks().forEach(t=>pc.addTrack(t,local));pc.ontrack=e=>e.streams[0].getTracks().forEach(t=>remote.addTrack(t));
  pc.onicecandidate=e=>{if(e.candidate){const c=e.candidate.toJSON();if(call)pushCandidate(c).catch(()=>{});else pendingCandidates.push(c)}};
- pc.onconnectionstatechange=()=>{if(pc&&pc.connectionState==='failed')show('Connexion échouée','Vérifiez votre réseau puis réessayez.')};
+ pc.onconnectionstatechange=()=>{if(!pc)return;if(pc.connectionState==='failed')show('Connexion échouée','Le réseau mobile ou Wi-Fi bloque peut-être la liaison. Réessayez avec une autre connexion.');else if(pc.connectionState==='disconnected')show('Connexion interrompue','Tentative de rétablissement de l’appel…')};
 }
 async function pushCandidate(c){const field=side==='caller'?'caller_candidates':'callee_candidates';const {data}=await client.from('taha_messenger_calls').select(field).eq('id',call.id).single();const arr=data?.[field]||[];arr.push(c);await client.from('taha_messenger_calls').update({[field]:arr}).eq('id',call.id)}
 async function sync(row){
@@ -44,7 +44,7 @@ async function start(mode,ctx){
 }
 async function listen(ctx){
  client=ctx.client;user=ctx.user;if(incoming)client.removeChannel(incoming);
- incoming=client.channel('taha-messenger-incoming-'+user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'taha_messenger_calls',filter:'callee_id=eq.'+user.id},e=>{if(call)return;call=e.new;side='callee';show('Appel entrant','Un membre TAHA vous appelle en '+(call.mode==='video'?'vidéo':'audio')+'.',true)}).subscribe();
+ incoming=client.channel('taha-messenger-incoming-'+user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'taha_messenger_calls',filter:'callee_id=eq.'+user.id},e=>{if(call||!['ringing'].includes(e.new?.status))return;call=e.new;side='callee';show('Appel entrant','Un membre TAHA vous appelle en '+(call.mode==='video'?'vidéo':'audio')+'.',true)}).subscribe();
 }
 window.tahaMessengerDirectCall=start;window.tahaMessengerListenCalls=listen;window.tahaMessengerEndDirectCall=end;
 })();
