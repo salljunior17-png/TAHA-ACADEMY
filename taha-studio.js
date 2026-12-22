@@ -78,7 +78,7 @@ function resetAudioMix(){
 async function getAudioTracks(){
  const tracks=[];
  const video=$('tahaStudioSourceVideo');
- const capture=video?.captureStream?.()||video?.mozCaptureStream?.();
+ const capture=!mediaStream?(video?.captureStream?.()||video?.mozCaptureStream?.()):null;
  if(capture)tracks.push(...capture.getAudioTracks());
  const micTracks=mediaStream?.getAudioTracks()||[];
  const audio=$('tahaStudioSourceAudio');
