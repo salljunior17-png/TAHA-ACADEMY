@@ -46,17 +46,20 @@
    const canvas=$('canvas',m),blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.9));
    if(!blob)throw new Error('Le recadrage n’a pas pu être préparé.');
    const isAdmin=['admin','director'].includes(ctx.profile.role);
-   const studentId=String(ctx.profile.student_id||activeTarget.studentId||'');
-   if(!isAdmin&&!studentId)throw new Error('Votre compte n’est pas relié à une boîte élève.');
-   const path=isAdmin?'profiles/'+ctx.user.id+'/'+Date.now()+'.jpg':studentId+'/'+Date.now()+'.jpg';
+   const editingStudent=isAdmin&&activeTarget.kind==='student';
+   const studentId=String(editingStudent?activeTarget.studentId:(ctx.profile.student_id||''));
+   if((editingStudent||!isAdmin)&&!studentId)throw new Error('La boîte élève correspondante est introuvable.');
+   const path=isAdmin&&!editingStudent?'profiles/'+ctx.user.id+'/'+Date.now()+'.jpg':studentId+'/'+Date.now()+'.jpg';
    status.textContent='Enregistrement sécurisé…';
    const {error:uploadError}=await ctx.client.storage.from('student-photos').upload(path,blob,{contentType:'image/jpeg',upsert:false,cacheControl:'3600'});
    if(uploadError)throw uploadError;
-   const {error:rpcError}=await ctx.client.rpc('update_taha_profile_photo',{p_photo_path:path});
-   if(rpcError){await ctx.client.storage.from('student-photos').remove([path]).catch(()=>{});throw rpcError}
+   const rpc=editingStudent
+    ?await ctx.client.rpc('update_taha_profile_photo',{p_student_id:studentId,p_photo_path:path})
+    :await ctx.client.rpc('update_taha_profile_photo',{p_photo_path:path});
+   if(rpc.error){await ctx.client.storage.from('student-photos').remove([path]).catch(()=>{});throw rpc.error}
    const {data:signed,error:signedError}=await ctx.client.storage.from('student-photos').createSignedUrl(path,3600);
    if(signedError)throw signedError;
-   if(isAdmin){
+   if(isAdmin&&!editingStudent){
     ctx.profile.photo_path=path;
     document.querySelectorAll('[data-taha-admin-profile-photo]').forEach(img=>{img.src=signed.signedUrl;img.hidden=false});
    }else{
@@ -70,7 +73,7 @@
   finally{button.disabled=false}
  }
  function addPicker(target){
-  const input=document.createElement('input');input.type='file';input.accept='image/*';input.setAttribute('capture','environment');input.hidden=true;
+  const input=document.createElement('input');input.type='file';input.accept='image/*';input.hidden=true;
   input.addEventListener('change',()=>{const file=input.files?.[0];if(file)openCrop(file,target);input.remove()});
   document.body.appendChild(input);input.click();
  }
