@@ -1,7 +1,7 @@
 (()=> {
 const URL='https://wtxuzsycptlhzezfdulr.supabase.co',KEY='sb_publishable__H6smlWB3TYFqg1pAAxUMg_zUmTOYY0';
 const $=id=>document.getElementById(id);
-let client=null,user=null,activeId=null,activeContact=null,channel=null,statusChannel=null,contacts=[],initialized=false,recorder=null,recordStream=null,handlersBound=false;
+let client=null,user=null,activeId=null,activeContact=null,channel=null,statusChannel=null,contacts=[],savedContacts=[],initialized=false,recorder=null,recordStream=null,handlersBound=false;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const say=s=>{if($('tahaMessengerFeedback'))$('tahaMessengerFeedback').textContent=s};
 function setChatEnabled(on){['tahaMessengerText','tahaMessengerSendButton','tahaMessengerFile','tahaMessengerRecord','tahaMessengerAudio','tahaMessengerVideo'].forEach(id=>{if($(id))$(id).disabled=!on})}
@@ -63,6 +63,40 @@ async function loadStatuses(){
  }));
  el.innerHTML=cards.join('')||'<p>Aucun statut récent.</p>';
 }
+
+function normalizeMessengerPhone(value){
+ let digits=String(value||'').replace(/[^0-9]/g,'');
+ if(digits.startsWith('00'))digits=digits.slice(2);
+ if(digits.length===9)digits='221'+digits;
+ if(digits.length<8||digits.length>15||digits.startsWith('0'))throw new Error('Numéro invalide. Exemple : +221 77 123 45 67');
+ return '+'+digits;
+}
+async function loadSavedMessengerContacts(){
+ const {data,error}=await client.from('taha_messenger_phone_contacts').select('id,display_name,phone_e164,linked_user_id,created_at').eq('owner_id',user.id).order('display_name');
+ if(error){$('tahaMessengerContactStatus').textContent='Contacts enregistrés indisponibles : '+error.message;return}
+ savedContacts=data||[];renderSavedMessengerContacts();
+}
+function renderSavedMessengerContacts(){
+ const box=$('tahaMessengerSavedContacts');if(!box)return;
+ if(!savedContacts.length){box.innerHTML='';return}
+ box.innerHTML='<h5>Mes numéros enregistrés</h5>'+savedContacts.map(c=>'<article class="taha-messenger-saved-contact"><span><b>'+esc(c.display_name)+'</b><small>'+esc(c.phone_e164)+'</small></span><div>'+(c.linked_user_id?'<button type="button" data-saved-open="'+esc(c.id)+'">Discuter</button>':'<button type="button" data-saved-invite="'+esc(c.id)+'">Inviter sur WhatsApp</button>')+'</div></article>').join('');
+ box.querySelectorAll('[data-saved-open]').forEach(b=>b.addEventListener('click',()=>{const c=savedContacts.find(x=>x.id===b.dataset.savedOpen);if(c?.linked_user_id)openContact(c.linked_user_id,c.display_name,b,{user_id:c.linked_user_id,display_name:c.display_name,role:'student'});}));
+ box.querySelectorAll('[data-saved-invite]').forEach(b=>b.addEventListener('click',()=>{const c=savedContacts.find(x=>x.id===b.dataset.savedInvite);if(!c)return;const number=c.phone_e164.replace(/[^0-9]/g,'');const msg='Salam ! Je vous invite à rejoindre TAHA ACADEMY pour échanger avec moi dans TAHA Messenger : https://taha-academy-sigma.vercel.app';window.open('https://wa.me/'+number+'?text='+encodeURIComponent(msg),'_blank','noopener,noreferrer');}));
+}
+async function addMessengerPhoneContact(name,phone){
+ const cleanName=String(name||'').trim();if(!cleanName)throw new Error('Saisissez le nom du contact.');
+ const normalized=normalizeMessengerPhone(phone);
+ $('tahaMessengerContactStatus').textContent='Recherche du numéro dans les comptes TAHA…';
+ const found=await client.rpc('taha_messenger_find_phone',{p_phone:normalized});
+ if(found.error)throw found.error;
+ const match=(found.data||[])[0]||null;
+ const saved=await client.from('taha_messenger_phone_contacts').upsert({owner_id:user.id,display_name:cleanName,phone_e164:normalized,linked_user_id:match?.user_id||null},{onConflict:'owner_id,phone_e164'}).select('id,display_name,phone_e164,linked_user_id,created_at').single();
+ if(saved.error)throw saved.error;
+ await loadSavedMessengerContacts();
+ if(match){$('tahaMessengerContactStatus').textContent=cleanName+' utilise TAHA Messenger. Ouverture de votre discussion…';await openContact(match.user_id,match.display_name,null,match);}
+ else $('tahaMessengerContactStatus').textContent='Numéro enregistré. Aucun compte TAHA associé pour le moment : vous pouvez envoyer une invitation WhatsApp. Votre ami pourra discuter dans TAHA après avoir créé son compte et enregistré ce numéro.';
+}
+
 async function sendAttachment(file){
  if(!activeId||!file)return;if(file.size>25*1024*1024){say('Fichier trop volumineux : maximum 25 Mo.');return}
  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100)||'media';
@@ -108,10 +142,13 @@ async function start(){
  if(profile&&!['admin','director','teacher','student'].includes(profile.role)){say('Ce compte n’a pas accès à TAHA MESSENGER.');return}
  setChatEnabled(false);say('Connecté à TAHA MESSENGER. Préparation de votre compte…');
  const account=await client.rpc('taha_messenger_register_account');if(account.error)throw account.error;
- await Promise.all([loadDirectory(),loadStatuses()]);window.tahaMessengerListenCalls?.({client,user});
+ await Promise.all([loadDirectory(),loadStatuses(),loadSavedMessengerContacts()]);window.tahaMessengerListenCalls?.({client,user});
  if(!handlersBound){handlersBound=true;
  $('tahaMessengerStatusForm').addEventListener('submit',async e=>{e.preventDefault();const input=$('tahaMessengerStatusText'),file=$('tahaMessengerStatusFile')?.files?.[0],body=input.value.trim();if(!body&&!file)return;if(file&&file.size>25*1024*1024){say('Statut trop volumineux : maximum 25 Mo.');return}let attachment_path=null;if(file){const name=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-80)||'statut';attachment_path='statuses/'+user.id+'/'+crypto.randomUUID()+'-'+name;const upload=await client.storage.from('taha-messenger-media').upload(attachment_path,file,{contentType:file.type,upsert:false});if(upload.error){say('Envoi du statut impossible : '+upload.error.message);return}}const {error}=await client.from('taha_messenger_statuses').insert({user_id:user.id,body,attachment_path,attachment_mime:file?.type||null,attachment_name:file?.name||null});if(error){say('Publication impossible : '+error.message);return}input.value='';if(file)$('tahaMessengerStatusFile').value='';say('Votre statut est publié pour 24 heures.');await loadStatuses()});
  $('tahaMessengerSend').addEventListener('submit',sendText);$('tahaMessengerSearch').addEventListener('input',renderContacts);
+ $('tahaMessengerMyPhoneForm').addEventListener('submit',async e=>{e.preventDefault();const value=$('tahaMessengerMyPhone').value.trim();try{const {data,error}=await client.rpc('taha_messenger_set_phone',{p_phone:value});if(error)throw error;$('tahaMessengerContactStatus').textContent='Votre numéro TAHA est enregistré : '+data+'. Vos amis pourront vous retrouver avec ce numéro.';}catch(err){$('tahaMessengerContactStatus').textContent='Enregistrement impossible : '+err.message;}});
+ $('tahaMessengerAddContactForm').addEventListener('submit',async e=>{e.preventDefault();const name=$('tahaMessengerContactName').value,phone=$('tahaMessengerContactPhone').value,button=e.currentTarget.querySelector('[type=submit]');button.disabled=true;try{await addMessengerPhoneContact(name,phone);$('tahaMessengerContactName').value='';$('tahaMessengerContactPhone').value='';}catch(err){$('tahaMessengerContactStatus').textContent='Ajout impossible : '+err.message;}finally{button.disabled=false;}});
+ $('tahaMessengerImportContact').addEventListener('click',async()=>{if(!navigator.contacts?.select){$('tahaMessengerContactStatus').textContent='Import direct non pris en charge sur ce navigateur. Saisissez le nom et le numéro manuellement.';return;}try{const picked=await navigator.contacts.select(['name','tel'],{multiple:false});const c=picked?.[0];if(!c)return;$('tahaMessengerContactName').value=c.name?.[0]||'';$('tahaMessengerContactPhone').value=c.tel?.[0]||'';if($('tahaMessengerContactName').value&&$('tahaMessengerContactPhone').value)$('tahaMessengerAddContactForm').requestSubmit();}catch(err){$('tahaMessengerContactStatus').textContent='Import annulé ou refusé. Vous pouvez saisir le numéro manuellement.';}});
  $('tahaMessengerFile').addEventListener('change',e=>{if(e.target.files?.[0])sendAttachment(e.target.files[0])});
  $('tahaMessengerRecord').addEventListener('click',toggleRecording);
  $('tahaMessengerAudio').addEventListener('click',()=>call('audio'));$('tahaMessengerVideo').addEventListener('click',()=>call('video'));
