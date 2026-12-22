@@ -1788,3 +1788,13 @@ body.taha-student-entry #dashboardPanel[hidden]{display:none!important}
 .student-personal-journey-card>i em{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#167b5d,#65b98c)}
 .student-personal-journey-card small{display:block;color:#74817b;font-size:.78rem;line-height:1.4}
 @media(max-width:640px){.student-personal-journey{padding:14px}.student-personal-journey-grid{grid-template-columns:1fr}.student-personal-journey-card{padding:12px}}
+
+
+/* TAHA student document box */
+.student-document-list{list-style:none;padding:0;margin:10px 0;display:grid;gap:9px}
+.student-document-list li{padding:11px 13px;border:1px solid #e1ebe5;border-radius:12px;background:#fff}
+.student-document-list li small{display:block;margin:5px 0 0 28px;color:#718078;font-size:.78rem}
+#documentForm,#noteForm{display:grid;gap:11px;margin:12px 0;padding:14px;border:1px solid #dce9e1;border-radius:14px;background:#f7fbf8}
+#documentForm label,#noteForm label{display:grid;gap:6px}
+#documentVoiceStatus{font-size:.86rem;color:#60756a;line-height:1.45}
+#documentVoiceRecord{min-height:44px}
