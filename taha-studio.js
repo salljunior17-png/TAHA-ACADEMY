@@ -7,7 +7,7 @@ let sourceKind='none',sourceObjectUrl=null,audioTrackUrl=null,cameraRecorder=nul
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const status=(message,bad=false)=>{const el=$('tahaStudioStatus');if(el){el.textContent=message;el.dataset.error=bad?'true':'false'}};
 const isAdmin=()=>['admin','director'].includes(profile?.role);
-const setVisible=(id,on)=>{const el=$(id);if(el)el.hidden=!on};
+const setVisible=(id,on)=>{const aliases={tahaStudioPreviewVideo:'tahaStudioSourceVideo',tahaStudioPreviewAudio:'tahaStudioSourceAudio'};const el=$(aliases[id]||id);if(el)el.hidden=!on};
 function stopRender(){if(renderFrame)cancelAnimationFrame(renderFrame);renderFrame=0}
 function drawFrame(){
  const canvas=$('tahaStudioCanvas'),ctx=canvas?.getContext('2d');if(!ctx)return;
