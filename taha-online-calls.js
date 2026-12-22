@@ -834,8 +834,8 @@
       if (button) button.disabled = false;
     }
   }
-  async function requestTeacherCall(mode = 'video') {
-    const button = byId('tahaStudentRequestTeacherCall');
+  async function requestTeacherCall(mode = 'video', sourceButton = null) {
+    const button = sourceButton || byId('tahaStudentRequestTeacherCall');
     if (!ctx?.user || !['student','parent'].includes(ctx.profile?.role)) {
       status('tahaCallStudentStatus','Connectez-vous à votre boîte élève pour appeler le professeur.');
       return;
@@ -856,7 +856,7 @@
     } catch (error) {
       status('tahaCallStudentStatus',error.message || 'Impossible d’envoyer la demande d’appel.');
     } finally {
-      if (button) { button.disabled = false; button.textContent = '📹 Demander un appel vidéo au professeur'; }
+      if (button) { button.disabled = false; button.textContent = mode === 'audio' ? '🎙️ Appeler le professeur en audio' : '📹 Appeler le professeur en vidéo'; }
     }
   }
 
@@ -1000,7 +1000,7 @@
     const studentCallButton = byId('tahaStudentRequestTeacherCall');
     if (!admin && studentCallButton && !studentCallButton.dataset.bound) {
       studentCallButton.dataset.bound = 'yes';
-      studentCallButton.addEventListener('click', () => requestTeacherCall(byId('tahaStudentCallMode')?.value || 'video'));
+      studentCallButton.addEventListener('click', () => requestTeacherCall(byId('tahaStudentCallMode')?.value || 'video', studentCallButton));
     }
     const studentButton = byId('tahaCallRequestAccess');
     if (!admin && studentButton && !studentButton.dataset.bound) {
