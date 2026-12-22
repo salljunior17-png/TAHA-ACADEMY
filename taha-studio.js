@@ -394,6 +394,29 @@ function bind(){
  $('tahaStudioSourceAudio')?.addEventListener('ended',()=>{if(recorder?.state==='recording')stopExport()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&recorder?.state==='recording')status('Enregistrement en cours. Gardez TAHA ouvert pendant la création de la vidéo.')});
 }
-document.addEventListener('DOMContentLoaded',()=>{bind();init();});
-if(client)client.auth.onAuthStateChange((_event,session)=>{if(session){setTimeout(init,0)}else{setVisible('tahaStudioLaunchCard',false);setVisible('tahaStudioStudentLibrarySection',false);setVisible('tahaStudioWorkspace',false);profile=null;user=null}});
+let authBoundClient=null;
+function bindAuthEvents(){
+ const activeClient=window.tahaClient;
+ if(!activeClient)return false;
+ client=activeClient;
+ if(authBoundClient!==activeClient){
+  authBoundClient=activeClient;
+  activeClient.auth.onAuthStateChange((_event,session)=>{
+   if(session){setTimeout(()=>init().catch(e=>{console.error('TAHA STUDIO init:',e);status('Initialisation impossible : '+(e.message||'erreur inconnue'),true)}),0)}
+   else{setVisible('tahaStudioLaunchCard',false);setVisible('tahaStudioStudentLibrarySection',false);setVisible('tahaStudioWorkspace',false);profile=null;user=null;students=[];}
+  });
+ }
+ return true;
+}
+async function bootStudio(){
+ if(!bindAuthEvents())return;
+ try{await init()}catch(e){console.error('TAHA STUDIO boot:',e);status('Impossible de charger TAHA STUDIO : '+(e.message||'erreur inconnue'),true)}
+}
+document.addEventListener('DOMContentLoaded',()=>{
+ bind();
+ bootStudio();
+ // app.js peut terminer la création du client Supabase après le chargement de ce module.
+ [300,900,1800,3500].forEach(delay=>setTimeout(bootStudio,delay));
+ window.addEventListener('load',bootStudio,{once:true});
+});
 })();
