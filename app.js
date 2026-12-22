@@ -185,6 +185,7 @@ const tahaValidCallInviteUrl=url=>{try{const u=new URL(url,location.origin);retu
 let tahaClient=window.supabase?.createClient(TAHA_SUPABASE_URL,TAHA_SUPABASE_KEY);
 if(tahaClient)window.tahaClient=tahaClient;
 let currentTahaUser=null,currentTahaProfile=null,currentTahaStudent=null;
+window.tahaProfilePhotoContext=()=>({client:tahaClient,user:currentTahaUser,profile:currentTahaProfile});
 
 // Alertes personnelles : un élève ne s'abonne qu'aux nouvelles leçons de son propre dossier.
 let tahaStudentLessonChannel=null,tahaAdminLessonReceiptChannel=null;
@@ -634,7 +635,7 @@ async function loadTahaSession(){
  const session=data?.session;
  if(!session){await stopTahaPresence();$('authPanel').hidden=false;$('dashboardPanel').hidden=true;return}
  currentTahaUser=session.user;
- const {data:profile,error}=await tahaClient.from('profiles').select('user_id,email,role,student_id').eq('user_id',session.user.id).maybeSingle();
+ const {data:profile,error}=await tahaClient.from('profiles').select('user_id,email,role,student_id,photo_path').eq('user_id',session.user.id).maybeSingle();
  if(error||!profile){setAuthMessage('Profil non trouvé. Contactez l’administrateur TAHA.');return}
  currentTahaProfile=profile;
   await startTahaPresence(profile,session.user);
@@ -1118,7 +1119,7 @@ async function loadStudentFolder(studentId,adminView=false){
  const {data:s,error}=await tahaClient.from('students').select('*').eq('id',studentId).maybeSingle();
  if(error)throw new Error('Lecture de la fiche élève impossible : '+error.message);
  if(!s)throw new Error('Aucune fiche ne correspond à cet élève. Actualisez la liste et réessayez.');
- currentTahaStudent=s;
+ currentTahaStudent=s;window.tahaCurrentStudentId=studentId;
  let folderPhotoUrl='';
  if(s.photo_path){const photoResult=await tahaClient.storage.from('student-photos').createSignedUrl(s.photo_path,3600);if(!photoResult.error)folderPhotoUrl=photoResult.data?.signedUrl||'';}
  const [progress,notes,docs,payments,schedules,attendance,monthlyRecords,lessonRecords,lessonMasteryRequests,exerciseAssignments,exerciseSubmissions]=await Promise.all([
