@@ -1033,7 +1033,6 @@
       });
       byId('tahaMasterclassSelectAll')?.addEventListener('change',event => { byId('tahaMasterclassRecipients')?.querySelectorAll('input[type=checkbox]:not(:disabled)').forEach(input => input.checked = event.target.checked); });
       byId('tahaCallEndRoom')?.addEventListener('click',endRoom);
-      byId('tahaCallPauseRoom')?.addEventListener('click',toggleCoursePause);
       byId('tahaCallCopyLink')?.addEventListener('click',async() => {
         const input = byId('tahaCallInviteLink');
         try { await navigator.clipboard.writeText(input.value); status('tahaCallAdminStatus','Lien copié. Vous pouvez l’envoyer à l’élève.'); }
@@ -1062,6 +1061,11 @@
       });
     }
     byId('tahaMasterclassEnablePush')?.addEventListener('click',()=>enableCallAlerts('tahaMasterclassPushStatus'));
+    const pauseRoomButton = byId('tahaCallPauseRoom');
+    if (pauseRoomButton && !pauseRoomButton.dataset.bound) {
+      pauseRoomButton.dataset.bound = 'yes';
+      pauseRoomButton.addEventListener('click',toggleCoursePause);
+    }
     byId('tahaCallLeaveRoom')?.addEventListener('click',leaveRoom);
     const studentSelect = byId('tahaCallStudentTarget');
     if (studentSelect && window.tahaAdminStudents) {
