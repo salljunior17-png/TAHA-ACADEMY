@@ -815,10 +815,7 @@
       return;
     }
     if (!await hasCallPushSubscription()) {
-      status('tahaCallStudentAlertStatus','Activation obligatoire avant de rejoindre : appuyez sur « Activer la sonnerie des appels », autorisez les notifications, puis réessayez.');
-      status('tahaCallStudentStatus','Pour recevoir les appels du professeur même lorsque TAHA est fermé, activez d’abord la sonnerie sur ce téléphone.');
-      byId('tahaCallStudentEnableAlerts')?.focus();
-      return;
+      status('tahaCallStudentAlertStatus','La sonnerie en arrière-plan n’est pas encore activée. Vous pouvez continuer si TAHA reste ouvert, mais activez les notifications pour recevoir les appels lorsque le site est fermé.');
     }
     if (button) button.disabled = true;
     try {
@@ -837,6 +834,32 @@
       if (button) button.disabled = false;
     }
   }
+  async function requestTeacherCall(mode = 'video') {
+    const button = byId('tahaStudentRequestTeacherCall');
+    if (!ctx?.user || !['student','parent'].includes(ctx.profile?.role)) {
+      status('tahaCallStudentStatus','Connectez-vous à votre boîte élève pour appeler le professeur.');
+      return;
+    }
+    if (button) { button.disabled = true; button.textContent = 'Envoi de la demande…'; }
+    try {
+      const result = await gateway({action:'request_teacher_call',mode:mode === 'audio' ? 'audio' : 'video'});
+      status('tahaCallStudentStatus','Votre demande d’appel a été envoyée au professeur. Attendez qu’il accepte : la salle s’ouvrira automatiquement.');
+      try {
+        const push = await notifyTeacherCallRequest(result.invite_token, ctx.student?.full_name || ctx.user?.email || 'Élève TAHA');
+        if (push.delivered > 0) status('tahaCallStudentStatus','Demande envoyée et notification transmise au professeur. Attendez son acceptation.');
+        else status('tahaCallStudentStatus','Demande enregistrée. Le professeur sera averti dans TAHA ; gardez cette page ouverte.');
+      } catch (pushError) {
+        console.warn('Teacher call-request push failed',pushError);
+        status('tahaCallStudentStatus','Demande enregistrée, mais notification téléphone non confirmée. Le professeur verra la demande dans TAHA.');
+      }
+      await pollDecision(result.request_id,result.request_token);
+    } catch (error) {
+      status('tahaCallStudentStatus',error.message || 'Impossible d’envoyer la demande d’appel.');
+    } finally {
+      if (button) { button.disabled = false; button.textContent = '📹 Demander un appel vidéo au professeur'; }
+    }
+  }
+
   async function pollDecision(requestId,requestToken) {
     if (pollingTimer) clearTimeout(pollingTimer);
     let attempts = 0;
@@ -972,6 +995,11 @@
     if (adminPanel) adminPanel.hidden = !admin;
     const studentPanel = byId('tahaCallStudentPanel');
     if (studentPanel) studentPanel.hidden = admin;
+    const studentCallButton = byId('tahaStudentRequestTeacherCall');
+    if (!admin && studentCallButton && !studentCallButton.dataset.bound) {
+      studentCallButton.dataset.bound = 'yes';
+      studentCallButton.addEventListener('click', () => requestTeacherCall(byId('tahaStudentCallMode')?.value || 'video'));
+    }
     const studentButton = byId('tahaCallRequestAccess');
     if (!admin && studentButton && !studentButton.dataset.bound) {
       studentButton.dataset.bound = 'yes';
