@@ -1887,3 +1887,11 @@ body.taha-student-entry #dashboardPanel[hidden]{display:none!important}
 .taha-studio-subject-group>h4{margin:0 0 10px;color:#174b39}
 .taha-studio-subject-media{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 @media(max-width:600px){.taha-studio-share-students{grid-template-columns:1fr}.taha-studio-share-actions>*{flex:1 1 100%}}
+
+/* TAHA Studio : caméra, flash et commandes de montage */
+.taha-studio-adjustments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0;padding:13px;border:1px solid #dce8df;border-radius:13px;background:#f6faf6}
+.taha-studio-adjustments label{display:grid;gap:7px;color:#274d3c;font-size:12px;font-weight:800}
+.taha-studio-adjustments input[type=range]{width:100%;accent-color:#176344}
+#tahaStudioTorch{border-color:#d9b86e;background:#fff8e7;color:#79571c}
+#tahaStudioSourceVideo{width:100%;max-height:420px;object-fit:contain;background:#071c16}
+@media(max-width:560px){.taha-studio-adjustments{grid-template-columns:1fr}.taha-studio-controls{gap:8px}.taha-studio-controls button{min-height:46px}}
