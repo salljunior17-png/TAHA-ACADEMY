@@ -276,8 +276,28 @@ async function makeFinalVideo(){
    const endInput=Number($('tahaStudioTrimEnd')?.value||0);
    const end=endInput>0?Math.min(endInput,Number.isFinite(video.duration)?video.duration:endInput):(Number.isFinite(video.duration)?video.duration:0);
    const cutStart=Number($('tahaStudioCutStart')?.value||0),cutEnd=Number($('tahaStudioCutEnd')?.value||0);
-   let skippedCut=false;
-   trimStopHandler=()=>{if(end>0&&video.currentTime>=end&&recorder?.state==='recording'){recorder.stop();return}if(!skippedCut&&cutEnd>cutStart&&video.currentTime>=cutStart&&video.currentTime<cutEnd){skippedCut=true;video.currentTime=cutEnd}};
+   let skippedCut=false,cutSeeking=false;
+   trimStopHandler=()=>{
+    if(end>0&&video.currentTime>=end&&recorder?.state!=='inactive'){
+     if(recorder?.state==='paused')recorder.resume();
+     if(recorder?.state==='recording')recorder.stop();
+     return;
+    }
+    if(!skippedCut&&cutEnd>cutStart&&video.currentTime>=cutStart&&video.currentTime<cutEnd&&!cutSeeking){
+     skippedCut=true;cutSeeking=true;
+     // Suspendre l'encodage pendant le déplacement de la tête de lecture :
+     // le segment retiré ne produit donc ni image figée ni silence ajouté.
+     if(recorder?.state==='recording')recorder.pause();
+     const resumeAfterSeek=()=>{
+      video.removeEventListener('seeked',resumeAfterSeek);
+      cutSeeking=false;
+      if(recorder?.state==='paused')recorder.resume();
+      if(end>0&&video.currentTime>=end&&recorder?.state==='recording')recorder.stop();
+     };
+     video.addEventListener('seeked',resumeAfterSeek,{once:true});
+     video.currentTime=cutEnd;
+    }
+   };
    video.addEventListener('timeupdate',trimStopHandler);
    if(Math.abs(video.currentTime-start)>0.05)video.currentTime=start;
    if(video.paused)await video.play();
