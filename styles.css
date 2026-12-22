@@ -1726,3 +1726,21 @@ body.taha-student-entry #dashboardPanel[hidden]{display:none!important}
 .taha-studio-student-card h4{margin:0 0 9px;font-size:15px}
 @media(max-width:850px){.taha-studio-grid{grid-template-columns:1fr}.taha-studio-library{order:2}}
 @media(max-width:600px){.taha-studio-workspace,.taha-studio-student-library{padding:13px;border-radius:16px}.taha-studio-controls>*{flex:1 1 100%}.taha-studio-controls button,.taha-studio-controls select{width:100%}.taha-studio-head{align-items:flex-start}.taha-studio-preview{min-height:130px}}
+
+/* TAHA Messenger phone contacts */
+.taha-messenger-phone-tools{display:grid;gap:10px;padding:12px;border:1px solid #e1e9df;border-radius:14px;background:#fbfcf8}
+.taha-messenger-phone-tools form{display:grid;gap:7px}
+.taha-messenger-phone-tools label{display:grid;gap:4px;color:#315b49;font-size:11px;font-weight:800}
+.taha-messenger-phone-tools input{width:100%;min-width:0;padding:10px 11px;border:1px solid #d8e3d8;border-radius:10px;background:#fff;color:#173d31;font:inherit;font-size:13px}
+.taha-messenger-contact-actions{display:flex;gap:7px;flex-wrap:wrap}
+.taha-messenger-phone-tools button,.taha-messenger-saved-contact button{padding:8px 11px;border:1px solid #d7e4d8;border-radius:9px;background:#eaf3eb;color:#14513f;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+.taha-messenger-phone-tools button:disabled{opacity:.55;cursor:wait}
+#tahaMessengerContactStatus{margin:0;color:#68776d;font-size:11px;line-height:1.5}
+#tahaMessengerSavedContacts{display:grid;gap:7px}
+#tahaMessengerSavedContacts h5{margin:5px 0 0;color:#315b49;font-size:11px}
+.taha-messenger-saved-contact{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;border:1px solid #e5ebe2;border-radius:10px;background:#fff}
+.taha-messenger-saved-contact span{display:grid;min-width:0}
+.taha-messenger-saved-contact b{overflow:hidden;color:#1c4334;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.taha-messenger-saved-contact small{color:#748278;font-size:10px}
+.taha-messenger-saved-contact button{white-space:nowrap}
+@media(max-width:600px){.taha-messenger-contact-actions>*{flex:1 1 100%}.taha-messenger-saved-contact{align-items:flex-start;flex-direction:column}.taha-messenger-saved-contact button{width:100%}}
