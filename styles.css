@@ -1895,3 +1895,12 @@ body.taha-student-entry #dashboardPanel[hidden]{display:none!important}
 #tahaStudioTorch{border-color:#d9b86e;background:#fff8e7;color:#79571c}
 #tahaStudioSourceVideo{width:100%;max-height:420px;object-fit:contain;background:#071c16}
 @media(max-width:560px){.taha-studio-adjustments{grid-template-columns:1fr}.taha-studio-controls{gap:8px}.taha-studio-controls button{min-height:46px}}
+
+/* Réorganisation du Studio : deux espaces distincts et parcours de création. */
+.taha-studio-nav{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.taha-studio-nav button{min-height:44px}
+#tahaStudioCapturePanel,#tahaStudioDecorationPanel,#tahaStudioSavePanel,#tahaStudioLibraryPanel{scroll-margin-top:18px}
+#tahaStudioLibraryPanel{grid-column:1/-1;order:3}
+#tahaStudioLibrary{grid-template-columns:repeat(auto-fit,minmax(250px,1fr));max-height:none}
+#tahaStudioSave:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:600px){.taha-studio-nav{display:grid;grid-template-columns:1fr}.taha-studio-nav button{width:100%}}
