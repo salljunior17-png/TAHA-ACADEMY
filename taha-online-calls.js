@@ -560,9 +560,18 @@
       });
       const savedData = await saved.json().catch(() => ({}));
       if (!saved.ok || !savedData.subscribed) throw new Error(savedData.error || 'Impossible d’enregistrer ce téléphone pour les appels.');
+      const test = await fetch(SUPABASE_URL + '/functions/v1/taha-spiritual-push', {
+        method:'POST',
+        headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+token},
+        body:JSON.stringify({action:'test_push'})
+      });
+      const testData = await test.json().catch(() => ({}));
+      if (!test.ok || !testData.ok || Number(testData.accepted) < 1) {
+        throw new Error(testData.error || 'Le téléphone est enregistré, mais le serveur n’a pas confirmé la notification de test. Vérifiez les autorisations push.');
+      }
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (AudioContextClass) { callAudioContext = callAudioContext || new AudioContextClass(); await callAudioContext.resume(); }
-      say('Appels en arrière-plan activés sur cet appareil. Les notifications peuvent sonner écran verrouillé si Internet et les autorisations restent actifs.');
+      say('Notifications d’appel enregistrées. Test push accepté ('+testData.accepted+'). Les alertes peuvent arriver écran verrouillé si Internet et les autorisations du téléphone restent actifs.');
       playCallAlert();
     } catch (error) {
       say(error.message || 'Impossible d’activer les notifications d’appel sur cet appareil.');
