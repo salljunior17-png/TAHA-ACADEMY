@@ -2484,7 +2484,36 @@ $('tahaVideoUploadForm')?.addEventListener('submit',async e=>{
 async function loadTahaLiveRecipients(){const root=$('tahaLiveRecipients');if(!root||!tahaClient)return;const {data,error}=await tahaClient.from('students').select('id,full_name').is('archived_at',null).order('full_name').limit(300);if(error)throw error;root.innerHTML=(data||[]).map(s=>'<label class="taha-video-recipient"><input type="checkbox" data-taha-live-student="'+tahaStudioEsc(s.id)+'"><span>'+tahaStudioEsc(s.full_name)+'</span></label>').join('')||'<p>Aucun élève actif.</p>';$('tahaLiveSelectAll')?.addEventListener('click',()=>root.querySelectorAll('[data-taha-live-student]').forEach(x=>x.checked=true));}
 async function renderTahaLiveSessions(){const root=$('tahaLiveSessionsList');if(!root||!tahaClient)return;const {data,error}=await tahaClient.from('taha_studio_live_rooms').select('id,title,description,status,created_at').order('created_at',{ascending:false}).limit(30);if(error)throw error;root.innerHTML=data?.length?'<div class="taha-live-session-list">'+data.map(r=>'<article class="taha-live-session"><div><b>'+tahaStudioEsc(r.title)+'</b><p>'+tahaStudioEsc(r.description||'')+'</p><small>'+new Date(r.created_at).toLocaleString('fr-FR')+'</small></div><span class="taha-live-status">'+(r.status==='live'?'🔴 EN DIRECT':r.status==='ended'?'Terminé':r.status==='scheduled'?'Programmé':'Préparé · diffusion à connecter')+'</span></article>').join('')+'</div>':'<p class="taha-video-empty">Aucun direct préparé pour le moment.</p>';}
 
-async function loadTahaStudentStudioMedia(studentId){const section=$('tahaStudioStudentLibrarySection'),root=$('tahaStudioStudentMedia');if(!section||!root||!studentId||!tahaClient)return;section.hidden=false;root.innerHTML='<p>Chargement de tes vidéos…</p>';const {data,error}=await tahaClient.from('taha_studio_media').select('*').eq('student_id',studentId).eq('is_published',true).order('created_at',{ascending:false});if(error){root.innerHTML='<p>Impossible de charger les vidéos : '+tahaStudioEsc(error.message)+'</p>';return;}if(!data?.length){root.innerHTML='<p>Aucune vidéo ne t’a encore été partagée.</p>';return;}root.innerHTML=data.map(v=>'<article class="taha-studio-student-video"><div class="taha-studio-student-video-frame" id="tahaStudentVideo-'+tahaStudioEsc(v.id)+'"><span>Ouverture de la vidéo…</span></div><div class="taha-studio-student-video-copy"><h4>'+tahaStudioEsc(v.title)+'</h4><p>'+tahaStudioEsc(v.description||'')+'</p><small>Partagée le '+new Date(v.created_at).toLocaleDateString('fr-FR')+'</small></div></article>').join('');for(const v of data){try{const {data:signed,error:signError}=await tahaClient.storage.from('taha-student-documents').createSignedUrl(v.storage_path,3600);if(signError)throw signError;const frame=$('tahaStudentVideo-'+v.id);if(frame)frame.innerHTML='<video controls playsinline preload="metadata" src="'+tahaStudioEsc(signed.signedUrl)+'"></video><div class="taha-studio-video-overlay"><b>'+tahaStudioEsc(v.overlay_title||'TAHA ACADEMY')+'</b><span>'+tahaStudioEsc(v.overlay_subtitle||'')+'</span></div>';}catch(e){const frame=$('tahaStudentVideo-'+v.id);if(frame)frame.textContent='Vidéo momentanément indisponible : '+(e.message||'');}}}
+async function loadTahaStudentStudioMedia(studentId){
+ const section=$('tahaStudioStudentLibrarySection'),root=$('tahaStudioStudentMedia');
+ if(!section||!root||!studentId||!tahaClient)return;
+ section.hidden=false;root.innerHTML='<p>Préparation de tes vidéos…</p>';
+ const {data,error}=await tahaClient.from('taha_studio_media').select('id,title,description,storage_path,mime_type,file_size_bytes,duration_seconds,overlay_title,overlay_subtitle,created_at').eq('student_id',studentId).eq('is_published',true).order('created_at',{ascending:false});
+ if(error){root.innerHTML='<p>Impossible de charger les vidéos : '+tahaStudioEsc(error.message)+'</p>';return;}
+ if(!data?.length){root.innerHTML='<p>Aucune vidéo ne t’a encore été partagée.</p>';return;}
+ root.innerHTML=data.map(v=>'<article class="taha-studio-student-video"><div class="taha-studio-student-video-frame" id="tahaStudentVideo-'+tahaStudioEsc(v.id)+'"><span>Préparation du lecteur vidéo…</span></div><div class="taha-studio-student-video-copy"><h4>'+tahaStudioEsc(v.title)+'</h4><p>'+tahaStudioEsc(v.description||'')+'</p><small>Partagée le '+new Date(v.created_at).toLocaleDateString('fr-FR')+'</small></div></article>').join('');
+ // Générer les liens en parallèle pour ne pas faire attendre chaque vidéo la précédente.
+ await Promise.all(data.map(async v=>{
+  const frame=$('tahaStudentVideo-'+v.id);if(!frame)return;
+  try{
+   const {data:signed,error:signError}=await tahaClient.storage.from('taha-student-documents').createSignedUrl(v.storage_path,3600);
+   if(signError)throw signError;
+   if(!signed?.signedUrl)throw new Error('Lien de lecture non fourni.');
+   const video=document.createElement('video');
+   video.controls=true;video.playsInline=true;video.preload='auto';video.setAttribute('webkit-playsinline','');video.setAttribute('controlsList','nodownload');
+   video.setAttribute('aria-label',v.title||'Vidéo TAHA');
+   video.src=signed.signedUrl;
+   const overlay=document.createElement('div');overlay.className='taha-studio-video-overlay';overlay.style.pointerEvents='none';
+   const title=document.createElement('b');title.textContent=v.overlay_title||'TAHA ACADEMY';
+   const subtitle=document.createElement('span');subtitle.textContent=v.overlay_subtitle||'';
+   overlay.append(title,subtitle);frame.replaceChildren(video,overlay);
+   video.addEventListener('error',()=>{const msg=document.createElement('p');msg.className='taha-video-playback-error';msg.textContent='Cette vidéo ne peut pas être lue dans ce format. Contactez votre professeur pour une version compatible.';frame.appendChild(msg);},{once:true});
+   video.load();
+  }catch(e){
+   frame.textContent='Lecture indisponible : '+(e.message||'vérifiez votre connexion puis actualisez la page.');
+  }
+ }));
+}
 
 /* TAHA PWA installation: shared action from the site header and Messenger. */
 (()=>{
