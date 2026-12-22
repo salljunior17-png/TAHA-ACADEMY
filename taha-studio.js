@@ -356,16 +356,26 @@ async function init(){
  }
 }
 function bind(){
- $('tahaStudioLaunchCard')?.addEventListener('click',async()=>{
+ const launchStudio=async event=>{
+  event?.preventDefault();event?.stopPropagation();
   const workspace=$('tahaStudioWorkspace');
   if(!workspace){console.error('TAHA STUDIO: zone de travail introuvable');return}
-  setVisible('tahaStudioWorkspace',true);
-  workspace.scrollIntoView({behavior:'smooth',block:'start'});
+  // Sortir le Studio du panneau du tableau de bord évite qu'une grille ou un parent masqué le cache.
+  if(workspace.parentElement!==document.body)document.body.appendChild(workspace);
+  document.body.classList.add('taha-studio-open');
+  workspace.hidden=false;
+  window.scrollTo({top:0,behavior:'instant'});
   status('Ouverture de TAHA STUDIO…');
-  try{await loadLibrary();status('TAHA STUDIO est ouvert. Vous pouvez enregistrer une nouvelle vidéo ou consulter Mes vidéos.')}
+  try{await loadLibrary();status('TAHA STUDIO est ouvert. Choisissez Nouvelle vidéo ou Mes vidéos enregistrées.')}
   catch(error){console.error('TAHA STUDIO ouverture:',error);status('Le studio est ouvert, mais la bibliothèque rencontre une erreur : '+(error?.message||'erreur inconnue'),true)}
+ };
+ const launchCard=$('tahaStudioLaunchCard');
+ launchCard?.addEventListener('click',launchStudio,true);
+ $('tahaStudioClose')?.addEventListener('click',()=>{
+  const workspace=$('tahaStudioWorkspace');
+  if(workspace){workspace.hidden=true;const dashboard=$('dashboardPanel'),books=$('openTahaBooks');if(dashboard&&books)dashboard.insertBefore(workspace,books);}
+  document.body.classList.remove('taha-studio-open');
  });
- $('tahaStudioClose')?.addEventListener('click',()=>setVisible('tahaStudioWorkspace',false));
  $('tahaStudioGoRecord')?.addEventListener('click',()=>$('tahaStudioCapturePanel')?.scrollIntoView({behavior:'smooth',block:'start'}));
  $('tahaStudioGoLibrary')?.addEventListener('click',()=>$('tahaStudioLibraryPanel')?.scrollIntoView({behavior:'smooth',block:'start'}));
  $('tahaStudioNewVideo')?.addEventListener('click',prepareAnotherVideo);
