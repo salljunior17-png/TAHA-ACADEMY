@@ -204,7 +204,9 @@ async function makeFinalVideo(){
   const start=Math.max(0,Number($('tahaStudioTrimStart')?.value||0));
   const endInput=Number($('tahaStudioTrimEnd')?.value||0);
   const end=endInput>0?Math.min(endInput,Number.isFinite(video.duration)?video.duration:endInput):(Number.isFinite(video.duration)?video.duration:0);
+  const cutStart=Number($('tahaStudioCutStart')?.value||0),cutEnd=Number($('tahaStudioCutEnd')?.value||0);
   if(end>0&&end-start<0.25){status('La fin doit être au moins 0,25 seconde après le début.',true);return}
+  if((cutStart>0||cutEnd>0)&&(!(cutEnd>cutStart)||cutStart<start||cutEnd>end)){status('Le passage à supprimer doit être compris entre le début et la fin conservés.',true);return}
  }
  editConfirmed=false;finalBlob=null;const saveBefore=$('tahaStudioSave');if(saveBefore)saveBefore.disabled=true;setVisible('tahaStudioConfirmEdit',false);
  if(sourceKind==='none'){status('Enregistrez une vidéo ou importez un fichier avant le montage.',true);return}
@@ -233,7 +235,9 @@ async function makeFinalVideo(){
    const start=Math.max(0,Number($('tahaStudioTrimStart')?.value||0));
    const endInput=Number($('tahaStudioTrimEnd')?.value||0);
    const end=endInput>0?Math.min(endInput,Number.isFinite(video.duration)?video.duration:endInput):(Number.isFinite(video.duration)?video.duration:0);
-   trimStopHandler=()=>{if(end>0&&video.currentTime>=end&&recorder?.state==='recording')recorder.stop()};
+   const cutStart=Number($('tahaStudioCutStart')?.value||0),cutEnd=Number($('tahaStudioCutEnd')?.value||0);
+   let skippedCut=false;
+   trimStopHandler=()=>{if(end>0&&video.currentTime>=end&&recorder?.state==='recording'){recorder.stop();return}if(!skippedCut&&cutEnd>cutStart&&video.currentTime>=cutStart&&video.currentTime<cutEnd){skippedCut=true;video.currentTime=cutEnd}};
    video.addEventListener('timeupdate',trimStopHandler);
    if(Math.abs(video.currentTime-start)>0.05)video.currentTime=start;
    if(video.paused)await video.play();
@@ -429,16 +433,17 @@ function bind(){
  $('tahaStudioStopCamera')?.addEventListener('click',stopCameraRecording);
  $('tahaStudioMakeExport')?.addEventListener('click',makeFinalVideo);
  $('tahaStudioStopExport')?.addEventListener('click',stopExport);
- $('tahaStudioConfirmEdit')?.addEventListener('click',()=>{if(!finalBlob){status('Terminez d’abord le montage.',true);return}editConfirmed=true;const save=$('tahaStudioSave');if(save)save.disabled=false;status('Montage confirmé. Vous pouvez maintenant enregistrer dans votre bibliothèque privée ou publier dans la boîte de l’élève choisi.');});
+ $('tahaStudioConfirmEdit')?.addEventListener('click',()=>{if(!finalBlob){status('Terminez d’abord le montage.',true);return}if(!['tahaStudioReviewPicture','tahaStudioReviewSound','tahaStudioReviewCuts'].every(id=>$(id)?.checked)){status('Vérifiez l’image, le son et les coupes avant de confirmer.',true);return}editConfirmed=true;const save=$('tahaStudioSave');if(save)save.disabled=false;status('Montage confirmé. Vous pouvez maintenant enregistrer dans votre bibliothèque privée ou publier dans la boîte de l’élève choisi.');});
  $('tahaStudioMakeExport')?.addEventListener('click',()=>{editConfirmed=false;const save=$('tahaStudioSave');if(save)save.disabled=true;});
  $('tahaStudioSave')?.addEventListener('click',uploadCurrent);
  if($('tahaStudioSave'))$('tahaStudioSave').disabled=true;
  if($('tahaStudioDownload'))$('tahaStudioDownload').hidden=true;
  $('tahaStudioRefreshLibrary')?.addEventListener('click',loadLibrary);
  ['tahaStudioOverlayTitle','tahaStudioOverlaySubtitle'].forEach(id=>$(id)?.addEventListener('input',()=>{if(!renderFrame)startRender()}));
- $('tahaStudioSourceVideo')?.addEventListener('loadedmetadata',()=>{const v=$('tahaStudioSourceVideo'),start=$('tahaStudioTrimStart'),end=$('tahaStudioTrimEnd');if(start)start.value='0';if(end&&Number.isFinite(v.duration))end.value=String(Math.floor(v.duration*100)/100);startRender()});
+ $('tahaStudioSourceVideo')?.addEventListener('loadedmetadata',()=>{const v=$('tahaStudioSourceVideo'),start=$('tahaStudioTrimStart'),end=$('tahaStudioTrimEnd');if(start)start.value='0';if(end&&Number.isFinite(v.duration))end.value=String(Math.floor(v.duration*100)/100);const cs=$('tahaStudioCutStart'),ce=$('tahaStudioCutEnd');if(cs)cs.value='0';if(ce)ce.value='0';startRender()});
  $('tahaStudioSourceVideo')?.addEventListener('play',startRender);
- ['tahaStudioTrimStart','tahaStudioTrimEnd'].forEach(id=>$(id)?.addEventListener('input',()=>{editConfirmed=false;finalBlob=null;const save=$('tahaStudioSave');if(save)save.disabled=true;setVisible('tahaStudioConfirmEdit',false);const out=$('tahaStudioFinalPreview');if(out){out.pause();out.removeAttribute('src');out.load()}setVisible('tahaStudioFinalPreviewWrap',false)}));
+ ['tahaStudioTrimStart','tahaStudioTrimEnd','tahaStudioCutStart','tahaStudioCutEnd'].forEach(id=>$(id)?.addEventListener('input',()=>{editConfirmed=false;finalBlob=null;const save=$('tahaStudioSave');if(save)save.disabled=true;setVisible('tahaStudioConfirmEdit',false);const out=$('tahaStudioFinalPreview');if(out){out.pause();out.removeAttribute('src');out.load()}setVisible('tahaStudioFinalPreviewWrap',false)}));
+ ['tahaStudioReviewPicture','tahaStudioReviewSound','tahaStudioReviewCuts'].forEach(id=>$(id)?.addEventListener('change',()=>{const checks=['tahaStudioReviewPicture','tahaStudioReviewSound','tahaStudioReviewCuts'].every(key=>$(key)?.checked);const confirm=$('tahaStudioConfirmEdit');if(confirm)confirm.disabled=!checks}));
  $('tahaStudioSourceAudio')?.addEventListener('play',async()=>{if(audioContext?.state==='suspended')await audioContext.resume()});
  $('tahaStudioSourceAudio')?.addEventListener('ended',()=>{if(recorder?.state==='recording')stopExport()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&recorder?.state==='recording')status('Enregistrement en cours. Gardez TAHA ouvert pendant la création de la vidéo.')});
