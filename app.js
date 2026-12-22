@@ -886,6 +886,9 @@ async function loadStudentDirectory(){
    '<div class="student-profile-identity"><span class="student-profile-kicker">BOÎTE PÉDAGOGIQUE INDIVIDUELLE</span><h4>'+escapeTaha(s.full_name)+'</h4><p>'+escapeTaha(s.class_level||'Classe à renseigner')+' · '+escapeTaha(s.age?s.age+' ans':'Âge à renseigner')+'</p></div>'+
    '<div class="student-profile-details"><span>Parent : '+escapeTaha(s.guardian_name||'À renseigner')+'</span><span>Contact : '+escapeTaha(s.guardian_phone||s.phone||s.email||'Non renseigné')+'</span><span>Code : '+escapeTaha(s.student_code||'Non attribué')+'</span></div>'+
    '<div class="student-access-share"><a class="secondary-btn" href="'+escapeTaha(buildTahaStudentAccessUrl(s.student_code))+'" target="_blank" rel="noreferrer">Lien individuel →</a><button type="button" class="secondary-btn" data-share-student="'+escapeTaha(s.id)+'">Envoyer sur WhatsApp</button></div>'+
+
+   '<div class="student-box-live-actions"><button type="button" data-student-messenger-open="'+escapeTaha(s.auth_user_id||'')+'">💬 Message</button><button type="button" data-student-messenger-audio="'+escapeTaha(s.auth_user_id||'')+'">☎ Audio</button><button type="button" data-student-messenger-video="'+escapeTaha(s.auth_user_id||'')+'">▣ Vidéo</button></div>'+
+
    '<div class="student-inner-boxes" aria-label="Sous-boîtes de '+escapeTaha(s.full_name)+'">'+
     '<button type="button" class="student-inner-box student-inner-info" data-student="'+escapeTaha(s.id)+'" data-student-section="info"><span>01</span><b>Informations</b><small>Inscription et photo</small></button>'+
     '<button type="button" class="student-inner-box student-inner-lessons" data-student="'+escapeTaha(s.id)+'" data-student-section="lessons"><span>02</span><b>Leçons</b><small>Préparer et enregistrer</small></button>'+
@@ -918,6 +921,15 @@ async function loadStudentDirectory(){
    folder.querySelector('#retryStudentBox')?.addEventListener('click',()=>openStudentBox(studentId,section));
   }
  };
+
+ box.querySelectorAll('[data-student-messenger-open],[data-student-messenger-audio],[data-student-messenger-video]').forEach(btn=>btn.addEventListener('click',async()=>{
+  const uid=btn.dataset.studentMessengerOpen||btn.dataset.studentMessengerAudio||btn.dataset.studentMessengerVideo;
+  if(!uid){alert('Ce compte élève n’est pas encore associé à un compte TAHA Messenger.');return;}
+  const mode=btn.hasAttribute('data-student-messenger-audio')?'audio':btn.hasAttribute('data-student-messenger-video')?'video':'';
+  if(typeof window.tahaMessengerOpenUser!=='function'){alert('TAHA MESSENGER est en cours de chargement. Réessayez dans quelques secondes.');return;}
+  btn.disabled=true;try{await window.tahaMessengerOpenUser(uid,mode);}catch(err){alert('Ouverture de la communication impossible : '+(err.message||'réessayez.'));}finally{btn.disabled=false;}
+ }));
+
  box.querySelectorAll('[data-share-student]').forEach(btn=>btn.addEventListener('click',()=>{
   const s=students.find(x=>String(x.id)===String(btn.dataset.shareStudent));if(!s)return;
   const link=buildTahaStudentAccessUrl(s.student_code);
