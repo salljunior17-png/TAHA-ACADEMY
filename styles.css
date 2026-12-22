@@ -1863,3 +1863,10 @@ body.taha-student-entry #dashboardPanel[hidden]{display:none!important}
 .taha-live-session small{color:#879187;font-size:11px}
 .taha-live-status{max-width:220px;padding:7px 9px;border-radius:8px;background:#fff2e8;color:#87501f;font-size:11px;font-weight:800;text-align:center}
 @media(max-width:680px){.taha-live-session{align-items:flex-start;flex-direction:column}.taha-live-status{max-width:none}}
+
+/* TAHA Studio — capture caméra puis montage décoratif */
+#tahaStudioRecordStart{background:linear-gradient(135deg,#0c604c,#167c61);color:#fff;border:1px solid #c9a45c}
+#tahaStudioRecordPause,#tahaStudioRecordResume{background:#f5edda;color:#234638;border:1px solid #d7bb7b}
+.taha-studio-step>p{margin:0;color:#65766f;font-size:12px;line-height:1.55}
+#tahaStudioCanvas{aspect-ratio:16/9}
+@media(max-width:600px){#tahaStudioRecordStart,#tahaStudioRecordPause,#tahaStudioRecordResume{min-height:46px}}
