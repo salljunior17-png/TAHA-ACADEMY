@@ -904,9 +904,16 @@
         catch (_) { input.select(); status('tahaCallAdminStatus','Sélectionnez et copiez le lien affiché.'); }
       });
       byId('tahaCallEnableAlerts')?.addEventListener('click',()=>enableCallAlerts('tahaCallAlertStatus'));
-      byId('tahaCallStudentEnableAlerts')?.addEventListener('click',()=>enableCallAlerts('tahaCallStudentAlertStatus'));
       loadAdminRooms(); loadRequests(); renderMasterclassRecipients(); refreshMasterclassLink();
       window.setInterval(() => { if (ctx?.profile?.role === 'admin' || ctx?.profile?.role === 'director') loadRequests(); },5000);
+    }
+    // Bind the student alert button for student accounts too. Previously this
+    // listener was nested inside the admin-only form block, so student devices
+    // could never subscribe to background call notifications.
+    const studentAlertsButton = byId('tahaCallStudentEnableAlerts');
+    if (studentAlertsButton && !studentAlertsButton.dataset.bound) {
+      studentAlertsButton.dataset.bound = 'yes';
+      studentAlertsButton.addEventListener('click',()=>enableCallAlerts('tahaCallStudentAlertStatus'));
     }
     byId('tahaCallLeaveRoom')?.addEventListener('click',leaveRoom);
     const studentSelect = byId('tahaCallStudentTarget');
