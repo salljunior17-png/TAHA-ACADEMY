@@ -1,7 +1,7 @@
 (function(){
  'use strict';
  const $=(sel,root=document)=>root.querySelector(sel);
- let modal=null,activeTarget=null,activeImage=null,zoom=1,offsetX=0,offsetY=0,drag=null,cropResolve=null;
+ let modal=null,activeTarget=null,activeImage=null,zoom=1,offsetX=0,offsetY=0,drag=null,cropResolve=null,cropReject=null;
  const context=()=>window.tahaProfilePhotoContext?.()||null;
  const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function ensureModal(){
@@ -28,14 +28,14 @@
   ctx.clearRect(0,0,size,size);ctx.fillStyle='#e9eee8';ctx.fillRect(0,0,size,size);
   ctx.drawImage(activeImage,(size-w)/2+offsetX,(size-h)/2+offsetY,w,h);
  }
- function closeModal(){if(modal)modal.hidden=true;if(cropResolve){const resolveCrop=cropResolve;cropResolve=null;resolveCrop(null)}activeTarget=null;activeImage=null;drag=null}
+ function closeModal(){if(modal)modal.hidden=true;if(cropResolve){const resolveCrop=cropResolve;cropResolve=null;cropReject=null;resolveCrop(null)}activeTarget=null;activeImage=null;drag=null}
  function openCrop(file,target){
   if(!file||!file.type.startsWith('image/'))return;
   if(file.size>15*1024*1024){alert('Choisissez une image de 15 Mo maximum.');return}
   const m=ensureModal();activeTarget=target;zoom=1;offsetX=0;offsetY=0;
   const img=new Image(),url=URL.createObjectURL(file);
   img.onload=()=>{activeImage=img;draw();$('.taha-photo-zoom input',m).value='1';$('.taha-photo-crop-status',m).textContent='Déplacez la photo dans le carré pour choisir le cadrage.';m.hidden=false;URL.revokeObjectURL(url)};
-  img.onerror=()=>{URL.revokeObjectURL(url);alert('Impossible de lire cette image. Essayez un autre fichier.')};
+  img.onerror=()=>{URL.revokeObjectURL(url);if(cropResolve){const rejectCrop=cropReject;cropResolve=null;rejectCrop?.(new Error('Impossible de lire cette image. Essayez un autre fichier.'))}alert('Impossible de lire cette image. Essayez un autre fichier.')};
   img.src=url;
  }
  async function savePhoto(){
@@ -109,6 +109,6 @@
  const observer=new MutationObserver(()=>refresh());
  observer.observe(document.documentElement,{childList:true,subtree:true});
  document.addEventListener('DOMContentLoaded',refresh);
- window.tahaProfilePhotos={refresh,cropFile(file){return new Promise((resolve,reject)=>{if(!file||!file.type.startsWith('image/')){reject(new Error('Choisissez une image valide.'));return}cropResolve=resolve;openCrop(file,{kind:'create-student'});if(!activeImage){cropResolve=null;reject(new Error('Impossible d’ouvrir cette image.'))}})}};
+ window.tahaProfilePhotos={refresh,cropFile(file){return new Promise((resolve,reject)=>{if(!file||!file.type.startsWith('image/')){reject(new Error('Choisissez une image valide.'));return}cropResolve=resolve;cropReject=reject;openCrop(file,{kind:'create-student'});if(!activeImage){cropResolve=null;reject(new Error('Impossible d’ouvrir cette image.'))}})}};
  setTimeout(refresh,0);
 })();
