@@ -1937,3 +1937,20 @@ body.taha-student-entry #dashboardPanel[hidden]{display:none!important}
  #tahaStudioRecordStart,#tahaStudioStopCamera,#tahaStudioMakeExport,#tahaStudioStopExport,#tahaStudioSave{grid-column:1/-1}
  #tahaStudioLibrary{grid-template-columns:1fr}
 }
+
+/* TAHA STUDIO — ouverture dédiée, indépendante de la grille du tableau de bord. */
+body.taha-studio-open{overflow:hidden}
+body.taha-studio-open #tahaStudioWorkspace:not([hidden]){display:block!important;position:fixed!important;inset:0!important;z-index:10050!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;margin:0!important;padding:clamp(14px,3vw,30px)!important;border:0!important;border-radius:0!important;background:linear-gradient(145deg,#f3f8f2,#fff 55%,#f7f4e9)!important;box-shadow:none!important}
+body.taha-studio-open #tahaStudioWorkspace .taha-studio-head{position:sticky;top:-1px;z-index:4;padding:12px 0;background:rgba(248,251,247,.96);backdrop-filter:blur(12px)}
+body.taha-studio-open #tahaStudioWorkspace .taha-studio-nav{position:sticky;top:88px;z-index:3;padding:9px 0;background:rgba(248,251,247,.94);backdrop-filter:blur(10px)}
+body.taha-studio-open #tahaStudioWorkspace .taha-studio-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.8fr);gap:18px;max-width:1500px;margin:18px auto}
+body.taha-studio-open #tahaStudioWorkspace .taha-studio-editor{min-width:0}
+body.taha-studio-open #tahaStudioWorkspace .taha-studio-library{min-width:0;align-self:start}
+@media(max-width:760px){
+ body.taha-studio-open #tahaStudioWorkspace:not([hidden]){padding:10px!important}
+ body.taha-studio-open #tahaStudioWorkspace .taha-studio-head{top:-1px;display:flex;flex-direction:column;align-items:stretch;gap:8px}
+ body.taha-studio-open #tahaStudioWorkspace .taha-studio-head>button{width:100%;min-height:44px}
+ body.taha-studio-open #tahaStudioWorkspace .taha-studio-nav{top:150px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ body.taha-studio-open #tahaStudioWorkspace .taha-studio-grid{grid-template-columns:minmax(0,1fr);gap:12px;margin:12px auto}
+ body.taha-studio-open #tahaStudioWorkspace .taha-studio-library{order:2}
+}
