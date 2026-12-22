@@ -796,6 +796,13 @@
     if (!response.ok || !result.ok) throw new Error(result.error || 'Notification du professeur impossible.');
     return result;
   }
+  async function hasCallPushSubscription() {
+    try {
+      if (!('Notification' in window) || Notification.permission !== 'granted' || !('serviceWorker' in navigator)) return false;
+      const ready = await navigator.serviceWorker.ready;
+      return !!(await ready.pushManager.getSubscription());
+    } catch (_) { return false; }
+  }
   async function requestAccess(token) {
     const button = byId('tahaCallRequestAccess');
     if (!token) {
@@ -807,9 +814,15 @@
       status('tahaCallStudentStatus','Lien ou code TAHA invalide. Collez le lien complet reçu du professeur.');
       return;
     }
-    button.disabled = true;
+    if (!await hasCallPushSubscription()) {
+      status('tahaCallStudentAlertStatus','Activation obligatoire avant de rejoindre : appuyez sur « Activer la sonnerie des appels », autorisez les notifications, puis réessayez.');
+      status('tahaCallStudentStatus','Pour recevoir les appels du professeur même lorsque TAHA est fermé, activez d’abord la sonnerie sur ce téléphone.');
+      byId('tahaCallStudentEnableAlerts')?.focus();
+      return;
+    }
+    if (button) button.disabled = true;
     try {
-      const name = byId('tahaCallParticipantName').value.trim() || ctx.student?.full_name || ctx.user?.email || 'Élève TAHA';
+      const name = byId('tahaCallParticipantName')?.value.trim() || ctx.student?.full_name || ctx.user?.email || 'Élève TAHA';
       const result = await gateway({action:'request',invite_token:token,participant_name:name});
       status('tahaCallStudentStatus','Demande envoyée. Le professeur est averti : attendez son acceptation.');
       try {
@@ -1000,6 +1013,17 @@
       studentAlertsButton.dataset.bound = 'yes';
       studentAlertsButton.addEventListener('click',()=>enableCallAlerts('tahaCallStudentAlertStatus'));
     }
+    if (!admin && studentPanel) {
+      studentPanel.hidden = false;
+      hasCallPushSubscription().then(enabled => {
+        const alertStatus = byId('tahaCallStudentAlertStatus');
+        if (alertStatus) alertStatus.textContent = enabled
+          ? '✓ Ce téléphone est enregistré pour recevoir les appels TAHA.'
+          : 'ÉTAPE OBLIGATOIRE — Activez la sonnerie une seule fois sur ce téléphone pour recevoir les appels même lorsque TAHA est fermé.';
+        if (studentAlertsButton) studentAlertsButton.textContent = enabled ? '✓ Sonnerie des appels activée' : '🔔 Activer la sonnerie des appels (obligatoire)';
+      });
+    }
+    byId('tahaMasterclassEnablePush')?.addEventListener('click',()=>enableCallAlerts('tahaMasterclassPushStatus'));
     byId('tahaCallLeaveRoom')?.addEventListener('click',leaveRoom);
     const studentSelect = byId('tahaCallStudentTarget');
     if (studentSelect && window.tahaAdminStudents) {
