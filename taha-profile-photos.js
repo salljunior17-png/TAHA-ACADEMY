@@ -1,7 +1,7 @@
 (function(){
  'use strict';
  const $=(sel,root=document)=>root.querySelector(sel);
- let modal=null,activeTarget=null,activeImage=null,zoom=1,offsetX=0,offsetY=0,drag=null,cropResolve=null,cropReject=null;
+ let modal=null,activeTarget=null,activeImage=null,activeObjectUrl=null,zoom=1,offsetX=0,offsetY=0,drag=null,cropResolve=null,cropReject=null;
  const context=()=>window.tahaProfilePhotoContext?.()||null;
  const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function ensureModal(){
@@ -28,15 +28,26 @@
   ctx.clearRect(0,0,size,size);ctx.fillStyle='#e9eee8';ctx.fillRect(0,0,size,size);
   ctx.drawImage(activeImage,(size-w)/2+offsetX,(size-h)/2+offsetY,w,h);
  }
- function closeModal(){if(modal)modal.hidden=true;if(cropResolve){const resolveCrop=cropResolve;cropResolve=null;cropReject=null;resolveCrop(null)}activeTarget=null;activeImage=null;drag=null}
- function openCrop(file,target){
-  if(!file||!file.type.startsWith('image/'))return;
-  if(file.size>15*1024*1024){alert('Choisissez une image de 15 Mo maximum.');return}
+ function closeModal(){if(modal)modal.hidden=true;if(cropResolve){const resolveCrop=cropResolve;cropResolve=null;cropReject=null;resolveCrop(null)}activeTarget=null;if(activeImage&&typeof activeImage.close==='function')activeImage.close();activeImage=null;if(activeObjectUrl){URL.revokeObjectURL(activeObjectUrl);activeObjectUrl=null}drag=null}
+ function loadHeicConverter(){
+  if(window.heic2any)return Promise.resolve(window.heic2any);
+  if(window.__tahaHeicLoading)return window.__tahaHeicLoading;
+  window.__tahaHeicLoading=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';s.onload=()=>window.heic2any?resolve(window.heic2any):reject(new Error('Convertisseur HEIC indisponible.'));s.onerror=()=>reject(new Error('Le convertisseur HEIC n’a pas pu être chargé.'));document.head.appendChild(s)});return window.__tahaHeicLoading;
+ }
+ async function decodePhoto(file){
+  let source=file;
+  const looksHeic=/heic|heif/i.test((file.type||'')+' '+(file.name||''));
+  if(looksHeic){const convert=await loadHeicConverter();source=await convert(file,{toType:'image/jpeg',quality:.92});}
+  if(window.createImageBitmap){try{return await createImageBitmap(source,{imageOrientation:'from-image'})}catch(_){}}
+  return await new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(source);img.onload=()=>{activeObjectUrl=url;resolve(img)};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Ce format photo ne peut pas être lu par ce navigateur. Essayez une image JPG, PNG ou WebP.'))};img.src=url});
+ }
+ async function openCrop(file,target){
+  if(!file||(!file.type.startsWith('image/')&&!/\.(jpe?g|png|webp|gif|heic|heif|avif)$/i.test(file.name||'')))throw new Error('Choisissez une photo JPG, PNG, WebP ou HEIC.');
+  if(file.size>15*1024*1024)throw new Error('Choisissez une image de 15 Mo maximum.');
   const m=ensureModal();activeTarget=target;zoom=1;offsetX=0;offsetY=0;
-  const img=new Image(),url=URL.createObjectURL(file);
-  img.onload=()=>{activeImage=img;draw();$('.taha-photo-zoom input',m).value='1';$('.taha-photo-crop-status',m).textContent='Déplacez la photo dans le carré pour choisir le cadrage.';m.hidden=false;URL.revokeObjectURL(url)};
-  img.onerror=()=>{URL.revokeObjectURL(url);if(cropResolve){const rejectCrop=cropReject;cropResolve=null;rejectCrop?.(new Error('Impossible de lire cette image. Essayez un autre fichier.'))}alert('Impossible de lire cette image. Essayez un autre fichier.')};
-  img.src=url;
+  $('.taha-photo-crop-status',m).textContent='Ouverture de la photo…';m.hidden=false;
+  try{activeImage=await decodePhoto(file);draw();$('.taha-photo-zoom input',m).value='1';$('.taha-photo-crop-status',m).textContent='Déplacez la photo dans le carré pour choisir le cadrage.';return true}
+  catch(error){activeTarget=null;m.hidden=true;throw error}
  }
  async function savePhoto(){
   const ctx=context(),m=modal,button=$('[data-photo-save]',m),status=$('.taha-photo-crop-status',m);
@@ -76,7 +87,7 @@
  }
  function addPicker(target){
   const input=document.createElement('input');input.type='file';input.accept='image/*';input.hidden=true;
-  input.addEventListener('change',()=>{const file=input.files?.[0];if(file)openCrop(file,target);input.remove()});
+  input.addEventListener('change',async()=>{const file=input.files?.[0];if(file){try{await openCrop(file,target)}catch(error){alert(error.message||'Impossible de lire cette image.')}}input.remove()});
   document.body.appendChild(input);input.click();
  }
  function makeClickable(el,target,label){
@@ -109,6 +120,6 @@
  const observer=new MutationObserver(()=>refresh());
  observer.observe(document.documentElement,{childList:true,subtree:true});
  document.addEventListener('DOMContentLoaded',refresh);
- window.tahaProfilePhotos={refresh,cropFile(file){return new Promise((resolve,reject)=>{if(!file||!file.type.startsWith('image/')){reject(new Error('Choisissez une image valide.'));return}cropResolve=resolve;cropReject=reject;openCrop(file,{kind:'create-student'});if(!activeImage){cropResolve=null;reject(new Error('Impossible d’ouvrir cette image.'))}})}};
+ window.tahaProfilePhotos={refresh,async cropFile(file){if(!file)throw new Error('Choisissez une image valide.');await openCrop(file,{kind:'create-student'});return await new Promise((resolve,reject)=>{cropResolve=resolve;cropReject=reject})}};
  setTimeout(refresh,0);
 })();
