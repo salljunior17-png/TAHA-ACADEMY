@@ -2083,3 +2083,9 @@ body.taha-studio-open #tahaStudioWorkspace .taha-studio-library{min-width:0;alig
 #dashboardPanel .admin-tools h3,#dashboardPanel .admin-tools h4{color:#103c70}
 @media(max-width:900px){#dashboardPanel .dashboard-action-launcher{grid-template-columns:repeat(2,minmax(0,1fr))}#dashboardPanel .dashboard-overview{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){#dashboardPanel{padding:10px;border-radius:17px}#dashboardPanel .dashboard-top{padding:13px;border-radius:15px;gap:10px}#dashboardPanel .taha-admin-profile-control{min-width:155px;padding-right:8px}#dashboardPanel .taha-admin-profile-control img,#dashboardPanel .taha-admin-profile-fallback{width:46px;height:46px;flex-basis:46px}#dashboardPanel .dashboard-action-launcher{gap:9px}#dashboardPanel .dashboard-action-card{min-height:132px;padding:12px}#dashboardPanel .dashboard-action-card>b{font-size:12px}#dashboardPanel .dashboard-action-card>small{font-size:10px}#dashboardPanel .dashboard-overview article{min-height:88px;padding:12px}}
+
+
+/* Consistent in-app return control on every dashboard workspace */
+#dashboardPanel .taha-inapp-back{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;margin:0 0 14px;padding:9px 14px;border:1px solid #c9dcf5;border-radius:12px;background:#edf5ff;color:#0754a8;font-size:13px;font-weight:800;box-shadow:0 3px 10px rgba(7,67,133,.06)}
+#dashboardPanel .taha-inapp-back:hover{background:#dcecff;border-color:#8bb8eb}
+@media(max-width:600px){#dashboardPanel .taha-inapp-back{position:relative;z-index:2;width:100%;min-height:42px;margin-bottom:12px}}
