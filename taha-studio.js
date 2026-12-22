@@ -109,7 +109,8 @@ async function startCamera(){
   const video=$('tahaStudioSourceVideo');video.srcObject=mediaStream;video.muted=true;await video.play();
   sourceKind='camera';setVisible('tahaStudioPreviewVideo',true);setVisible('tahaStudioPreviewAudio',false);
   status('Caméra activée. Vérifiez le cadrage, la lumière et le son, puis démarrez l’enregistrement.');
-  const rec=$('tahaStudioRecordStart');if(rec)rec.disabled=false;
+  const rec=$('tahaStudioRecordStart');if(rec){rec.disabled=false;rec.textContent='🔴 Démarrer l’enregistrement';}
+  const stop=$('tahaStudioStopCamera');if(stop)stop.hidden=true;
   startRender();
  }catch(e){status('Caméra impossible : '+(e.message||e),true)}
 }
@@ -144,22 +145,30 @@ async function beginCameraRecording(){
    if(!$('tahaStudioMediaTitle').value.trim())$('tahaStudioMediaTitle').value='Vidéo TAHA · '+recordedAt.toLocaleDateString('fr-FR');
    selectedFile=file;finalBlob=null;
    const url=URL.createObjectURL(file);
-   const video=$('tahaStudioSourceVideo');video.srcObject=null;video.src=url;
+   const video=$('tahaStudioSourceVideo');video.pause();video.srcObject=null;video.src=url;video.load();
    stopCamera();video.muted=false;video.controls=true;
-   sourceObjectUrl=url;sourceKind='video';await video.play().catch(()=>{});
+   sourceObjectUrl=url;sourceKind='video';
+   await new Promise(resolve=>{if(video.readyState>=1){resolve();return}const done=()=>{video.removeEventListener('loadedmetadata',done);resolve()};video.addEventListener('loadedmetadata',done,{once:true});setTimeout(resolve,2500)});
+   video.currentTime=0;await video.play().catch(()=>{});
    setVisible('tahaStudioPreviewVideo',true);setVisible('tahaStudioPreviewAudio',false);
    $('tahaStudioFileName').textContent='Prise caméra terminée · '+(file.size/1048576).toFixed(1)+' Mo';
    setVisible('tahaStudioRecordPause',false);setVisible('tahaStudioRecordResume',false);
    const start=$('tahaStudioRecordStart');if(start){start.disabled=false;start.textContent='🔴 Refaire une prise';}
+   const stop=$('tahaStudioStopCamera');if(stop)stop.hidden=true;
+   const facing=$('tahaStudioFacing');if(facing)facing.disabled=false;
    const save=$('tahaStudioSave');if(save){save.disabled=true;save.textContent='Confirmer le montage avant enregistrement';}
    editConfirmed=false;finalBlob=null;setVisible('tahaStudioConfirmEdit',false);
-   status('Vidéo enregistrée. La date et l’heure sont ajoutées. Ajoutez votre titre et vos notes, puis enregistrez dans votre bibliothèque ou une boîte élève.');
+   status('Prise terminée. Votre vidéo est maintenant ouverte dans l’éditeur : visionnez-la, réglez le début et la fin, coupez un passage, puis créez la version finale.');
    startRender();
+   $('tahaStudioDecorationPanel')?.scrollIntoView({behavior:'smooth',block:'start'});
+   $('tahaStudioTrimStart')?.focus({preventScroll:true});
   };
   cameraRecorder.start(1000);
   setVisible('tahaStudioRecordPause',true);setVisible('tahaStudioRecordResume',false);
-  const start=$('tahaStudioRecordStart');if(start)start.disabled=true;
-  status('Enregistrement caméra en cours. Appuyez sur Pause si nécessaire, puis sur « Terminer la prise ».');
+  const start=$('tahaStudioRecordStart');if(start){start.disabled=true;start.textContent='● Enregistrement en cours…';}
+  const stop=$('tahaStudioStopCamera');if(stop)stop.hidden=false;
+  const facing=$('tahaStudioFacing');if(facing)facing.disabled=true;
+  status('Enregistrement démarré. Appuyez sur « Terminer la prise » pour arrêter et passer au montage.');
  }catch(e){status('Démarrage de l’enregistrement impossible : '+(e.message||e),true)}
 }
 function pauseCameraRecording(){
@@ -251,7 +260,7 @@ async function makeFinalVideo(){
  }catch(e){status('Montage impossible : '+(e.message||e),true)}
 }
 function stopExport(){if(recorder&&recorder.state!=='inactive')recorder.stop();setVisible('tahaStudioStopExport',false);setVisible('tahaStudioMakeExport',true)}
-function stopCameraRecording(){if(cameraRecorder&&cameraRecorder.state!=='inactive'){cameraRecorder.stop();status('Finalisation de la vidéo…');return}stopExport();stopCamera();const b=$('tahaStudioRecordStart');if(b)b.disabled=true;}
+function stopCameraRecording(){if(cameraRecorder&&cameraRecorder.state!=='inactive'){cameraRecorder.stop();status('Arrêt de la prise… Préparation de l’éditeur vidéo.');return}if(recorder&&recorder.state!=='inactive'){stopExport();return}status('Aucun enregistrement caméra n’est en cours.',true)}
 function prepareAnotherVideo(){
  if(cameraRecorder&&cameraRecorder.state!=='inactive')cameraRecorder.stop();
  if(recorder&&recorder.state!=='inactive')recorder.stop();
@@ -265,7 +274,7 @@ function prepareAnotherVideo(){
  $('tahaStudioMediaTitle').value='';$('tahaStudioDescription').value='';$('tahaStudioOverlayTitle').value='';$('tahaStudioOverlaySubtitle').value='';
  ['tahaStudioBrightness','tahaStudioContrast','tahaStudioSaturation','tahaStudioVolume'].forEach(id=>{const el=$(id);if(el)el.value=100});
  setVisible('tahaStudioPreviewVideo',false);setVisible('tahaStudioPreviewAudio',false);setVisible('tahaStudioFinalPreviewWrap',false);setVisible('tahaStudioConfirmEdit',false);
- setVisible('tahaStudioRecordPause',false);setVisible('tahaStudioRecordResume',false);setVisible('tahaStudioStopExport',false);setVisible('tahaStudioTorch',false);setVisible('tahaStudioNewVideo',false);
+ setVisible('tahaStudioRecordPause',false);setVisible('tahaStudioRecordResume',false);setVisible('tahaStudioStopExport',false);setVisible('tahaStudioStopCamera',false);setVisible('tahaStudioTorch',false);setVisible('tahaStudioNewVideo',false);
  const start=$('tahaStudioRecordStart');if(start){start.disabled=true;start.textContent='🔴 Démarrer l’enregistrement'}
  const make=$('tahaStudioMakeExport');if(make){make.disabled=false;make.textContent='Créer la vidéo décorée'}
  const save=$('tahaStudioSave');if(save)save.disabled=true;editConfirmed=false;
@@ -420,7 +429,7 @@ function bind(){
  $('tahaStudioFile')?.addEventListener('change',e=>loadFile(e.target.files?.[0]));
  $('tahaStudioAudioTrackFile')?.addEventListener('change',e=>loadAudioTrack(e.target.files?.[0]));
  $('tahaStudioPhotoFile')?.addEventListener('change',e=>loadOverlayPhoto(e.target.files?.[0]));
- $('tahaStudioFacing')?.addEventListener('change',()=>{if(sourceKind==='camera')startCamera()});
+ $('tahaStudioFacing')?.addEventListener('change',()=>{if(sourceKind==='camera'&&cameraRecorder?.state!=='recording')startCamera()});
  $('tahaStudioStartCamera')?.addEventListener('click',startCamera);
  $('tahaStudioTorch')?.addEventListener('click',toggleTorch);
  $('tahaStudioRecordStart')?.addEventListener('click',async()=>{if(!mediaStream)await startCamera();if(mediaStream)await beginCameraRecording()});
