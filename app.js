@@ -988,11 +988,12 @@ async function loadStudentDirectory(){
 function tahaMasteryTrack(subject){
  const value=String(subject||'').toLocaleLowerCase('fr');
  if(/fiqh|akhdari|akhdary/.test(value))return 'akhdari';
- if(/coran|quran|hourane|alquran/.test(value))return 'quran';
+ if(/coran|quran|hourane|alquran|tajw/.test(value))return 'quran';
+ if(/laayant|laayante|tawhid|tawḥīd|hadith|aqida|ʿaqida|spirituel/.test(value))return 'spiritual';
  return null;
 }
 function renderStudentJourney(students,submissionRows,assignmentRows,lessonMasteryRows=[],lessonRows=[]){
- const tracks=[{key:'quran',target:'quranJourneyRows'},{key:'akhdari',target:'akhdariJourneyRows'}],assignments=new Map((assignmentRows||[]).map(row=>[String(row.id),row])),lessons=new Map((lessonRows||[]).map(row=>[String(row.id),row]));
+ const tracks=[{key:'quran',target:'quranJourneyRows'},{key:'akhdari',target:'akhdariJourneyRows'},{key:'spiritual',target:'spiritualJourneyRows'}],assignments=new Map((assignmentRows||[]).map(row=>[String(row.id),row])),lessons=new Map((lessonRows||[]).map(row=>[String(row.id),row]));
  tracks.forEach(track=>{const target=$(track.target);if(!target)return;const rows=(students||[]).map(student=>{const mastered=new Set();
  (submissionRows||[]).filter(row=>String(row.student_id)===String(student.id)&&row.mastery_track===track.key&&!!row.mastery_validated_at).forEach(row=>{const a=assignments.get(String(row.assignment_id));mastered.add(String(a?.source_lesson_id||row.assignment_id||row.id));});
  (lessonMasteryRows||[]).filter(row=>String(row.student_id)===String(student.id)&&row.status==='approved'&&row.validated_at).forEach(row=>{const lesson=lessons.get(String(row.lesson_id));if(lesson&&tahaMasteryTrack(lesson.subject)===track.key)mastered.add(String(row.lesson_id));});
@@ -1499,7 +1500,7 @@ async function loadStudentFolder(studentId,adminView=false){
      masteryPanel.innerHTML='<p class="lesson-mastery-approved">✓ Récitation maîtrisée et validée · '+(submission.mastery_track==='quran'?'Parcours du Coran':'Parcours Al-Akhdari')+'</p>';
     }else{
      const choices=selectedTrack?[selectedTrack]:['quran','akhdari'];
-     masteryPanel.innerHTML='<div class="lesson-mastery-actions">'+choices.map(track=>'<button type="button" class="secondary-btn" data-validate-submission="'+escapeTaha(submission.id)+'" data-mastery-track="'+track+'">Valider la maîtrise · '+(track==='quran'?'Coran':'Al-Akhdari')+' (+1%)</button>').join('')+'</div>';
+     masteryPanel.innerHTML='<div class="lesson-mastery-actions">'+choices.map(track=>'<button type="button" class="secondary-btn" data-validate-submission="'+escapeTaha(submission.id)+'" data-mastery-track="'+track+'">Valider la maîtrise · '+(track==='quran'?'Coran':track==='akhdari'?'Al-Akhdari':'Laayanté biir')+' (+1%)</button>').join('')+'</div>';
     }
     card.appendChild(masteryPanel);
     masteryPanel.querySelectorAll('[data-validate-submission]').forEach(button=>button.addEventListener('click',async()=>{
