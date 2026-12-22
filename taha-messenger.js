@@ -203,7 +203,7 @@ async function start(){
 }
 document.addEventListener('DOMContentLoaded',()=>{
  const launch=$('tahaMessengerLaunch'),panel=$('tahaMessenger');if(!panel)return;
- const open=e=>{e?.preventDefault();panel.hidden=false;if(launch)launch.hidden=true;start().catch(error=>say('Connexion au service impossible : '+(error.message||'réessayez.')));panel.scrollIntoView({behavior:'smooth',block:'start'})};
+ const open=e=>{e?.preventDefault();panel.hidden=false;if(launch)launch.hidden=true;const openForum=e?.currentTarget?.dataset?.tahaMessengerHome==='forum';start().then(()=>{if(openForum)document.querySelector('[data-messenger-tab="forum"]')?.click()}).catch(error=>say('Connexion au service impossible : '+(error.message||'réessayez.')));panel.scrollIntoView({behavior:'smooth',block:'start'})};
  launch?.addEventListener('click',open);
  document.querySelectorAll('[data-taha-messenger-home]').forEach(link=>link.addEventListener('click',open));
  $('tahaMessengerBack')?.addEventListener('click',()=>{panel.hidden=true;if(launch)launch.hidden=false;document.getElementById('tahaHomeBoxes')?.scrollIntoView({behavior:'smooth',block:'start'})});
