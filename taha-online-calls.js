@@ -244,26 +244,54 @@
     const all = byId('tahaMasterclassSelectAll');
     if (all) all.checked = false;
   }
+  async function ensureMasterclassRoomAndInvite() {
+    if (!ctx || !ctx.user || !['admin','director'].includes(ctx.profile?.role)) {
+      throw new Error('Connectez-vous avec le compte administrateur TAHA.');
+    }
+    let roomResult = await ctx.client.from('taha_call_rooms')
+      .select('id,title,room_name,room_password,mode,status,scheduled_at,student_id,planned_duration_minutes')
+      .eq('title','Cours magistral').is('student_id',null).neq('status','ended')
+      .order('created_at',{ascending:false}).limit(1).maybeSingle();
+    if (roomResult.error) throw roomResult.error;
+    let room = roomResult.data;
+    if (!room) {
+      const created = await ctx.client.from('taha_call_rooms').insert({
+        title:'Cours magistral', student_id:null,
+        room_name:'taha-academy-masterclass-' + randomHex(24),
+        room_password:randomHex(12), mode:'video', status:'scheduled',
+        planned_duration_minutes:120, created_by:ctx.user.id
+      }).select('id,title,room_name,room_password,mode,status,scheduled_at,student_id,planned_duration_minutes').single();
+      if (created.error || !created.data) throw created.error || new Error('Impossible de créer la salle du Cours magistral.');
+      room = created.data;
+    }
+    let inviteResult = await ctx.client.from('taha_call_invites')
+      .select('invite_token,expires_at,revoked_at')
+      .eq('call_room_id',room.id).is('revoked_at',null)
+      .gt('expires_at',new Date().toISOString())
+      .order('created_at',{ascending:false}).limit(1).maybeSingle();
+    if (inviteResult.error) throw inviteResult.error;
+    let invite = inviteResult.data;
+    if (!invite) {
+      const token = randomHex(32);
+      const createdInvite = await ctx.client.from('taha_call_invites').insert({
+        call_room_id:room.id, invite_token:token, created_by:ctx.user.id,
+        expires_at:new Date(Date.now()+7*24*60*60*1000).toISOString()
+      }).select('invite_token,expires_at,revoked_at').single();
+      if (createdInvite.error || !createdInvite.data) throw createdInvite.error || new Error('Impossible de créer le lien d’invitation.');
+      invite = createdInvite.data;
+    }
+    return {room,invite};
+  }
   async function refreshMasterclassLink() {
     const linkNode = byId('tahaMasterclassAccessLink');
     if (!ctx || !linkNode) return;
     try {
-      const roomResult = await ctx.client.from('taha_call_rooms')
-        .select('id,title,student_id')
-        .eq('title','Cours magistral').is('student_id',null).neq('status','ended')
-        .order('created_at',{ascending:false}).limit(1).maybeSingle();
-      if (roomResult.error || !roomResult.data) throw roomResult.error || new Error('Salle introuvable');
-      const inviteResult = await ctx.client.from('taha_call_invites')
-        .select('invite_token,expires_at,revoked_at')
-        .eq('call_room_id',roomResult.data.id).is('revoked_at',null)
-        .gt('expires_at',new Date().toISOString())
-        .order('created_at',{ascending:false}).limit(1).maybeSingle();
-      if (inviteResult.error || !inviteResult.data) throw inviteResult.error || new Error('Lien d’invitation introuvable');
-      linkNode.href = location.origin + '/?espace=eleve&call=' + encodeURIComponent(inviteResult.data.invite_token) + '#espace-eleves';
+      const {invite} = await ensureMasterclassRoomAndInvite();
+      linkNode.href = location.origin + '/?espace=eleve&call=' + encodeURIComponent(invite.invite_token) + '#espace-eleves';
       linkNode.dataset.ready = 'yes';
     } catch (error) {
       linkNode.dataset.ready = 'no';
-      status('tahaMasterclassPushStatus','Le lien du cours n’a pas pu être actualisé : ' + (error.message || 'erreur inconnue'));
+      status('tahaMasterclassPushStatus','Lien du Cours magistral indisponible : ' + (error.message || 'vérifiez les autorisations de la base de données.'));
     }
   }
   async function sendMasterclassWhatsApp() {
@@ -338,9 +366,13 @@
   }
   window.tahaStartMasterclass = async function() {
     if (!ctx || !['admin','director'].includes(ctx.profile.role)) return status('tahaCallAdminStatus','Connectez-vous comme professeur.');
-    const result = await ctx.client.from('taha_call_rooms').select('id,title,room_name,room_password,mode,status,scheduled_at,student_id,planned_duration_minutes').eq('title','Cours magistral').is('student_id',null).neq('status','ended').order('created_at',{ascending:false}).limit(1).maybeSingle();
-    if (result.error || !result.data) return status('tahaCallAdminStatus','Salle Cours magistral introuvable. Actualisez les salles.');
-    await startRoom(result.data);
+    try {
+      const {room} = await ensureMasterclassRoomAndInvite();
+      await refreshMasterclassLink();
+      await startRoom(room);
+    } catch (error) {
+      status('tahaCallAdminStatus','Impossible de préparer le Cours magistral : ' + (error.message || 'erreur inconnue'));
+    }
   };
   async function endRoom() {
     if (!activeRoom || !activeIsHost) return;
