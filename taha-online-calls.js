@@ -860,6 +860,8 @@
     }
   }
 
+  window.requestTahaTeacherCall = requestTeacherCall;
+
   async function pollDecision(requestId,requestToken) {
     if (pollingTimer) clearTimeout(pollingTimer);
     let attempts = 0;
