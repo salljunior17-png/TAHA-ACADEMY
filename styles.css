@@ -2020,7 +2020,7 @@ body.taha-studio-open #tahaStudioWorkspace .taha-studio-library{min-width:0;alig
 /* TAHA profile photos and crop editor */
 .taha-photo-editable{cursor:pointer;position:relative;outline-offset:4px}
 .taha-photo-editable:after{content:"📷 Modifier";position:absolute;left:50%;bottom:5px;transform:translateX(-50%);padding:5px 9px;border-radius:999px;background:rgba(5,43,34,.88);color:#fff;font-size:10px;font-weight:800;white-space:nowrap;opacity:0;transition:opacity .18s;z-index:3}
-.taha-photo-editable:hover:after,.taha-photo-editable:focus-visible:after{opacity:1}
+.taha-photo-editable:after{opacity:1}.taha-photo-editable:hover:after,.taha-photo-editable:focus-visible:after{background:#073d32;box-shadow:0 2px 9px #0003}
 .student-card-photo.taha-photo-editable:after{bottom:8px}
 .folder-student-photo.taha-photo-editable:after{bottom:3px}
 .taha-admin-profile-control{display:flex;align-items:center;gap:10px;min-width:0;padding:5px 12px 5px 6px;border:1px solid var(--line);border-radius:16px;background:#fff;text-align:left;color:var(--deep)}
