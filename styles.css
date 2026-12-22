@@ -1083,3 +1083,17 @@ body.taha-student-entry:has(#authPanel:not([hidden])) #loginForm{width:100%;marg
 .taha-attendance-checkin-actions button:disabled{opacity:.55;cursor:wait}
 .taha-attendance-checkin-feedback{color:#356247;font-size:11px;line-height:1.5}
 @media(max-width:430px){.taha-attendance-checkin{padding:13px}.taha-attendance-checkin-actions{grid-template-columns:1fr}.taha-attendance-checkin-actions button{width:100%}}
+
+/* Paiement Wave personnel : QR code lisible dans le dossier de chaque élève */
+.folder-grid .wave-payment-box{display:grid;justify-items:center;gap:10px;text-align:center}
+.wave-payment-box>b{color:#075b45;font-size:17px}
+.wave-qr-link{display:inline-flex;padding:9px;border:1px solid #dce9e2;border-radius:14px;background:#fff}
+.wave-qr-image{display:block;width:min(280px,68vw);height:auto;aspect-ratio:1;object-fit:contain}
+.wave-qr-name{color:#173f32;font-size:15px}
+.wave-payment-box .wave-number{font-size:18px;font-weight:900;color:#075b45;text-decoration:none}
+.wave-payment-box .wave-payment-help{max-width:520px;text-align:center;font-size:12px;line-height:1.65;color:#526b60}
+.student-payment-declaration{display:grid;gap:11px}
+.student-payment-declaration>b{color:#123e32;font-size:16px}
+.student-payment-declaration>p{margin:0;color:#61746d;font-size:12px;line-height:1.6}
+.student-payment-declaration label{display:grid;gap:6px;font-size:12px;font-weight:800;color:#42584d}
+.student-payment-declaration input{width:100%;min-width:0}
