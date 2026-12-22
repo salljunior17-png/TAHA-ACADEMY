@@ -53,7 +53,7 @@ async function getAudioTracks(){
  const capture=video?.captureStream?.()||video?.mozCaptureStream?.();
  if(capture)tracks.push(...capture.getAudioTracks());
  const audio=$('tahaStudioSourceAudio');
- if(audio&&audio.src&&!audio.paused){
+ if(audio&&audio.src){
   try{
    if(!audioContext){audioContext=new (window.AudioContext||window.webkitAudioContext)();audioSource=audioContext.createMediaElementSource(audio);audioDestination=audioContext.createMediaStreamDestination();audioSource.connect(audioDestination);audioSource.connect(audioContext.destination)}
    if(audioContext.state==='suspended')await audioContext.resume();
@@ -218,5 +218,5 @@ function bind(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&recorder?.state==='recording')status('Enregistrement en cours. Gardez TAHA ouvert pendant la création de la vidéo.')});
 }
 document.addEventListener('DOMContentLoaded',()=>{bind();init();});
-window.addEventListener('taha-auth-ready',init);
+if(client)client.auth.onAuthStateChange((_event,session)=>{if(session){setTimeout(init,0)}else{setVisible('tahaStudioLaunchCard',false);setVisible('tahaStudioStudentLibrarySection',false);setVisible('tahaStudioWorkspace',false);profile=null;user=null}});
 })();
