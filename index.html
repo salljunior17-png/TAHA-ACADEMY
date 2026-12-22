@@ -14,8 +14,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="styles.css?v=169">
-    <script src="taha-online-calls.js?v=24" defer></script>
+  <link rel="stylesheet" href="styles.css?v=170">
+    <script src="taha-online-calls.js?v=25" defer></script>
     <script src="app.js?v=220" defer></script>
     <script src="taha-profile-photos.js?v=5" defer></script>
     <script src="taha-box-navigation.js?v=2" defer></script>
@@ -362,15 +362,21 @@
             <p class="taha-call-status" id="tahaCallStudentStatus" role="status"></p>
           </section>
           <section class="taha-call-live-panel" id="tahaCallLivePanel" hidden>
-            <div class="taha-call-subheading"><h4 id="tahaCallLiveTitle">Cours en direct</h4><div class="taha-call-request-actions"><button class="secondary-btn" type="button" id="tahaCallPauseRoom" hidden>⏸ Mettre mon cours en pause</button><button class="secondary-btn" type="button" id="tahaCallLeaveRoom" hidden>Quitter le cours</button><button class="secondary-btn" type="button" id="tahaCallEndRoom">Terminer le cours pour tous</button></div></div>
-            <div class="taha-call-local-controls" aria-label="Commandes personnelles audio et vidéo">
-              <button class="secondary-btn" type="button" id="tahaCallMicToggle">Couper mon micro</button>
-              <button class="secondary-btn" type="button" id="tahaCallCameraToggle">Couper ma caméra</button>
-              <button class="secondary-btn" type="button" id="tahaCallOpenStandalone" hidden>Ouvrir la salle directement</button>
+            <div class="taha-call-subheading"><h4 id="tahaCallLiveTitle">Cours en direct</h4><span class="taha-call-live-indicator">● EN DIRECT</span></div>
+            <div class="taha-call-stage">
+              <div id="tahaCallJitsi" class="taha-call-jitsi"></div>
+              <aside class="taha-call-side-controls" aria-label="Commandes de l’appel">
+                <span class="taha-call-side-title">COMMANDES</span>
+                <button class="secondary-btn" type="button" id="tahaCallMicToggle">🎙️ Couper le micro</button>
+                <button class="secondary-btn" type="button" id="tahaCallCameraToggle">📷 Couper la caméra</button>
+                <button class="secondary-btn" type="button" id="tahaCallPauseRoom" hidden>⏸ Mettre en pause</button>
+                <button class="secondary-btn" type="button" id="tahaCallOpenStandalone" hidden>↗ Ouvrir la salle</button>
+                <button class="secondary-btn" type="button" id="tahaCallLeaveRoom" hidden>Quitter l’appel</button>
+                <button class="taha-call-end-button" type="button" id="tahaCallEndRoom">■ Terminer l’appel</button>
+              </aside>
             </div>
-            <div id="tahaCallJitsi" class="taha-call-jitsi"></div>
-            <p class="taha-call-media-status" id="tahaCallMediaStatus" role="status">Chaque participant dispose de ses propres commandes micro et caméra. Autorisez meet.jit.si à utiliser ces appareils lorsque le navigateur le demande.</p>
-            <p class="taha-call-note">Si la vidéo reste bloquée sur iPhone : ouvrez les réglages du site meet.jit.si dans Safari, autorisez Caméra et Microphone, puis réessayez. Si l’intégration reste bloquée, utilisez « Ouvrir la salle directement ».</p>
+            <p class="taha-call-media-status" id="tahaCallMediaStatus" role="status">Les commandes de l’appel apparaissent à côté de la vidéo. Autorisez le microphone et la caméra lorsque le navigateur le demande.</p>
+            <p class="taha-call-note">Si l’accès est refusé, vérifiez les autorisations Caméra et Microphone du navigateur pour TAHA Academy, puis réessayez.</p>
           </section>
         </section>
         <nav class="dashboard-quicklinks" aria-label="Navigation du tableau de bord"><b>TABLEAU DE BORD</b><a href="#dashboardOverview">Vue générale</a><a href="#tahaMasterclassBox">🎓 Cours magistral</a><a href="#tahaVideoStudio">🎬 Studio vidéo</a><a href="#tahaCallModule">🎥 Séquences et salles de cours</a><a href="#tahaCallModule">🔔 Appels entrants et sonnerie</a><a href="#studentDirectory">Boîtes des élèves</a><a href="#studentCreate">Créer un élève</a><a href="#dashboardEnrollment">Inscriptions aux cours</a><a href="#courseInquiryInbox">Messages et demandes</a><a href="#tahaBooksLibrary">Livres et documents</a><a href="#progressRegister">Progression du Coran</a><a href="#courseAlerts">Notifications et rappels</a><a href="#emploi-temps">Emploi du temps</a><a href="#grand-groupe">Grand groupe</a><a href="#assistant-ia">Assistant IA</a><a href="#alphabet">Alphabet arabe</a><a href="#tajwid">Tajwīd</a><a href="#quran">Coran complet</a></nav><div class="admin-tools" id="adminTools" hidden>
