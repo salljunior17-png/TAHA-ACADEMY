@@ -1762,3 +1762,14 @@ body.taha-student-entry #dashboardPanel[hidden]{display:none!important}
 .student-subject-folder>summary~section,.student-subject-folder>.student-subject-recorder{margin-left:14px;margin-right:14px}
 .student-subject-folder>.student-subject-media-library{padding:0 14px 14px}
 @media(max-width:520px){.student-subject-folder-summary{padding:14px;align-items:flex-start}.subject-unread-badge{font-size:.72rem}}
+
+/* Sous-boîtes d'exercices rangées à l'intérieur de chaque matière */
+.student-subject-exercise-folder{margin:14px 0 4px;border:1px solid #d7e7dd;border-radius:14px;background:#f7fbf8;overflow:hidden}
+.student-subject-exercise-folder>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;cursor:pointer;list-style:none;font-weight:800;color:#174d3b}
+.student-subject-exercise-folder>summary::-webkit-details-marker{display:none}
+.student-subject-exercise-folder>summary:after{content:"＋";font-size:18px;color:#287b58}
+.student-subject-exercise-folder[open]>summary:after{content:"−"}
+.student-subject-exercise-folder>summary small{font-size:12px;font-weight:700;color:#647b70}
+.student-subject-exercise-list{display:grid;gap:12px;padding:12px;border-top:1px solid #dce9e1}
+.student-subject-exercise-list>.student-box-record{margin:0;background:#fff}
+.student-subject-exercise-list .exercise-submit-form,.student-subject-exercise-list .exercise-review-form{margin-top:12px}
