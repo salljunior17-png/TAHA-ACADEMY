@@ -1969,3 +1969,26 @@ body.taha-studio-open #tahaStudioWorkspace .taha-studio-library{min-width:0;alig
 
 /* TAHA Studio capture and editor focus */
 .taha-studio-preview{width:100%;min-width:0;overflow:hidden;border-radius:14px;background:#071b16}.taha-studio-preview video,.taha-studio-preview canvas{display:block;width:100%;max-width:100%;height:auto;max-height:72vh;object-fit:contain}.taha-studio-step{scroll-margin-top:18px}.taha-studio-controls button:disabled{opacity:.55;cursor:not-allowed}#tahaStudioStopCamera:not([hidden]){background:#9c332d;color:#fff;border-color:#9c332d;font-weight:800}
+
+/* TAHA — forum collectif des élèves, avec modération réservée à l'administration */
+.taha-messenger-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.taha-student-forum{min-width:0;padding:clamp(14px,2.5vw,24px);background:#f7faf7;border:1px solid #dce8dd;border-radius:18px}
+.taha-forum-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.taha-forum-heading h3{margin:5px 0}.taha-forum-heading p{margin:0;color:#65776d;line-height:1.55}
+.taha-forum-live{white-space:nowrap;color:#176b50;font-size:12px;font-weight:800}
+.taha-forum-compose{display:grid;gap:10px;padding:14px;background:#fff;border:1px solid #dce8dd;border-radius:14px;margin-bottom:16px}
+.taha-forum-compose textarea{width:100%;min-height:92px;resize:vertical;padding:12px;border:1px solid #ccd9cf;border-radius:10px;font:inherit;color:#173b2b}
+.taha-forum-compose>div{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.taha-forum-compose small{color:#6b7d71;line-height:1.5}.taha-forum-compose button{min-height:42px}
+#tahaStudentForumReplying{justify-self:start;border:0;background:#eaf3eb;color:#1a5b42;border-radius:8px;padding:7px 10px}
+.taha-forum-feed{display:grid;gap:12px;max-height:65vh;overflow:auto}
+.taha-forum-post{padding:14px;background:#fff;border:1px solid #e0e8e1;border-radius:13px;overflow-wrap:anywhere}
+.taha-forum-post.is-reply{margin-left:clamp(12px,5vw,48px);background:#f4f8f4}
+.taha-forum-post.is-hidden{opacity:.75;border-style:dashed}
+.taha-forum-post header,.taha-forum-post footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.taha-forum-post header b{color:#18533b}.taha-forum-post time{color:#78877d;font-size:11px}
+.taha-forum-post p{white-space:pre-wrap;line-height:1.6;margin:10px 0;color:#243c2e}
+.taha-forum-post footer button{border:0;background:transparent;color:#176b50;font-weight:800;padding:6px 8px;cursor:pointer}
+.taha-forum-post footer .taha-forum-moderate{color:#a24c37}
+.taha-forum-empty{padding:20px;text-align:center;color:#6b7d71}
+@media(max-width:600px){.taha-forum-compose>div{align-items:stretch;flex-direction:column}.taha-forum-compose>div button{width:100%}.taha-forum-post{padding:12px}}
