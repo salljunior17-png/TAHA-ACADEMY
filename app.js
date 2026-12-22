@@ -1121,8 +1121,8 @@ async function loadStudentFolder(studentId,adminView=false){
  }));
  const folderRoot=$('studentFolder'),folderGrid=folderRoot.querySelector('.folder-grid');
  folderRoot.querySelector('#tahaStudentBoxJoinCall')?.addEventListener('click',()=>window.joinTahaStudentActiveCall?.());
- folderRoot.querySelector('#tahaStudentBoxRequestVideoCall')?.addEventListener('click',()=>window.requestTahaTeacherCall?.('video'));
- folderRoot.querySelector('#tahaStudentBoxRequestAudioCall')?.addEventListener('click',()=>window.requestTahaTeacherCall?.('audio'));
+ folderRoot.querySelector('#tahaStudentBoxRequestVideoCall')?.addEventListener('click',event=>window.requestTahaTeacherCall?.('video',event.currentTarget));
+ folderRoot.querySelector('#tahaStudentBoxRequestAudioCall')?.addEventListener('click',event=>window.requestTahaTeacherCall?.('audio',event.currentTarget));
  folderRoot.querySelectorAll('[data-folder-call]').forEach(btn=>btn.addEventListener('click',()=>window.createTahaStudentCallInvite?.(s,btn.dataset.folderCall)));
  if(adminView&&folderGrid){
   const access=document.createElement('section');access.className='student-access-admin-card';
