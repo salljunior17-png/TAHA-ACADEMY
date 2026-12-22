@@ -117,7 +117,7 @@ async function start(){
  $('tahaMessengerAudio').addEventListener('click',()=>call('audio'));$('tahaMessengerVideo').addEventListener('click',()=>call('video'));
  }
  if(statusChannel)await client.removeChannel(statusChannel);
- statusChannel=client.channel('taha-messenger-statuses').on('postgres_changes',{event:'*',schema:'public',table:'taha_messenger_statuses'},()=>loadStatuses().catch(e=>say('Actualisation des statuts impossible : '+e.message))).subscribe();
+ statusChannel=client.channel('taha-messenger-statuses').on('postgres_changes',{event:'*',schema:'public',table:'taha_messenger_statuses'},()=>{loadStatuses().catch(e=>say('Actualisation des statuts impossible : '+e.message))}).subscribe();
  initialized=true;say('TAHA MESSENGER est prêt. Choisissez un contact pour discuter.');
 }
 document.addEventListener('DOMContentLoaded',()=>{
