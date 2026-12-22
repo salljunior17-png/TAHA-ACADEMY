@@ -234,25 +234,60 @@ async function signedMedia(row){
 }
 async function loadLibrary(){
  const list=$('tahaStudioLibrary');if(!list||!isAdmin())return;
- const {data,error}=await client.from('taha_studio_media').select('id,title,description,media_type,storage_path,mime_type,file_size_bytes,created_at,student_id,is_published').order('created_at',{ascending:false}).limit(100);
+ const {data,error}=await client.from('taha_studio_media').select('id,title,description,media_type,storage_path,mime_type,file_size_bytes,created_at,student_id,is_published,subject,source_storage_path').order('created_at',{ascending:false}).limit(100);
  if(error){list.textContent='Bibliothèque inaccessible : '+error.message;return}
  const items=await Promise.all((data||[]).map(async row=>{
   let url='';try{url=await signedMedia(row)}catch{}
   const student=students.find(s=>s.id===row.student_id);
   const player=row.media_type==='video'?'<video controls playsinline preload="metadata" src="'+url+'"></video>':'<audio controls preload="metadata" src="'+url+'"></audio>';
-  return '<article class="taha-studio-media-card"><div class="taha-studio-media-player">'+player+'</div><div class="taha-studio-media-copy"><b>'+esc(row.title)+'</b><p>'+esc(row.description||'')+'</p><small>'+new Date(row.created_at).toLocaleString('fr-FR')+' · '+(row.file_size_bytes/1048576).toFixed(1)+' Mo · '+(student?'Envoyé à '+esc(student.full_name):'Bibliothèque privée')+'</small></div></article>';
+  const recipients=students.map(s=>'<label class="taha-studio-share-student"><input type="checkbox" data-share-student="'+esc(s.id)+'"><span>'+esc(s.full_name||[s.first_name,s.last_name].filter(Boolean).join(' '))+'</span></label>').join('');
+  return '<article class="taha-studio-media-card" data-studio-media-card="'+esc(row.id)+'"><div class="taha-studio-media-player">'+player+'</div><div class="taha-studio-media-copy"><b>'+esc(row.title)+'</b><p>'+esc(row.description||'')+'</p><small>'+new Date(row.created_at).toLocaleString('fr-FR')+' · '+(Number(row.file_size_bytes||0)/1048576).toFixed(1)+' Mo · '+(student?'Boîte de '+esc(student.full_name):'Bibliothèque privée')+' · '+esc(row.subject||'Non classé')+'</small><button type="button" class="primary-btn taha-studio-share-open" data-share-open="'+esc(row.id)+'">↗ Partager dans des boîtes élèves</button><div class="taha-studio-share-panel" data-share-panel="'+esc(row.id)+'" hidden><b>Choisir les boîtes pédagogiques</b><p>Sélectionne un ou plusieurs élèves, puis la matière de destination.</p><div class="taha-studio-share-students">'+recipients+'</div><label class="taha-studio-share-subject">Matière de destination<select data-share-subject="'+esc(row.id)+'"><option value="Coran">Coran</option><option value="Fiqh / Akhdari">Fiqh / Akhdari</option><option value="Laayanté biir">Laayanté biir (spiritualité)</option></select></label><div class="taha-studio-share-actions"><button type="button" class="primary-btn" data-share-submit="'+esc(row.id)+'">Partager la vidéo</button><button type="button" class="secondary-btn" data-share-cancel="'+esc(row.id)+'">Annuler</button></div><p class="taha-studio-share-status" data-share-status="'+esc(row.id)+'" role="status"></p></div></div></article>';
  }));
  list.innerHTML=items.join('')||'<p>Aucune vidéo ni aucun audio enregistré pour le moment.</p>';
+ list.querySelectorAll('[data-share-open]').forEach(btn=>btn.addEventListener('click',()=>{const panel=list.querySelector('[data-share-panel="'+btn.dataset.shareOpen+'"]');if(panel)panel.hidden=!panel.hidden;}));
+ list.querySelectorAll('[data-share-cancel]').forEach(btn=>btn.addEventListener('click',()=>{const panel=list.querySelector('[data-share-panel="'+btn.dataset.shareCancel+'"]');if(panel)panel.hidden=true;}));
+ list.querySelectorAll('[data-share-submit]').forEach(btn=>btn.addEventListener('click',async()=>{
+  const row=(data||[]).find(x=>x.id===btn.dataset.shareSubmit);if(!row)return;
+  const card=btn.closest('[data-studio-media-card]'),statusEl=card?.querySelector('[data-share-status]'),subject=card?.querySelector('[data-share-subject]')?.value||'Coran';
+  const ids=Array.from(card?.querySelectorAll('[data-share-student]:checked')||[]).map(x=>x.dataset.shareStudent);
+  if(!ids.length){if(statusEl)statusEl.textContent='Choisis au moins une boîte élève.';return}
+  btn.disabled=true;if(statusEl)statusEl.textContent='Partage sécurisé en cours…';
+  let sent=0,already=0,failed=[];
+  for(const studentId of ids){
+   const student=students.find(x=>x.id===studentId);
+   try{
+    const {data:existing,error:lookupError}=await client.from('taha_studio_media').select('id').eq('student_id',studentId).eq('source_storage_path',row.storage_path).eq('subject',subject).limit(1);
+    if(lookupError)throw lookupError;
+    if(existing?.length){already++;continue}
+    const filename=(row.storage_path.split('/').pop()||'video').replace(/[^a-zA-Z0-9._-]/g,'_');
+    const destination=studentId+'/studio-videos/'+row.id+'/'+subject.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'/'+filename;
+    const {error:copyError}=await client.storage.from(BUCKET).copy(row.storage_path,destination);
+    if(copyError)throw copyError;
+    const {error:insertError}=await client.from('taha_studio_media').insert({
+     title:row.title,description:row.description||'',media_type:row.media_type,storage_path:destination,
+     mime_type:row.mime_type||'video/webm',file_size_bytes:row.file_size_bytes||0,duration_seconds:row.duration_seconds||null,
+     overlay_title:row.overlay_title||'TAHA ACADEMY',overlay_subtitle:row.overlay_subtitle||'',
+     source_storage_path:row.storage_path,theme:row.theme||'emerald',subject,student_id:studentId,is_published:true,created_by:user.id
+    });
+    if(insertError){await client.storage.from(BUCKET).remove([destination]);throw insertError}
+    sent++;
+   }catch(e){failed.push((student?.full_name||'Élève')+' : '+(e.message||'erreur'))}
+  }
+  if(statusEl)statusEl.textContent=sent+' partage(s) effectué(s) · '+already+' déjà présent(s).'+(failed.length?' Échecs : '+failed.join(' | '):'');
+  btn.disabled=false;
+  if(sent)await loadStudentLibrary();
+ }));
 }
 async function loadStudentLibrary(){
  const target=$('tahaStudioStudentMedia');if(!target||!user)return;
- const {data,error}=await client.from('taha_studio_media').select('id,title,description,media_type,storage_path,mime_type,created_at').eq('is_published',true).order('created_at',{ascending:false}).limit(100);
+ const {data,error}=await client.from('taha_studio_media').select('id,title,description,media_type,storage_path,mime_type,created_at,subject').eq('is_published',true).order('created_at',{ascending:false}).limit(100);
  if(error){target.textContent='Impossible de charger les vidéos : '+error.message;return}
  const items=await Promise.all((data||[]).map(async row=>{
   let url='';try{url=await signedMedia(row)}catch{}
-  return '<article class="taha-studio-student-card"><h4>'+esc(row.title)+'</h4>'+(row.description?'<p>'+esc(row.description)+'</p>':'')+(row.media_type==='video'?'<video controls playsinline preload="metadata" src="'+url+'"></video>':'<audio controls preload="metadata" src="'+url+'"></audio>')+'<small>TAHA ACADEMY · '+new Date(row.created_at).toLocaleDateString('fr-FR')+'</small></article>';
+  return {subject:row.subject||'Non classé',html:'<article class="taha-studio-student-card"><h4>'+esc(row.title)+'</h4>'+(row.description?'<p>'+esc(row.description)+'</p>':'')+(row.media_type==='video'?'<video controls playsinline preload="metadata" src="'+url+'"></video>':'<audio controls preload="metadata" src="'+url+'"></audio>')+'<small>TAHA ACADEMY · '+new Date(row.created_at).toLocaleDateString('fr-FR')+'</small></article>'};
  }));
- target.innerHTML=items.join('')||'<p>Votre professeur n’a pas encore partagé de vidéo ou d’audio.</p>';
+ const groups={};items.forEach(item=>(groups[item.subject]??=[]).push(item.html));
+ target.innerHTML=Object.entries(groups).map(([subject,cards])=>'<section class="taha-studio-subject-group"><h4>'+esc(subject)+'</h4><div class="taha-studio-subject-media">'+cards.join('')+'</div></section>').join('')||'<p>Votre professeur n’a pas encore partagé de vidéo ou d’audio.</p>';
 }
 async function loadStudents(){
  const {data,error}=await client.from('students').select('id,full_name,first_name,last_name').is('archived_at',null).order('full_name');
