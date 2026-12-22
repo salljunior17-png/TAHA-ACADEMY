@@ -149,7 +149,8 @@ async function beginCameraRecording(){
    stopCamera();video.muted=false;video.controls=true;
    sourceObjectUrl=url;sourceKind='video';
    await new Promise(resolve=>{if(video.readyState>=1){resolve();return}const done=()=>{video.removeEventListener('loadedmetadata',done);resolve()};video.addEventListener('loadedmetadata',done,{once:true});setTimeout(resolve,2500)});
-   video.currentTime=0;await video.play().catch(()=>{});
+   if(video.readyState>=1){try{video.currentTime=0}catch{}}
+   await video.play().catch(()=>{status('La prise est prête dans l’éditeur. Appuyez sur Lecture dans l’aperçu si la vidéo ne démarre pas automatiquement.')});
    setVisible('tahaStudioPreviewVideo',true);setVisible('tahaStudioPreviewAudio',false);
    $('tahaStudioFileName').textContent='Prise caméra terminée · '+(file.size/1048576).toFixed(1)+' Mo';
    setVisible('tahaStudioRecordPause',false);setVisible('tahaStudioRecordResume',false);
