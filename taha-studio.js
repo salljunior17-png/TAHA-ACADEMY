@@ -187,7 +187,7 @@ async function beginCameraRecording(){
    setVisible('tahaStudioConfirmEdit',false);
    status('Prise terminée. Enregistrement automatique de la vidéo originale dans Mes vidéos…');
    startRender();
-   try{await uploadCurrent();status('Vidéo enregistrée dans Mes vidéos. Vous pouvez maintenant la rogner, effacer un passage, la remplacer ou régler son image et son son.');}
+   try{await uploadCurrent();}
    catch(error){status('La prise est prête, mais son enregistrement automatique a échoué : '+(error?.message||error)+'. Utilisez le bouton Enregistrer dans Mes vidéos.',true);}
    $('tahaStudioDecorationPanel')?.scrollIntoView({behavior:'smooth',block:'start'});
   };
