@@ -148,7 +148,8 @@ async function beginCameraRecording(){
    $('tahaStudioFileName').textContent='Prise caméra terminée · '+(file.size/1048576).toFixed(1)+' Mo';
    setVisible('tahaStudioRecordPause',false);setVisible('tahaStudioRecordResume',false);
    const start=$('tahaStudioRecordStart');if(start){start.disabled=false;start.textContent='🔴 Refaire une prise';}
-   status('Prise enregistrée. Vous pouvez maintenant écrire les titres, choisir le cadre islamique et créer la vidéo finale.');
+   const save=$('tahaStudioSave');if(save){save.disabled=false;save.textContent='Enregistrer cette vidéo dans la boîte TAHA';}
+   status('Vidéo enregistrée. La date et l’heure sont ajoutées. Ajoutez votre titre et vos notes, puis enregistrez dans votre bibliothèque ou une boîte élève.');
    startRender();
   };
   cameraRecorder.start(1000);
