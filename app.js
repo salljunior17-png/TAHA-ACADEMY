@@ -1065,6 +1065,7 @@ $('openTahaStudentInbox')?.addEventListener('click',async()=>{
 });
 $('refreshTahaStudentInbox')?.addEventListener('click',loadTahaAdminStudentInbox);
 
+let tahaStudentLessonInboxChannel=null;
 async function loadStudentFolder(studentId,adminView=false){
  if(!studentId){$('studentFolder').innerHTML='<p>Votre compte n’est pas encore associé à un dossier élève. Contactez le professeur.</p>';return}
  const {data:s,error}=await tahaClient.from('students').select('*').eq('id',studentId).maybeSingle();
@@ -1228,6 +1229,15 @@ async function loadStudentFolder(studentId,adminView=false){
   };
   lessonSection.innerHTML='<h4>Leçons classées par matière</h4>'+(subjectFolders.length?'<div class="student-subject-folders">'+subjectFolders.map(([subject,rows])=>{const readMarker=subjectReadMap.get(subject);const unreadCount=rows.filter(row=>new Date(row.created_at||row.lesson_date||0).getTime()>new Date(readMarker?.read_at||0).getTime()).length;return '<details class="student-subject-folder" data-subject-folder="'+escapeTaha(subject)+'"><summary class="student-subject-folder-summary"><div class="student-subject-folder-title"><h5>'+escapeTaha(subject)+'</h5><span>'+rows.length+' leçon(s)</span></div><div class="student-subject-folder-actions">'+(!adminView&&unreadCount?'<span class="subject-unread-badge">● '+unreadCount+' nouveau(x)</span>':'')+(adminView?'<button type="button" class="secondary-btn" data-share-subject="'+escapeTaha(subject)+'">↗ Partager cette matière</button><button type="button" class="secondary-btn" data-add-subject-lesson="'+escapeTaha(subject)+'">+ Ajouter une leçon</button>':'')+'</div></summary>'+(adminView?'<div class="student-subject-recorder"><label>Titre du vocal / vidéo<input type="text" maxlength="160" data-subject-record-title placeholder="Ex. Lecture et explication"></label><div class="student-subject-recorder-actions"><button type="button" class="secondary-btn" data-subject-record-audio>🎙️ Enregistrer un vocal</button><button type="button" class="secondary-btn" data-subject-record-video="user">🤳 Vidéo selfie · caméra avant</button><button type="button" class="secondary-btn" data-subject-record-video="environment">📷 Vidéo tableau · caméra arrière</button><label class="secondary-btn subject-video-upload-label">⬆️ Choisir une vidéo à envoyer<input type="file" accept="video/*" data-subject-video-upload hidden></label><label class="secondary-btn subject-audio-upload-label">🎧 Importer un audio<input type="file" accept="audio/*" data-subject-audio-upload hidden></label><button type="button" class="secondary-btn" data-subject-stop-recording disabled>⏹ Arrêter et enregistrer</button></div><video data-subject-live-preview playsinline autoplay muted hidden style="display:none;width:100%;max-height:360px;object-fit:contain;background:#000;border-radius:10px;margin-top:10px"></video><small data-subject-recorder-status role="status">La caméra arrière s’affichera ici en direct. La vidéo enregistrée pourra ensuite être relue dans cette matière.</small></div>':'')+(rows.some(x=>!x.lesson_audio_path&&!x.lesson_media_path)?'<section class="student-subject-media-group"><h6>Leçons écrites ('+rows.filter(x=>!x.lesson_audio_path&&!x.lesson_media_path).length+')</h6><div class="student-box-record-list">'+rows.filter(x=>!x.lesson_audio_path&&!x.lesson_media_path).map((x,i)=>'<div class="student-item-numbered"><span class="student-item-number">'+String(i+1).padStart(2,'0')+'.</span>'+renderLessonCard(x)+'</div>').join('')+'</div></section>':'<section class="student-subject-media-group"><h6>Leçons écrites (0)</h6><p class="empty-state">Aucune leçon écrite enregistrée ici.</p></section>')+'<div class="student-subject-media-library">'+renderSubjectMedia(rows,'vocal')+renderSubjectMedia(rows,'audio')+renderSubjectMedia(rows,'video')+renderSubjectMedia(rows,'photo')+'</div></details>';}).join('')+'</div>':'<p class="empty-state">Aucune leçon détaillée enregistrée.</p>');
   folderGrid.appendChild(lessonSection);
+  if(!adminView&&tahaClient){
+   if(tahaStudentLessonInboxChannel)tahaClient.removeChannel(tahaStudentLessonInboxChannel).catch(()=>{});
+   tahaStudentLessonInboxChannel=tahaClient.channel('taha-student-new-lessons-'+studentId)
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'student_lesson_records',filter:'student_id=eq.'+studentId},async()=>{
+     if(currentTahaProfile?.student_id===studentId&&!$('studentFolder')?.hidden){
+      try{await loadStudentFolder(studentId,false);}catch(error){console.warn('Actualisation des nouvelles leçons impossible',error.message);}
+     }
+    }).subscribe();
+  }
   lessonSection.querySelectorAll('[data-subject-folder]').forEach(folder=>{
    folder.addEventListener('toggle',async()=>{
     if(!folder.open||adminView)return;
