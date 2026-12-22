@@ -72,9 +72,8 @@ $('loginForm')?.addEventListener('submit',async e=>{
 
 function tahaWhatsAppNumber(value){let n=String(value||'').replace(/[^0-9]/g,'');if(n.startsWith('00'))n=n.slice(2);if(n.length===9&&/^[37]/.test(n))n='221'+n;return n.length>=11&&n.startsWith('221')?n:n;}
 function buildTahaStudentAccessUrl(studentCode){
- // Lien personnel avec code prérempli ; l'élève confirme lui-même la connexion.
- const code=String(studentCode||'').trim().toUpperCase();
- return 'https://taha-academy-sigma.vercel.app/?espace=eleve'+(code?'&student_code='+encodeURIComponent(code):'')+'#espace-eleves';
+ // Lien d'accès sans code dans l'URL : l'élève saisit lui-même son code puis le vérifie.
+ return 'https://taha-academy-sigma.vercel.app/?espace=eleve#espace-eleves';
 }
 (function configureStudentLogin(){
  const studentEntry=tahaStudentEntryParams.get('espace')==='eleve';
@@ -82,22 +81,15 @@ function buildTahaStudentAccessUrl(studentCode){
   const label=$('loginIdentifierLabel');
   if(label){const labelText=Array.from(label.childNodes).find(node=>node.nodeType===Node.TEXT_NODE);if(labelText)labelText.nodeValue='Code élève ';else label.insertBefore(document.createTextNode('Code élève '),label.firstChild);label.setAttribute('aria-label','Code élève');}
   const field=$('loginEmail');
-  if(field){field.value=(tahaStudentEntryParams.get('student_code')||'').trim().toUpperCase();field.placeholder='Saisissez votre code élève';field.autocomplete='username';field.inputMode='text';field.maxLength=13;field.setAttribute('aria-label','Code élève');}
+  if(field){field.value='';field.placeholder='Saisissez votre code élève';field.autocomplete='off';field.inputMode='text';field.maxLength=13;field.setAttribute('aria-label','Code élève');}
   const password=$('loginPassword');
   if(password){password.required=false;password.disabled=true;password.closest('label')?.setAttribute('hidden','');}
   const submit=$('loginForm')?.querySelector('button[type="submit"]');
-  if(submit)submit.textContent='Se connecter';
+  if(submit)submit.textContent='Vérifier le code et accéder';
   const form=$('loginForm');
-  if(form&&!$('studentCodeOnlyNote')){const note=document.createElement('p');note.id='studentCodeOnlyNote';note.className='student-code-only-note';note.textContent=tahaStudentEntryParams.get('student_code')?'Votre code personnel est déjà renseigné. Appuyez sur « Se connecter » pour ouvrir votre boîte.':'Entrez uniquement votre code élève pour ouvrir votre boîte pédagogique.';form.insertBefore(note,submit);}
+  if(form&&!$('studentCodeOnlyNote')){const note=document.createElement('p');note.id='studentCodeOnlyNote';note.className='student-code-only-note';note.textContent='Saisissez votre code élève personnel, puis appuyez sur « Vérifier le code et accéder ». Votre boîte ne s’ouvrira qu’après validation du code.';form.insertBefore(note,submit);}
   if(form)form.scrollIntoView({block:'center'});
-  // Le lien personnel ouvre directement la boîte : connexion automatique avec le code fourni dans ce lien.
-  const personalCode=(tahaStudentEntryParams.get('student_code')||'').trim().toUpperCase();
-  if(form&&personalCode&&/^TAHA-[A-Z0-9]{8}$/.test(personalCode)&&!form.dataset.personalAutoLogin){
-   form.dataset.personalAutoLogin='yes';
-   window.setTimeout(()=>{
-    if(!currentTahaUser)form.requestSubmit?form.requestSubmit():form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
-   },250);
-  }
+  // Aucune connexion automatique : le code doit être saisi et validé par l'élève.
  }
 })();
 
