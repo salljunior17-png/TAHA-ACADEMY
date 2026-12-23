@@ -268,6 +268,23 @@ function notifyNewCourseInquiry(row){
  else {try{const n=new Notification(title,options);n.onclick=()=>{window.focus();location.hash='courseInquiryInbox';n.close();};}catch(e){}}
 }
 let tahaPaymentChannel=null;
+let tahaWaveWebhookChannel=null;
+function notifyWaveWebhookResult(row){
+ const matched=row.status==='matched';
+ const title=matched?'Paiement Wave reçu et rapproché · TAHA ACADEMY':'Paiement Wave reçu · vérification nécessaire';
+ const body=Number(row.amount||0).toLocaleString('fr-FR')+' FCFA · '+(row.sender_mobile||'numéro non communiqué')+(matched?' · paiement élève confirmé':' · aucun dossier unique correspondant');
+ let toast=document.getElementById('tahaWaveWebhookNotice');
+ if(!toast){toast=document.createElement('div');toast.id='tahaWaveWebhookNotice';toast.setAttribute('role','status');toast.style.cssText='position:fixed;z-index:99999;right:16px;bottom:86px;max-width:min(360px,calc(100vw - 32px));padding:14px 16px;background:#eef8ef;color:#163c22;border:1px solid #8acb96;border-radius:14px;box-shadow:0 8px 28px #0002;font:600 14px/1.45 system-ui';document.body.appendChild(toast)}
+ toast.textContent=title+' — '+body+'. Ouvrez le suivi des paiements.';
+ toast.onclick=()=>{location.hash='paymentDashboard';toast.remove()};
+ clearTimeout(window.tahaWaveWebhookNoticeTimer);
+ window.tahaWaveWebhookNoticeTimer=setTimeout(()=>toast.remove(),15000);
+ if(typeof Notification!=='undefined'&&Notification.permission==='granted'){
+  const options={body,icon:'/icons/taha-icon.svg',badge:'/icons/taha-icon.svg',tag:'taha-wave-event-'+row.event_id,data:{url:'/#paymentDashboard'}};
+  if(tahaServiceWorkerRegistration?.showNotification)tahaServiceWorkerRegistration.showNotification(title,options).catch(()=>{});
+  else {try{const n=new Notification(title,options);n.onclick=()=>{window.focus();location.hash='paymentDashboard';n.close();};}catch(e){}}
+ }
+}
 function notifyNewTahaPayment(row,studentName){
  const title='Paiement Wave à vérifier · TAHA ACADEMY';
  const body=(studentName||'Un élève')+' a déclaré '+Number(row.amount||0).toLocaleString('fr-FR')+' FCFA.';
@@ -284,13 +301,21 @@ function notifyNewTahaPayment(row,studentName){
  }
 }
 function subscribeTahaPaymentRealtime(){
- if(!tahaClient||tahaPaymentChannel)return;
- tahaPaymentChannel=tahaClient.channel('taha-payments-admin').on('postgres_changes',{event:'INSERT',schema:'public',table:'payments'},async payload=>{
-  const row=payload.new||{};
-  const {data}=await tahaClient.from('students').select('full_name').eq('id',row.student_id).maybeSingle();
-  notifyNewTahaPayment(row,data?.full_name);
-  loadStudentDirectory();
- }).subscribe();
+ if(!tahaClient)return;
+ if(!tahaPaymentChannel){
+  tahaPaymentChannel=tahaClient.channel('taha-payments-admin').on('postgres_changes',{event:'INSERT',schema:'public',table:'payments'},async payload=>{
+   const row=payload.new||{};
+   const {data}=await tahaClient.from('students').select('full_name').eq('id',row.student_id).maybeSingle();
+   notifyNewTahaPayment(row,data?.full_name);
+   loadStudentDirectory();
+  }).subscribe();
+ }
+ if(!tahaWaveWebhookChannel){
+  tahaWaveWebhookChannel=tahaClient.channel('taha-wave-webhook-admin').on('postgres_changes',{event:'UPDATE',schema:'public',table:'wave_webhook_events'},payload=>{
+   notifyWaveWebhookResult(payload.new||{});
+   loadStudentDirectory();
+  }).subscribe();
+ }
 }
 function subscribeCourseInquiryRealtime(){
  if(!tahaClient||tahaCourseInquiryChannel)return;
