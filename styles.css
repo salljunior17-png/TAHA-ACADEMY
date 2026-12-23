@@ -2308,3 +2308,5 @@ body{background:#f5f8f4;color:#123d31}
  #tahaMessenger .taha-messenger-compose{position:sticky;bottom:0}
  #tahaMessenger .taha-messenger-status form{flex-direction:column}
 }
+
+#tahaMessenger .taha-messenger-add-contact-toggle{width:100%;margin:4px 0 8px;padding:10px 12px;border:0;border-radius:9px;background:#f0f2f5;color:#075e54;text-align:left;font-weight:800;cursor:pointer}#tahaMessenger .taha-messenger-phone-tools[hidden]{display:none!important}
