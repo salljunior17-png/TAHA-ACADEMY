@@ -2248,3 +2248,7 @@ body{background:#f5f8f4;color:#123d31}
 /* Portail élève : accès prioritaires au fondateur, à sa boîte et à TAHA Messenger */
 .student-portal-quicklinks a.student-founder-quicklink{background:#e7f3ec;border-color:#8db9a0;color:#104c3c;font-weight:900}
 .student-portal-quicklinks a[href="#studentFolder"],.student-portal-quicklinks a[href="#tahaMessenger"]{font-weight:900}
+
+
+/* Présence temps réel TAHA Messenger */
+.taha-messenger-contact b{display:inline-flex;align-items:center;gap:7px}.taha-online-dot{display:inline-block;width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#20b45a;box-shadow:0 0 0 3px rgba(32,180,90,.14);vertical-align:middle}.taha-messenger-contact .taha-contact-online{color:#178348;font-weight:800}
