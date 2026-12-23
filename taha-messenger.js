@@ -23,7 +23,7 @@ function renderPresenceDirectory(){
 window.tahaOnlineUserIds=window.tahaOnlineUserIds instanceof Set?window.tahaOnlineUserIds:new Set();=window.tahaOnlineUserIds instanceof Set?window.tahaOnlineUserIds:new Set();
 window.tahaMessengerSetContext=function(ctx){
  if(!ctx?.user||!ctx?.client)return false;
- window.tahaCallContext=ctx;client=ctx.client;user=ctx.user;myRole=ctx.profile?.role||'student';return true;
+ window.tahaCallContext=ctx;client=ctx.client;user=ctx.user;myRole=ctx.profile?.role||'student';Promise.resolve().then(()=>start()).catch(error=>console.warn('Présence TAHA Messenger:',error));return true;
 };
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const say=s=>{if($('tahaMessengerFeedback'))$('tahaMessengerFeedback').textContent=s};
