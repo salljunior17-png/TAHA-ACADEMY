@@ -2421,3 +2421,20 @@ body.taha-student-entry #studentInstallAppBtn{width:100%;min-height:46px}
 .mastery-video-upload{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px dashed #9ab9aa;border-radius:10px;background:#f7fbf8;color:#164d3a;font-weight:600;}
 .mastery-video-upload input{max-width:100%;font-weight:400;}
 [data-play-mastery-video]{margin:6px 4px 6px 0;}
+
+/* TAHA per-lesson recitation and teacher review */
+.taha-recitation-box{margin-top:14px;border:1px solid #c9ded3;border-radius:14px;background:#f7fbf8;overflow:hidden;}
+.taha-recitation-box>summary{cursor:pointer;list-style:none;padding:13px 15px;font-weight:750;color:#174b38;display:flex;align-items:center;gap:8px;}
+.taha-recitation-box>summary::-webkit-details-marker{display:none;}
+.taha-recitation-box>summary:after{content:'＋';margin-left:auto;font-size:1.1em;}
+.taha-recitation-box[open]>summary:after{content:'−';}
+.taha-recitation-box>.lesson-mastery-student,.taha-recitation-box>.lesson-mastery-panel{padding:0 14px 14px;}
+.lesson-mastery-student-actions,.lesson-mastery-review-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.lesson-mastery-student textarea,.lesson-mastery-panel textarea{width:100%;box-sizing:border-box;min-height:76px;margin-top:6px;padding:10px;border:1px solid #b8cec2;border-radius:9px;background:#fff;color:#17382b;}
+.lesson-mastery-review-actions .primary-btn{background:#147b50;color:#fff;}
+.lesson-mastery-needs-practice{padding:10px 12px;border-left:4px solid #c68b2b;background:#fff7e8;border-radius:8px;color:#674615;}
+.lesson-mastery-approved{padding:10px 12px;border-radius:9px;background:#eaf7ef;color:#17623f;font-weight:700;}
+.mastery-student-text{white-space:pre-wrap;padding:10px;border-radius:8px;background:#fff;}
+.mastery-video-upload{display:flex;flex-direction:column;gap:7px;padding:10px;border:1px dashed #91b7a2;border-radius:9px;background:#fff;color:#164d3a;font-weight:650;}
+.mastery-video-upload input{max-width:100%;font-weight:400;}
+@media(max-width:520px){.lesson-mastery-student-actions button,.lesson-mastery-review-actions button{width:100%;}.taha-recitation-box>summary{font-size:15px;}}
