@@ -8,6 +8,15 @@ function presenceNotice(message){
  if(!el){el=document.createElement('div');el.id='tahaMessengerPresenceNotice';el.className='taha-presence-notice';el.setAttribute('role','status');document.querySelector('#tahaMessenger .taha-messenger-sidebar')?.prepend(el);}
  el.textContent=message;el.hidden=false;clearTimeout(presenceNoticeTimer);presenceNoticeTimer=setTimeout(()=>{el.hidden=true},6500);
 }
+async function sendPresenceSystemNotification(message,tag){
+ try{
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  const options={body:message,tag:'taha-presence-'+tag,renotify:false,icon:'/icons/taha-icon.svg',badge:'/icons/taha-icon.svg',data:{url:'/#tahaMessenger'}};
+  if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.ready;if(reg?.showNotification){await reg.showNotification('TAHA ACADEMY · Présence en direct',options);return;}}
+  const n=new Notification('TAHA ACADEMY · Présence en direct',options);
+  n.onclick=()=>{window.focus();location.href=options.data.url;n.close();};
+ }catch(error){console.warn('Notification de présence TAHA indisponible:',error);}
+}
 async function loadPresenceDirectory(){
  const {data,error}=await client.rpc('taha_messenger_presence_directory');
  if(error){console.warn('Présence TAHA indisponible:',error);return}
@@ -338,9 +347,9 @@ async function start(){
   window.tahaOnlineUserIds=ids;previousOnlineIds=new Set(ids);
   renderPresenceDirectory();await renderContacts().catch(e=>console.warn('Actualisation présence TAHA:',e));
   if(myRole==='admin'||myRole==='director'){
-   joined.forEach(id=>{const p=presenceDirectory.find(x=>String(x.user_id)===id);if(p?.role==='student')presenceNotice('🟢 '+p.display_name+' vient de se connecter à TAHA.');});
+   joined.forEach(id=>{const p=presenceDirectory.find(x=>String(x.user_id)===id);if(p?.role==='student'){const msg=p.display_name+' vient de se connecter à TAHA.';presenceNotice('🟢 '+msg);void sendPresenceSystemNotification(msg,id);}});
   }else{
-   joined.forEach(id=>{const p=presenceDirectory.find(x=>String(x.user_id)===id);if(p&&p.role!=='student')presenceNotice('🟢 '+p.display_name+' est maintenant en ligne.');});
+   joined.forEach(id=>{const p=presenceDirectory.find(x=>String(x.user_id)===id);if(p&&p.role!=='student'){const msg=p.display_name+' est maintenant en ligne.';presenceNotice('🟢 '+msg);void sendPresenceSystemNotification(msg,id);}});
   }
   left.forEach(id=>{const p=presenceDirectory.find(x=>String(x.user_id)===id);if(p)presenceNotice('⚪ '+p.display_name+' vient de se déconnecter.');});
  };
