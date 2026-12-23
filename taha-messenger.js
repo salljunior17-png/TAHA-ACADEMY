@@ -215,6 +215,16 @@ window.tahaMessengerOpenUser=async function(userId,mode=''){
  if(mode==='audio'||mode==='video')await call(mode);
  return true;
 };
+window.tahaMessengerOpenAdmin=async function(){
+ const panel=$('tahaMessenger'),launch=$('tahaMessengerLaunch');if(!panel)throw new Error('Espace TAHA MESSENGER introuvable.');
+ panel.hidden=false;if(launch)launch.hidden=true;document.querySelector('[data-messenger-tab="chats"]')?.click();panel.scrollIntoView({behavior:'smooth',block:'start'});
+ await start();
+ let contact=contacts.find(c=>['admin','director'].includes(String(c.role||'').toLowerCase()));
+ if(!contact){await loadDirectory();contact=contacts.find(c=>['admin','director'].includes(String(c.role||'').toLowerCase()));}
+ if(!contact)throw new Error('Aucun compte administrateur TAHA actif n’est disponible dans Messenger.');
+ const button=[...document.querySelectorAll('.taha-messenger-contact')].find(x=>x.dataset.id===String(contact.user_id));
+ await openContact(contact.user_id,contact.display_name,button,contact);panel.scrollIntoView({behavior:'smooth',block:'start'});return true;
+};
 
 async function start(){
  if(initialized)return;
