@@ -2,8 +2,25 @@
 const URL='https://wtxuzsycptlhzezfdulr.supabase.co',KEY='sb_publishable__H6smlWB3TYFqg1pAAxUMg_zUmTOYY0';
 const $=id=>document.getElementById(id);
 let client=null,user=null,activeId=null,activeContact=null,channel=null,statusChannel=null,forumChannel=null,contacts=[],savedContacts=[],recentChatsCache=[],initialized=false,startPromise=null,recorder=null,recordStream=null,handlersBound=false,myRole='student',forumReplyTo=null,forumReplyName='',forumRecorder=null,forumRecordStream=null;
-let presenceChannel=null;
-window.tahaOnlineUserIds=window.tahaOnlineUserIds instanceof Set?window.tahaOnlineUserIds:new Set();
+let presenceChannel=null,presenceDirectory=[],previousOnlineIds=new Set(),presenceNoticeTimer=null;
+function presenceNotice(message){
+ let el=document.getElementById('tahaMessengerPresenceNotice');
+ if(!el){el=document.createElement('div');el.id='tahaMessengerPresenceNotice';el.className='taha-presence-notice';el.setAttribute('role','status');document.querySelector('#tahaMessenger .taha-messenger-sidebar')?.prepend(el);}
+ el.textContent=message;el.hidden=false;clearTimeout(presenceNoticeTimer);presenceNoticeTimer=setTimeout(()=>{el.hidden=true},6500);
+}
+async function loadPresenceDirectory(){
+ const {data,error}=await client.rpc('taha_messenger_presence_directory');
+ if(error){console.warn('Présence TAHA indisponible:',error);return}
+ presenceDirectory=data||[];renderPresenceDirectory();
+}
+function renderPresenceDirectory(){
+ const el=document.getElementById('tahaMessengerPresenceList');if(!el)return;
+ const online=presenceDirectory.filter(p=>window.tahaOnlineUserIds.has(String(p.user_id)));
+ const offline=presenceDirectory.filter(p=>!window.tahaOnlineUserIds.has(String(p.user_id)));
+ const item=p=>'<div class="taha-presence-person"><span class="taha-presence-avatar">'+esc((p.display_name||'T').slice(0,1).toUpperCase())+'</span><span><b>'+esc(p.display_name)+'</b><small>'+esc(p.role==='student'?'Élève TAHA':p.role==='teacher'?'Professeur TAHA':'Fondateur / administration TAHA')+'</small></span><i class="'+(window.tahaOnlineUserIds.has(String(p.user_id))?'is-online':'is-offline')+'" aria-label="'+(window.tahaOnlineUserIds.has(String(p.user_id))?'En ligne':'Hors ligne')+'"></i></div>';
+ el.innerHTML='<div class="taha-presence-summary"><b>En ligne · '+online.length+'</b><span> · '+offline.length+' hors ligne</span></div>'+(online.length?online.map(item).join(''):'<small class="taha-presence-empty">Personne d’autre n’est connecté pour le moment.</small>')+(offline.length?'<details class="taha-presence-offline"><summary>Voir les personnes hors ligne ('+offline.length+')</summary>'+offline.map(item).join('')+'</details>':'');
+}
+window.tahaOnlineUserIds=window.tahaOnlineUserIds instanceof Set?window.tahaOnlineUserIds:new Set();=window.tahaOnlineUserIds instanceof Set?window.tahaOnlineUserIds:new Set();
 window.tahaMessengerSetContext=function(ctx){
  if(!ctx?.user||!ctx?.client)return false;
  window.tahaCallContext=ctx;client=ctx.client;user=ctx.user;myRole=ctx.profile?.role||'student';return true;
@@ -311,12 +328,28 @@ async function start(){
  if(statusChannel)await client.removeChannel(statusChannel);
  statusChannel=client.channel('taha-messenger-statuses').on('postgres_changes',{event:'*',schema:'public',table:'taha_messenger_statuses'},()=>{loadStatuses().catch(e=>say('Actualisation des statuts impossible : '+e.message))}).subscribe();
  if(forumChannel)await client.removeChannel(forumChannel);forumChannel=client.channel('taha-student-forum').on('postgres_changes',{event:'*',schema:'public',table:'taha_student_forum_posts'},()=>loadStudentForum()).subscribe();
+ await loadPresenceDirectory();
+ previousOnlineIds=new Set(window.tahaOnlineUserIds);
+ const refreshPresence=async()=>{
+  const state=presenceChannel.presenceState();const ids=new Set();
+  Object.values(state).flat().forEach(entry=>{if(entry?.user_id)ids.add(String(entry.user_id))});
+  const joined=[...ids].filter(id=>!previousOnlineIds.has(id)&&id!==String(user.id));
+  const left=[...previousOnlineIds].filter(id=>!ids.has(id)&&id!==String(user.id));
+  window.tahaOnlineUserIds=ids;previousOnlineIds=new Set(ids);
+  renderPresenceDirectory();await renderContacts().catch(e=>console.warn('Actualisation présence TAHA:',e));
+  if(myRole==='admin'||myRole==='director'){
+   joined.forEach(id=>{const p=presenceDirectory.find(x=>String(x.user_id)===id);if(p?.role==='student')presenceNotice('🟢 '+p.display_name+' vient de se connecter à TAHA.');});
+  }else{
+   joined.forEach(id=>{const p=presenceDirectory.find(x=>String(x.user_id)===id);if(p&&p.role!=='student')presenceNotice('🟢 '+p.display_name+' est maintenant en ligne.');});
+  }
+  left.forEach(id=>{const p=presenceDirectory.find(x=>String(x.user_id)===id);if(p)presenceNotice('⚪ '+p.display_name+' vient de se déconnecter.');});
+ };
  if(presenceChannel)await client.removeChannel(presenceChannel);
  presenceChannel=client.channel('taha-messenger-presence',{config:{presence:{key:String(user.id)}}})
-  .on('presence',{event:'sync'},()=>{const state=presenceChannel.presenceState();const ids=new Set();Object.values(state).flat().forEach(entry=>{if(entry?.user_id)ids.add(String(entry.user_id))});window.tahaOnlineUserIds=ids;renderContacts().catch(e=>console.warn('Actualisation présence TAHA:',e));})
-  .on('presence',{event:'join'},()=>{const state=presenceChannel.presenceState();const ids=new Set();Object.values(state).flat().forEach(entry=>{if(entry?.user_id)ids.add(String(entry.user_id))});window.tahaOnlineUserIds=ids;renderContacts().catch(()=>{});})
-  .on('presence',{event:'leave'},()=>{const state=presenceChannel.presenceState();const ids=new Set();Object.values(state).flat().forEach(entry=>{if(entry?.user_id)ids.add(String(entry.user_id))});window.tahaOnlineUserIds=ids;renderContacts().catch(()=>{});})
-  .subscribe(async status=>{if(status==='SUBSCRIBED'){const tracked=await presenceChannel.track({user_id:String(user.id),online_at:new Date().toISOString()});if(tracked?.error)console.warn('Présence TAHA non publiée:',tracked.error);}});
+  .on('presence',{event:'sync'},refreshPresence)
+  .on('presence',{event:'join'},refreshPresence)
+  .on('presence',{event:'leave'},refreshPresence)
+  .subscribe(async status=>{if(status==='SUBSCRIBED'){const tracked=await presenceChannel.track({user_id:String(user.id),online_at:new Date().toISOString(),role:myRole});if(tracked?.error)console.warn('Présence TAHA non publiée:',tracked.error);}});
  initialized=true;say('TAHA MESSENGER est prêt. Choisissez une discussion ou ouvrez le forum des élèves.');
  return true;
  })();
