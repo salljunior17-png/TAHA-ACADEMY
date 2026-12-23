@@ -197,6 +197,19 @@ async function publishForumMedia(file){
 }
 
 
+window.tahaMessengerOpenInbox=async function(){
+ const panel=$('tahaMessenger'),launch=$('tahaMessengerLaunch');
+ if(!panel)throw new Error('Espace TAHA MESSENGER introuvable.');
+ panel.hidden=false;if(launch)launch.hidden=true;
+ document.querySelector('[data-messenger-tab="chats"]')?.click();
+ panel.scrollIntoView({behavior:'smooth',block:'start'});
+ await start();
+ if(!initialized)throw new Error('La messagerie n’a pas pu initialiser votre session. Vérifiez votre connexion TAHA puis réessayez.');
+ panel.hidden=false;
+ say('Bienvenue dans TAHA MESSENGER. Vos discussions, contacts, statuts et forum sont disponibles.');
+ panel.scrollIntoView({behavior:'smooth',block:'start'});
+ return true;
+};
 window.tahaMessengerOpenUser=async function(userId,mode=''){
  const panel=$('tahaMessenger'),launch=$('tahaMessengerLaunch');
  if(!panel)throw new Error('Espace TAHA MESSENGER introuvable.');
