@@ -2416,3 +2416,8 @@ body.taha-student-entry #studentInstallAppBtn{width:100%;min-height:46px}
 .taha-contact-online{display:block!important;color:#07843c!important;font-weight:850!important;font-size:10px!important;margin-top:3px}
 @keyframes tahaPresencePulse{0%,100%{box-shadow:0 0 0 2px #16b95725,0 0 5px #16b95755}50%{box-shadow:0 0 0 5px #16b95718,0 0 12px #16b95799}}
 @media(prefers-reduced-motion:reduce){.taha-presence-state.online i{animation:none}}
+
+/* TAHA student recitation video upload */
+.mastery-video-upload{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px dashed #9ab9aa;border-radius:10px;background:#f7fbf8;color:#164d3a;font-weight:600;}
+.mastery-video-upload input{max-width:100%;font-weight:400;}
+[data-play-mastery-video]{margin:6px 4px 6px 0;}
