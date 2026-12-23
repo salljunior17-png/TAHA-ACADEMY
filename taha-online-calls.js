@@ -66,7 +66,7 @@
     // refusé (permissions propres à l’origine ou absence de geste utilisateur) et
     // empêcher complètement l’ouverture de la salle. Jitsi demande les appareils
     // depuis son propre iframe, autorisé ci-dessous avant sa navigation.
-    status('tahaCallMediaStatus','Ouverture de la salle sécurisée… Autorisez le microphone et la caméra si votre navigateur le demande.');
+    status('tahaCallMediaStatus','La salle va afficher l’écran de préparation. Appuyez sur « Rejoindre » dans cet écran, puis autorisez le microphone et la caméra. Si les commandes restent bloquées, ouvrez la salle dans le navigateur.');
     loadJitsi().then(() => {
       mount.innerHTML = '';
       if (activeApi) { try { activeApi.dispose(); } catch (_) {} activeApi = null; }
@@ -76,7 +76,7 @@
       const buttons = room.mode === 'audio'
         ? ['microphone','desktop','chat','raisehand','participants-pane']
         : ['microphone','camera','desktop','chat','raisehand','participants-pane','tileview'];
-      const iframePermissions = 'camera https://meet.jit.si; microphone https://meet.jit.si; autoplay *; display-capture *; fullscreen *; clipboard-write *; speaker-selection *';
+      const iframePermissions = 'camera https://meet.jit.si; microphone https://meet.jit.si; autoplay https://meet.jit.si; display-capture https://meet.jit.si; fullscreen https://meet.jit.si; speaker-selection https://meet.jit.si';
       const micButton = byId('tahaCallMicToggle');
       const cameraButton = byId('tahaCallCameraToggle');
       const directButton = byId('tahaCallOpenStandalone');
@@ -86,6 +86,7 @@
       if (cameraButton) { cameraButton.disabled = room.mode === 'audio'; cameraButton.textContent = room.mode === 'audio' ? 'Caméra indisponible' : '📷 Couper la caméra'; cameraButton.setAttribute('aria-label','Mettre ma caméra en pause'); }
       if (directButton) {
         directButton.hidden = false;
+        directButton.textContent = '↗ Ouvrir la salle dans le navigateur';
         directButton.onclick = () => window.open('https://meet.jit.si/' + encodeURIComponent(room.room_name), '_blank', 'noopener');
       }
       if (micButton) micButton.onclick = () => {
@@ -119,7 +120,9 @@
         height: '100%',
         userInfo: {displayName: room.participant_name || ctx.student?.full_name || ctx.user?.email || 'TAHA Academy'},
         configOverwrite: {
-          prejoinConfig: {enabled:false, hideDisplayName:false},
+          prejoinConfig: {enabled:true, hideDisplayName:false},
+          // Keep the Jitsi pre-join screen so a real tap on « Rejoindre » can
+          // trigger camera/microphone permission prompts on iOS and Android.
           startWithAudioMuted:false,
           startWithVideoMuted:room.mode === 'audio',
           disableDeepLinking:true,
