@@ -2252,3 +2252,59 @@ body{background:#f5f8f4;color:#123d31}
 
 /* Présence temps réel TAHA Messenger */
 .taha-messenger-contact b{display:inline-flex;align-items:center;gap:7px}.taha-online-dot{display:inline-block;width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#20b45a;box-shadow:0 0 0 3px rgba(32,180,90,.14);vertical-align:middle}.taha-messenger-contact .taha-contact-online{color:#178348;font-weight:800}
+
+
+/* TAHA Messenger — interface inspirée d'une messagerie mobile moderne */
+#tahaMessenger{padding:0!important;overflow:hidden;border:1px solid #d8e2dc!important;border-radius:18px!important;background:#f0f2f5!important;color:#111b21!important;box-shadow:0 12px 40px rgba(15,40,28,.12)}
+#tahaMessenger .taha-messenger-head{margin:0;padding:18px 20px;background:#075e54;color:#fff}
+#tahaMessenger .taha-messenger-head .eyebrow,#tahaMessenger .taha-messenger-head p{color:#d5eee6}
+#tahaMessenger .taha-messenger-head h3{color:#fff;letter-spacing:.04em}
+#tahaMessenger .taha-messenger-head-actions button{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff}
+#tahaMessenger .taha-messenger-tabs{display:flex;gap:0;padding:0 12px;background:#075e54;border-top:1px solid rgba(255,255,255,.13)}
+#tahaMessenger .taha-messenger-tabs button{flex:1;border:0;border-radius:0;padding:13px 10px;background:transparent;color:#c9e5dc;font-size:13px}
+#tahaMessenger .taha-messenger-tabs button.active{background:transparent;color:#fff;border-bottom:3px solid #a7f3d0}
+#tahaMessenger .taha-messenger-layout{grid-template-columns:minmax(260px,36%) 1fr;min-height:620px;border:0;border-radius:0;background:#fff}
+#tahaMessenger .taha-messenger-sidebar{padding:12px;border-right:1px solid #e4e9ed;background:#fff}
+#tahaMessenger .taha-messenger-search{margin:4px 0 12px}
+#tahaMessenger .taha-messenger-search input{border:0;border-radius:10px;background:#f0f2f5;padding:12px 14px}
+#tahaMessenger .taha-messenger-contact{gap:12px;padding:13px 10px;border-bottom:1px solid #f0f2f5;background:#fff;color:#111b21}
+#tahaMessenger .taha-messenger-contact:hover,#tahaMessenger .taha-messenger-contact.active{background:#f0f2f5}
+#tahaMessenger .taha-messenger-avatar{width:46px;height:46px;flex:0 0 46px;border-radius:50%;background:#d9fdd3;color:#075e54;font-size:17px}
+#tahaMessenger .taha-messenger-contact b{font-size:14px;color:#111b21}
+#tahaMessenger .taha-messenger-contact small{color:#667781;font-size:12px}
+#tahaMessenger .taha-messenger-chat{background:#efeae2}
+#tahaMessenger .taha-messenger-chat-head{min-height:68px;padding:12px 16px;background:#f0f2f5;border-bottom:1px solid #e4e9ed}
+#tahaMessenger .taha-messenger-chat-head b{color:#111b21;font-size:15px}
+#tahaMessenger .taha-messenger-chat-head small{color:#667781}
+#tahaMessenger .taha-messenger-chat-back{display:none;border:0;background:transparent;color:#075e54;font-size:30px;line-height:1;cursor:pointer}
+#tahaMessenger .taha-messenger-messages{max-height:none;min-height:420px;padding:20px;background-color:#efeae2;background-image:radial-gradient(rgba(7,94,84,.045) .7px,transparent .7px);background-size:14px 14px}
+#tahaMessenger .taha-messenger-bubble{max-width:78%;padding:9px 12px;border:0;border-radius:10px 10px 10px 3px;background:#fff;box-shadow:0 1px 1px rgba(0,0,0,.08);color:#111b21}
+#tahaMessenger .taha-messenger-bubble.mine{border-radius:10px 10px 3px 10px;background:#d9fdd3}
+#tahaMessenger .taha-messenger-bubble time{color:#667781}
+#tahaMessenger .taha-messenger-tools,#tahaMessenger .taha-messenger-compose{background:#f0f2f5}
+#tahaMessenger .taha-messenger-compose{padding:10px 14px}
+#tahaMessenger .taha-messenger-compose input{border:0;border-radius:22px;background:#fff;padding:13px 16px}
+#tahaMessenger .taha-messenger-compose button{border-radius:22px;background:#075e54}
+#tahaMessenger .taha-messenger-status{margin:0;padding:18px;border:0;border-radius:0;background:#f7f9fa}
+#tahaMessenger .taha-messenger-status form{padding:12px;border-radius:14px;background:#fff;box-shadow:0 1px 4px #0000000d}
+#tahaMessenger .taha-messenger-status input{border:0;background:#f0f2f5}
+#tahaMessenger .taha-messenger-status button{background:#075e54}
+#tahaMessenger .taha-student-forum{margin:0;padding:16px;background:#f7f9fa}
+#tahaMessenger .taha-online-dot{width:9px;height:9px;border:1px solid #fff;background:#25d366;box-shadow:0 0 0 2px rgba(37,211,102,.15)}
+@media(max-width:700px){
+ #tahaMessenger{position:relative;width:100%;margin:8px 0 18px;border-radius:0!important;min-height:calc(100dvh - 20px)}
+ #tahaMessenger .taha-messenger-head{padding:13px 14px}
+ #tahaMessenger .taha-messenger-head h3{font-size:21px}
+ #tahaMessenger .taha-messenger-head p{font-size:11px}
+ #tahaMessenger .taha-messenger-tabs{position:sticky;top:0;z-index:5}
+ #tahaMessenger .taha-messenger-layout{display:grid;grid-template-columns:1fr;min-height:calc(100dvh - 180px)}
+ #tahaMessenger .taha-messenger-sidebar{max-height:none;min-height:calc(100dvh - 220px);overflow:auto;border:0}
+ #tahaMessenger .taha-messenger-chat{display:none;min-height:calc(100dvh - 180px)}
+ #tahaMessenger.taha-chat-open .taha-messenger-sidebar{display:none}
+ #tahaMessenger.taha-chat-open .taha-messenger-chat{display:flex}
+ #tahaMessenger .taha-messenger-chat-back{display:inline-flex;align-items:center;justify-content:center}
+ #tahaMessenger .taha-messenger-chat-head{flex-direction:row;align-items:center}
+ #tahaMessenger .taha-messenger-messages{min-height:0;max-height:none;flex:1}
+ #tahaMessenger .taha-messenger-compose{position:sticky;bottom:0}
+ #tahaMessenger .taha-messenger-status form{flex-direction:column}
+}
