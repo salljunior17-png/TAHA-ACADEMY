@@ -2438,3 +2438,16 @@ body.taha-student-entry #studentInstallAppBtn{width:100%;min-height:46px}
 .mastery-video-upload{display:flex;flex-direction:column;gap:7px;padding:10px;border:1px dashed #91b7a2;border-radius:9px;background:#fff;color:#164d3a;font-weight:650;}
 .mastery-video-upload input{max-width:100%;font-weight:400;}
 @media(max-width:520px){.lesson-mastery-student-actions button,.lesson-mastery-review-actions button{width:100%;}.taha-recitation-box>summary{font-size:15px;}}
+
+
+/* TAHA — boîte autonome de récitation dans chaque dossier élève */
+.taha-recitation-launcher{border:1px solid #a9cdb8!important;border-radius:16px!important;background:linear-gradient(145deg,#f2faf5,#fff)!important;padding:16px!important;scroll-margin-top:18px}
+.taha-recitation-launcher-heading h4{margin:5px 0 6px;color:#14543a;font-size:19px}
+.taha-recitation-launcher-heading p{margin:0 0 12px;color:#536b5d;font-size:13px;line-height:1.55}
+.taha-recitation-launcher-list{display:grid;gap:8px}
+.taha-recitation-launcher-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid #dcebe1;border-radius:11px;background:#fff}
+.taha-recitation-launcher-item>div{display:grid;gap:4px;min-width:0}
+.taha-recitation-launcher-item b{color:#173e2b;font-size:13px}
+.taha-recitation-launcher-item small{color:#718176;font-size:11px}
+.taha-recitation-launcher-item button{flex:0 0 auto}
+@media(max-width:520px){.taha-recitation-launcher-item{align-items:stretch;flex-direction:column}.taha-recitation-launcher-item button{width:100%;min-height:42px}}
