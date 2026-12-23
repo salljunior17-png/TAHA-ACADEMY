@@ -88,6 +88,7 @@ function buildTahaStudentAccessUrl(studentCode){
   if(submit)submit.textContent='Vérifier le code et accéder';
   const form=$('loginForm');
   if(form&&!$('studentCodeOnlyNote')){const note=document.createElement('p');note.id='studentCodeOnlyNote';note.className='student-code-only-note';note.textContent='Saisissez votre code élève personnel, puis appuyez sur « Vérifier le code et accéder ». Votre boîte ne s’ouvrira qu’après validation du code.';form.insertBefore(note,submit);}
+  if(form&&submit&&!$('studentInstallAppBtn')){const install=document.createElement('button');install.type='button';install.id='studentInstallAppBtn';install.className='secondary-btn';install.textContent='Installer l’application TAHA';install.addEventListener('click',()=>window.installTahaApp?.());form.insertBefore(install,submit);}
   if(form)form.scrollIntoView({block:'center'});
   // Aucune connexion automatique : le code doit être saisi et validé par l'élève.
  }
@@ -2518,7 +2519,7 @@ async function loadTahaStudentStudioMedia(studentId){
  let installPrompt=null,setupDone=false;
  const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
  const isStandalone=()=>window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
- const buttons=()=>[document.getElementById("installAppBtn"),document.getElementById("tahaMessengerInstallBtn")].filter(Boolean);
+ const buttons=()=>[document.getElementById("installAppBtn"),document.getElementById("tahaMessengerInstallBtn"),document.getElementById("studentInstallAppBtn")].filter(Boolean);
  function updateButtons(){
   const installed=isStandalone();
   buttons().forEach(button=>{button.hidden=installed;button.disabled=false;button.textContent=installPrompt?"Installer TAHA ACADEMY":"Installer l’application TAHA";});
