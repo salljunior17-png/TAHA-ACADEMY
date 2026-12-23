@@ -1,5 +1,5 @@
-const CACHE_NAME = "taha-academy-shell-v6";
-const CORE = ["/", "/index.html", "/manifest.webmanifest", "/icons/taha-icon.svg"];
+const CACHE_NAME = "taha-academy-shell-v18";
+const CORE = ["/", "/index.html", "/manifest.webmanifest", "/icons/taha-192.png", "/icons/taha-512.png"];
 self.addEventListener("install", event => {
   // Do not make installation wait for the large JavaScript bundle or remote APIs.
   event.waitUntil(self.skipWaiting());
@@ -50,10 +50,24 @@ self.addEventListener("fetch", event => {
 self.addEventListener("push", event => {
   let data = {title:"TAHA ACADEMY",body:"Un rappel spirituel vous attend.",url:"/#vie-spirituelle",tag:"taha-spiritual"};
   try { if (event.data) data = {...data, ...event.data.json()}; } catch (_) { if (event.data) data.body = event.data.text(); }
-  event.waitUntil(self.registration.showNotification(data.title, {body:data.body,tag:data.tag||"taha-reminder",renotify:true,requireInteraction:true,icon:"/icons/taha-icon.svg",badge:"/icons/taha-icon.svg",vibrate:[500,250,500,250,900],data:{url:data.url||"/#vie-spirituelle"}}));
+  const incomingCall = data.kind === "incoming_call" || data.kind === "incoming_call_request";
+  event.waitUntil(self.registration.showNotification(data.title, {
+    body:data.body,
+    tag:data.tag||"taha-reminder",
+    renotify:true,
+    requireInteraction:true,
+    icon:"/icons/taha-icon.svg",
+    badge:"/icons/taha-icon.svg",
+    vibrate:incomingCall ? [900,250,900,250,1400,350,900,250,1400] : [500,250,500,250,900],
+    actions:incomingCall ? [{action:"answer",title:"Décrocher"},{action:"open",title:"Ouvrir TAHA"}] : [],
+    data:{url:data.url||"/#vie-spirituelle",kind:data.kind||"reminder"}
+  }));
 });
 self.addEventListener("notificationclick", event => {
   event.notification.close();
+  // Both "Décrocher" and "Ouvrir TAHA" open the secure invitation. The user
+  // must still authenticate and explicitly join; a web notification cannot
+  // silently take microphone/camera control like native telephony.
   const url = event.notification.data?.url || "/#vie-spirituelle";
   event.waitUntil((async () => {
     const list = await clients.matchAll({type:"window",includeUncontrolled:true});
