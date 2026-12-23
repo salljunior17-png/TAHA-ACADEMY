@@ -4,6 +4,10 @@ const $=id=>document.getElementById(id);
 let client=null,user=null,activeId=null,activeContact=null,channel=null,statusChannel=null,forumChannel=null,contacts=[],savedContacts=[],recentChatsCache=[],initialized=false,startPromise=null,recorder=null,recordStream=null,handlersBound=false,myRole='student',forumReplyTo=null,forumReplyName='',forumRecorder=null,forumRecordStream=null;
 let presenceChannel=null;
 window.tahaOnlineUserIds=window.tahaOnlineUserIds instanceof Set?window.tahaOnlineUserIds:new Set();
+window.tahaMessengerSetContext=function(ctx){
+ if(!ctx?.user||!ctx?.client)return false;
+ window.tahaCallContext=ctx;client=ctx.client;user=ctx.user;myRole=ctx.profile?.role||'student';return true;
+};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const say=s=>{if($('tahaMessengerFeedback'))$('tahaMessengerFeedback').textContent=s};
 function setChatEnabled(on){['tahaMessengerText','tahaMessengerSendButton','tahaMessengerFile','tahaMessengerRecord','tahaMessengerAudio','tahaMessengerVideo'].forEach(id=>{if($(id))$(id).disabled=!on})}
