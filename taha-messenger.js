@@ -246,11 +246,11 @@ async function start(){
  if(startPromise)return startPromise;
  startPromise=(async()=>{
  if(!window.supabase?.createClient){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';s.onload=resolve;s.onerror=reject;document.head.appendChild(s)})}
- const ctx=window.tahaCallContext;
+ const ctx=window.tahaCallContext||window.tahaProfilePhotoContext?.()||null;
  client=ctx?.client||window.tahaClient||window.supabase.createClient(URL,KEY);
  const session=await client.auth.getSession();user=ctx?.user||session.data?.session?.user;
- if(!user){say('Connectez-vous à votre compte TAHA, puis ouvrez la messagerie.');return}
- const profile=ctx?.profile;myRole=profile?.role||'student';
+ if(!user)throw new Error('Votre session TAHA n’est pas encore prête. Revenez à votre boîte pédagogique et ouvrez Messenger à nouveau.');
+ const profile=ctx?.profile||null;myRole=profile?.role||'student';
  if(!profile){const roleResult=await client.from('profiles').select('role').eq('user_id',user.id).maybeSingle();myRole=roleResult.data?.role||'student'}
  if(!['admin','director','teacher','student'].includes(myRole)){say('Ce compte n’a pas accès à TAHA MESSENGER.');return}
  setChatEnabled(false);say('Connecté à TAHA MESSENGER. Préparation de votre compte…');
@@ -285,12 +285,14 @@ async function start(){
 }
 document.addEventListener('DOMContentLoaded',()=>{
  const launch=$('tahaMessengerLaunch'),panel=$('tahaMessenger');if(!panel)return;
- const open=e=>{e?.preventDefault();panel.hidden=false;if(launch)launch.hidden=true;const openForum=e?.currentTarget?.dataset?.tahaMessengerHome==='forum';start().then(()=>{if(openForum)document.querySelector('[data-messenger-tab="forum"]')?.click()}).catch(error=>say('Connexion au service impossible : '+(error.message||'réessayez.')));panel.scrollIntoView({behavior:'smooth',block:'start'})};
+ const chatHead=panel.querySelector('.taha-messenger-chat-head');
+ if(chatHead&&!$('tahaMessengerChatBack')){const back=document.createElement('button');back.type='button';back.id='tahaMessengerChatBack';back.className='taha-messenger-chat-back';back.textContent='‹';back.setAttribute('aria-label','Retour aux discussions');chatHead.insertBefore(back,chatHead.firstChild);back.addEventListener('click',()=>panel.classList.remove('taha-chat-open'));}
+ const open=e=>{e?.preventDefault();panel.hidden=false;if(launch)launch.hidden=true;panel.classList.remove('taha-chat-open');const openForum=e?.currentTarget?.dataset?.tahaMessengerHome==='forum';start().then(()=>{if(openForum)document.querySelector('[data-messenger-tab="forum"]')?.click()}).catch(error=>say('TAHA Messenger : '+(error.message||'impossible de charger vos discussions.')));panel.scrollIntoView({behavior:'smooth',block:'start'})};
  launch?.addEventListener('click',open);
  document.querySelectorAll('[data-taha-messenger-home]').forEach(link=>link.addEventListener('click',open));
  $('tahaMessengerBack')?.addEventListener('click',()=>{panel.hidden=true;if(launch)launch.hidden=false;document.getElementById('tahaHomeBoxes')?.scrollIntoView({behavior:'smooth',block:'start'})});
  // Le lien élève utilise déjà data-taha-messenger-home et le gestionnaire commun ci-dessus.
- document.querySelectorAll('[data-messenger-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-messenger-tab]').forEach(x=>x.classList.toggle('active',x===b));const tab=b.dataset.messengerTab;document.querySelector('.taha-messenger-layout').hidden=tab!=='chats';document.querySelector('.taha-messenger-status').hidden=tab!=='status';$('tahaStudentForum').hidden=tab!=='forum';if(tab==='status')loadStatuses();if(tab==='forum')loadStudentForum()}));
+ document.querySelectorAll('[data-messenger-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-messenger-tab]').forEach(x=>x.classList.toggle('active',x===b));const tab=b.dataset.messengerTab;panel.classList.remove('taha-chat-open');document.querySelector('.taha-messenger-layout').hidden=tab!=='chats';document.querySelector('.taha-messenger-status').hidden=tab!=='status';$('tahaStudentForum').hidden=tab!=='forum';if(tab==='chats'&&!initialized)start().catch(error=>say('TAHA Messenger : '+error.message));if(tab==='status')loadStatuses().catch(error=>say('Statuts : '+error.message));if(tab==='forum')loadStudentForum().catch(error=>say('Forum : '+error.message));}));
 });
 })();
 // Messenger account improvements are tracked in the linked TAHA profile.
