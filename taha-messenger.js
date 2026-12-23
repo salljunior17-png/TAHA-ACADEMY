@@ -29,7 +29,7 @@ function renderPresenceDirectory(){
  const item=p=>'<div class="taha-presence-person"><span class="taha-presence-avatar">'+esc((p.display_name||'T').slice(0,1).toUpperCase())+'</span><span><b>'+esc(p.display_name)+'</b><small>'+esc(p.role==='student'?'Élève TAHA':p.role==='teacher'?'Professeur TAHA':'Fondateur / administration TAHA')+'</small></span><i class="'+(window.tahaOnlineUserIds.has(String(p.user_id))?'is-online':'is-offline')+'" aria-label="'+(window.tahaOnlineUserIds.has(String(p.user_id))?'En ligne':'Hors ligne')+'"></i></div>';
  el.innerHTML='<div class="taha-presence-summary"><b>En ligne · '+online.length+'</b><span> · '+offline.length+' hors ligne</span></div>'+(online.length?online.map(item).join(''):'<small class="taha-presence-empty">Personne d’autre n’est connecté pour le moment.</small>')+(offline.length?'<details class="taha-presence-offline"><summary>Voir les personnes hors ligne ('+offline.length+')</summary>'+offline.map(item).join('')+'</details>':'');
 }
-window.tahaOnlineUserIds=window.tahaOnlineUserIds instanceof Set?window.tahaOnlineUserIds:new Set();=window.tahaOnlineUserIds instanceof Set?window.tahaOnlineUserIds:new Set();
+window.tahaOnlineUserIds=window.tahaOnlineUserIds instanceof Set?window.tahaOnlineUserIds:new Set();
 window.tahaMessengerSetContext=function(ctx){
  if(!ctx?.user||!ctx?.client)return false;
  window.tahaCallContext=ctx;client=ctx.client;user=ctx.user;myRole=ctx.profile?.role||'student';Promise.resolve().then(()=>start()).catch(error=>console.warn('Présence TAHA Messenger:',error));return true;
