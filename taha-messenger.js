@@ -53,12 +53,15 @@ async function openContact(id,name,button,contact){
  const {data,error}=await client.rpc('taha_messenger_open_direct',{other_user:id});
  if(error){say('Ouverture impossible : '+error.message);return}
  activeId=data;activeContact=contact||contacts.find(c=>c.user_id===id)||null;
+ // Ouvrir le panneau de discussion, notamment sur mobile.
+ $('tahaMessenger')?.classList.add('taha-chat-open');
  $('tahaMessengerChatName').textContent=name;$('tahaMessengerChatPresence').textContent='Conversation privée sécurisée · messages et médias';
   const chatHead=document.querySelector('#tahaMessenger .taha-messenger-chat-head');if(chatHead&&!chatHead.querySelector('.taha-messenger-chat-back')){const back=document.createElement('button');back.type='button';back.className='taha-messenger-chat-back';back.textContent='‹';back.setAttribute('aria-label','Retour aux contacts');back.addEventListener('click',()=>document.getElementById('tahaMessenger')?.classList.remove('taha-chat-open'));chatHead.prepend(back);}
  setChatEnabled(true);document.querySelectorAll('.taha-messenger-contact').forEach(x=>x.classList.remove('active'));button?.classList.add('active');
  if(channel)await client.removeChannel(channel);await loadMessages();
  channel=client.channel('taha-messenger-'+activeId).on('postgres_changes',{event:'*',schema:'public',table:'taha_messenger_messages',filter:'conversation_id=eq.'+activeId},loadMessages).subscribe();
  say('Conversation ouverte. Messages et médias sont synchronisés en direct.');
+ $('tahaMessengerText')?.focus({preventScroll:true});
 }
 async function loadDirectory(){
  // La liste des contacts doit rester disponible même si le chargement de l'historique échoue.
