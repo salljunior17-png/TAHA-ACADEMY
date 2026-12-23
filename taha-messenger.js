@@ -183,20 +183,39 @@ async function addMessengerPhoneContact(name,phone){
  else $('tahaMessengerContactStatus').textContent='Numéro enregistré. Aucun compte TAHA associé pour le moment : vous pouvez envoyer une invitation WhatsApp. Votre ami pourra discuter dans TAHA après avoir créé son compte et enregistré ce numéro.';
 }
 
+async function notifyAdminOfStudentMessage(messageId){
+ if(!messageId||!client||!user||!['student','parent'].includes(myRole))return null;
+ try{
+  const {data:sessionData}=await client.auth.getSession();
+  const token=sessionData?.session?.access_token;
+  if(!token)throw new Error('Session TAHA expirée');
+  const response=await fetch(URL+'/functions/v1/taha-spiritual-push',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+token},
+   body:JSON.stringify({action:'message_submitted',message_id:messageId})
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||!result.ok)throw new Error(result.error||'Notification non confirmée');
+  return result;
+ }catch(error){console.warn('Notification du message à l’administrateur non confirmée:',error);return null;}
+}
 async function sendAttachment(file){
  if(!activeId||!file)return;if(file.size>25*1024*1024){say('Fichier trop volumineux : maximum 25 Mo.');return}
  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100)||'media';
  const path=activeId+'/'+user.id+'/'+crypto.randomUUID()+'-'+safeName;say('Envoi du fichier en cours…');
  const upload=await client.storage.from('taha-messenger-media').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});
  if(upload.error){say('Envoi du fichier impossible : '+upload.error.message);return}
- const {error}=await client.from('taha_messenger_messages').insert({conversation_id:activeId,sender_id:user.id,body:file.type.startsWith('audio/')?'Message vocal':file.name,attachment_path:path,attachment_name:file.name,attachment_mime:file.type||'application/octet-stream',attachment_size:file.size});
+ const {data:sentMessage,error}=await client.from('taha_messenger_messages').insert({conversation_id:activeId,sender_id:user.id,body:file.type.startsWith('audio/')?'Message vocal':file.name,attachment_path:path,attachment_name:file.name,attachment_mime:file.type||'application/octet-stream',attachment_size:file.size}).select('id').single();
  if(error){say('Fichier transféré mais message non enregistré : '+error.message);return}
+ if(['student','parent'].includes(myRole))void notifyAdminOfStudentMessage(sentMessage?.id);
  $('tahaMessengerFile').value='';say('Pièce jointe envoyée.');await loadMessages();
 }
 async function sendText(e){
  e.preventDefault();const input=$('tahaMessengerText'),body=input.value.trim();if(!activeId||!body)return;
- const {error}=await client.from('taha_messenger_messages').insert({conversation_id:activeId,sender_id:user.id,body});
- if(error){say('Envoi impossible : '+error.message);return}input.value='';await loadMessages();
+ const {data:sentMessage,error}=await client.from('taha_messenger_messages').insert({conversation_id:activeId,sender_id:user.id,body}).select('id').single();
+ if(error){say('Envoi impossible : '+error.message);return}
+ if(['student','parent'].includes(myRole))void notifyAdminOfStudentMessage(sentMessage?.id);
+ input.value='';await loadMessages();
 }
 async function toggleRecording(){
  const button=$('tahaMessengerRecord'),status=$('tahaMessengerRecordStatus');
