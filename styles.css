@@ -2394,3 +2394,9 @@ body{background:#f5f8f4;color:#123d31}
 body.taha-student-entry main>section:not(#espace-eleves):not(#tahaMessenger){display:none!important}
 body.taha-student-entry #tahaMessenger:not([hidden]){display:block!important;grid-column:1/-1;width:100%;max-width:1120px;margin:18px auto;padding:16px}
 body.taha-student-entry #tahaMessenger[hidden]{display:none!important}
+
+/* Student entry: expose only the Messenger shortcut after the code login succeeds. */
+body.taha-student-entry #dashboardPanel>#studentPortalQuicklinks{display:flex!important;grid-column:1/-1;gap:8px;margin:12px 0;padding:10px;border:1px solid #dce8df;border-radius:14px;background:#fff}
+body.taha-student-entry #studentPortalQuicklinks a:not(#studentMessengerQuicklink){display:none!important}
+body.taha-student-entry #studentPortalQuicklinks #studentMessengerQuicklink{display:block!important;padding:11px 14px;border-radius:10px;background:#eaf4ec;color:#0c604c;font-weight:800}
+body.taha-student-entry #studentInstallAppBtn{width:100%;min-height:46px}
