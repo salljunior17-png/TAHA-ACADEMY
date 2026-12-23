@@ -2366,3 +2366,25 @@ body{background:#f5f8f4;color:#123d31}
  #tahaMessenger .taha-messenger-head-actions{width:100%}
  #tahaMessenger .taha-messenger-bubble{max-width:88%}
 }
+
+
+/* TAHA Messenger — live online roster and login notices */
+.taha-presence-panel{margin:12px 10px;padding:12px;border:1px solid #dce9e1;border-radius:14px;background:#fff}
+.taha-presence-title{display:flex;align-items:center;gap:7px;margin-bottom:10px;color:#173c2b;font-size:13px}
+.taha-presence-title small{margin-left:auto;color:#748579;font-size:10px}
+.taha-presence-live-dot{width:8px;height:8px;border-radius:50%;background:#20b45a;box-shadow:0 0 0 4px #20b45a22}
+.taha-presence-summary{margin-bottom:8px;color:#18834a;font-size:11px}
+.taha-presence-summary span{color:#77847b}
+.taha-presence-person{display:flex;align-items:center;gap:9px;padding:7px 2px;border-top:1px solid #f0f3f1}
+.taha-presence-avatar{display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;border-radius:50%;background:#e8f3ec;color:#175b3b;font-size:12px;font-weight:800}
+.taha-presence-person>span:nth-child(2){min-width:0;flex:1}
+.taha-presence-person b,.taha-presence-person small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.taha-presence-person b{color:#20352a;font-size:12px}
+.taha-presence-person small,.taha-presence-empty{color:#7c8980;font-size:10px}
+.taha-presence-person i{width:9px;height:9px;flex:0 0 9px;border-radius:50%}
+.taha-presence-person i.is-online{background:#20b45a;box-shadow:0 0 0 3px #20b45a24}
+.taha-presence-person i.is-offline{background:#aab4ad}
+.taha-presence-offline{margin-top:8px;color:#718076;font-size:11px}
+.taha-presence-offline summary{cursor:pointer;padding:5px 0;font-weight:700}
+.taha-presence-notice{position:sticky;top:8px;z-index:8;margin:8px 10px;padding:10px 12px;border:1px solid #a9d9b9;border-radius:11px;background:#eaf8ef;color:#145a32;font-size:12px;font-weight:750;box-shadow:0 5px 18px #12331c18}
+.taha-presence-notice[hidden]{display:none}
