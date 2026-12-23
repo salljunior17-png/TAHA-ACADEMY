@@ -670,6 +670,7 @@ async function loadTahaSession(){
  const tahaSessionContext={client:tahaClient,profile,user:currentTahaUser,student:currentTahaStudent};
   window.tahaClient=tahaClient;
   window.tahaCallContext=tahaSessionContext;
+  window.tahaMessengerSetContext?.(tahaSessionContext);
   window.initTahaOnlineCalls?.(tahaSessionContext);
 }
 
