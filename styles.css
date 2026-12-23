@@ -2400,3 +2400,19 @@ body.taha-student-entry #dashboardPanel>#studentPortalQuicklinks{display:flex!im
 body.taha-student-entry #studentPortalQuicklinks a:not(#studentMessengerQuicklink){display:none!important}
 body.taha-student-entry #studentPortalQuicklinks #studentMessengerQuicklink{display:block!important;padding:11px 14px;border-radius:10px;background:#eaf4ec;color:#0c604c;font-weight:800}
 body.taha-student-entry #studentInstallAppBtn{width:100%;min-height:46px}
+
+
+/* Strong, readable live-presence indicators in TAHA Messenger. */
+.taha-presence-person{min-height:48px;gap:10px;padding:9px 4px}
+.taha-presence-person.is-active{background:linear-gradient(90deg,#effaf2 0%,#fff 78%);border-radius:9px;padding-left:7px;padding-right:7px}
+.taha-presence-person b{font-size:13px}
+.taha-presence-state{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;font-size:9px;letter-spacing:.25px;font-weight:850;white-space:nowrap}
+.taha-presence-state i{display:inline-block;width:10px;height:10px;border-radius:50%}
+.taha-presence-state.online{color:#087b39}
+.taha-presence-state.online i{background:#16b957;box-shadow:0 0 0 3px #16b9572b,0 0 9px #16b95788;animation:tahaPresencePulse 1.8s ease-in-out infinite}
+.taha-presence-state.offline{color:#89938c}
+.taha-presence-state.offline i{background:#aab4ad}
+.taha-presence-summary{padding:7px 9px;border-radius:8px;background:#edf8f0;font-size:12px}
+.taha-contact-online{display:block!important;color:#07843c!important;font-weight:850!important;font-size:10px!important;margin-top:3px}
+@keyframes tahaPresencePulse{0%,100%{box-shadow:0 0 0 2px #16b95725,0 0 5px #16b95755}50%{box-shadow:0 0 0 5px #16b95718,0 0 12px #16b95799}}
+@media(prefers-reduced-motion:reduce){.taha-presence-state.online i{animation:none}}
