@@ -52,7 +52,9 @@ async function openContact(id,name,button,contact){
  if(!id||!client){say('Session TAHA indisponible. Reconnectez-vous puis réessayez.');return}
  const {data,error}=await client.rpc('taha_messenger_open_direct',{other_user:id});
  if(error){say('Ouverture impossible : '+error.message);return}
- activeId=data;activeContact=contact||contacts.find(c=>c.user_id===id)||null;
+ const conversationId=typeof data==='string'?data:Array.isArray(data)?(data[0]?.taha_messenger_open_direct||data[0]?.conversation_id||data[0]?.id):data?.taha_messenger_open_direct||data?.conversation_id||data?.id;
+ if(!conversationId){say('La conversation n’a pas pu être créée. Actualisez la liste puis réessayez.');return}
+ activeId=conversationId;activeContact=contact||contacts.find(c=>String(c.user_id)===String(id))||null;
  // Ouvrir le panneau de discussion, notamment sur mobile.
  $('tahaMessenger')?.classList.add('taha-chat-open');
  $('tahaMessengerChatName').textContent=name;$('tahaMessengerChatPresence').textContent='Conversation privée sécurisée · messages et médias';
@@ -76,12 +78,12 @@ async function loadDirectory(){
 function nameFromButton(button){return button?.querySelector('b')?.textContent?.trim()||'Contact TAHA'}
 async function renderContacts(){
  const q=$('tahaMessengerSearch').value.trim().toLowerCase();
- const list=contacts.filter(c=>(c.display_name+' '+c.role).toLowerCase().includes(q));
- const recent=(recentChatsCache||[]).filter(c=>(c.display_name+' '+c.peer_role).toLowerCase().includes(q));
+ const list=contacts.filter(c=>(myRole!=='student'||String(c.role||'').toLowerCase()==='student')&&(c.display_name+' '+c.role).toLowerCase().includes(q));
+ const recent=(recentChatsCache||[]).filter(c=>(myRole!=='student'||String(c.peer_role||'').toLowerCase()==='student')&&(c.display_name+' '+c.peer_role).toLowerCase().includes(q));
  const recentHtml=recent.map(c=>{const online=window.tahaOnlineUserIds?.has?.(String(c.peer_id));return '<button class="taha-messenger-contact" type="button" data-id="'+esc(c.peer_id)+'"><span class="taha-messenger-avatar">'+esc((c.display_name||'T').slice(0,1).toUpperCase())+'</span><span><b>'+esc(c.display_name)+(online?'<i class="taha-online-dot" role="img" aria-label="En ligne" title="En ligne"></i>':'')+'</b><small>'+esc(c.last_message||'Discussion')+'</small>'+(online?'<small class="taha-contact-online">En ligne</small>':'')+'</span>'+(Number(c.unread_count)>0?'<em>'+Number(c.unread_count)+'</em>':'')+'</button>'}).join('');
  const newHtml=list.filter(c=>!recent.some(r=>String(r.peer_id)===String(c.user_id))).map(c=>{const online=window.tahaOnlineUserIds?.has?.(String(c.user_id));return '<button class="taha-messenger-contact" type="button" data-id="'+esc(c.user_id)+'"><span class="taha-messenger-avatar">'+esc((c.display_name||'T').slice(0,1).toUpperCase())+'</span><span><b>'+esc(c.display_name)+(online?'<i class="taha-online-dot" role="img" aria-label="En ligne" title="En ligne"></i>':'')+'</b><small>'+esc(['admin','director'].includes(c.role)?'Administration TAHA · vous écrire':c.role==='teacher'?'Professeur TAHA':'Élève TAHA')+'</small>'+(online?'<small class="taha-contact-online">En ligne</small>':'')+'</span></button>'}).join('');
  $('tahaMessengerContacts').innerHTML=(recentHtml?'<h5>Mes discussions</h5>'+recentHtml:'')+(newHtml?'<h5>Élèves et équipe TAHA · contacts disponibles</h5>'+newHtml:'')||'<p>Aucun contact disponible.</p>';
- document.querySelectorAll('.taha-messenger-contact').forEach(b=>b.addEventListener('click',()=>{const c=contacts.find(x=>String(x.user_id)===String(b.dataset.id))||recentChatsCache.find(x=>String(x.peer_id)===String(b.dataset.id));const id=c?.user_id||c?.peer_id||b.dataset.id;const name=c?.display_name||nameFromButton(b);if(id)openContact(id,name,b,c||{user_id:id,display_name:name,role:'student'}).catch(e=>say('Ouverture impossible : '+(e.message||'réessayez.')))}));
+ document.querySelectorAll('.taha-messenger-contact').forEach(b=>b.addEventListener('click',async()=>{const c=contacts.find(x=>String(x.user_id)===String(b.dataset.id))||recentChatsCache.find(x=>String(x.peer_id)===String(b.dataset.id));const id=c?.user_id||c?.peer_id||b.dataset.id;const name=c?.display_name||nameFromButton(b);if(!id)return;b.disabled=true;try{await openContact(id,name,b,c||{user_id:id,display_name:name,role:'student'});}catch(e){say('Ouverture impossible : '+(e.message||'réessayez.'));}finally{b.disabled=false;}}));
 }
 async function loadStatuses(){
  const {data,error}=await client.from('taha_messenger_statuses').select('id,user_id,body,created_at,expires_at,attachment_path,attachment_mime,attachment_name').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(60);
