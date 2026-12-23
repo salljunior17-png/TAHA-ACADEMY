@@ -14,10 +14,23 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="styles.css?v=88">
+  <link rel="stylesheet" href="founder-intro.css?v=20261223">
     <script src="app.js?v=119" defer></script>
+    <script src="founder-intro.js?v=20261223" defer></script>
 </head>
 <body>
-  <header class="topbar">
+  <div class="founder-cinematic" id="founderCinematic" role="dialog" aria-modal="true" aria-label="Présentation du fondateur de TAHA ACADEMY">
+      <div class="founder-cinematic-glow"></div><div class="founder-curtain founder-curtain-left" aria-hidden="true"></div><div class="founder-curtain founder-curtain-right" aria-hidden="true"></div><div class="founder-cinematic-content">
+        <span class="founder-cinematic-kicker" data-letter-animate>BIENVENUE SUR TAHA ACADEMY</span>
+        <div class="founder-cinematic-scene" aria-hidden="true"><div class="founder-mosque"><i></i><b></b><span></span></div><div class="founder-cinematic-portrait"><img id="founderIntroPhoto" alt="El Hadji Malick Sall, fondateur de TAHA ACADEMY"><span>م</span><i>✦</i></div><div class="founder-animated-mushaf"><div class="mushaf-pages"><span>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</span><b>الْقُرْآنُ الْكَرِيمُ</b><i>۞ ۞ ۞</i><small>الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ</small></div><div class="mushaf-cover"></div></div><div class="founder-crescent">☾</div></div>
+        <p class="founder-cinematic-role" data-letter-animate>FONDATEUR · PROFESSEUR · CRÉATEUR</p>
+        <h1 data-letter-animate>El Hadji Malick Sall</h1><p class="founder-cinematic-ar" lang="ar" dir="rtl" data-letter-animate>الحاج مالك صل الرّوفسكيّ</p>
+        <div class="founder-verse-frame"><span class="founder-verse-label">آيَةٌ كَرِيمَةٌ · بِدَايَةُ الْكِتَابِ</span><p class="founder-cinematic-bismillah" lang="ar" dir="rtl" data-letter-animate>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p><span class="founder-verse-ornament">۞</span></div><p class="founder-cinematic-subtitle" data-letter-animate>Le Noble Coran, la transmission du savoir et l’accompagnement au service de l’apprentissage.</p>
+        <div class="founder-cinematic-contacts"><a href="tel:+221786070768">78 607 07 68</a><span>✦</span><a href="tel:+221769093140">76 909 31 40</a></div>
+        <div class="founder-cinematic-audio"><button class="founder-audio-button" id="founderAudioButton" type="button" aria-label="Écouter la récitation de la Basmala">♫ Écouter la récitation</button><span lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</span><audio id="founderBasmalaAudio" preload="auto" src="https://everyayah.com/data/Alafasy_128kbps/001001.mp3"></audio></div><div class="founder-cinematic-progress"><span></span></div><button class="founder-cinematic-skip" id="founderIntroSkip" type="button">Entrer sur le site <b>→</b></button>
+      </div><span class="founder-cinematic-foot">TAHA ACADEMY · DAKAR, SÉNÉGAL</span>
+    </div>
+    <header class="topbar">
     <a class="brand" href="#" aria-label="TAHA ACADEMY accueil"><span class="brand-mark">ط</span><span>TAHA <b>ACADEMY</b><small>Apprendre avec méthode</small></span></a>
     <button class="menu-toggle" id="menuToggle" aria-label="Ouvrir le menu">☰</button>
     <nav id="mainNav">
