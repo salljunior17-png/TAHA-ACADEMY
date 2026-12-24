@@ -920,7 +920,7 @@
       try {
         const result = await gateway({action:'check',request_id:requestId,request_token:requestToken},false);
         if (result.status === 'approved' && result.room) {
-          status('tahaCallStudentStatus','✓ Le professeur a décroché. Connexion à votre appel…');
+          status('tahaCallStudentStatus','✓ Cours en direct disponible. Connexion à votre salle…');
           showRoom(result.room,false);
           return;
         }
