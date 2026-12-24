@@ -6,7 +6,7 @@
   function ui(){
     if(overlay)return overlay;
     overlay=document.createElement('div');overlay.id='tahaMessengerCallUi';overlay.hidden=true;
-    overlay.innerHTML='<div class="tm-call-card"><h3 id="tmCallTitle">Appel TAHA MESSENGER</h3><p id="tmCallInfo">Connexion sécurisée entre membres TAHA</p><div id="tmJitsiMount" class="tm-jitsi-mount"><div class="tm-call-placeholder">Préparation de la salle audio/vidéo…</div></div><div id="tmIncomingActions" hidden><button id="tmAccept" type="button">Répondre</button><button id="tmReject" type="button">Refuser</button></div><div id="tmActiveActions" hidden><button id="tmEnd" type="button">Terminer l’appel</button></div></div>';
+    overlay.innerHTML='<div class="tm-call-card"><h3 id="tmCallTitle">Appel TAHA MESSENGER</h3><p id="tmCallInfo">Connexion sécurisée entre membres TAHA</p><div id="tmJitsiMount" class="tm-jitsi-mount"><div class="tm-call-placeholder">Préparation de la salle audio/vidéo…</div></div><div id="tmIncomingActions" hidden><button id="tmAccept" type="button">Répondre</button><button id="tmReject" type="button">Refuser</button></div><div id="tmActiveActions" hidden><button id="tmOpenStandalone" type="button">↗ Ouvrir dans Safari / navigateur</button><button id="tmEnd" type="button">Terminer l’appel</button></div></div>';
     document.body.appendChild(overlay);
     overlay.querySelector('#tmAccept').onclick=accept;
     overlay.querySelector('#tmReject').onclick=reject;
@@ -99,6 +99,8 @@
       const roomName='taha-messenger-'+String(row.id).replace(/-/g,'')+'-'+randomHex(8);
       // The room identifier is shared through the call record so both sides join exactly the same room.
       const sharedRoom='taha-messenger-'+String(row.id).replace(/-/g,'');
+      const standaloneButton=ui().querySelector('#tmOpenStandalone');
+      if(standaloneButton)standaloneButton.onclick=()=>{const opened=window.open('https://meet.jit.si/'+encodeURIComponent(sharedRoom),'_blank','noopener');const info=ui().querySelector('#tmCallInfo');if(info)info.textContent=opened?'Salle ouverte dans un nouvel onglet. Autorisez le microphone et la caméra pour meet.jit.si dans les réglages du navigateur.':'Le navigateur a bloqué la nouvelle fenêtre. Autorisez les fenêtres pour TAHA puis réessayez.';};
       const iframePermissions="camera *; microphone *; autoplay *; display-capture *; fullscreen *; speaker-selection *";
       const nativeAppend=mount.appendChild.bind(mount),nativeInsert=mount.insertBefore.bind(mount);
       const prepareFrame=node=>{
