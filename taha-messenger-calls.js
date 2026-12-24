@@ -79,6 +79,19 @@
       const roomName='taha-messenger-'+String(row.id).replace(/-/g,'')+'-'+randomHex(8);
       // The room identifier is shared through the call record so both sides join exactly the same room.
       const sharedRoom='taha-messenger-'+String(row.id).replace(/-/g,'');
+      const iframePermissions="camera *; microphone *; autoplay *; display-capture *; fullscreen *; speaker-selection *";
+      const nativeAppend=mount.appendChild.bind(mount),nativeInsert=mount.insertBefore.bind(mount);
+      const prepareFrame=node=>{
+        if(node?.tagName==='IFRAME'){
+          node.setAttribute('allow',iframePermissions);
+          node.setAttribute('allowfullscreen','');
+          node.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
+          node.setAttribute('title','Appel TAHA audio et vidéo');
+        }
+        return node;
+      };
+      mount.appendChild=node=>nativeAppend(prepareFrame(node));
+      mount.insertBefore=(node,before)=>nativeInsert(prepareFrame(node),before);
       jitsiApi=new window.JitsiMeetExternalAPI('meet.jit.si',{
         roomName:sharedRoom,parentNode:mount,width:'100%',height:'100%',lang:'fr',
         userInfo:{displayName:(user?.user_metadata?.full_name||user?.email||'Membre TAHA').slice(0,80)},
@@ -92,8 +105,9 @@
         },
         interfaceConfigOverwrite:{MOBILE_APP_PROMO:false}
       });
+      mount.appendChild=nativeAppend;mount.insertBefore=nativeInsert;
       const frame=mount.querySelector('iframe');
-      if(frame){frame.setAttribute('allow','camera *; microphone *; autoplay *; display-capture *; fullscreen *; speaker-selection *');frame.setAttribute('allowfullscreen','');frame.setAttribute('title','Appel TAHA audio et vidéo');}
+      if(frame){frame.setAttribute('allow',iframePermissions);frame.setAttribute('allowfullscreen','');frame.setAttribute('title','Appel TAHA audio et vidéo');}
       jitsiApi.addEventListener('videoConferenceJoined',()=>{
         show('Appel en cours','Vous êtes dans la salle. Vérifiez que votre caméra et votre microphone sont activés.');
       });
