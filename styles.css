@@ -2522,3 +2522,5 @@ body.taha-student-entry #studentInstallAppBtn{width:100%;min-height:46px}
 #tahaMessenger[data-theme="sand"] .taha-messenger-sidebar{background-color:#f6efe1}
 #tahaMessenger[data-theme="sand"] .taha-messenger-contact{background:#fffaf0}
 @media(max-width:600px){#tahaMessenger .taha-messenger-menu-panel{position:fixed;right:12px;top:70px}}
+
+#tahaMessenger .taha-messenger-head{position:relative;overflow:visible}#tahaMessenger .taha-messenger-menu{flex:0 0 auto}#tahaMessenger .taha-messenger-menu>summary:focus-visible{outline:3px solid #e9c66f;outline-offset:3px}#tahaMessenger .taha-messenger-menu-panel button:disabled{opacity:.45;cursor:not-allowed}
