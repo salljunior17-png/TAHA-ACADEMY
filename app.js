@@ -650,16 +650,14 @@ async function loadTahaSession(){
  $('userRole').textContent='ESPACE '+profile.role.toUpperCase();$('welcomeName').textContent=session.user.email||'Bienvenue';
  if(['admin','director'].includes(profile.role)){
     document.body.classList.remove('taha-student-entry','taha-call-entry');
-    // Après connexion administrateur, afficher directement la page qui contient les boîtes élèves.
-    // Cela évite que la navigation d'accueil masque le tableau de bord privé.
-    if(window.location.hash!=='#studentDirectory') window.location.hash='#studentDirectory';
-    else window.dispatchEvent(new HashChangeEvent('hashchange'));
+    // Garder le flux de connexion normal; le défilement vers les dossiers se fait après leur chargement.
    startTahaAdminLessonReceiptAlerts();
    startTahaAdminPaymentAlerts();
    startTahaAdminAttendanceAlerts();
    startTahaExerciseAlerts(profile);startTahaLessonMasteryAdminAlerts(profile);
   $('adminTools').hidden=false;$('studentFolder').hidden=true;$('studentPortalQuicklinks').hidden=true;
   try{await loadStudentDirectory()}catch(err){const list=$('studentList');if(list)list.innerHTML='<div class="folder-error" role="alert"><b>Le tableau de bord des élèves n’a pas pu se charger.</b><p>'+escapeTaha(err?.message||'Erreur inconnue')+'</p><button type="button" class="secondary-btn" onclick="location.reload()">Recharger le tableau de bord</button></div>';}
+  if(!new URLSearchParams(window.location.search).has('student')) requestAnimationFrame(()=> $('studentDirectory')?.scrollIntoView({behavior:'smooth',block:'start'}));
   try{await loadTahaAdminStudentInbox()}catch(err){const list=$('tahaAdminStudentInboxItems');if(list)list.textContent='Boîte indisponible : '+(err?.message||'');}
   try{await loadCourseInquiries();subscribeCourseInquiryRealtime()}catch(err){const inbox=$('courseInquiryList');if(inbox)inbox.textContent='La boîte de réception est temporairement indisponible : '+(err?.message||'');}try{await initTahaVideoStudioAdmin()}catch(err){console.warn('TAHA Studio vidéo admin:',err);}
   const requestedStudent=new URLSearchParams(window.location.search).get('student');
