@@ -26,7 +26,7 @@ function renderPresenceDirectory(){
  const el=document.getElementById('tahaMessengerPresenceList');if(!el)return;
  const online=presenceDirectory.filter(p=>window.tahaOnlineUserIds.has(String(p.user_id)));
  const offline=presenceDirectory.filter(p=>!window.tahaOnlineUserIds.has(String(p.user_id)));
- const item=p=>{const active=window.tahaOnlineUserIds.has(String(p.user_id));return '<div class="taha-presence-person '+(active?'is-active':'is-away')+'">'+contactAvatar(p.user_id,p.display_name)+'<span><b>'+esc(p.display_name)+'</b><small>Élève TAHA</small></span><strong class="taha-presence-state '+(active?'online':'offline')+'"><i aria-hidden="true"></i>'+(active?'EN LIGNE':'HORS LIGNE')+'</strong></div>'};
+ const item=p=>{const active=window.tahaOnlineUserIds.has(String(p.user_id));return '<div class="taha-presence-person '+(active?'is-active':'is-away')+'">'+contactAvatar(p.user_id,p.display_name)+'<span><b>'+esc(p.display_name)+'</b><small>'+esc(messengerRoleLabel(p.role))+'</small></span><strong class="taha-presence-state '+(active?'online':'offline')+'"><i aria-hidden="true"></i>'+(active?'EN LIGNE':'HORS LIGNE')+'</strong></div>'};
  el.setAttribute('aria-live','polite');el.innerHTML='<div class="taha-presence-summary"><b>🟢 '+online.length+' membre(s) actuellement en ligne</b><span> · '+offline.length+' hors ligne</span></div>'+(online.length?online.map(item).join(''):'<small class="taha-presence-empty">Personne d’autre n’est connecté pour le moment.</small>')+(offline.length?'<details class="taha-presence-offline"><summary>Voir les personnes hors ligne ('+offline.length+')</summary>'+offline.map(item).join('')+'</details>':'');
 }
 window.tahaOnlineUserIds=window.tahaOnlineUserIds instanceof Set?window.tahaOnlineUserIds:new Set();
@@ -35,6 +35,7 @@ window.tahaMessengerSetContext=function(ctx){
  window.tahaCallContext=ctx;client=ctx.client;user=ctx.user;myRole=ctx.profile?.role||'student';Promise.resolve().then(()=>start()).catch(error=>console.warn('Présence TAHA Messenger:',error));return true;
 };
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const messengerRoleLabel=role=>({admin:'Administration',director:'Direction',teacher:'Professeur',student:'Élève'}[String(role||'').toLowerCase()]||'Membre TAHA');
 const say=s=>{if($('tahaMessengerFeedback'))$('tahaMessengerFeedback').textContent=s};
 function setChatEnabled(on){['tahaMessengerText','tahaMessengerSendButton','tahaMessengerFile','tahaMessengerRecord','tahaMessengerAudio','tahaMessengerVideo'].forEach(id=>{if($(id))$(id).disabled=!on})}
 function attachmentMarkup(row,url){
@@ -127,8 +128,8 @@ async function loadDirectory(){
 function nameFromButton(button){return button?.querySelector('b')?.textContent?.trim()||'Contact TAHA'}
 async function renderContacts(){
  const q=$('tahaMessengerSearch').value.trim().toLowerCase();
- const list=contacts.filter(c=>String(c.role||'').toLowerCase()==='student'&&(c.display_name+' élève').toLowerCase().includes(q));
- const recent=[...new Map((recentChatsCache||[]).filter(c=>String(c.peer_role||'').toLowerCase()==='student'&&(c.display_name+' élève').toLowerCase().includes(q)).map(c=>[String(c.peer_id),c])).values()];
+ const list=contacts.filter(c=>(c.display_name+' '+messengerRoleLabel(c.role)).toLowerCase().includes(q));
+ const recent=[...new Map((recentChatsCache||[]).filter(c=>(c.display_name+' '+messengerRoleLabel(c.peer_role)).toLowerCase().includes(q)).map(c=>[String(c.peer_id),c])).values()];
  const recentHtml=recent.map(c=>{const online=window.tahaOnlineUserIds?.has?.(String(c.peer_id));return '<button class="taha-messenger-contact" type="button" data-id="'+esc(c.peer_id)+'">'+contactAvatar(c.peer_id,c.display_name)+'<span><b>'+esc(c.display_name)+(online?'<i class="taha-online-dot" role="img" aria-label="En ligne" title="En ligne"></i>':'')+'</b><small>'+esc(c.last_message||'Discussion')+'</small>'+(online?'<small class="taha-contact-online">● EN LIGNE MAINTENANT</small>':'')+'</span>'+(Number(c.unread_count)>0?'<em>'+Number(c.unread_count)+'</em>':'')+'</button>'}).join('');
  const newHtml=list.filter(c=>!recent.some(r=>String(r.peer_id)===String(c.user_id))).map(c=>{const online=window.tahaOnlineUserIds?.has?.(String(c.user_id));return '<button class="taha-messenger-contact" type="button" data-id="'+esc(c.user_id)+'">'+contactAvatar(c.user_id,c.display_name)+'<span><b>'+esc(c.display_name)+(online?'<i class="taha-online-dot" role="img" aria-label="En ligne" title="En ligne"></i>':'')+'</b><small>'+'Élève inscrit à TAHA ACADEMY'+'</small>'+(online?'<small class="taha-contact-online">En ligne</small>':'')+'</span></button>'}).join('');
  $('tahaMessengerContacts').innerHTML=(recentHtml?'<h5>Mes discussions</h5>'+recentHtml:'')+(newHtml?'<h5>Élèves inscrits · contacts disponibles</h5>'+newHtml:'')||'<p>Aucun contact disponible.</p>';
