@@ -1165,7 +1165,7 @@ async function loadStudentFolder(studentId,adminView=false){
   return '<article class="student-personal-journey-card"><div><b>'+track.label+'</b><strong>'+percent+'%</strong></div><i><em style="width:'+percent+'%"></em></i><small>'+done+' maîtrisée(s) sur '+count+' leçon(s)/exercice(s)</small></article>';
  }).join('')+'</div></section>';
  const currentPaymentYear=new Date().getFullYear();
- const paymentYears=[...new Set([currentPaymentYear,currentPaymentYear+1,...(payments.data||[]).map(row=>Number(String(row.payment_month||'').slice(0,4))).filter(year=>Number.isInteger(year)&&year>=2000&&year<=currentPaymentYear+1)])].sort((a,b)=>a-b);
+ const paymentYears=[...new Set([currentPaymentYear,currentPaymentYear+1,...(payments.data||[]).map(row=>Number(String(row.payment_month||'').slice(0,4))).filter(year=>Number.isInteger(year)&&year>=2000&&year<=currentPaymentYear+1)])].sort((a,b)=>a===currentPaymentYear?-1:b===currentPaymentYear?1:b-a);
  const allPaymentMonths=paymentYears.flatMap(year=>Array.from({length:12},(_,index)=>year+'-'+String(index+1).padStart(2,'0')));
  const paymentMonthOptions=allPaymentMonths.map(key=>'<option value="'+key+'-01"'+(key===currentPaymentYear+'-'+String(new Date().getMonth()+1).padStart(2,'0')?' selected':'')+'>'+escapeTaha(new Intl.DateTimeFormat('fr-FR',{month:'long',year:'numeric'}).format(new Date(key+'-01T12:00:00')) )+'</option>').join('');
  const paymentLedgerHtml=(()=>{
