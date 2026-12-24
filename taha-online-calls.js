@@ -859,10 +859,10 @@
       if (result.status === 'approved') {
         status('tahaCallStudentStatus','Votre professeur vous appelle. Connexion directe au cours…');
       } else {
-        status('tahaCallStudentStatus','Demande envoyée. Le professeur est averti : attendez son acceptation.');
+        status('tahaCallStudentStatus','📞 Votre appel sonne chez le professeur. Gardez cette page ouverte : il peut décrocher à tout moment.');
         try {
           const push = await notifyTeacherCallRequest(token, name);
-          if (push.delivered > 0) status('tahaCallStudentStatus','Demande envoyée. Notification d’appel transmise au professeur. Attendez son acceptation.');
+          if (push.delivered > 0) status('tahaCallStudentStatus','📞 Votre appel sonne chez le professeur. Une notification a été envoyée sur son téléphone.');
         } catch (pushError) {
           console.warn('Teacher call-request push failed',pushError);
         }
@@ -882,14 +882,14 @@
     if (button) { button.disabled = true; button.textContent = 'Envoi de la demande…'; }
     try {
       const result = await gateway({action:'request_teacher_call',mode:mode === 'audio' ? 'audio' : 'video'});
-      status('tahaCallStudentStatus','Votre demande d’appel a été envoyée au professeur. Attendez qu’il accepte : la salle s’ouvrira automatiquement.');
+      status('tahaCallStudentStatus','📞 Appel lancé : le téléphone du professeur est averti. Attendez qu’il décroche.');
       try {
         const push = await notifyTeacherCallRequest(result.invite_token, ctx.student?.full_name || ctx.user?.email || 'Élève TAHA');
-        if (push.delivered > 0) status('tahaCallStudentStatus','Demande envoyée et notification transmise au professeur. Attendez son acceptation.');
-        else status('tahaCallStudentStatus','Demande enregistrée. Le professeur sera averti dans TAHA ; gardez cette page ouverte.');
+        if (push.delivered > 0) status('tahaCallStudentStatus','📞 Appel entrant transmis au téléphone du professeur. Attendez qu’il décroche.');
+        else status('tahaCallStudentStatus','📞 Appel en attente : le professeur sera averti dans TAHA. Gardez cette page ouverte.');
       } catch (pushError) {
         console.warn('Teacher call-request push failed',pushError);
-        status('tahaCallStudentStatus','Demande enregistrée, mais notification téléphone non confirmée. Le professeur verra la demande dans TAHA.');
+        status('tahaCallStudentStatus','Appel en attente. La notification téléphone n’a pas été confirmée ; le professeur verra la demande dans TAHA si son compte est ouvert.');
       }
       await pollDecision(result.request_id,result.request_token);
     } catch (error) {
@@ -909,7 +909,7 @@
       try {
         const result = await gateway({action:'check',request_id:requestId,request_token:requestToken},false);
         if (result.status === 'approved' && result.room) {
-          status('tahaCallStudentStatus','Accès accepté. Connexion à la salle…');
+          status('tahaCallStudentStatus','✓ Le professeur a décroché. Connexion à votre appel…');
           showRoom(result.room,false);
           return;
         }
