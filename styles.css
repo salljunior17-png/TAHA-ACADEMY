@@ -2499,3 +2499,26 @@ body.taha-student-entry #studentInstallAppBtn{width:100%;min-height:46px}
 #tahaMessenger .taha-presence-title small{font-size:0}
 #tahaMessenger .taha-presence-title small:after{content:"Élèves inscrits uniquement";font-size:12px}
 #tahaMessenger .taha-messenger-search{font-weight:600}
+
+/* TAHA Messenger three-dot settings menu */
+#tahaMessenger .taha-messenger-menu{position:relative;margin-left:auto;z-index:30}
+#tahaMessenger .taha-messenger-menu>summary{list-style:none;cursor:pointer;width:42px;height:42px;display:grid;place-items:center;border:1px solid #ffffff66;border-radius:50%;background:#ffffff18;color:#fff;font-size:27px;font-weight:900}
+#tahaMessenger .taha-messenger-menu>summary::-webkit-details-marker{display:none}
+#tahaMessenger .taha-messenger-menu-panel{position:absolute;right:0;top:48px;width:min(320px,calc(100vw - 32px));max-height:min(75dvh,620px);overflow:auto;padding:14px;border:1px solid #dce6df;border-radius:14px;background:#fff;color:#183b2e;box-shadow:0 14px 40px #10251c35;display:grid;gap:9px}
+#tahaMessenger .taha-messenger-menu-panel>b{font-size:13px}
+#tahaMessenger .taha-messenger-menu-panel button,#tahaMessenger .taha-messenger-menu-panel select{width:100%;padding:10px;border:1px solid #dce6df;border-radius:9px;background:#f7faf8;color:#183b2e;text-align:left;font-weight:700}
+#tahaMessenger .taha-messenger-menu-panel label{display:grid;gap:5px;font-size:12px;font-weight:800}
+#tahaMessenger .taha-messenger-menu-panel hr{width:100%;border:0;border-top:1px solid #e7eeea}
+#tahaMessenger .taha-messenger-menu-panel small{font-size:11px;color:#64766d;line-height:1.45}
+#tahaMessenger .taha-messenger-managed-list{display:grid;gap:6px;padding:5px;background:#f6f9f7;border-radius:9px}
+#tahaMessenger .taha-messenger-managed-list>div{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px}
+#tahaMessenger .taha-messenger-managed-list button{width:auto;padding:6px 9px;background:#e7f3ec}
+#tahaMessenger[data-theme="dark"] .taha-messenger-sidebar,#tahaMessenger[data-theme="dark"] .taha-messenger-chat-head,#tahaMessenger[data-theme="dark"] .taha-messenger-compose{background:#172b26;color:#edf7f1}
+#tahaMessenger[data-theme="dark"] .taha-messenger-contact{background:#1d352e;color:#edf7f1;border-color:#29483d}
+#tahaMessenger[data-theme="dark"] .taha-messenger-contact b,#tahaMessenger[data-theme="dark"] .taha-messenger-chat-head b{color:#edf7f1}
+#tahaMessenger[data-theme="dark"] .taha-messenger-contact small,#tahaMessenger[data-theme="dark"] .taha-messenger-chat-head small{color:#b5c9be}
+#tahaMessenger[data-theme="green"] .taha-messenger-sidebar{background-color:#e9f5ed}
+#tahaMessenger[data-theme="green"] .taha-messenger-contact{background:#f1faf4}
+#tahaMessenger[data-theme="sand"] .taha-messenger-sidebar{background-color:#f6efe1}
+#tahaMessenger[data-theme="sand"] .taha-messenger-contact{background:#fffaf0}
+@media(max-width:600px){#tahaMessenger .taha-messenger-menu-panel{position:fixed;right:12px;top:70px}}
