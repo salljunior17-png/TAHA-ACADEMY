@@ -119,10 +119,10 @@ async function loadDirectory(){
  if(directory.error){const target=$('tahaMessengerContacts');if(target)target.innerHTML='<p>Contacts indisponibles : '+esc(directory.error.message)+'</p>';throw directory.error}
  contacts=directory.data||[];
  await loadContactProfiles();
- contacts=contacts.map(c=>({...c,display_name:contactProfiles[String(c.user_id)]?.display_name||c.display_name}));
+ contacts=contacts.map(c=>({...c,display_name:String(c.role).toLowerCase()==='student'?c.display_name:(contactProfiles[String(c.user_id)]?.display_name||c.display_name)}));
  const chats=await client.rpc('taha_messenger_my_chats');
  if(chats.error){recentChatsCache=[];say('Contacts chargés. Historique temporairement indisponible : '+chats.error.message);}
- else {const uniqueChats=new Map();for(const c of (chats.data||[])){const id=String(c.peer_id);const prior=uniqueChats.get(id);if(!prior||new Date(c.last_at||0).getTime()>new Date(prior.last_at||0).getTime())uniqueChats.set(id,c);}recentChatsCache=[...uniqueChats.values()].map(c=>({...c,display_name:contactProfiles[String(c.peer_id)]?.display_name||c.display_name}));}
+ else {const uniqueChats=new Map();for(const c of (chats.data||[])){const id=String(c.peer_id);const prior=uniqueChats.get(id);if(!prior||new Date(c.last_at||0).getTime()>new Date(prior.last_at||0).getTime())uniqueChats.set(id,c);}recentChatsCache=[...uniqueChats.values()].map(c=>({...c,display_name:String(c.peer_role).toLowerCase()==='student'?c.display_name:(contactProfiles[String(c.peer_id)]?.display_name||c.display_name)}));}
  await renderContacts();
 }
 function nameFromButton(button){return button?.querySelector('b')?.textContent?.trim()||'Contact TAHA'}
