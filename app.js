@@ -2062,7 +2062,22 @@ $('studentForm')?.addEventListener('submit',async e=>{
  }catch(err){out.textContent='Erreur : '+(err?.message||'Impossible de créer le compte.');}
  btn.disabled=false;
 });
-tahaClient?.auth.onAuthStateChange((_event,session)=>{if(!session){$('authPanel').hidden=false;$('dashboardPanel').hidden=true}});
+tahaClient?.auth.onAuthStateChange((event,session)=>{
+ if(!session){
+  currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;
+  $('authPanel').hidden=false;$('dashboardPanel').hidden=true;
+  return;
+ }
+ // Reprendre le chargement du tableau de bord dès que Supabase confirme la connexion,
+ // même si le formulaire mobile est interrompu après la création de la session.
+ if(event==='SIGNED_IN'||event==='TOKEN_REFRESHED'){
+  setTimeout(()=>loadTahaSession().catch(error=>{
+   console.error('TAHA ouverture du tableau de bord:',error);
+   $('authPanel').hidden=false;$('dashboardPanel').hidden=true;
+   setAuthMessage('Connexion établie, mais ouverture du tableau de bord impossible : '+(error?.message||'réessayez.'));
+  }),0);
+ }
+});
 ensureTahaClient().then(()=>loadTahaSession()).catch(error=>{setAuthMessage('Le service de connexion ne répond pas encore. Vérifiez Internet puis réessayez.');console.error('TAHA Supabase init:',error);});
 
 const lessonTranslations = {
