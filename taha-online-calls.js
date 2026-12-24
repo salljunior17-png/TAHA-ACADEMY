@@ -62,6 +62,21 @@
     if (pauseButton) { pauseButton.hidden = false; pauseButton.textContent = '⏸ Mettre mon cours en pause'; pauseButton.dataset.paused = 'no'; }
     mount.innerHTML = '<div class="taha-call-loading">Vérification du microphone et de la caméra…</div>';
     status('tahaCallLiveTitle', room.title || 'Cours en direct');
+    // Vérifier l'état de la séance afin que la fin décidée par le professeur
+    // ferme aussi l'écran vidéo du téléphone de l'élève.
+    roomStatusTimer = window.setInterval(async () => {
+      if (activeRoom?.id !== room.id) { clearInterval(roomStatusTimer); roomStatusTimer = null; return; }
+      try {
+        const current = await ctx.client.from('taha_call_rooms').select('status').eq('id', room.id).maybeSingle();
+        if (current.error || current.data?.status === 'live') return;
+        if (roomStatusTimer) { clearInterval(roomStatusTimer); roomStatusTimer = null; }
+        const closingApi = activeApi; activeApi = null;
+        if (closingApi) { try { closingApi.executeCommand('hangup'); closingApi.dispose(); } catch (_) {} }
+        if (byId('tahaCallLivePanel')) byId('tahaCallLivePanel').hidden = true;
+        activeRoom = null; activeIsHost = false;
+        status(isHost ? 'tahaCallAdminStatus' : 'tahaCallStudentStatus','Le professeur a terminé le cours. L’appel est fermé.');
+      } catch (error) { console.warn('TAHA room status check failed', error); }
+    }, 4000);
     // Ne pas demander getUserMedia sur l’origine TAHA avant Jitsi.
     // Sur iOS/Safari et dans les navigateurs intégrés, cet appel préalable peut être
     // refusé (permissions propres à l’origine ou absence de geste utilisateur) et
