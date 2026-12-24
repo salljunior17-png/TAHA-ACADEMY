@@ -2,7 +2,7 @@
   const SUPABASE_URL = 'https://wtxuzsycptlhzezfdulr.supabase.co';
   const SUPABASE_KEY = 'sb_publishable__H6smlWB3TYFqg1pAAxUMg_zUmTOYY0';
   const GATEWAY = SUPABASE_URL + '/functions/v1/call-join-gateway';
-  let ctx = null, activeApi = null, activeRoom = null, activeIsHost = false;
+  let ctx = null, activeApi = null, activeRoom = null, activeIsHost = false, roomStatusTimer = null;
   let initUserId = '', pollingTimer = null, jitsiLoader = null;
   let requestsInitialized = false, seenCallRequestIds = new Set(), callAudioContext = null;
   let masterclassWhatsappQueue = [];
@@ -47,6 +47,7 @@
   }
   function showRoom(room, isHost) {
     activeRoom = room; activeIsHost = isHost;
+    if (roomStatusTimer) { clearInterval(roomStatusTimer); roomStatusTimer = null; }
     const panel = byId('tahaCallLivePanel');
     const mount = byId('tahaCallJitsi');
     if (!panel || !mount) return;
@@ -76,26 +77,29 @@
       const buttons = room.mode === 'audio'
         ? ['microphone','desktop','chat','raisehand','participants-pane']
         : ['microphone','camera','desktop','chat','raisehand','participants-pane','tileview'];
-      const iframePermissions = 'camera https://meet.jit.si; microphone https://meet.jit.si; autoplay https://meet.jit.si; display-capture https://meet.jit.si; fullscreen https://meet.jit.si; speaker-selection https://meet.jit.si';
+      const iframePermissions = "camera 'self' https://meet.jit.si; microphone 'self' https://meet.jit.si; autoplay 'self' https://meet.jit.si; display-capture 'self' https://meet.jit.si; fullscreen 'self' https://meet.jit.si; speaker-selection 'self' https://meet.jit.si";
       const micButton = byId('tahaCallMicToggle');
       const cameraButton = byId('tahaCallCameraToggle');
+      const cameraFlipButton = byId('tahaCallCameraFlip');
       const directButton = byId('tahaCallOpenStandalone');
       let micMuted = false;
       let cameraMuted = room.mode === 'audio';
       if (micButton) { micButton.disabled = false; micButton.textContent = '🎙️ Couper le micro'; micButton.setAttribute('aria-label','Mettre mon microphone en pause'); }
       if (cameraButton) { cameraButton.disabled = room.mode === 'audio'; cameraButton.textContent = room.mode === 'audio' ? 'Caméra indisponible' : '📷 Couper la caméra'; cameraButton.setAttribute('aria-label','Mettre ma caméra en pause'); }
-      if (directButton) {
-        directButton.hidden = false;
-        directButton.textContent = '↗ Ouvrir la salle dans le navigateur';
-        directButton.onclick = () => window.open('https://meet.jit.si/' + encodeURIComponent(room.room_name), '_blank', 'noopener');
-      }
+      if (cameraFlipButton) { cameraFlipButton.hidden = room.mode === 'audio'; cameraFlipButton.disabled = room.mode === 'audio'; }
+      if (directButton) { directButton.hidden = true; directButton.textContent = '↻ Réessayer la salle'; directButton.onclick = () => showRoom(room,isHost); }
       if (micButton) micButton.onclick = () => {
         if (!activeApi) return;
         try { activeApi.executeCommand('toggleAudio'); } catch (_) {}
       };
       if (cameraButton) cameraButton.onclick = () => {
         if (!activeApi || room.mode === 'audio') return;
-        try { activeApi.executeCommand('toggleVideo'); } catch (_) {}
+        try { activeApi.executeCommand('toggleVideo'); } catch (_) { status('tahaCallMediaStatus','Impossible de modifier la caméra. Vérifiez son autorisation sur le téléphone.'); }
+      };
+      if (cameraFlipButton) cameraFlipButton.onclick = () => {
+        if (!activeApi || room.mode === 'audio') return;
+        try { activeApi.executeCommand('toggleCamera'); status('tahaCallMediaStatus','Changement de caméra demandé : avant / arrière.'); }
+        catch (_) { status('tahaCallMediaStatus','Le changement de caméra n’est pas disponible sur cet appareil.'); }
       };
       // Jitsi crée son iframe lui-même. Poser "allow" après son insertion est trop tard :
       // le navigateur peut déjà avoir évalué Permissions Policy et bloqué caméra/micro.
@@ -152,13 +156,20 @@
           try { activeApi.executeCommand('password', room.room_password); } catch (_) {}
         }
       });
+      activeApi.addEventListener('devicePermissionsChanged', event => {
+        const permissions = event?.permissions || {};
+        const blocked = [];
+        const explain = reason => reason === 'policy' ? 'bloqué par les permissions de la fenêtre vidéo' : reason === 'browser' ? 'bloqué dans les réglages du navigateur' : reason === 'os' ? 'bloqué dans les réglages du téléphone' : 'refusé dans le navigateur';
+        if (permissions.audio?.state === 'denied') blocked.push('microphone ' + explain(permissions.audio.reason));
+        if (room.mode !== 'audio' && permissions.video?.state === 'denied') blocked.push('caméra ' + explain(permissions.video.reason));
+        if (blocked.length) status('tahaCallMediaStatus','Accès impossible : ' + blocked.join(' ; ') + '. Autorisez les deux appareils pour TAHA / meet.jit.si, puis réessayez dans cette salle.');
+        else if (permissions.audio?.state === 'granted' && (room.mode === 'audio' || permissions.video?.state === 'granted')) status('tahaCallMediaStatus','Autorisations du microphone' + (room.mode === 'audio' ? ' accordée.' : ' et de la caméra accordées.') + ' Vérifiez que les boutons micro et caméra sont activés.');
+      });
       activeApi.addEventListener('cameraError', event => {
-        status('tahaCallMediaStatus','Accès caméra refusé dans la salle intégrée. Appuyez sur « Ouvrir la salle vidéo directement » puis autorisez Caméra pour meet.jit.si dans le navigateur.');
-        if (directButton) directButton.hidden = false;
+        status('tahaCallMediaStatus','La caméra ne démarre pas : ' + (event?.message || event?.type || 'autorisation ou appareil indisponible') + '. Autorisez la caméra dans les réglages du navigateur et du téléphone, puis réessayez.');
       });
       activeApi.addEventListener('micError', event => {
-        status('tahaCallMediaStatus','Accès microphone refusé dans la salle intégrée. Appuyez sur « Ouvrir la salle vidéo directement » puis autorisez Microphone pour meet.jit.si dans le navigateur.');
-        if (directButton) directButton.hidden = false;
+        status('tahaCallMediaStatus','Le microphone ne démarre pas : ' + (event?.message || event?.type || 'autorisation ou appareil indisponible') + '. Autorisez le microphone dans les réglages du navigateur et du téléphone, puis réessayez.');
       });
       activeApi.addEventListener('videoMuteStatusChanged', event => {
         cameraMuted = !!event.muted;
@@ -224,16 +235,12 @@
       });
     }).catch(error => {
       const directButton = byId('tahaCallOpenStandalone');
-      if (directButton) {
-        directButton.hidden = false;
-        directButton.textContent = 'Ouvrir la salle vidéo directement';
-        directButton.onclick = () => window.open('https://meet.jit.si/' + encodeURIComponent(room.room_name), '_blank', 'noopener');
-      }
+      if (directButton) { directButton.hidden = false; directButton.textContent = '↻ Réessayer la salle'; directButton.onclick = () => showRoom(room,isHost); }
       const reason = error?.name === 'NotAllowedError' || error?.name === 'PermissionDeniedError'
-        ? 'Accès refusé. Autorisez Microphone et Caméra pour TAHA dans les réglages du navigateur, puis pour meet.jit.si si demandé. Vous pouvez aussi ouvrir la salle directement.'
+        ? 'Accès refusé. Autorisez le microphone et la caméra pour TAHA et la salle intégrée dans les réglages du navigateur et du téléphone, puis réessayez.'
         : error?.name === 'NotFoundError'
           ? 'Aucun microphone ou aucune caméra compatible détecté sur cet appareil.'
-          : 'Impossible d’accéder au microphone ou à la caméra : ' + (error?.message || 'vérifiez les réglages et réessayez.');
+          : 'Impossible de charger la salle vidéo : ' + (error?.message || 'vérifiez la connexion et réessayez.');
       status('tahaCallMediaStatus',reason);
       mount.innerHTML = '<p class="taha-call-error">' + escapeHtml(reason) + '</p>';
     });
@@ -486,6 +493,7 @@
         ended_at:new Date().toISOString()
       }).eq('id',activeRoom.id);
       if (result.error) throw result.error;
+      if (roomStatusTimer) { clearInterval(roomStatusTimer); roomStatusTimer = null; }
       if (activeApi) { try { activeApi.executeCommand('hangup'); activeApi.dispose(); } catch (_) {} activeApi = null; }
       byId('tahaCallLivePanel').hidden = true;
       status('tahaCallAdminStatus','Cours terminé pour tous les participants.');
@@ -495,6 +503,7 @@
   async function leaveRoom() {
     if (activeIsHost || !activeRoom) return;
     if (!confirm('Quitter ce cours maintenant ? Le professeur et les autres participants pourront continuer.')) return;
+    if (roomStatusTimer) { clearInterval(roomStatusTimer); roomStatusTimer = null; }
     const leavingApi = activeApi;
     activeApi = null;
     if (leavingApi) { try { leavingApi.executeCommand('hangup'); leavingApi.dispose(); } catch (_) {} }
