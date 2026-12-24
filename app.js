@@ -1114,6 +1114,9 @@ $('refreshTahaStudentInbox')?.addEventListener('click',loadTahaAdminStudentInbox
 
 let tahaStudentLessonInboxChannel=null;
 async function loadStudentFolder(studentId,adminView=false){
+ const sameStudentView=String(window.tahaCurrentStudentId||'')===String(studentId||'');
+ const previousPanelKey=sameStudentView?document.querySelector('#studentFolder .taha-student-content-panel:not([hidden])')?.dataset.studentPanel||'':'';
+ const previousScrollY=sameStudentView?window.scrollY:0;
  if(!studentId){$('studentFolder').innerHTML='<p>Votre compte n’est pas encore associé à un dossier élève. Contactez le professeur.</p>';return}
  const {data:s,error}=await tahaClient.from('students').select('*').eq('id',studentId).maybeSingle();
  if(error)throw new Error('Lecture de la fiche élève impossible : '+error.message);
@@ -1981,6 +1984,12 @@ async function loadStudentFolder(studentId,adminView=false){
   const query=new URLSearchParams(window.location.search),exerciseId=query.get('exercise'),lessonId=query.get('lesson_id');
   if(exerciseId)openPanel('exercises','#student-exercise-'+CSS.escape(exerciseId));
   else if(lessonId)openPanel('lessons','#student-lesson-'+CSS.escape(lessonId));
+  else if(previousPanelKey&&panels.has(previousPanelKey)){
+   // Après un enregistrement, un envoi ou une suppression, conserver la rubrique ouverte.
+   // Le retour à l'accueil reste réservé au bouton « Retour au tableau de bord ».
+   openPanel(previousPanelKey);
+   requestAnimationFrame(()=>window.scrollTo({top:previousScrollY,behavior:'instant'}));
+  }
  }
 
 }
