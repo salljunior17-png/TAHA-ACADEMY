@@ -151,13 +151,13 @@ async function loadMessengerPreferences(){
  const {data,error}=await client.from('taha_messenger_preferences').select('theme,app_icon').eq('user_id',user.id).maybeSingle();
  if(error){console.warn('Préférences Messenger:',error);return}
  const theme=data?.theme||'light',icon=data?.app_icon||'💬';
- $('tahaMessenger').dataset.theme=theme;$('tahaMessengerTheme').value=theme;$('tahaMessengerIcon').value=icon;$('tahaMessengerAppIcon').textContent=icon;
+ $('tahaMessenger').dataset.theme=theme;$('tahaMessengerTheme').value=theme;$('tahaMessengerIcon').value=icon;$('tahaMessengerAppIcon').textContent=icon;const homeIcon=document.querySelector('[data-taha-messenger-home] .taha-home-box-icon');if(homeIcon)homeIcon.textContent=icon;
 }
 async function saveMessengerPreferences(){
  const theme=$('tahaMessengerTheme').value,app_icon=$('tahaMessengerIcon').value;
  const {error}=await client.from('taha_messenger_preferences').upsert({user_id:user.id,theme,app_icon,updated_at:new Date().toISOString()},{onConflict:'user_id'});
  if(error){say('Enregistrement des préférences impossible : '+error.message);return}
- $('tahaMessenger').dataset.theme=theme;$('tahaMessengerAppIcon').textContent=app_icon;say('Apparence TAHA Messenger enregistrée.');
+ $('tahaMessenger').dataset.theme=theme;$('tahaMessengerAppIcon').textContent=app_icon;const homeIcon=document.querySelector('[data-taha-messenger-home] .taha-home-box-icon');if(homeIcon)homeIcon.textContent=app_icon;say('Apparence TAHA Messenger enregistrée.');
 }
 async function refreshBlockedList(){
  const box=$('tahaMessengerBlockedList');if(!box)return;
@@ -186,9 +186,36 @@ async function manageCurrentConversation(action){
  say(action==='block'?'Élève bloqué. Messages et appels sont désactivés entre vous.':action==='archive'?'Discussion archivée.':'Discussion retirée de votre liste.');
  await loadDirectory();if(action==='block')await refreshBlockedList();
 }
+async function chooseMessengerWallpaper(file){
+ if(!file)return;
+ if(!file.type.startsWith('image/')){say('Choisissez une image.');return}
+ if(file.size>12*1024*1024){say('Image trop volumineuse : maximum 12 Mo.');return}
+ say('Enregistrement du fond d’écran…');
+ const old=await client.from('taha_messenger_profiles').select('display_name,about,avatar_path').eq('user_id',user.id).maybeSingle();
+ if(old.error){say('Lecture du profil impossible : '+old.error.message);return}
+ const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+ const path='messenger-wallpapers/'+user.id+'/'+crypto.randomUUID()+'.'+ext;
+ const upload=await client.storage.from('taha-messenger-media').upload(path,file,{contentType:file.type,upsert:false});
+ if(upload.error){say('Téléversement impossible : '+upload.error.message);return}
+ const {error}=await client.from('taha_messenger_profiles').upsert({user_id:user.id,display_name:old.data?.display_name||user.user_metadata?.full_name||'Membre TAHA',about:old.data?.about||'',avatar_path:old.data?.avatar_path||null,wallpaper_path:path,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+ if(error){await client.storage.from('taha-messenger-media').remove([path]);say('Enregistrement impossible : '+error.message);return}
+ await applyMessengerWallpaper(path);say('Votre nouveau fond d’écran TAHA Messenger est installé.');
+}
+async function resetMessengerWallpaper(){
+ if(!window.confirm('Remettre le fond d’écran TAHA par défaut ?'))return;
+ const old=await client.from('taha_messenger_profiles').select('display_name,about,avatar_path').eq('user_id',user.id).maybeSingle();
+ if(old.error){say('Lecture du profil impossible : '+old.error.message);return}
+ const {error}=await client.from('taha_messenger_profiles').upsert({user_id:user.id,display_name:old.data?.display_name||user.user_metadata?.full_name||'Membre TAHA',about:old.data?.about||'',avatar_path:old.data?.avatar_path||null,wallpaper_path:null,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+ if(error){say('Réinitialisation impossible : '+error.message);return}
+ await applyMessengerWallpaper(null);say('Fond d’écran par défaut rétabli.');
+}
 function bindMessengerMenu(){
  const menu=$('tahaMessengerMenu');if(!menu||menu.dataset.bound==='1')return;menu.dataset.bound='1';
- $('tahaMessengerChangeWallpaper')?.addEventListener('click',()=>{menu.open=false;$('tahaMessengerProfileForm')?.elements.wallpaper?.click();});
+ $('tahaMessengerChangeWallpaper')?.addEventListener('click',()=>{
+  menu.open=false;const picker=document.createElement('input');picker.type='file';picker.accept='image/*';picker.setAttribute('aria-label','Choisir une photo de fond d’écran TAHA Messenger');
+  picker.addEventListener('change',()=>chooseMessengerWallpaper(picker.files?.[0]));picker.click();
+ });
+ $('tahaMessengerResetWallpaper')?.addEventListener('click',()=>{menu.open=false;resetMessengerWallpaper()});
  $('tahaMessengerTheme')?.addEventListener('change',saveMessengerPreferences);$('tahaMessengerIcon')?.addEventListener('change',saveMessengerPreferences);
  $('tahaMessengerArchiveCurrent')?.addEventListener('click',()=>manageCurrentConversation('archive'));
  $('tahaMessengerHideCurrent')?.addEventListener('click',()=>manageCurrentConversation('hide'));
