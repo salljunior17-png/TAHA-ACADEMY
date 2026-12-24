@@ -2546,3 +2546,10 @@ body.taha-student-entry #studentInstallAppBtn{width:100%;min-height:46px}
 #tahaMessenger .taha-status-viewers>small,#tahaMessenger .taha-status-viewed{display:block;margin-top:8px;color:#607568;font-size:11px}
 #tahaMessenger .taha-status-card{width:100%;max-width:650px}
 @media(max-width:700px){#tahaMessenger .taha-messenger-head{padding-top:64px!important}#tahaMessenger .taha-messenger-head>div:first-child{padding-right:0}#tahaMessenger .taha-messenger-menu{top:12px!important;right:12px!important}#tahaMessenger .taha-messenger-tabs{grid-template-columns:1fr;gap:7px}#tahaMessenger .taha-messenger-tabs button{min-height:64px;grid-template-columns:28px 1fr;align-items:center}#tahaMessenger .taha-messenger-tabs button>span{grid-row:span 2}#tahaMessenger .taha-messenger-tabs button>small{grid-column:2}}
+
+/* Make online directory rows actionable: tap a member to open a private chat */
+#tahaMessenger .taha-presence-person{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;border:0;background:transparent;display:flex;align-items:center;gap:14px}
+#tahaMessenger .taha-presence-person:hover,#tahaMessenger .taha-presence-person:focus-visible{background:#eef8f1;outline:2px solid #b8dfc9;outline-offset:-2px}
+#tahaMessenger .taha-presence-person>span:nth-child(2){flex:1;min-width:0}
+#tahaMessenger .taha-messenger-admin-contact{display:block;width:100%;margin:12px 0 18px;padding:14px 18px;border:0;border-radius:14px;background:#0b665b;color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+#tahaMessenger .taha-messenger-admin-contact:disabled{opacity:.6;cursor:wait}
