@@ -2553,3 +2553,9 @@ body.taha-student-entry #studentInstallAppBtn{width:100%;min-height:46px}
 #tahaMessenger .taha-presence-person>span:nth-child(2){flex:1;min-width:0}
 #tahaMessenger .taha-messenger-admin-contact{display:block;width:100%;margin:12px 0 18px;padding:14px 18px;border:0;border-radius:14px;background:#0b665b;color:#fff;font-weight:700;font-size:16px;cursor:pointer}
 #tahaMessenger .taha-messenger-admin-contact:disabled{opacity:.6;cursor:wait}
+
+/* TAHA Messenger: staff contacts and availability */
+#tahaMessenger .taha-contact-offline{display:block;color:#7b8982;font-size:12px;margin-top:3px}
+#tahaMessenger .taha-contact-online{display:block;color:#14844d;font-size:12px;font-weight:700;margin-top:3px}
+#tahaMessenger .taha-messenger-admin-contact{display:block;width:100%;margin:12px 0 18px;padding:14px 18px;border:0;border-radius:14px;background:#0b665b;color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+#tahaMessenger .taha-messenger-contact:focus-visible{outline:2px solid #0b665b;outline-offset:2px}
