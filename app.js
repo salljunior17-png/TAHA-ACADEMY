@@ -1303,12 +1303,21 @@ async function loadStudentFolder(studentId,adminView=false){
   };
   const renderSubjectMedia=(rows,kind)=>{const items=rows.map(x=>({x,index:mediaRows.indexOf(x)})).filter(item=>mediaKind(item.x)===kind).sort((a,b)=>new Date(b.x.created_at||b.x.lesson_date||0)-new Date(a.x.created_at||a.x.lesson_date||0));const label=kind==='vocal'?'Enregistrements vocaux':kind==='audio'?'Fichiers audio':kind==='video'?'Vidéos':kind==='photo'?'Photos':'Fichiers';return '<section class="student-subject-media-group"><h6>'+label+' ('+items.length+')</h6>'+(items.length?'<div class="student-subject-media-list">'+items.map(({x,index},i)=>{const receipt=lessonReceipts.get(String(x.id));const listenControl=adminView?'<p class="lesson-listen-status '+(receipt?'lesson-listen-alert':'')+'">'+(receipt?'❗ Élève a confirmé l’écoute le '+safeDate(receipt.listened_at):'En attente de confirmation d’écoute.')+'</p>':(receipt?'<p class="lesson-listen-status">✓ Vous avez confirmé avoir écouté cette leçon.</p>':'<div class="lesson-listen-control"><button type="button" class="secondary-btn" data-confirm-lesson-listened="'+escapeTaha(x.id)+'">J’ai écouté cette leçon</button><small class="lesson-listen-feedback" role="status"></small></div>');return '<article id="student-lesson-'+escapeTaha(x.id)+'" class="student-subject-media-item"><b><span class="student-item-number">'+String(i+1).padStart(2,'0')+'.</span> '+escapeTaha(x.lesson_title||label)+'</b><small>'+mediaDateTime(x.created_at||x.lesson_date)+'</small><div class="student-subject-media-actions"><button type="button" class="secondary-btn" data-open-subject-media="'+index+'">Ouvrir '+(kind==='vocal'?'le vocal':kind==='audio'?'le fichier audio':kind==='video'?'la vidéo':kind==='photo'?'la photo':'le fichier')+'</button>'+(adminView?'<button type="button" class="secondary-btn" data-share-lesson="'+escapeTaha(x.id)+'">↗ Partager</button><button type="button" class="secondary-btn student-media-delete" data-delete-subject-media="'+index+'" aria-label="Supprimer ce média">⋮ Supprimer</button>':'')+'</div>'+listenControl+renderMasteryControl(x)+'</article>'}).join('')+'</div>':'<p class="empty-state">Aucun '+(kind==='vocal'?'vocal':kind==='audio'?'fichier audio':kind==='video'?'vidéo':kind==='photo'?'photo':'fichier')+' enregistré ici.</p>')+'</section>'};
   const lessonSection=document.createElement('article');lessonSection.className='student-box-section';
-  const subjectOrder=['Coran','Fiqh','Laayanté biir'];
-  const normalizeLessonFolder=value=>{const v=String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').trim();if(/coran|quran|tajwid|tajw|sourate|surah|recitation|memorisation|hourane/.test(v))return 'Coran';if(/fiqh|akhdari|akhdary|purification|ablution|priere|salat|jeune|zakat|zak\u0101t/.test(v))return 'Fiqh';return 'Laayanté biir';};
+  const subjectOrder=['Coran','Fiqh','Arabe','Physique','Laayanté biir','Autres matières'];
+  const normalizeLessonFolder=value=>{
+   const v=String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').trim();
+   if(/coran|quran|tajwid|tajw|sourate|surah|recitation|memorisation|hourane/.test(v))return 'Coran';
+   if(/fiqh|akhdari|akhdary|purification|ablution|priere|salat|jeune|zakat/.test(v))return 'Fiqh';
+   if(/arabe|arabic|langue arabe|grammaire arabe|nahw|sarf|lecture arabe|ecriture arabe/.test(v))return 'Arabe';
+   if(/physique|physics|mecanique|electricite|optique|thermodynamique/.test(v))return 'Physique';
+   if(/laayante|spirituel|spiritualite|tazkiya|adab|comportement/.test(v))return 'Laayanté biir';
+   return 'Autres matières';
+  };
   const lessonSubjects=new Map(subjectOrder.map(name=>[name,[]]));
   activeLessonRows.forEach(row=>lessonSubjects.get(normalizeLessonFolder(row.subject)).push(row));
   const subjectFolders=subjectOrder.map(name=>[name,lessonSubjects.get(name)]);
-  subjectFolders.forEach(([,rows])=>rows.sort((a,b)=>new Date(b.created_at||b.lesson_date||0)-new Date(a.created_at||a.lesson_date||0)));
+  const lessonChronology=row=>{const value=row.lesson_date||row.created_at;const time=value?new Date(value).getTime():0;return Number.isFinite(time)?time:0;};
+  subjectFolders.forEach(([,rows])=>rows.sort((a,b)=>lessonChronology(a)-lessonChronology(b)||String(a.id).localeCompare(String(b.id))));
   const linkedLessonUrls=new Map();
   await Promise.all(mediaRows.map(async row=>{
    const entry={photoUrl:'',audioUrl:''};
@@ -1338,7 +1347,7 @@ async function loadStudentFolder(studentId,adminView=false){
   masteredSection.id='student-box-mastered-lessons';
   const masteredBySubject=new Map(subjectOrder.map(name=>[name,[]]));
   masteredLessonRows.forEach(row=>masteredBySubject.get(normalizeLessonFolder(row.subject)).push(row));
-  masteredBySubject.forEach(rows=>rows.sort((a,b)=>new Date(b.created_at||b.lesson_date||0)-new Date(a.created_at||a.lesson_date||0)));
+  masteredBySubject.forEach(rows=>rows.sort((a,b)=>lessonChronology(a)-lessonChronology(b)||String(a.id).localeCompare(String(b.id))));
   masteredSection.innerHTML='<div class="taha-mastered-heading"><span class="eyebrow">ARCHIVE DE RÉVISION</span><h4>📦 Leçons déjà maîtrisées</h4><p>'+(adminView?'Retrouvez ici les leçons validées par le professeur. Elles restent conservées et consultables dans le dossier de l’élève.':'Toutes les leçons que votre professeur a validées sont conservées ici. Ouvrez-les à tout moment pour réécouter, revoir les supports et réviser.')+'</p><b>'+masteredLessonRows.length+' leçon(s) maîtrisée(s)</b></div>'+(masteredLessonRows.length?subjectOrder.map(subject=>{const rows=masteredBySubject.get(subject);return rows.length?'<details class="student-subject-folder" open><summary class="student-subject-folder-summary"><div class="student-subject-folder-title"><h5>'+escapeTaha(subject)+'</h5><span>'+rows.length+' leçon(s)</span></div></summary><div class="student-box-record-list">'+rows.map((row,index)=>'<div class="student-item-numbered"><span class="student-item-number">'+String(index+1).padStart(2,'0')+'.</span>'+renderLessonCard(row)+'</div>').join('')+'</div></details>':''}).join(''):'<p class="empty-state">Aucune leçon n’a encore été validée. Lorsqu’une leçon sera maîtrisée et validée par le professeur, elle apparaîtra ici automatiquement.</p>');
   folderGrid.insertBefore(masteredSection,recitationSection.nextSibling);
   recitationSection.querySelectorAll('[data-open-recitation-lesson]').forEach(button=>button.addEventListener('click',()=>{
@@ -1647,9 +1656,12 @@ async function loadStudentFolder(studentId,adminView=false){
   const exerciseGroups={Coran:[],Fiqh:[],'Laayanté biir':[]};
   const exerciseSubjectKey=value=>{
    const v=String(value||'').toLocaleLowerCase('fr');
-   if(/coran|quran|tajw|récitation|recitation|mémorisation|memorisation|arabe/.test(v))return 'Coran';
-   if(/fiqh|akhdari|purification|prière|priere/.test(v))return 'Fiqh';
-   return 'Laayanté biir';
+   if(/coran|quran|tajw|recitation|memorisation/.test(v))return 'Coran';
+   if(/fiqh|akhdari|purification|priere/.test(v))return 'Fiqh';
+   if(/arabe|arabic|nahw|sarf/.test(v))return 'Arabe';
+   if(/physique|physics|mecanique|electricite|optique/.test(v))return 'Physique';
+   if(/laayante|spirituel|spiritualite|tazkiya|adab/.test(v))return 'Laayanté biir';
+   return 'Autres matières';
   };
   exerciseSection.querySelectorAll('[data-exercise-card]').forEach(card=>{
    const assignment=assignmentRows.find(row=>String(row.id)===String(card.dataset.exerciseCard));
