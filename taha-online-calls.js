@@ -857,14 +857,25 @@
       const name = byId('tahaCallParticipantName')?.value.trim() || ctx.student?.full_name || ctx.user?.email || 'Élève TAHA';
       const result = await gateway({action:'request',invite_token:token,participant_name:name});
       if (result.status === 'approved') {
-        status('tahaCallStudentStatus','Votre professeur vous appelle. Connexion directe au cours…');
+        status('tahaCallStudentStatus','Cours en direct trouvé. Connexion à la salle…');
       } else {
         status('tahaCallStudentStatus','📞 Votre appel sonne chez le professeur. Gardez cette page ouverte : il peut décrocher à tout moment.');
-        try {
-          const push = await notifyTeacherCallRequest(token, name);
-          if (push.delivered > 0) status('tahaCallStudentStatus','📞 Votre appel sonne chez le professeur. Une notification a été envoyée sur son téléphone.');
-        } catch (pushError) {
-          console.warn('Teacher call-request push failed',pushError);
+      }
+      // Also notify the teacher when a student joins a room that is already live.
+      // That path is auto-approved by the gateway, so it must not skip the teacher's push alert.
+      try {
+        const push = await notifyTeacherCallRequest(token, name);
+        if (push.delivered > 0) {
+          status('tahaCallStudentStatus',result.status === 'approved'
+            ? '📞 Connexion au cours en direct. Le professeur a aussi reçu une notification sur son téléphone.'
+            : '📞 Votre appel sonne chez le professeur. Une notification a été envoyée sur son téléphone.');
+        } else if (result.status !== 'approved') {
+          status('tahaCallStudentStatus','📞 Appel en attente. Le professeur doit activer les notifications TAHA sur son téléphone. Gardez cette page ouverte.');
+        }
+      } catch (pushError) {
+        console.warn('Teacher call-request push failed',pushError);
+        if (result.status !== 'approved') {
+          status('tahaCallStudentStatus','Appel en attente. La notification du téléphone du professeur n’a pas été confirmée ; gardez cette page ouverte.');
         }
       }
       await pollDecision(result.request_id,result.request_token);
