@@ -2493,3 +2493,9 @@ body.taha-student-entry #studentInstallAppBtn{width:100%;min-height:46px}
 #tahaMessenger .taha-messenger-sidebar{background-image:linear-gradient(rgba(255,255,255,.90),rgba(255,255,255,.90)),var(--taha-messenger-wallpaper);background-position:center;background-size:cover;background-attachment:local}
 #tahaMessenger .taha-messenger-chat{background-image:linear-gradient(rgba(239,234,226,.76),rgba(239,234,226,.76)),var(--taha-messenger-wallpaper);background-position:center;background-size:cover}
 #tahaMessenger .taha-messenger-messages{background:transparent}
+
+/* Strict TAHA student-only contacts: no phone-book or external contacts */
+#tahaMessenger .taha-messenger-phone-tools{display:none!important}
+#tahaMessenger .taha-presence-title small{font-size:0}
+#tahaMessenger .taha-presence-title small:after{content:"Élèves inscrits uniquement";font-size:12px}
+#tahaMessenger .taha-messenger-search{font-weight:600}
