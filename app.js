@@ -1102,7 +1102,7 @@ async function loadTahaAdminStudentInbox(){
  items.querySelectorAll('[data-admin-open-student-message]').forEach(btn=>btn.addEventListener('click',async()=>{
   const id=btn.dataset.adminOpenStudentMessage,folder=$('studentFolder');
   if(!id)return;folder.hidden=false;folder.innerHTML='<div class="folder-loading">Ouverture de la conversation…</div>';folder.scrollIntoView({behavior:'smooth',block:'start'});
-  try{await loadStudentFolder(id,true);const target=folder.querySelector('#student-box-messages');if(target)target.scrollIntoView({behavior:'smooth',block:'start');}
+  try{await loadStudentFolder(id,true);const target=folder.querySelector('#student-box-messages');if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
   catch(err){folder.innerHTML='<div class="folder-error">Ouverture impossible : '+escapeTaha(err?.message||'Erreur')+'</div>';}
  }));
  items.querySelectorAll('[data-admin-reply-form]').forEach(form=>form.addEventListener('submit',async ev=>{
