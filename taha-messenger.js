@@ -439,7 +439,7 @@ window.tahaMessengerOpenAdmin=async function(){
 };
 
 async function start(){
- if(initialized)return true;
+ if(initialized){await loadMessengerProfile();return true;}
  if(startPromise)return startPromise;
  startPromise=(async()=>{
  if(!window.supabase?.createClient){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';s.onload=resolve;s.onerror=reject;document.head.appendChild(s)})}
