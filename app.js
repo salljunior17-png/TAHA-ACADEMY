@@ -1480,6 +1480,7 @@ async function loadStudentFolder(studentId,adminView=false){
      };
      const start=async(recordKind,facing='environment')=>{
       try{
+       if(recordKind==='audio'&&!photoUpload?.files?.[0])throw new Error('Choisissez d’abord la photo qui correspond à ce vocal.');
        if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('Enregistrement direct indisponible. Choisissez une vidéo dans la galerie ou utilisez un navigateur compatible.');
        kind=recordKind;
        const constraints=recordKind==='video'?{audio:true,video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}}}:{audio:true};
