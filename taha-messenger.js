@@ -127,10 +127,10 @@ async function loadDirectory(){
  if(directory.error){const target=$('tahaMessengerContacts');if(target)target.innerHTML='<p>Contacts indisponibles : '+esc(directory.error.message)+'</p>';throw directory.error}
  contacts=directory.data||[];
  await loadContactProfiles();
- contacts=contacts.map(c=>({...c,display_name:String(c.role).toLowerCase()==='student'?c.display_name:(contactProfiles[String(c.user_id)]?.display_name||c.display_name)}));
+ contacts=contacts.map(c=>({...c,display_name:(contactProfiles[String(c.user_id)]?.display_name||c.display_name||'Membre TAHA')}));
  const chats=await client.rpc('taha_messenger_my_chats');
  if(chats.error){recentChatsCache=[];say('Contacts chargés. Historique temporairement indisponible : '+chats.error.message);}
- else {const uniqueChats=new Map();for(const c of (chats.data||[])){const id=String(c.peer_id);const prior=uniqueChats.get(id);if(!prior||new Date(c.last_at||0).getTime()>new Date(prior.last_at||0).getTime())uniqueChats.set(id,c);}recentChatsCache=[...uniqueChats.values()].map(c=>({...c,display_name:String(c.peer_role).toLowerCase()==='student'?c.display_name:(contactProfiles[String(c.peer_id)]?.display_name||c.display_name)}));}
+ else {const uniqueChats=new Map();for(const c of (chats.data||[])){const id=String(c.peer_id);const prior=uniqueChats.get(id);if(!prior||new Date(c.last_at||0).getTime()>new Date(prior.last_at||0).getTime())uniqueChats.set(id,c);}recentChatsCache=[...uniqueChats.values()].map(c=>({...c,display_name:(contactProfiles[String(c.peer_id)]?.display_name||c.display_name||'Membre TAHA')}));}
  await renderContacts();
 }
 function nameFromButton(button){return button?.querySelector('b')?.textContent?.trim()||'Contact TAHA'}
@@ -139,11 +139,13 @@ async function renderContacts(){
  const list=contacts.filter(c=>(c.display_name+' '+messengerRoleLabel(c.role)).toLowerCase().includes(q));
  const recent=[...new Map((recentChatsCache||[]).filter(c=>(c.display_name+' '+messengerRoleLabel(c.peer_role)).toLowerCase().includes(q)).map(c=>[String(c.peer_id),c])).values()];
  const recentHtml=recent.map(c=>{const online=window.tahaOnlineUserIds?.has?.(String(c.peer_id));return '<button class="taha-messenger-contact" type="button" data-id="'+esc(c.peer_id)+'">'+contactAvatar(c.peer_id,c.display_name)+'<span><b>'+esc(c.display_name)+(online?'<i class="taha-online-dot" role="img" aria-label="En ligne" title="En ligne"></i>':'')+'</b><small>'+esc(c.last_message||'Discussion')+'</small>'+(online?'<small class="taha-contact-online">● EN LIGNE MAINTENANT</small>':'')+'</span>'+(Number(c.unread_count)>0?'<em>'+Number(c.unread_count)+'</em>':'')+'</button>'}).join('');
- const adminContact=contacts.find(c=>['admin','director'].includes(String(c.role||'').toLowerCase()))||presenceDirectory.find(c=>['admin','director'].includes(String(c.role||'').toLowerCase()));
- const adminAction=adminContact?'<button type="button" class="taha-messenger-admin-contact" data-tm-admin-contact="'+esc(adminContact.user_id)+'">✉️ Écrire au fondateur / administrateur</button>':'';
+ const adminContacts=contacts.filter(c=>['admin','director'].includes(String(c.role||'').toLowerCase()));
+ const adminContact=adminContacts[0]||presenceDirectory.find(c=>['admin','director'].includes(String(c.role||'').toLowerCase()));
+ const adminOnline=adminContact&&window.tahaOnlineUserIds?.has?.(String(adminContact.user_id));
+ const adminAction=adminContact?'<section class="taha-messenger-admin-section"><h5>Mon administrateur TAHA</h5><button type="button" class="taha-messenger-admin-contact" data-tm-admin-contact="'+esc(adminContact.user_id)+'">'+contactAvatar(adminContact.user_id,adminContact.display_name)+'<span><b>'+esc(adminContact.display_name)+'</b><small>Fondateur / administrateur · '+(adminOnline?'🟢 EN LIGNE':'⚪ HORS LIGNE')+'</small></span><strong>✉️ Discuter</strong></button></section>':'';
  const newHtml=list.filter(c=>!recent.some(r=>String(r.peer_id)===String(c.user_id))).map(c=>{const online=window.tahaOnlineUserIds?.has?.(String(c.user_id));const role=String(c.role||'').toLowerCase();const roleLabel=role==='student'?'Élève inscrit à TAHA ACADEMY':role==='teacher'?'Professeur TAHA':(['admin','director'].includes(role)?'Fondateur / administration TAHA':'Membre TAHA');return '<button class="taha-messenger-contact" type="button" data-id="'+esc(c.user_id)+'">'+contactAvatar(c.user_id,c.display_name)+'<span><b>'+esc(c.display_name)+(online?'<i class="taha-online-dot" role="img" aria-label="En ligne" title="En ligne"></i>':'')+'</b><small>'+esc(roleLabel)+'</small>'+(online?'<small class="taha-contact-online">● EN LIGNE</small>':'<small class="taha-contact-offline">HORS LIGNE</small>')+'</span></button>'}).join('');
  $('tahaMessengerContacts').innerHTML=adminAction+(recentHtml?'<h5>Mes discussions</h5>'+recentHtml:'')+(newHtml?'<h5>Élèves inscrits et équipe TAHA · contacts disponibles</h5>'+newHtml:'')||'<p>Aucun contact disponible.</p>';
- $('tahaMessengerContacts').querySelector('[data-tm-admin-contact]')?.addEventListener('click',async buttonEvent=>{const button=buttonEvent.currentTarget;button.disabled=true;try{await openContact(adminContact.user_id,adminContact.display_name,button,adminContact);}catch(error){say('Ouverture impossible : '+(error.message||'réessayez.'));}finally{button.disabled=false;}});
+ $('tahaMessengerContacts').querySelector('[data-tm-admin-contact]')?.addEventListener('click',async buttonEvent=>{const button=buttonEvent.currentTarget;button.disabled=true;try{await openContact(adminContact.user_id,adminContact.display_name,button,adminContact);$('tahaMessengerPanel')?.scrollIntoView({behavior:'smooth',block:'start'});}catch(error){say('Ouverture impossible : '+(error.message||'réessayez.'));}finally{button.disabled=false;}});
  document.querySelectorAll('.taha-messenger-contact').forEach(b=>b.addEventListener('click',async()=>{const c=contacts.find(x=>String(x.user_id)===String(b.dataset.id))||recentChatsCache.find(x=>String(x.peer_id)===String(b.dataset.id));const id=c?.user_id||c?.peer_id||b.dataset.id;const name=c?.display_name||nameFromButton(b);if(!id)return;b.disabled=true;try{await openContact(id,name,b,c||{user_id:id,display_name:name,role:'student'});}catch(e){say('Ouverture impossible : '+(e.message||'réessayez.'));}finally{b.disabled=false;}}));
 }
 async function loadStatuses(){
@@ -246,7 +248,12 @@ async function loadMessengerProfile(){
  const {data,error}=await client.from('taha_messenger_profiles').select('display_name,about,avatar_path,wallpaper_path').eq('user_id',user.id).maybeSingle();
  if(error){box.querySelector('[data-profile-feedback]').textContent='Profil indisponible : '+error.message;return}
  const fallback=String(window.tahaCallContext?.profile?.full_name||window.tahaCallContext?.profile?.display_name||user.user_metadata?.full_name||user.email?.split('@')[0]||'Membre TAHA');
- const profile=data||{display_name:fallback,about:'',avatar_path:null,wallpaper_path:null};
+ let profile=data;
+ if(!profile){
+  const created=await client.from('taha_messenger_profiles').insert({user_id:user.id,display_name:fallback,about:'',avatar_path:null,wallpaper_path:null,updated_at:new Date().toISOString()}).select('display_name,about,avatar_path,wallpaper_path').maybeSingle();
+  if(created.error&&created.error.code!=='23505')console.warn('Initialisation du profil Messenger :',created.error);
+  profile=created.data||{display_name:fallback,about:'',avatar_path:null,wallpaper_path:null};
+ }
  box.querySelector('[name="display_name"]').value=profile.display_name||fallback;
  box.querySelector('[name="about"]').value=profile.about||'';
  const avatar=box.querySelector('[data-profile-avatar]');
