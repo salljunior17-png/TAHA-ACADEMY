@@ -2461,3 +2461,15 @@ body.taha-student-entry #studentInstallAppBtn{width:100%;min-height:46px}
 .lesson-mastery-review-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .lesson-mastery-review-actions button{flex:1 1 190px;min-height:42px}
 @media(max-width:520px){.taha-recitation-admin-counts{display:grid;grid-template-columns:1fr}.lesson-mastery-review-actions{display:grid}.lesson-mastery-review-actions button{width:100%}}
+
+
+/* TAHA mobile calls: keep the video wide and put all controls below it. */
+@media(max-width:760px){
+  .taha-call-stage{grid-template-columns:minmax(0,1fr)!important;gap:10px}
+  .taha-call-stage .taha-call-jitsi{height:62svh;min-height:340px;width:100%}
+  .taha-call-stage .taha-call-jitsi iframe{min-height:340px}
+  .taha-call-side-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}
+  .taha-call-side-title{grid-column:1/-1}
+  .taha-call-side-controls button{min-width:0;min-height:48px;font-size:12px}
+  .taha-call-end-button{grid-column:1/-1;margin-top:0}
+}
