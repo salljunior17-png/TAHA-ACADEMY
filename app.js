@@ -1098,12 +1098,28 @@ async function loadTahaAdminStudentInbox(){
  const rows=data||[],unread=rows.filter(m=>m.status==='new'&&m.sender_role==='student').length;
  if(count)count.textContent=rows.length+' message'+(rows.length>1?'s':'')+(unread?' · '+unread+' nouveau(x)':'');
  if(!rows.length){items.innerHTML='<p class="empty-state">Aucun message d’élève pour le moment.</p>';return;}
- items.innerHTML=rows.map(m=>'<article class="taha-admin-message-row"><div class="taha-admin-message-meta"><b>'+escapeTaha(names.get(String(m.student_id))||'Élève non identifié')+'</b><small>'+escapeTaha(tahaFormatInquiryDate(m.created_at))+'</small></div><strong>'+escapeTaha(m.subject||'Message')+'</strong><p>'+escapeTaha(m.body||'')+'</p><div class="taha-admin-message-actions"><span class="'+(m.status==='new'&&m.sender_role==='student'?'taha-message-unread':'')+'">'+(m.status==='new'&&m.sender_role==='student'?'Nouveau':'Message')+'</span><button type="button" class="secondary-btn" data-admin-open-student-message="'+escapeTaha(m.student_id)+'">Ouvrir la conversation →</button></div></article>').join('');
+ items.innerHTML=rows.map(m=>'<article class="taha-admin-message-row" data-admin-message-row="'+escapeTaha(m.id)+'"><div class="taha-admin-message-meta"><b>'+escapeTaha(names.get(String(m.student_id))||'Élève non identifié')+'</b><small>'+escapeTaha(tahaFormatInquiryDate(m.created_at))+'</small></div><strong>'+escapeTaha(m.subject||'Message')+'</strong><p>'+escapeTaha(m.body||'')+'</p><div class="taha-admin-message-actions"><span class="'+(m.status==='new'&&m.sender_role==='student'?'taha-message-unread':'')+'">'+(m.status==='new'&&m.sender_role==='student'?'Nouveau':'Message')+'</span><button type="button" class="secondary-btn" data-admin-open-student-message="'+escapeTaha(m.student_id)+'">Ouvrir la conversation →</button><button type="button" class="secondary-btn" data-admin-delete-student-message="'+escapeTaha(m.id)+'">Supprimer</button></div><form class="taha-admin-inbox-reply" data-admin-reply-form="'+escapeTaha(m.id)+'"><label>Répondre à '+escapeTaha(names.get(String(m.student_id))||'cet élève')+'<textarea name="reply" rows="2" maxlength="4000" required placeholder="Écrivez votre réponse…"></textarea></label><button type="submit" class="primary-btn">Envoyer la réponse</button><small class="taha-admin-reply-status" role="status"></small></form></article>').join('');
  items.querySelectorAll('[data-admin-open-student-message]').forEach(btn=>btn.addEventListener('click',async()=>{
   const id=btn.dataset.adminOpenStudentMessage,folder=$('studentFolder');
   if(!id)return;folder.hidden=false;folder.innerHTML='<div class="folder-loading">Ouverture de la conversation…</div>';folder.scrollIntoView({behavior:'smooth',block:'start'});
-  try{await loadStudentFolder(id,true);const target=folder.querySelector('#student-box-messages');if(target)target.scrollIntoView({behavior:'smooth',block:'start'});}
+  try{await loadStudentFolder(id,true);const target=folder.querySelector('#student-box-messages');if(target)target.scrollIntoView({behavior:'smooth',block:'start');}
   catch(err){folder.innerHTML='<div class="folder-error">Ouverture impossible : '+escapeTaha(err?.message||'Erreur')+'</div>';}
+ }));
+ items.querySelectorAll('[data-admin-reply-form]').forEach(form=>form.addEventListener('submit',async ev=>{
+  ev.preventDefault();const message=rows.find(row=>String(row.id)===String(form.dataset.adminReplyForm));
+  const field=form.querySelector('textarea[name="reply"]'),button=form.querySelector('button[type="submit"]'),feedback=form.querySelector('.taha-admin-reply-status'),body=String(field?.value||'').trim();
+  if(!message||!body)return;if(!currentTahaUser?.id){feedback.textContent='Session administrateur introuvable. Reconnectez-vous.';return;}
+  button.disabled=true;feedback.textContent='Envoi…';
+  const {error:sendError}=await tahaClient.from('taha_messages').insert({student_id:message.student_id,sender_user_id:currentTahaUser.id,sender_role:'admin',subject:'Réponse · '+String(message.subject||'Message').slice(0,145),body,status:'new'});
+  button.disabled=false;
+  if(sendError){feedback.textContent='Réponse impossible : '+sendError.message;return;}
+  field.value='';feedback.textContent='Réponse envoyée à l’élève.';await loadTahaAdminStudentInbox();
+ }));
+ items.querySelectorAll('[data-admin-delete-student-message]').forEach(btn=>btn.addEventListener('click',async()=>{
+  if(!confirm('Supprimer définitivement ce message de la boîte ? Cette action ne supprimera pas les autres messages de la conversation.'))return;
+  btn.disabled=true;const {error:deleteError}=await tahaClient.from('taha_messages').delete().eq('id',btn.dataset.adminDeleteStudentMessage);
+  if(deleteError){alert('Suppression impossible : '+deleteError.message);btn.disabled=false;return;}
+  await loadTahaAdminStudentInbox();
  }));
 }
 $('openTahaStudentInbox')?.addEventListener('click',async()=>{
