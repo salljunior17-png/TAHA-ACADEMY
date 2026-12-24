@@ -22,16 +22,36 @@
   }
   function stopRing(){
     if(ringTimer){clearInterval(ringTimer);ringTimer=null}
-    if(ringAudio){try{ringAudio.close()}catch(_){}ringAudio=null}
+    // Keep the audio context alive: closing it here meant the next incoming
+    // call tried to start sound without a fresh user gesture and was muted.
     if(ringPoll){clearInterval(ringPoll);ringPoll=null}
     if(navigator.vibrate)navigator.vibrate(0);
   }
+  function unlockCallAudio(){
+    try{
+      const AudioCtx=window.AudioContext||window.webkitAudioContext;
+      if(!AudioCtx)return;
+      if(!ringAudio||ringAudio.state==='closed')ringAudio=new AudioCtx();
+      if(ringAudio.state==='suspended')void ringAudio.resume();
+      if('Notification'in window&&Notification.permission==='default'){
+        void Notification.requestPermission().catch(()=>{});
+      }
+    }catch(_){}
+  }
+  // Unlock sound and notification permission on the first real interaction
+  // with TAHA, before an incoming call arrives.
+  ['pointerdown','touchstart','keydown'].forEach(type=>{
+    document.addEventListener(type,unlockCallAudio,{passive:true});
+  });
   function ring(){
     stopRing();
     const tick=()=>{
       try{
-        ringAudio=ringAudio||new (window.AudioContext||window.webkitAudioContext)();
-        if(ringAudio.state==='suspended')ringAudio.resume();
+        const AudioCtx=window.AudioContext||window.webkitAudioContext;
+        if(!AudioCtx)return;
+        ringAudio=ringAudio||new AudioCtx();
+        if(ringAudio.state==='suspended')void ringAudio.resume();
+        if(ringAudio.state!=='running')return;
         const osc=ringAudio.createOscillator(),gain=ringAudio.createGain();
         osc.type='sine';osc.frequency.value=880;
         gain.gain.setValueAtTime(.0001,ringAudio.currentTime);
@@ -201,15 +221,23 @@
       ring();
       try{if('Notification'in window&&Notification.permission==='granted')new Notification('Appel entrant TAHA',{body:'Un membre vous appelle. Ouvrez TAHA pour répondre.',tag:'taha-call-'+row.id})}catch(_){}
     };
-    incoming=client.channel('taha-messenger-incoming-'+user.id)
-      .on('postgres_changes',{event:'INSERT',schema:'public',table:'taha_messenger_calls',filter:'callee_id=eq.'+user.id},e=>present(e.new))
-      .subscribe();
     const poll=async()=>{
       if(call||!user)return;
       const {data,error}=await client.from('taha_messenger_calls').select('*').eq('callee_id',user.id).eq('status','ringing').order('created_at',{ascending:false}).limit(1).maybeSingle();
       if(!error&&data)present(data);
     };
-    await poll();ringPoll=setInterval(poll,2500);
+    incoming=client.channel('taha-messenger-incoming-'+user.id)
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'taha_messenger_calls',filter:'callee_id=eq.'+user.id},e=>present(e.new))
+      .subscribe(state=>{
+        if(state==='SUBSCRIBED')void poll();
+        if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'||state==='CLOSED'){
+          // Polling remains active as a fallback when realtime reconnects.
+          console.warn('TAHA incoming-call realtime state:',state);
+        }
+      });
+    await poll();
+    if(ringPoll)clearInterval(ringPoll);
+    ringPoll=setInterval(poll,1000);
   }
   window.tahaMessengerDirectCall=start;
   window.tahaMessengerListenCalls=listen;
