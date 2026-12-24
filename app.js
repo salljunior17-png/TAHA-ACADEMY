@@ -866,7 +866,7 @@ $('closeTahaBooks')?.addEventListener('click',()=>{
 
 $('enableAdminCourseAlerts')?.addEventListener('click',()=>activateTahaBackgroundPush($('adminReminderStatus')));
 $('logoutBtn')?.addEventListener('click',async()=>{await stopTahaPresence();await tahaClient.auth.signOut();stopTahaStudentLessonAlerts();stopTahaLessonMasteryAdminAlerts();stopTahaAdminLessonReceiptAlerts();currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;$('dashboardPanel').hidden=true;$('authPanel').hidden=false;setAuthMessage('Vous êtes déconnecté.')});
-async function loadStudentDirectory(){
+async async function loadStudentDirectory(){
  const box=$('studentList');
  if(!box||!tahaClient)return;
  box.innerHTML='<p>Chargement des dossiers…</p>';
