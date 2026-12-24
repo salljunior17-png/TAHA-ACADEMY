@@ -2577,3 +2577,62 @@ body.taha-student-entry #studentInstallAppBtn{width:100%;min-height:46px}
 .student-subject-media-folder[open]>summary:after{content:"−"}
 .student-subject-media-folder[open]>summary{background:#f2f8f4;border-bottom:1px solid #e0e9e2}
 .student-subject-media-folder>.student-subject-media-group{margin:10px}
+
+/* Payment dashboard: one clean, expandable private file per student. */
+#paymentOverview{min-width:0;width:100%;max-width:100%;overflow:hidden;color:#173e32}
+#paymentOverview .payment-dashboard-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 22px}
+#paymentOverview .payment-dashboard-heading h3{margin:5px 0 7px;color:#183f68;font-size:clamp(21px,3vw,28px);line-height:1.2}
+#paymentOverview .payment-dashboard-heading p{margin:0;color:#64756d;line-height:1.55;font-size:14px}
+#paymentOverview .payment-dashboard-totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 28px}
+#paymentOverview .payment-dashboard-totals>article{min-width:0;padding:16px;border:1px solid #dce8df;border-radius:15px;background:#f8fbf8;display:flex;flex-direction:column;gap:7px}
+#paymentOverview .payment-dashboard-totals small{font-size:12px;color:#687970}
+#paymentOverview .payment-dashboard-totals b{font-size:clamp(16px,2vw,22px);line-height:1.25;overflow-wrap:anywhere;color:#174b39}
+#paymentOverview .payment-dashboard-totals span{font-size:12px;color:#718078}
+#paymentOverview .payment-students-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 13px}
+#paymentOverview .payment-students-heading h4{margin:0;color:#183f68;font-size:18px}
+#paymentOverview .payment-students-heading>span{font-size:12px;color:#687970}
+#paymentOverview .payment-student-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;align-items:start}
+#paymentOverview .payment-student-card{min-width:0;border:1px solid #dce7df;border-radius:15px;background:#fff;overflow:hidden;box-shadow:0 2px 9px rgba(24,63,48,.045)}
+#paymentOverview .payment-student-card>summary{list-style:none;cursor:pointer}
+#paymentOverview .payment-student-card>summary::-webkit-details-marker,#paymentOverview .payment-global-archive>summary::-webkit-details-marker{display:none}
+#paymentOverview .payment-student-card-head{display:grid;grid-template-columns:minmax(0,1fr) auto 18px;align-items:center;gap:12px;padding:16px}
+#paymentOverview .payment-student-identity{display:flex;flex-direction:column;gap:5px;min-width:0}
+#paymentOverview .payment-student-identity>b{font-size:15px;line-height:1.35;color:#174b39;overflow-wrap:anywhere}
+#paymentOverview .payment-student-identity>small{font-size:12px;color:#78867f}
+#paymentOverview .payment-student-amounts{display:flex;gap:12px;min-width:0}
+#paymentOverview .payment-student-amounts>span{display:flex;flex-direction:column;gap:4px;min-width:0}
+#paymentOverview .payment-student-amounts b{font-size:12px;white-space:nowrap;color:#174b39}
+#paymentOverview .payment-student-amounts small{font-size:10px;color:#78867f}
+#paymentOverview .payment-student-chevron{font-size:18px;color:#287052;text-align:center}
+#paymentOverview .payment-student-card[open]>.payment-student-card-head{background:#f3f8f4;border-bottom:1px solid #e1eae3}
+#paymentOverview .payment-student-card[open]>.payment-student-card-head .payment-student-chevron,#paymentOverview .payment-global-archive[open]>summary .payment-student-chevron{font-size:0}
+#paymentOverview .payment-student-card[open]>.payment-student-card-head .payment-student-chevron:after,#paymentOverview .payment-global-archive[open]>summary .payment-student-chevron:after{content:"−";font-size:20px}
+#paymentOverview .payment-student-card-body{padding:12px;background:#fbfdfb}
+#paymentOverview .payment-student-history{display:flex;flex-direction:column;gap:9px}
+#paymentOverview .payment-student-record{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;min-width:0;padding:12px;border:1px solid #e4ebe5;border-radius:11px;background:#fff}
+#paymentOverview .payment-record-main{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+#paymentOverview .payment-record-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#paymentOverview .payment-record-title>b{font-size:15px;color:#173f32}
+#paymentOverview .payment-student-record small{font-size:11px;line-height:1.4;color:#718078;overflow-wrap:anywhere}
+#paymentOverview .payment-record-extra{color:#52665c}
+#paymentOverview .payment-student-record .payment-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:5px}
+#paymentOverview .payment-student-record .payment-actions button{font-size:12px;padding:8px 10px}
+#paymentOverview .payment-global-archive{margin-top:22px;border:1px solid #dce7df;border-radius:14px;background:#fff;overflow:hidden}
+#paymentOverview .payment-global-archive>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;cursor:pointer;list-style:none}
+#paymentOverview .payment-global-archive>summary>span:first-child{display:flex;flex-direction:column;gap:5px;min-width:0}
+#paymentOverview .payment-global-archive>summary b{color:#183f68;font-size:15px}
+#paymentOverview .payment-global-archive>summary small{font-size:12px;color:#78867f;line-height:1.4}
+#paymentOverview .payment-global-archive-body{padding:12px;border-top:1px solid #e4ebe5;display:flex;flex-direction:column;gap:10px}
+#paymentOverview .payment-global-record{padding:10px;border:1px solid #e6ece7;border-radius:10px;background:#fbfdfb;min-width:0}
+#paymentOverview .payment-global-record> b{display:block;margin:0 0 7px;color:#174b39;overflow-wrap:anywhere}
+#paymentOverview .payment-global-record .payment-student-record{padding:0;border:0;background:transparent}
+@media(max-width:700px){
+ #paymentOverview .payment-dashboard-totals{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #paymentOverview .payment-dashboard-totals>article{padding:12px}
+ #paymentOverview .payment-student-cards{grid-template-columns:minmax(0,1fr)}
+ #paymentOverview .payment-student-card-head{grid-template-columns:minmax(0,1fr) auto 16px;gap:8px;padding:14px 12px}
+ #paymentOverview .payment-student-amounts{gap:8px;flex-direction:column}
+ #paymentOverview .payment-student-amounts b{font-size:12px}
+ #paymentOverview .payment-student-record{flex-direction:column}
+ #paymentOverview .payment-dashboard-heading{align-items:flex-start}
+}
