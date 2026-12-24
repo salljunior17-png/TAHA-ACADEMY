@@ -81,6 +81,7 @@ async function openContact(id,name,button,contact){
  const conversationId=typeof data==='string'?data:Array.isArray(data)?(data[0]?.taha_messenger_open_direct||data[0]?.conversation_id||data[0]?.id):data?.taha_messenger_open_direct||data?.conversation_id||data?.id;
  if(!conversationId){say('La conversation n’a pas pu être créée. Actualisez la liste puis réessayez.');return}
  activeId=conversationId;activeContact=contact||contacts.find(c=>String(c.user_id)===String(id))||null;
+ ['tahaMessengerArchiveCurrent','tahaMessengerHideCurrent','tahaMessengerBlockCurrent'].forEach(x=>{if($(x))$(x).disabled=false;});
  // Ouvrir le panneau de discussion, notamment sur mobile.
  $('tahaMessenger')?.classList.add('taha-chat-open');
  $('tahaMessengerChatName').textContent=name;$('tahaMessengerChatPresence').textContent='Conversation privée sécurisée · messages et médias';
@@ -145,6 +146,56 @@ async function loadStatuses(){
  el.querySelectorAll('[data-status-delete]').forEach(b=>b.addEventListener('click',async()=>{if(!window.confirm('Supprimer votre statut ?'))return;const item=(data||[]).find(x=>x.id===b.dataset.statusDelete);const {error}=await client.from('taha_messenger_statuses').delete().eq('id',b.dataset.statusDelete).eq('user_id',user.id);if(error){say('Suppression impossible : '+error.message);return}if(item?.attachment_path)await client.storage.from('taha-messenger-media').remove([item.attachment_path]);say('Statut supprimé.');await loadStatuses()}));
 }
 
+let blockedMessengerIds=new Set();
+async function loadMessengerPreferences(){
+ const {data,error}=await client.from('taha_messenger_preferences').select('theme,app_icon').eq('user_id',user.id).maybeSingle();
+ if(error){console.warn('Préférences Messenger:',error);return}
+ const theme=data?.theme||'light',icon=data?.app_icon||'💬';
+ $('tahaMessenger').dataset.theme=theme;$('tahaMessengerTheme').value=theme;$('tahaMessengerIcon').value=icon;$('tahaMessengerAppIcon').textContent=icon;
+}
+async function saveMessengerPreferences(){
+ const theme=$('tahaMessengerTheme').value,app_icon=$('tahaMessengerIcon').value;
+ const {error}=await client.from('taha_messenger_preferences').upsert({user_id:user.id,theme,app_icon,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+ if(error){say('Enregistrement des préférences impossible : '+error.message);return}
+ $('tahaMessenger').dataset.theme=theme;$('tahaMessengerAppIcon').textContent=app_icon;say('Apparence TAHA Messenger enregistrée.');
+}
+async function refreshBlockedList(){
+ const box=$('tahaMessengerBlockedList');if(!box)return;
+ const {data,error}=await client.rpc('taha_messenger_my_blocks');
+ if(error){box.textContent='Liste indisponible : '+error.message;return}
+ blockedMessengerIds=new Set((data||[]).map(x=>String(x.user_id)));
+ box.innerHTML=(data||[]).map(x=>'<div><span>'+esc(x.display_name)+'</span><button type="button" data-tm-unblock="'+esc(x.user_id)+'">Débloquer</button></div>').join('')||'<small>Aucun élève bloqué.</small>';
+ box.querySelectorAll('[data-tm-unblock]').forEach(b=>b.addEventListener('click',async()=>{const {error}=await client.rpc('taha_messenger_unblock_user',{p_user_id:b.dataset.tmUnblock});if(error){say('Déblocage impossible : '+error.message);return}say('Élève débloqué.');await refreshBlockedList();await loadDirectory();}));
+}
+async function refreshArchivedList(){
+ const box=$('tahaMessengerArchivedList');if(!box)return;
+ const {data,error}=await client.rpc('taha_messenger_my_archived');
+ if(error){box.textContent='Archives indisponibles : '+error.message;return}
+ box.innerHTML=(data||[]).map(x=>'<div><span>'+esc(x.display_name)+'</span><button type="button" data-tm-restore="'+esc(x.conversation_id)+'">Restaurer</button></div>').join('')||'<small>Aucune discussion archivée.</small>';
+ box.querySelectorAll('[data-tm-restore]').forEach(b=>b.addEventListener('click',async()=>{const {error}=await client.rpc('taha_messenger_set_conversation_state',{p_conversation_id:b.dataset.tmRestore,p_action:'restore'});if(error){say('Restauration impossible : '+error.message);return}say('Discussion restaurée.');await loadDirectory();await refreshArchivedList();}));
+}
+async function manageCurrentConversation(action){
+ if(!activeId||!activeContact){say('Ouvrez d’abord une discussion.');return}
+ const labels={archive:'Archiver cette discussion ?',hide:'Retirer cette discussion de votre liste ?',block:'Bloquer cet élève ? Il ne pourra plus vous envoyer de messages ni vous appeler.'};
+ if(!window.confirm(labels[action]||'Confirmer cette action ?'))return;
+ const result=action==='block'?await client.rpc('taha_messenger_block_user',{p_user_id:activeContact.user_id||activeContact.peer_id}):await client.rpc('taha_messenger_set_conversation_state',{p_conversation_id:activeId,p_action:action});
+ if(result.error){say('Action impossible : '+result.error.message);return}
+ if(channel){await client.removeChannel(channel);channel=null}
+ $('tahaMessenger').classList.remove('taha-chat-open');activeId=null;activeContact=null;setChatEnabled(false);
+ ['tahaMessengerArchiveCurrent','tahaMessengerHideCurrent','tahaMessengerBlockCurrent'].forEach(x=>{if($(x))$(x).disabled=true});
+ say(action==='block'?'Élève bloqué. Messages et appels sont désactivés entre vous.':action==='archive'?'Discussion archivée.':'Discussion retirée de votre liste.');
+ await loadDirectory();if(action==='block')await refreshBlockedList();
+}
+function bindMessengerMenu(){
+ const menu=$('tahaMessengerMenu');if(!menu||menu.dataset.bound==='1')return;menu.dataset.bound='1';
+ $('tahaMessengerChangeWallpaper')?.addEventListener('click',()=>{menu.open=false;$('tahaMessengerProfileForm')?.elements.wallpaper?.click();});
+ $('tahaMessengerTheme')?.addEventListener('change',saveMessengerPreferences);$('tahaMessengerIcon')?.addEventListener('change',saveMessengerPreferences);
+ $('tahaMessengerArchiveCurrent')?.addEventListener('click',()=>manageCurrentConversation('archive'));
+ $('tahaMessengerHideCurrent')?.addEventListener('click',()=>manageCurrentConversation('hide'));
+ $('tahaMessengerBlockCurrent')?.addEventListener('click',()=>manageCurrentConversation('block'));
+ $('tahaMessengerShowArchived')?.addEventListener('click',async()=>{const box=$('tahaMessengerArchivedList');box.hidden=!box.hidden;if(!box.hidden)await refreshArchivedList()});
+ $('tahaMessengerShowBlocked')?.addEventListener('click',async()=>{const box=$('tahaMessengerBlockedList');box.hidden=!box.hidden;if(!box.hidden)await refreshBlockedList()});
+}
 async function loadMessengerProfile(){
  const box=$('tahaMessengerProfile');if(!box||!client||!user)return;
  const {data,error}=await client.from('taha_messenger_profiles').select('display_name,about,avatar_path,wallpaper_path').eq('user_id',user.id).maybeSingle();
@@ -365,9 +416,10 @@ async function start(){
  const account=await client.rpc('taha_messenger_register_account');if(account.error)throw account.error;
  // Afficher d'abord les contacts et discussions. Les contenus secondaires se chargent ensuite sans bloquer l'ouverture.
  await loadDirectory();
- const secondary=await Promise.allSettled([loadStatuses(),loadStudentForum(),loadMessengerProfile()]);secondary.filter(x=>x.status==='rejected').forEach(x=>console.warn('TAHA Messenger contenu secondaire:',x.reason));
+ const secondary=await Promise.allSettled([loadStatuses(),loadStudentForum(),loadMessengerProfile(),loadMessengerPreferences(),refreshBlockedList()]);secondary.filter(x=>x.status==='rejected').forEach(x=>console.warn('TAHA Messenger contenu secondaire:',x.reason));
  window.tahaMessengerListenCalls?.({client,user});
  if(!handlersBound){handlersBound=true;
+  bindMessengerMenu();
   $('tahaMessengerProfileForm')?.addEventListener('submit',saveMessengerProfile);
  $('tahaMessengerStatusForm').addEventListener('submit',async e=>{e.preventDefault();const input=$('tahaMessengerStatusText'),file=$('tahaMessengerStatusFile')?.files?.[0],body=input.value.trim();if(!body&&!file)return;if(file&&file.size>25*1024*1024){say('Statut trop volumineux : maximum 25 Mo.');return}let attachment_path=null;if(file){const name=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-80)||'statut';attachment_path='statuses/'+user.id+'/'+crypto.randomUUID()+'-'+name;const upload=await client.storage.from('taha-messenger-media').upload(attachment_path,file,{contentType:file.type,upsert:false});if(upload.error){say('Envoi du statut impossible : '+upload.error.message);return}}const {error}=await client.from('taha_messenger_statuses').insert({user_id:user.id,body:body||(file?.type.startsWith('video/')?'Vidéo partagée':'Photo partagée'),attachment_path,attachment_mime:file?.type||null,attachment_name:file?.name||null});if(error){say('Publication impossible : '+error.message);return}input.value='';if(file)$('tahaMessengerStatusFile').value='';say('Votre statut est publié pour 24 heures.');await loadStatuses()});
  $('tahaMessengerSend').addEventListener('submit',sendText);$('tahaMessengerSearch').addEventListener('input',renderContacts);$('tahaStudentForumForm')?.addEventListener('submit',publishStudentForumPost);$('tahaStudentForumReplying')?.addEventListener('click',()=>{forumReplyTo=null;forumReplyName='';$('tahaStudentForumReplying').hidden=true});$('tahaStudentForumRecord')?.addEventListener('click',toggleForumRecording);
