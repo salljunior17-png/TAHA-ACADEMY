@@ -117,9 +117,10 @@ async function loadDirectory(){
  if(directory.error){const target=$('tahaMessengerContacts');if(target)target.innerHTML='<p>Contacts indisponibles : '+esc(directory.error.message)+'</p>';throw directory.error}
  contacts=directory.data||[];
  await loadContactProfiles();
+ contacts=contacts.map(c=>({...c,display_name:contactProfiles[String(c.user_id)]?.display_name||c.display_name}));
  const chats=await client.rpc('taha_messenger_my_chats');
  if(chats.error){recentChatsCache=[];say('Contacts chargés. Historique temporairement indisponible : '+chats.error.message);}
- else recentChatsCache=chats.data||[];
+ else recentChatsCache=(chats.data||[]).map(c=>({...c,display_name:contactProfiles[String(c.peer_id)]?.display_name||c.display_name}));
  await renderContacts();
 }
 function nameFromButton(button){return button?.querySelector('b')?.textContent?.trim()||'Contact TAHA'}
@@ -166,6 +167,7 @@ async function saveMessengerProfile(e){
   if(file){if(!file.type.startsWith('image/'))throw new Error('Choisissez une photo.');if(file.size>8*1024*1024)throw new Error('Photo trop volumineuse : maximum 8 Mo.');const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';const path='messenger-profiles/'+user.id+'/'+crypto.randomUUID()+'.'+ext;const upload=await client.storage.from('taha-messenger-media').upload(path,file,{contentType:file.type,upsert:false});if(upload.error)throw upload.error;avatar_path=path;}
   if(wallpaperFile){if(!wallpaperFile.type.startsWith('image/'))throw new Error('Choisissez une image pour l’arrière-plan.');if(wallpaperFile.size>12*1024*1024)throw new Error('Arrière-plan trop volumineux : maximum 12 Mo.');const ext=(wallpaperFile.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';const path='messenger-wallpapers/'+user.id+'/'+crypto.randomUUID()+'.'+ext;const upload=await client.storage.from('taha-messenger-media').upload(path,wallpaperFile,{contentType:wallpaperFile.type,upsert:false});if(upload.error)throw upload.error;wallpaper_path=path;}
   const {error}=await client.from('taha_messenger_profiles').upsert({user_id:user.id,display_name,about,avatar_path,wallpaper_path,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error;
+  const accountUpdate=await client.from('taha_messenger_accounts').update({display_name,updated_at:new Date().toISOString()}).eq('user_id',user.id);if(accountUpdate.error)throw accountUpdate.error;
   const avatar=form.querySelector('[data-profile-avatar]');if(file){const signed=await client.storage.from('taha-messenger-media').createSignedUrl(avatar_path,3600);if(signed.data?.signedUrl)avatar.innerHTML='<img src="'+esc(signed.data.signedUrl)+'" alt="Photo de profil TAHA Messenger">';}
   else avatar.textContent=display_name.slice(0,1).toUpperCase();
   await applyMessengerWallpaper(wallpaper_path);say('Votre profil TAHA Messenger et votre arrière-plan sont enregistrés.');
