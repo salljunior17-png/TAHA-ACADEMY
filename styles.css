@@ -2568,3 +2568,13 @@ body.taha-student-entry #studentInstallAppBtn{width:100%;min-height:46px}
 #tahaMessenger .taha-messenger-admin-contact small{font-size:12px;color:#64766d}
 #tahaMessenger .taha-messenger-admin-contact strong{white-space:nowrap;font-size:13px}
 #tahaMessenger .taha-messenger-admin-contact:disabled{opacity:.65}
+
+/* Sous-boîtes média séparées dans chaque matière : photos, audios, vidéos. */
+.student-subject-media-folder{border:1px solid #dce8df;border-radius:13px;background:#fff;overflow:hidden}
+.student-subject-media-folder>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px;padding:13px 15px;list-style:none;cursor:pointer;color:#174b39;font-weight:800}
+.student-subject-media-folder>summary::-webkit-details-marker{display:none}
+.student-subject-media-folder>summary:after{content:"＋";font-size:20px;color:#17664d}
+.student-subject-media-folder[open]>summary:after{content:"−"}
+.student-subject-media-folder[open]>summary{background:#f2f8f4;border-bottom:1px solid #e0e9e2}
+.student-subject-media-folder>.student-subject-media-group{margin:10px}
+.student-subject-media-folder .student-subject-media-item{min-width:0}
