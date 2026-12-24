@@ -856,12 +856,16 @@
     try {
       const name = byId('tahaCallParticipantName')?.value.trim() || ctx.student?.full_name || ctx.user?.email || 'Élève TAHA';
       const result = await gateway({action:'request',invite_token:token,participant_name:name});
-      status('tahaCallStudentStatus','Demande envoyée. Le professeur est averti : attendez son acceptation.');
-      try {
-        const push = await notifyTeacherCallRequest(token, name);
-        if (push.delivered > 0) status('tahaCallStudentStatus','Demande envoyée. Notification d’appel transmise au professeur. Attendez son acceptation.');
-      } catch (pushError) {
-        console.warn('Teacher call-request push failed',pushError);
+      if (result.status === 'approved') {
+        status('tahaCallStudentStatus','Votre professeur vous appelle. Connexion directe au cours…');
+      } else {
+        status('tahaCallStudentStatus','Demande envoyée. Le professeur est averti : attendez son acceptation.');
+        try {
+          const push = await notifyTeacherCallRequest(token, name);
+          if (push.delivered > 0) status('tahaCallStudentStatus','Demande envoyée. Notification d’appel transmise au professeur. Attendez son acceptation.');
+        } catch (pushError) {
+          console.warn('Teacher call-request push failed',pushError);
+        }
       }
       await pollDecision(result.request_id,result.request_token);
     } catch (error) {
