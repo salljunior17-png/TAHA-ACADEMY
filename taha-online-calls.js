@@ -92,7 +92,7 @@
       const buttons = room.mode === 'audio'
         ? ['microphone','desktop','chat','raisehand','participants-pane']
         : ['microphone','camera','desktop','chat','raisehand','participants-pane','tileview'];
-      const iframePermissions = "camera 'self' https://meet.jit.si; microphone 'self' https://meet.jit.si; autoplay 'self' https://meet.jit.si; display-capture 'self' https://meet.jit.si; fullscreen 'self' https://meet.jit.si; speaker-selection 'self' https://meet.jit.si";
+      const iframePermissions = "camera *; microphone *; autoplay *; display-capture *; fullscreen *; speaker-selection *";
       const micButton = byId('tahaCallMicToggle');
       const cameraButton = byId('tahaCallCameraToggle');
       const cameraFlipButton = byId('tahaCallCameraFlip');
@@ -102,7 +102,7 @@
       if (micButton) { micButton.disabled = false; micButton.textContent = '🎙️ Couper le micro'; micButton.setAttribute('aria-label','Mettre mon microphone en pause'); }
       if (cameraButton) { cameraButton.disabled = room.mode === 'audio'; cameraButton.textContent = room.mode === 'audio' ? 'Caméra indisponible' : '📷 Couper la caméra'; cameraButton.setAttribute('aria-label','Mettre ma caméra en pause'); }
       if (cameraFlipButton) { cameraFlipButton.hidden = room.mode === 'audio'; cameraFlipButton.disabled = room.mode === 'audio'; }
-      if (directButton) { directButton.hidden = true; directButton.textContent = '↻ Réessayer la salle'; directButton.onclick = () => showRoom(room,isHost); }
+      if (directButton) { directButton.hidden = false; directButton.textContent = '↗ Ouvrir dans Safari / navigateur'; directButton.onclick = () => { const opened = window.open('https://meet.jit.si/' + encodeURIComponent(room.room_name), '_blank', 'noopener'); if (!opened) status('tahaCallMediaStatus','Le navigateur a bloqué la nouvelle fenêtre. Copiez le lien de la salle ou autorisez les fenêtres pour TAHA, puis réessayez.'); else status('tahaCallMediaStatus','Salle ouverte dans un nouvel onglet. Autorisez le microphone et la caméra pour meet.jit.si dans les réglages du navigateur.'); }; }
       if (micButton) micButton.onclick = () => {
         if (!activeApi) return;
         try { activeApi.executeCommand('toggleAudio'); } catch (_) {}
