@@ -3,7 +3,7 @@
   const SUPABASE_KEY = 'sb_publishable__H6smlWB3TYFqg1pAAxUMg_zUmTOYY0';
   const GATEWAY = SUPABASE_URL + '/functions/v1/call-join-gateway';
   let ctx = null, activeApi = null, activeRoom = null, activeIsHost = false, roomStatusTimer = null;
-  let initUserId = '', pollingTimer = null, jitsiLoader = null;
+  let initUserId = '', pollingTimer = null, jitsiLoader = null, messengerCallListenerUserId = '';
   let requestsInitialized = false, seenCallRequestIds = new Set(), callAudioContext = null;
   let masterclassWhatsappQueue = [];
 
@@ -1029,6 +1029,13 @@
     if (!next?.client || !next?.profile || !next?.user) return;
     ctx = next;
     window.tahaCallContext = next;
+    // Keep direct-call reception active as soon as a member signs in, even when
+    // the Messenger panel is closed. Otherwise the callee never sees the incoming call.
+    if (window.tahaMessengerListenCalls && messengerCallListenerUserId !== next.user.id) {
+      messengerCallListenerUserId = next.user.id;
+      Promise.resolve(window.tahaMessengerListenCalls({client: next.client, user: next.user}))
+        .catch(error => { messengerCallListenerUserId = ''; console.warn('TAHA incoming-call listener failed:', error); });
+    }
     if (initUserId === next.user.id) { loadAdminRooms(); loadRequests(); renderMasterclassRecipients(); refreshMasterclassLink(); return; }
     initUserId = next.user.id;
     const admin = ['admin','director'].includes(next.profile.role);
