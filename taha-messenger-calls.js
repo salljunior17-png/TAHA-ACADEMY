@@ -67,9 +67,9 @@
     }
   }
   async function joinConference(row){
-    if(joining||jitsiApi||!row||row.status!=='accepted')return;
+    if(joining||jitsiApi||!row||!(row.status==='accepted'||(side==='caller'&&row.status==='ringing')))return;
     joining=true;stopRing();
-    show('Appel accepté','La salle sécurisée se prépare. Appuyez sur « Rejoindre » et autorisez la caméra et le microphone.');
+    show(row.status==='ringing'&&side==='caller'?'Appel sortant':'Appel accepté',row.status==='ringing'&&side==='caller'?'La salle est ouverte. Vous pouvez préparer votre caméra et votre microphone pendant que votre correspondant reçoit la sonnerie.':'La salle sécurisée se prépare. Appuyez sur « Rejoindre » et autorisez la caméra et le microphone.');
     const mount=ui().querySelector('#tmJitsiMount');
     mount.innerHTML='<div class="tm-call-placeholder">Connexion au service audio/vidéo…</div>';
     try{
@@ -183,7 +183,11 @@
       call=data;watch();
       show('Appel sortant','Appel '+(mode==='video'?'vidéo':'audio')+' vers '+ctx.contact.display_name+'…');
       const info=ui().querySelector('#tmCallInfo');
-      if(info)info.textContent='Appel envoyé. La caméra et le microphone seront activés lorsque votre correspondant répondra.';
+      if(info)info.textContent='Appel envoyé. Préparation de votre caméra et de votre microphone pendant que votre correspondant reçoit la sonnerie.';
+      // Ouvrir immédiatement la même salle partagée côté appelant : le professeur
+      // voit l’écran de pré-connexion et peut autoriser ses appareils sans attendre
+      // que l’élève réponde. Le correspondant rejoint cette salle après acceptation.
+      void joinConference({...data,status:'accepted'});
       setTimeout(()=>{if(call?.id===data.id&&call.status==='ringing')end()},45000);
     }catch(e){close();throw e}
   }
