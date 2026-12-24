@@ -2473,3 +2473,15 @@ body.taha-student-entry #studentInstallAppBtn{width:100%;min-height:46px}
   .taha-call-side-controls button{min-width:0;min-height:48px;font-size:12px}
   .taha-call-end-button{grid-column:1/-1;margin-top:0}
 }
+
+/* TAHA Messenger calls: full-size embedded conference instead of local STUN-only video elements */
+#tahaMessengerCallUi .tm-call-card{width:min(100%,980px);max-height:96dvh;overflow:auto;padding:clamp(12px,2vw,22px)}
+#tahaMessengerCallUi .tm-jitsi-mount{width:100%;height:min(72dvh,760px);min-height:420px;overflow:hidden;border-radius:14px;background:#10251c}
+#tahaMessengerCallUi .tm-jitsi-mount iframe{display:block;width:100%!important;height:100%!important;min-height:420px;border:0}
+#tahaMessengerCallUi .tm-call-placeholder{display:grid;place-items:center;min-height:220px;padding:24px;color:#fff;text-align:center}
+@media(max-width:520px){
+ #tahaMessengerCallUi{padding:8px}
+ #tahaMessengerCallUi .tm-call-card{width:100%;max-height:98dvh;padding:12px;border-radius:16px}
+ #tahaMessengerCallUi .tm-jitsi-mount{height:74dvh;min-height:380px}
+ #tahaMessengerCallUi .tm-jitsi-mount iframe{min-height:380px}
+}
