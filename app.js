@@ -2711,3 +2711,50 @@ async function loadTahaStudentStudioMedia(studentId){
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
  window.addEventListener('taha-dashboard-ready',addBackButtons);
 })();
+
+
+/* Keep Android/iPhone browser Back inside TAHA and restore the last in-site view. */
+(()=>{
+ let armed=false;
+ const visible=el=>!!el&&!el.hidden&&getComputedStyle(el).display!=='none';
+ function currentInAppView(){
+  const folder=document.getElementById('studentFolder');
+  if(visible(folder)){
+   const openPanel=folder.querySelector('.taha-student-content-panel:not([hidden])');
+   const home=folder.querySelector('.taha-student-home:not([hidden])');
+   return {kind:'folder',panel:openPanel?.dataset.studentPanel||'',home:!!home};
+  }
+  const dashboard=document.getElementById('dashboardPanel');
+  if(visible(dashboard)){
+   const panels=['#tahaStudioWorkspace','#tahaBooksLibrary','#tahaCallModule','#tahaMasterclassBox','#tahaVideoStudio','#tahaMessenger','#tahaAdminStudentInbox','#courseInquiryInbox','#studentJourney','#studentFolder'];
+   for(const selector of panels){const el=dashboard.querySelector(selector);if(visible(el))return {kind:'dashboard',selector};}
+   return {kind:'dashboard',selector:'#dashboardOverview'};
+  }
+  return {kind:'site',selector:'#dashboardPanel'};
+ }
+ function restore(view){
+  const folder=document.getElementById('studentFolder');
+  if(view?.kind==='folder'&&visible(folder)){
+   const panels=[...folder.querySelectorAll('.taha-student-content-panel')];
+   const active=panels.find(p=>!p.hidden);
+   if(active){active.hidden=true;const home=folder.querySelector('.taha-student-home');if(home)home.hidden=false;folder.querySelector('.taha-student-folder-grid')?.setAttribute('hidden','');}
+   folder.scrollIntoView({behavior:'smooth',block:'start'});return;
+  }
+  if(view?.kind==='dashboard'){
+   const target=document.querySelector(view.selector)||document.getElementById('dashboardOverview')||document.getElementById('dashboardPanel');
+   target?.scrollIntoView({behavior:'smooth',block:'start'});return;
+  }
+  const dashboard=document.getElementById('dashboardOverview')||document.getElementById('dashboardPanel');
+  dashboard?.scrollIntoView({behavior:'smooth',block:'start'});
+ }
+ function arm(){
+  if(armed)return;armed=true;
+  try{history.pushState({tahaInAppGuard:true},'',location.href);}catch(_){}
+  window.addEventListener('popstate',()=>{
+   const view=currentInAppView();
+   restore(view);
+   try{history.pushState({tahaInAppGuard:true},'',location.href);}catch(_){}
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arm,{once:true});else arm();
+})();
