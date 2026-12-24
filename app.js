@@ -650,6 +650,10 @@ async function loadTahaSession(){
  $('userRole').textContent='ESPACE '+profile.role.toUpperCase();$('welcomeName').textContent=session.user.email||'Bienvenue';
  if(['admin','director'].includes(profile.role)){
     document.body.classList.remove('taha-student-entry','taha-call-entry');
+    // Après connexion administrateur, afficher directement la page qui contient les boîtes élèves.
+    // Cela évite que la navigation d'accueil masque le tableau de bord privé.
+    if(window.location.hash!=='#studentDirectory') window.location.hash='#studentDirectory';
+    else window.dispatchEvent(new HashChangeEvent('hashchange'));
    startTahaAdminLessonReceiptAlerts();
    startTahaAdminPaymentAlerts();
    startTahaAdminAttendanceAlerts();
