@@ -2485,3 +2485,11 @@ body.taha-student-entry #studentInstallAppBtn{width:100%;min-height:46px}
  #tahaMessengerCallUi .tm-jitsi-mount{height:74dvh;min-height:380px}
  #tahaMessengerCallUi .tm-jitsi-mount iframe{min-height:380px}
 }
+
+/* TAHA Messenger member-only contacts, member avatars and personal wallpaper */
+#tahaMessenger .taha-messenger-phone-tools,#tahaMessenger .taha-messenger-add-contact-toggle{display:none!important}
+#tahaMessenger .taha-messenger-avatar{overflow:hidden}
+#tahaMessenger .taha-messenger-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+#tahaMessenger .taha-messenger-sidebar{background-image:linear-gradient(rgba(255,255,255,.90),rgba(255,255,255,.90)),var(--taha-messenger-wallpaper);background-position:center;background-size:cover;background-attachment:local}
+#tahaMessenger .taha-messenger-chat{background-image:linear-gradient(rgba(239,234,226,.76),rgba(239,234,226,.76)),var(--taha-messenger-wallpaper);background-position:center;background-size:cover}
+#tahaMessenger .taha-messenger-messages{background:transparent}
