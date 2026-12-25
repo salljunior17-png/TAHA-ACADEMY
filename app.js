@@ -2160,23 +2160,42 @@ async function loadStudentFolder(studentId,adminView=false){
        const summary=coranFolder.querySelector(':scope > summary');
        if(summary)summary.insertAdjacentElement('afterend',workspace);else coranFolder.prepend(workspace);
        workspace.querySelector('[data-open-quran-course-composer]')?.addEventListener('click',()=>{
+        // Le formulaire complet est déplacé DANS la sous-boîte Coran : aucun renvoi vers une autre section.
         const subjectField=lessonForm.querySelector('[name="subject"]');
-        if(!subjectField||!quranFields){alert('Le formulaire Coran est introuvable dans cette boîte. Actualisez la page et réessayez.');return;}
-        // Afficher immédiatement les références Coran : ne pas attendre le chargement réseau des sourates.
+        if(!subjectField||!quranFields){alert('Le formulaire de cours Coran est indisponible. Rechargez cette boîte élève.');return;}
         subjectField.value='Coran';
         subjectField.dispatchEvent(new Event('input',{bubbles:true}));
         subjectField.dispatchEvent(new Event('change',{bubbles:true}));
         quranFields.hidden=false;
         quranFields.removeAttribute('hidden');
         quranFields.style.display='grid';
-        const coursePanel=folderRoot.querySelector('#student-admin-courses');
-        if(coursePanel)coursePanel.scrollIntoView({behavior:'smooth',block:'start'});
-        requestAnimationFrame(()=>{quranFields.scrollIntoView({behavior:'smooth',block:'center'});quranMode?.focus({preventScroll:true});});
+        quranFields.classList.remove('quran-lesson-hidden');
+        lessonForm.hidden=false;
+        lessonForm.removeAttribute('hidden');
+        lessonForm.style.display='grid';
+        lessonForm.style.visibility='visible';
+        lessonForm.style.opacity='1';
+        lessonForm.style.maxHeight='none';
+        lessonForm.style.overflow='visible';
+        lessonForm.style.marginTop='16px';
+        lessonForm.style.width='100%';
+        workspace.appendChild(lessonForm);
         const status=lessonForm.querySelector('#studentLessonRecordStatus');
-        if(status)status.textContent='Programmateur Coran ouvert. Choisissez le type de référence, la sourate et les versets ou les pages du Mushaf.';
-        // Charger la liste des sourates en arrière-plan sans bloquer l’ouverture du formulaire.
-        void toggleQuranFields().then(()=>{quranFields.hidden=false;quranFields.style.display='grid';}).catch(error=>console.warn('Chargement des sourates :',error));
-       });
+        if(status)status.textContent='Le formulaire est ouvert directement dans la boîte Coran de cet élève.';
+        requestAnimationFrame(()=>{
+         lessonForm.scrollIntoView({behavior:'smooth',block:'start'});
+         lessonForm.querySelector('[name="lesson_title"]')?.focus({preventScroll:true});
+        });
+        // Le chargement des sourates n’empêche jamais l’ouverture ni la saisie du cours.
+        void toggleQuranFields().then(()=>{
+         quranFields.hidden=false;
+         quranFields.style.display='grid';
+         if(quranSurah.options.length<=1){
+          const metas=window.tahaSurahMeta||[];
+          if(metas.length)quranSurah.innerHTML='<option value="">Choisir une sourate</option>'+metas.map(x=>'<option value="'+x.number+'">'+x.number+' · '+escapeTaha(x.name)+' — '+escapeTaha(x.englishName||'')+'</option>').join('');
+         }
+        }).catch(error=>console.warn('Chargement des sourates :',error));
+       });;
       }
      }
     const recordLessonVoice=manager.querySelector('#recordQuranLessonVoice'),stopLessonVoice=manager.querySelector('#stopQuranLessonVoice'),voiceStatus=manager.querySelector('#quranLessonVoiceStatus');
