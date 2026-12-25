@@ -2159,23 +2159,23 @@ async function loadStudentFolder(studentId,adminView=false){
        workspace.innerHTML='<div><span class="eyebrow">COURS INDIVIDUEL · CORAN</span><h6>📖 Programmer une leçon de Coran</h6><p>Choisissez une sourate et ses versets, une page ou une plage de pages du Mushaf, puis enregistrez votre vocal de professeur. La leçon sera envoyée dans cette boîte Coran.</p></div><button type="button" class="primary-btn" data-open-quran-course-composer>Ouvrir le programmateur Coran →</button>';
        const summary=coranFolder.querySelector(':scope > summary');
        if(summary)summary.insertAdjacentElement('afterend',workspace);else coranFolder.prepend(workspace);
-       workspace.querySelector('[data-open-quran-course-composer]')?.addEventListener('click',async()=>{
-        const subjectField=lessonForm.elements.namedItem('subject');
-        if(!subjectField) return;
+       workspace.querySelector('[data-open-quran-course-composer]')?.addEventListener('click',()=>{
+        const subjectField=lessonForm.querySelector('[name="subject"]');
+        if(!subjectField||!quranFields){alert('Le formulaire Coran est introuvable dans cette boîte. Actualisez la page et réessayez.');return;}
+        // Afficher immédiatement les références Coran : ne pas attendre le chargement réseau des sourates.
         subjectField.value='Coran';
         subjectField.dispatchEvent(new Event('input',{bubbles:true}));
         subjectField.dispatchEvent(new Event('change',{bubbles:true}));
-        await toggleQuranFields();
-        // Force l’affichage des références Coran avant de placer le formulaire au premier plan.
         quranFields.hidden=false;
         quranFields.removeAttribute('hidden');
+        quranFields.style.display='grid';
         const coursePanel=folderRoot.querySelector('#student-admin-courses');
         if(coursePanel)coursePanel.scrollIntoView({behavior:'smooth',block:'start'});
-        quranFields.scrollIntoView({behavior:'smooth',block:'center'});
+        requestAnimationFrame(()=>{quranFields.scrollIntoView({behavior:'smooth',block:'center'});quranMode?.focus({preventScroll:true});});
         const status=lessonForm.querySelector('#studentLessonRecordStatus');
-        if(status)status.textContent='Programmateur Coran activé : choisissez la sourate et les versets, ou les pages du Mushaf.';
-        const firstChoice=quranMode;
-        firstChoice?.focus({preventScroll:true});
+        if(status)status.textContent='Programmateur Coran ouvert. Choisissez le type de référence, la sourate et les versets ou les pages du Mushaf.';
+        // Charger la liste des sourates en arrière-plan sans bloquer l’ouverture du formulaire.
+        void toggleQuranFields().then(()=>{quranFields.hidden=false;quranFields.style.display='grid';}).catch(error=>console.warn('Chargement des sourates :',error));
        });
       }
      }
