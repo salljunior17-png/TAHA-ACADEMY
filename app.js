@@ -465,12 +465,16 @@ async function showSurah(){
 
 $('quranTranslationToggle')?.addEventListener('click',()=>{
  tahaQuranTranslationEnabled=!tahaQuranTranslationEnabled;syncTahaQuranTranslationControls();
- if(!$('quranSurahMode')?.hidden&&$('surahSelect')?.value)void showSurah();
+ if($('quranSurahMode')?.hidden)void loadTahaQuranPage(tahaQuranCurrentPage);
+ else if($('surahSelect')?.value)void showSurah();
 });
 $('quranTranslationLanguage')?.addEventListener('change',event=>{
  tahaQuranTranslationEdition=event.target.value==='ar.muyassar'?'ar.muyassar':'fr.hamidullah';
  localStorage.setItem('tahaQuranTranslationEdition',tahaQuranTranslationEdition);
- if(tahaQuranTranslationEnabled&&!$('quranSurahMode')?.hidden&&$('surahSelect')?.value)void showSurah();
+ if(tahaQuranTranslationEnabled){
+  if($('quranSurahMode')?.hidden)void loadTahaQuranPage(tahaQuranCurrentPage);
+  else if($('surahSelect')?.value)void showSurah();
+ }
 });
 syncTahaQuranTranslationControls();
 $('loadSurah')?.addEventListener('click',showSurah);loadSurahList();
@@ -489,6 +493,13 @@ async function loadTahaQuranPage(page){
   if(!response.ok)throw new Error('Réponse du service Coran : '+response.status);
   const result=await response.json(),ayahs=result?.data?.ayahs||[];
   if(!ayahs.length)throw new Error('Cette page ne contient aucun verset disponible.');
+  let translationMap=new Map();
+  if(tahaQuranTranslationEnabled){
+   const translationResponse=await fetch(quranApi+'/page/'+number+'/'+tahaQuranTranslationEdition);
+   if(!translationResponse.ok)throw new Error('La traduction de cette page est indisponible ('+translationResponse.status+').');
+   const translationResult=await translationResponse.json();
+   translationMap=new Map((translationResult?.data?.ayahs||[]).map(item=>[Number(item.number),item.text]));
+  }
   let lastSurah=null,content='';
   ayahs.forEach(ayah=>{
    const surah=ayah.surah||{},surahNumber=Number(surah.number||0);
@@ -498,7 +509,11 @@ async function loadTahaQuranPage(page){
     if(Number(ayah.numberInSurah)===1&&surahNumber!==1&&surahNumber!==9)content+='<div class="quran-mushaf-basmala" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>';
     lastSurah=surahNumber;
    }
-   content+='<span class="quran-mushaf-ayah" lang="ar" dir="rtl">'+escapeTaha(ayah.text)+' <span class="quran-mushaf-ayah-number">﴿'+Number(ayah.numberInSurah)+'﴾</span> </span>';
+   const arabic='<span class="quran-mushaf-ayah" lang="ar" dir="rtl">'+escapeTaha(ayah.text)+' <span class="quran-mushaf-ayah-number">﴿'+Number(ayah.numberInSurah)+'﴾</span> </span>';
+   if(tahaQuranTranslationEnabled){
+    const translated=translationMap.get(Number(ayah.number));
+    content+='<div class="quran-mushaf-ayah-block">'+arabic+'<div class="quran-mushaf-translation" '+(tahaQuranTranslationEdition==='ar.muyassar'?'lang="ar" dir="rtl"':'lang="fr" dir="ltr')+'><span>'+(tahaQuranTranslationEdition==='ar.muyassar'?'التفسير الميسّر':'Traduction')+'</span><p>'+(translated?escapeTaha(translated):'Traduction non disponible pour ce verset.')+'</p></div></div>';
+   }else content+=arabic;
   });
   reader.innerHTML='<div class="quran-mushaf-page-top"><span>الْقُرْآنُ الْكَرِيمُ</span><span>۞ '+number+' ۞</span></div><div class="quran-mushaf-text" lang="ar" dir="rtl">'+content+'</div><div class="quran-mushaf-page-bottom"><span>صَفْحَةُ '+number+'</span><span>الْقُرْآنُ الْكَرِيمُ</span></div>';
   if(status)status.textContent='Page '+number+' sur 604 · '+ayahs.length+' verset(s)';
@@ -518,10 +533,12 @@ $('quranPageInput')?.addEventListener('keydown',event=>{if(event.key==='Enter')l
 $('quranModePages')?.addEventListener('click',()=>{
  $('quranPageReader').hidden=false;$('quranSurahMode').hidden=true;
  $('quranModePages').classList.add('active');$('quranModeSurah')?.classList.remove('active');
+ if(tahaQuranTranslationEnabled)void loadTahaQuranPage(tahaQuranCurrentPage);
 });
 $('quranModeSurah')?.addEventListener('click',()=>{
  $('quranPageReader').hidden=true;$('quranSurahMode').hidden=false;
  $('quranModeSurah').classList.add('active');$('quranModePages')?.classList.remove('active');
+ if(tahaQuranTranslationEnabled&&$('surahSelect')?.value)void showSurah();
 });
 void loadTahaQuranPage(tahaQuranCurrentPage);
 
