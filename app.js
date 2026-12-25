@@ -1160,6 +1160,14 @@ async function loadStudentDirectory(){
  box.querySelectorAll('[data-student]').forEach(btn=>btn.addEventListener('click',event=>{
   event.stopPropagation();openStudentBox(btn.dataset.student,btn.dataset.studentSection||'info');
  }));
+ // Toute la carte de l'élève ouvre aussi son dossier; les boutons et liens internes gardent leur action propre.
+ box.querySelectorAll('.student-profile-card[data-student-card]').forEach(card=>{
+  card.style.cursor='pointer';
+  card.addEventListener('click',event=>{
+   if(event.target.closest('button,a,input,select,textarea,summary,details,[data-student]'))return;
+   openStudentBox(card.dataset.studentCard,'info');
+  });
+ });
  box.querySelectorAll('[data-student-menu-edit]').forEach(btn=>btn.addEventListener('click',async()=>{
   const id=btn.dataset.studentMenuEdit;btn.closest('.student-card-menu')?.removeAttribute('open');
   await openStudentBox(id,'info');
