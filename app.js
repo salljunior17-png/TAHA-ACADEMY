@@ -429,15 +429,50 @@ async function loadSurahList(){
  sel.innerHTML=j.data.map(s=>'<option value="'+s.number+'">'+s.number+'. '+s.name+' — '+s.englishName+' ('+s.numberOfAyahs+' versets)</option>').join('');
  }catch(e){sel.innerHTML='<option value="">Chargement impossible — vérifiez la connexion</option>'}
 }
+let tahaQuranTranslationEnabled=false;
+let tahaQuranTranslationEdition=localStorage.getItem('tahaQuranTranslationEdition')||'fr.hamidullah';
+function tahaQuranTranslationLabel(edition){
+ return edition==='ar.muyassar'?'التفسير الميسّر · Explication en arabe':'Traduction française · Muhammad Hamidullah';
+}
+function syncTahaQuranTranslationControls(){
+ const button=$('quranTranslationToggle'),select=$('quranTranslationLanguage'),options=$('quranTranslationOptions');
+ if(button){button.classList.toggle('active',tahaQuranTranslationEnabled);button.setAttribute('aria-pressed',String(tahaQuranTranslationEnabled));button.textContent=tahaQuranTranslationEnabled?'Masquer la traduction':'Afficher la traduction';}
+ if(select)select.value=tahaQuranTranslationEdition;
+ if(options)options.hidden=!tahaQuranTranslationEnabled;
+}
+async function fetchTahaSurahWithTranslation(number){
+ const edition=tahaQuranTranslationEdition;
+ const response=await fetch(quranApi+'/surah/'+number+'/editions/quran-uthmani,'+edition);
+ if(!response.ok)throw new Error('Service de traduction indisponible ('+response.status+')');
+ const payload=await response.json(),editions=payload?.data;
+ if(!Array.isArray(editions)||editions.length<2)throw new Error('La traduction demandée est indisponible.');
+ const arabic=editions.find(item=>item.edition?.identifier==='quran-uthmani')||editions[0];
+ const translated=editions.find(item=>item.edition?.identifier===edition)||editions[1];
+ const translations=new Map((translated.ayahs||[]).map(ayah=>[Number(ayah.numberInSurah),ayah.text]));
+ return {data:arabic,translations};
+}
 async function showSurah(){
  const n=$('surahSelect')?.value,box=$('quranReader');if(!n||!box)return;
  box.innerHTML='<p>Chargement de la sourate…</p>';
- try{const r=await fetch(quranApi+'/surah/'+n+'/quran-uthmani');const j=await r.json();if(!j.data)throw Error('API');
- box.innerHTML='<div class="surah-heading"><span>'+j.data.numberOfAyahs+' versets</span><h3>'+j.data.name+'</h3><p>'+j.data.englishName+' · '+j.data.revelationType+'</p></div><div class="ayah-flow">'+j.data.ayahs.map(a=>'<article class="ayah" id="ayah-'+a.numberInSurah+'"><span class="ayah-number">'+a.numberInSurah+'</span><p lang="ar" dir="rtl">'+a.text+'</p><button class="audio-ayah" data-ayah="'+n+':'+a.numberInSurah+'">▶ Écouter ce verset</button></article>').join('')+'</div>';
- box.querySelectorAll('[data-ayah]').forEach(b=>b.addEventListener('click',async()=>{b.disabled=true;b.textContent='Chargement audio…';try{const ar=await fetch(quranApi+'/ayah/'+b.dataset.ayah+'/ar.alafasy');const aj=await ar.json();quranAudio.src=aj.data.audio;quranAudio.play();b.textContent='▶ Lecture en cours';quranAudio.onended=()=>{b.disabled=false;b.textContent='▶ Écouter ce verset'}}catch(e){b.disabled=false;b.textContent='Audio indisponible'}}));
- }catch(e){box.innerHTML='<p>Impossible de charger cette sourate pour le moment. Réessayez.</p>'}
+ try{
+  let data,translations=new Map();
+  if(tahaQuranTranslationEnabled){const result=await fetchTahaSurahWithTranslation(n);data=result.data;translations=result.translations;}
+  else{const r=await fetch(quranApi+'/surah/'+n+'/quran-uthmani');if(!r.ok)throw Error('API');const j=await r.json();if(!j.data)throw Error('API');data=j.data;}
+  box.innerHTML='<div class="surah-heading"><span>'+data.numberOfAyahs+' versets</span><h3>'+escapeTaha(data.name)+'</h3><p>'+escapeTaha(data.englishName)+' · '+escapeTaha(data.revelationType)+'</p>'+(tahaQuranTranslationEnabled?'<small class="quran-translation-source">'+tahaQuranTranslationLabel(tahaQuranTranslationEdition)+'</small>':'')+'</div><div class="ayah-flow">'+data.ayahs.map(ayah=>'<article class="ayah" id="ayah-'+ayah.numberInSurah+'"><span class="ayah-number">'+ayah.numberInSurah+'</span><p lang="ar" dir="rtl">'+escapeTaha(ayah.text)+'</p>'+(tahaQuranTranslationEnabled?'<div class="quran-ayah-translation" '+(tahaQuranTranslationEdition==='ar.muyassar'?'lang="ar" dir="rtl"':'lang="fr" dir="ltr')+'><span>'+(tahaQuranTranslationEdition==='ar.muyassar'?'التفسير الميسّر':'Traduction')+'</span><p>'+(translations.has(Number(ayah.numberInSurah))?escapeTaha(translations.get(Number(ayah.numberInSurah))):'Traduction non disponible pour ce verset.')+'</p></div>':'')+'<button class="audio-ayah" data-ayah="'+n+':'+ayah.numberInSurah+'">▶ Écouter ce verset</button></article>').join('')+'</div>';
+  box.querySelectorAll('[data-ayah]').forEach(b=>b.addEventListener('click',async()=>{b.disabled=true;b.textContent='Chargement audio…';try{const ar=await fetch(quranApi+'/ayah/'+b.dataset.ayah+'/ar.alafasy');const aj=await ar.json();quranAudio.src=aj.data.audio;quranAudio.play();b.textContent='▶ Lecture en cours';quranAudio.onended=()=>{b.disabled=false;b.textContent='▶ Écouter ce verset'}}catch(e){b.disabled=false;b.textContent='Audio indisponible'}}));
+ }catch(e){box.innerHTML='<p>Impossible de charger cette sourate ou sa traduction pour le moment. Vérifiez votre connexion puis réessayez.</p>'}
 }
 
+$('quranTranslationToggle')?.addEventListener('click',()=>{
+ tahaQuranTranslationEnabled=!tahaQuranTranslationEnabled;syncTahaQuranTranslationControls();
+ if(!$('quranSurahMode')?.hidden&&$('surahSelect')?.value)void showSurah();
+});
+$('quranTranslationLanguage')?.addEventListener('change',event=>{
+ tahaQuranTranslationEdition=event.target.value==='ar.muyassar'?'ar.muyassar':'fr.hamidullah';
+ localStorage.setItem('tahaQuranTranslationEdition',tahaQuranTranslationEdition);
+ if(tahaQuranTranslationEnabled&&!$('quranSurahMode')?.hidden&&$('surahSelect')?.value)void showSurah();
+});
+syncTahaQuranTranslationControls();
 $('loadSurah')?.addEventListener('click',showSurah);loadSurahList();
 
 /* Lecture du Mushaf : pagination standard de 604 pages, séparée du lecteur par sourate existant. */
