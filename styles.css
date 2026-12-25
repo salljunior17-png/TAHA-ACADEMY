@@ -2738,3 +2738,17 @@ body.taha-student-entry #studentInstallAppBtn{width:100%;min-height:46px}
  .quran-progress-surah-names small{font-size:10px}
 }
 @media(max-width:390px){.quran-progress-surah-grid{grid-template-columns:1fr}.quran-page-jump{gap:5px}.quran-page-jump input{width:58px}}
+
+/* Traduction et explication verset par verset du Coran */
+.quran-translation-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 18px;padding:13px 15px;border:1px solid #d9e6dc;border-radius:14px;background:#f7faf7}
+.quran-translation-toolbar>small{flex-basis:100%;color:#68776d;font-size:12px}
+.quran-translation-options{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.quran-translation-options label{font-size:13px;font-weight:700;color:#365b46}
+.quran-translation-options select{max-width:100%;min-height:40px;padding:8px 12px;border:1px solid #cbd9ce;border-radius:9px;background:#fff;color:#26392d}
+#quranTranslationToggle.active{background:#1e6b49;color:#fff;border-color:#1e6b49}
+.quran-translation-source{display:inline-block;margin-top:8px;color:#54715d;font-weight:700}
+.quran-ayah-translation{margin:12px 0 8px;padding:12px 14px;border-inline-start:3px solid #8aa994;border-radius:8px;background:#f2f7f2;color:#31463a;line-height:1.8;font-size:15px}
+.quran-ayah-translation[dir="rtl"]{font-family:inherit;text-align:right;font-size:18px;line-height:2}
+.quran-ayah-translation>span{display:block;margin-bottom:5px;color:#52705c;font-size:11px;font-weight:800}
+.quran-ayah-translation p{margin:0!important;color:inherit!important;font-size:inherit!important;line-height:inherit!important}
+@media(max-width:600px){.quran-translation-toolbar{align-items:stretch}.quran-translation-options{width:100%}.quran-translation-options select{flex:1;min-width:0}}
