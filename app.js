@@ -1813,7 +1813,7 @@ async function loadStudentFolder(studentId,adminView=false){
      button.textContent='Partage en cours…';
      for(const target of selected){
       const media={};
-      for(const kind of ['lesson_media','lesson_audio']){
+      for(const kind of ['lesson_media','lesson_audio','lesson_video']){
        const path=lesson[kind+'_path'];if(!path)continue;
        const {data:file,error:downloadError}=await tahaClient.storage.from('taha-student-documents').download(path);
        if(downloadError)throw new Error('Téléchargement du média impossible : '+downloadError.message);
@@ -1824,7 +1824,7 @@ async function loadStudentFolder(studentId,adminView=false){
        uploadedPaths.push(targetPath);
        media[kind+'_path']=targetPath;media[kind+'_type']=lesson[kind+'_type'];media[kind+'_name']=lesson[kind+'_name']||name;media[kind+'_size']=lesson[kind+'_size'];
       }
-      const payload={student_id:target.id,lesson_date:lesson.lesson_date||new Date().toISOString().slice(0,10),lesson_title:lesson.lesson_title||'Leçon partagée',subject:targetSubject,lesson_notes:lesson.lesson_notes||'',teacher_notes:lesson.teacher_notes||'',attendance_status:'present',progress_percent:0,created_by:currentTahaUser.id,...media};
+      const payload={student_id:target.id,lesson_date:lesson.lesson_date||new Date().toISOString().slice(0,10),lesson_title:lesson.lesson_title||'Leçon partagée',subject:targetSubject,lesson_notes:lesson.lesson_notes||'',teacher_notes:lesson.teacher_notes||'',quran_reference:lesson.quran_reference||null,quran_reference_label:lesson.quran_reference_label||null,attendance_status:'present',progress_percent:0,created_by:currentTahaUser.id,...media};
       const {data:inserted,error:insertError}=await tahaClient.from('student_lesson_records').insert(payload).select('id').single();
       if(insertError)throw new Error('Enregistrement dans la boîte de '+target.full_name+' impossible : '+insertError.message);
       if(inserted?.id)createdLessonIds.push(inserted.id);
