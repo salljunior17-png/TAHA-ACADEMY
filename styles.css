@@ -2765,3 +2765,6 @@ body.taha-student-entry #studentInstallAppBtn{width:100%;min-height:46px}
 
 /* Suivi de récitation coranique en direct */
 .quran-live-ayah{display:inline;}.quran-live-word{display:inline;border-radius:5px;padding:0 2px;transition:background-color .12s,color .12s}.quran-live-word.quran-live-spoken{background:#f4c542;color:#17202a;box-shadow:0 0 0 2px #f4c542}.quran-live-ayah small{font-size:.58em;color:var(--muted,#777)}#quranLiveFollowStatus{display:block;margin:.35rem 0;font-size:.9rem}
+
+/* Repères de récitation conservés dans la leçon de l'élève */
+.quran-lesson-word-spoken{background:#f4c542;color:#17202a;border-radius:5px;padding:0 3px;box-shadow:0 0 0 2px #f4c542}.quran-lesson-preamble-spoken{display:block;margin:0 0 10px;padding:9px 12px;border-radius:9px;background:#fff3c4;color:#463400;font-size:1.08em}.quran-lesson-preamble-spoken small{display:block;font-size:.72em;color:#765d16}
