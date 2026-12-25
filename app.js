@@ -2260,7 +2260,7 @@ async function loadStudentFolder(studentId,adminView=false){
      let heard=normalizeArabicLetters(transcript);if(!heard.length)return;
      quranSpeechTranscript.push(String(transcript||'').trim());
      const joined=heard.join('');
-     if(quranPreambleSkipping||joined.includes('اعوذبالله')){
+     if(quranPreambleSkipping||joined.startsWith('اعوذ')||joined.includes('اعوذبالله')){
       quranPreambleHeard=true;
       const endPreamble=joined.indexOf('الرجيم');
       if(endPreamble>=0){heard=heard.slice(endPreamble+'الرجيم'.length);quranPreambleSkipping=false;}
