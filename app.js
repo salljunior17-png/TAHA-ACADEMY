@@ -2054,7 +2054,7 @@ async function loadStudentFolder(studentId,adminView=false){
    // Les exercices et médias disposent de leurs propres sous-boîtes et ancres.
    [...folderGrid.children].forEach(el=>{
      const heading=el.querySelector('h4')?.textContent?.trim()||'';
-     const key=heading==='Informations'?'info':heading==='Emploi du temps et cours en ligne'?'schedule':heading==='Historique des leçons'?'lessons':heading==='Suivi mensuel des études'?'courses':heading==='Exercices et évaluations'?'exercises':heading==='Enregistrements audio et vidéo'?'media':heading==='Suivi des paiements'?'payments':(['Sourates et progression','Leçons et observations'].includes(heading)?'courses':null);
+     const key=el===lessonSection?'lessons':heading==='Informations'?'info':heading==='Emploi du temps et cours en ligne'?'schedule':heading==='Historique des leçons'?'lessons':heading==='Suivi mensuel des études'?'courses':heading==='Exercices et évaluations'?'exercises':heading==='Enregistrements audio et vidéo'?'media':heading==='Suivi des paiements'?'payments':(['Sourates et progression','Leçons et observations'].includes(heading)?'courses':null);
      if(key){el.classList.add('student-box-section','student-box-'+key);if(!el.id)el.id='student-box-'+key;}
      el.hidden=false;
    });
