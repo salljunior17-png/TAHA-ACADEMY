@@ -2752,3 +2752,10 @@ body.taha-student-entry #studentInstallAppBtn{width:100%;min-height:46px}
 .quran-ayah-translation>span{display:block;margin-bottom:5px;color:#52705c;font-size:11px;font-weight:800}
 .quran-ayah-translation p{margin:0!important;color:inherit!important;font-size:inherit!important;line-height:inherit!important}
 @media(max-width:600px){.quran-translation-toolbar{align-items:stretch}.quran-translation-options{width:100%}.quran-translation-options select{flex:1;min-width:0}}
+
+.quran-mushaf-ayah-block{display:block;margin:8px 0 12px;text-align:justify}
+.quran-mushaf-ayah-block .quran-mushaf-ayah{display:inline}
+.quran-mushaf-translation{display:block;margin:7px 0 4px;padding:8px 12px;border-inline-start:3px solid #8aa994;border-radius:7px;background:#f2f7f2;color:#31463a;font-family:Arial,sans-serif;text-align:left;direction:ltr;font-size:13px;line-height:1.65}
+.quran-mushaf-translation[dir="rtl"]{font-family:inherit;text-align:right;direction:rtl;font-size:16px;line-height:1.9}
+.quran-mushaf-translation span{display:block;margin-bottom:3px;color:#52705c;font-size:10px;font-weight:800}
+.quran-mushaf-translation p{margin:0}
