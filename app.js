@@ -1593,6 +1593,8 @@ async function loadStudentFolder(studentId,adminView=false){
    }catch(err){status.textContent='Erreur : '+(err.message||'enregistrement impossible');button.disabled=false}
   }));
  }
+ // Shared reference between the lesson builder and the dashboard panel builder.
+ let lessonSection=null;
  // Structured student box: tabs, lesson history, exercises, and recordings.
  if(folderGrid){
   const {data:lessonReceiptRows}=await tahaClient.from('student_lesson_receipts').select('lesson_id,listened_at').eq('student_id',studentId);
@@ -1632,7 +1634,7 @@ async function loadStudentFolder(studentId,adminView=false){
     return '<article id="student-lesson-'+escapeTaha(x.id)+'-'+kind+'" class="student-subject-media-item"><b><span class="student-item-number">'+String(i+1).padStart(2,'0')+'.</span> '+escapeTaha(x.lesson_title||label)+'</b><small>'+mediaDateTime(x.created_at||x.lesson_date)+'</small><div class="student-subject-media-actions"><button type="button" class="secondary-btn" data-media-kind="'+kind+'" data-open-subject-media="'+index+'">Ouvrir '+(kind==='photo'?'la photo':kind==='audio'?'l’audio':'la vidéo')+'</button>'+(adminView?'<button type="button" class="secondary-btn" data-share-lesson="'+escapeTaha(x.id)+'">↗ Partager</button><button type="button" class="secondary-btn student-media-delete" data-delete-media-kind="'+kind+'" data-delete-subject-media="'+index+'" aria-label="Supprimer ce média">⋮ Supprimer</button>':'')+'</div>'+listenControl+renderMasteryControl(x)+'</article>';
    }).join('')+'</div>':'<p class="empty-state">Aucun '+empty+' enregistré ici.</p>')+'</section>';
   };
-  const lessonSection=document.createElement('article');lessonSection.className='student-box-section';
+  lessonSection=document.createElement('article');lessonSection.className='student-box-section';
   // Les trois matières officielles uniquement. Aucun enregistrement n'est supprimé.
   const subjectOrder=['Coran','Fiqh','Laayanté biir'];
   const normalizeLessonFolder=value=>{
