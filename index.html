@@ -184,6 +184,14 @@
 
     <section class="section quran-section" id="quran">
       <div class="section-heading"><div><span class="eyebrow">COURS 03 · الْقُرْآنُ الْكَرِيمُ</span><h2>Le Coran complet</h2></div><p>Les 114 sourates, le texte arabe et la récitation audio. Choisissez une sourate pour afficher ses versets.</p></div>
+      <div class="quran-translation-toolbar" aria-label="Options de traduction">
+        <button type="button" class="secondary-btn" id="quranTranslationToggle" aria-pressed="false">Afficher la traduction</button>
+        <div id="quranTranslationOptions" class="quran-translation-options" hidden>
+          <label for="quranTranslationLanguage">Langue / explication</label>
+          <select id="quranTranslationLanguage"><option value="fr.hamidullah">Français — Muhammad Hamidullah</option><option value="ar.muyassar">العربية — التفسير الميسّر</option></select>
+        </div>
+        <small>Le texte arabe du Coran reste affiché. La traduction ou l’explication apparaît sous chaque āya.</small>
+      </div>
       <div class="quran-mode-switch" role="group" aria-label="Mode de lecture du Coran"><button type="button" class="active" id="quranModePages">📖 Mushaf · page par page</button><button type="button" id="quranModeSurah">Lecture par sourate</button></div>
       <div id="quranPageReader" class="quran-page-reader">
         <div class="quran-page-toolbar"><button type="button" class="secondary-btn" id="quranPreviousPage" aria-label="Page précédente">← Précédente</button><label for="quranPageInput">Page du Mushaf</label><div class="quran-page-jump"><input id="quranPageInput" type="number" min="1" max="604" value="1" inputmode="numeric"><span>/ 604</span><button type="button" class="primary-btn" id="quranGoPage">Afficher</button></div><button type="button" class="secondary-btn" id="quranNextPage" aria-label="Page suivante">Suivante →</button></div>
