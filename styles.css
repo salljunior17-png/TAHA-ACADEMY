@@ -2659,3 +2659,12 @@ body.taha-student-entry #studentInstallAppBtn{width:100%;min-height:46px}
 .student-subject-recitation-item>summary small{margin-left:auto;color:#718176;font-size:11px}
 .student-subject-recitation-item .taha-recitation-box{margin:0 10px 10px}
 @media(max-width:560px){.student-subject-recitation-item>summary{align-items:flex-start;flex-direction:column}.student-subject-recitation-item>summary small{margin-left:0}}
+
+
+/* TAHA — repère vert des nouveaux messages et récitations */
+#openTahaStudentInbox{position:relative}
+#openTahaStudentInbox .taha-inbox-new-dot{display:none;width:10px;height:10px;flex:0 0 10px;margin-left:8px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.14);vertical-align:middle}
+#openTahaStudentInbox.has-new-student-activity .taha-inbox-new-dot{display:inline-block;animation:tahaInboxPulse 1.8s ease-in-out infinite}
+.taha-admin-recitation-notice{border-left:4px solid #16a34a;background:#f4fbf6}
+.taha-admin-recitation-notice .taha-message-unread{color:#15803d;font-weight:800}
+@keyframes tahaInboxPulse{0%,100%{box-shadow:0 0 0 3px rgba(22,163,74,.14)}50%{box-shadow:0 0 0 6px rgba(22,163,74,.08)}}
