@@ -2520,7 +2520,7 @@ async function loadStudentFolder(studentId,adminView=false){
   definitions.forEach(d=>{
    const panel=document.createElement('section');panel.className='taha-student-content-panel';panel.dataset.studentPanel=d.key;panel.hidden=true;
    panel.innerHTML='<div class="taha-student-panel-heading"><button type="button" class="taha-student-back" data-student-home>← Retour au tableau de bord</button><span class="eyebrow">DOSSIER · '+(adminView?'GESTION PROFESSEUR':'ESPACE ÉLÈVE')+'</span><h3>'+d.icon+' '+d.title+'</h3><p>'+d.description+'</p></div>';
-   [...pick(d.match||[]),...(d.extra||[])].filter(Boolean).forEach(node=>{if(node.parentElement===folderGrid||node.parentElement===folderRoot)panel.appendChild(node);});
+   [...pick(d.match||[]),...(d.extra||[])].filter(Boolean).forEach(node=>{if(node!==panel&&!panel.contains(node))panel.appendChild(node);});
    folderGrid.appendChild(panel);panels.set(d.key,panel);
   });
   // Les contenus secondaires restants ne sont jamais laissés en vrac sous le tableau de bord.
