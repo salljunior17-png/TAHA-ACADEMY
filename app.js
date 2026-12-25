@@ -1055,8 +1055,8 @@ function renderPaymentOverview(students,payments,error){
  const rows=(payments||[]).slice().sort((a,b)=>new Date(b.created_at||b.payment_month||0)-new Date(a.created_at||a.payment_month||0));
  const studentRows=students||[],names=new Map(studentRows.map(s=>[String(s.id),s.full_name||'Élève sans nom']));
  const paidRows=rows.filter(p=>p.status==='paid'),pendingRows=rows.filter(p=>p.status==='pending'),unpaidRows=rows.filter(p=>p.status==='unpaid');
- const paidAmount=paidRows.reduce((sum,p)=>sum+Number(p.amount||0),0),pendingAmount=pendingRows.reduce((sum,p)=>sum+Number(p.amount||0),0);
  const fmt=n=>Number(n||0).toLocaleString('fr-FR');
+ const sumByCurrency=list=>{const totals={};list.forEach(p=>{const code=p.currency||'XOF';totals[code]=(totals[code]||0)+Number(p.amount||0)});return Object.entries(totals).sort((a,b)=>a[0].localeCompare(b[0])).map(([code,total])=>money(total,code)).join(' · ')||money(0,'XOF');};
  const categoryLabel=p=>p.payment_category==='registration'?'Inscription':p.payment_category==='monthly'?'Mensualité':p.payment_category==='other'?'Autre':'Paiement';
  const statusLabel=p=>p.status==='paid'?'Confirmé':p.status==='pending'?'En attente':p.validated_at?'Refusé':'Non payé';
  const money=(n,c='FCFA')=>'<span class="payment-sensitive-amount">'+fmt(n)+' '+escapeTaha(c)+'</span>';
@@ -1069,8 +1069,7 @@ function renderPaymentOverview(students,payments,error){
  };
  const cards=studentRows.map(st=>{
   const own=rows.filter(p=>String(p.student_id)===String(st.id));
-  const confirmed=own.filter(p=>p.status==='paid').reduce((sum,p)=>sum+Number(p.amount||0),0);
-  const waiting=own.filter(p=>p.status==='pending').reduce((sum,p)=>sum+Number(p.amount||0),0);
+  const confirmed=own.filter(p=>p.status==='paid'),waiting=own.filter(p=>p.status==='pending');
   const ownHistory=own.map(renderPayment).join('');
   return '<details class="payment-student-card"><summary class="payment-student-card-head"><span class="payment-student-identity"><b>'+escapeTaha(st.full_name||'Élève sans nom')+'</b><small>'+own.length+' paiement(s) enregistré(s)</small></span><span class="payment-student-amounts"><span><b>'+money(confirmed)+'</b><small>Confirmé</small></span><span><b>'+money(waiting)+'</b><small>En attente</small></span></span><span class="payment-student-chevron" aria-hidden="true">＋</span></summary><div class="payment-student-card-body">'+(own.length?'<div class="payment-student-history">'+ownHistory+'</div>':'<p class="empty-state">Aucun paiement enregistré pour cet élève.</p>')+'</div></details>';
  }).join('');
