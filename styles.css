@@ -2668,3 +2668,73 @@ body.taha-student-entry #studentInstallAppBtn{width:100%;min-height:46px}
 .taha-admin-recitation-notice{border-left:4px solid #16a34a;background:#f4fbf6}
 .taha-admin-recitation-notice .taha-message-unread{color:#15803d;font-weight:800}
 @keyframes tahaInboxPulse{0%,100%{box-shadow:0 0 0 3px rgba(22,163,74,.14)}50%{box-shadow:0 0 0 6px rgba(22,163,74,.08)}}
+
+/* TAHA ACADEMY — Mushaf page reader and 114-surah progress */
+.quran-mode-switch{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 16px}
+.quran-mode-switch button{border:1px solid #d9e5dc;background:#fff;color:#245b46;border-radius:999px;padding:11px 18px;font-weight:700;cursor:pointer}
+.quran-mode-switch button.active{background:#0c604c;color:#fff;border-color:#0c604c;box-shadow:0 5px 18px #0c604c22}
+.quran-page-reader{max-width:100%;margin:0 auto}
+.quran-page-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px auto}
+.quran-page-toolbar>label{font-weight:700;color:#244b3c}
+.quran-page-jump{display:flex;align-items:center;gap:8px}
+.quran-page-jump input{width:76px;min-height:42px;border:1px solid #d4dfd6;border-radius:10px;padding:8px;text-align:center;font-weight:700}
+.quran-page-jump span,.quran-page-status,.quran-page-note{color:#66776d;font-size:13px}
+.quran-page-status{text-align:center;min-height:22px;margin:10px 0}
+.quran-mushaf-page{max-width:820px;min-height:780px;margin:0 auto;padding:34px 48px 28px;background:linear-gradient(145deg,#fffefa,#fbf7e9);border:5px double #b99b60;border-radius:18px;box-shadow:0 16px 42px #243d2d18;display:flex;flex-direction:column;justify-content:space-between;color:#202a22}
+.quran-mushaf-page-top,.quran-mushaf-page-bottom{display:flex;justify-content:space-between;gap:12px;align-items:center;color:#826b3e;font-family:'Noto Naskh Arabic',serif;font-weight:700;border-bottom:1px solid #dfd1ac;padding:0 0 12px}
+.quran-mushaf-page-bottom{border-bottom:0;border-top:1px solid #dfd1ac;padding:12px 0 0;font-size:14px}
+.quran-mushaf-text{direction:rtl;text-align:justify;text-align-last:center;font-family:'Noto Naskh Arabic','Amiri',serif;font-size:29px;line-height:2.25;word-spacing:2px;padding:20px 0;flex:1}
+.quran-mushaf-ayah{display:inline}
+.quran-mushaf-ayah-number{display:inline-block;color:#8b713e;font-size:.72em;white-space:nowrap;margin:0 3px}
+.quran-mushaf-surah-heading{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:12px 0 4px;padding:5px 0;color:#245b46;font-size:17px}
+.quran-mushaf-surah-heading b{font-size:1.2em}
+.quran-mushaf-surah-heading small{font-family:'DM Sans',sans-serif;color:#8b7957;font-size:11px}
+.quran-mushaf-basmala{text-align:center;font-size:27px;margin:4px 0 12px}
+.quran-mushaf-loading,.quran-mushaf-error{padding:60px 18px;text-align:center;color:#52665a}
+.quran-mushaf-error button{margin-top:14px}
+.quran-page-note{text-align:center;margin:14px 0}
+.quran-progress-admin{margin:24px 0 30px;padding:24px;border:1px solid #dce7df;border-radius:20px;background:linear-gradient(145deg,#fbfdfb,#f3f8f4)}
+.quran-progress-admin-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.quran-progress-admin-heading h3{margin:5px 0}
+.quran-progress-admin-heading p{margin:0;color:#64766b;max-width:700px}
+.quran-total-pill{padding:8px 13px;border-radius:999px;background:#e5efe8;color:#245b46;font-weight:700;font-size:13px}
+.quran-progress-student-label{display:block;margin:20px 0 7px;font-weight:700}
+#quranProgressStudentSelect{width:100%;max-width:520px;min-height:46px;border:1px solid #d3dfd6;border-radius:11px;background:#fff;padding:10px 12px}
+.quran-progress-live-summary{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;margin:16px 0;padding:15px;background:#fff;border:1px solid #e1eae3;border-radius:14px}
+.quran-progress-live-summary strong{grid-row:span 2;font-size:30px;color:#0c604c}
+.quran-progress-live-summary span{font-size:13px;color:#5e7065}
+.quran-progress-live-summary i,.taha-student-quran-progress-bar{height:8px;background:#e8eee9;border-radius:99px;overflow:hidden;display:block}
+.quran-progress-live-summary i em,.taha-student-quran-progress-bar i{display:block;height:100%;background:linear-gradient(90deg,#0c604c,#78a987);border-radius:99px}
+.quran-progress-surah-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:560px;overflow:auto;padding:3px}
+.quran-progress-surah-item{display:flex;align-items:center;gap:8px;min-width:0;padding:9px;border:1px solid #e1e9e3;border-radius:11px;background:#fff;cursor:pointer}
+.quran-progress-surah-item:has(input:checked){border-color:#4d9670;background:#eff8f1}
+.quran-progress-surah-item input{width:18px;height:18px;accent-color:#0c604c;flex:0 0 auto}
+.quran-progress-surah-number{width:26px;height:26px;display:grid;place-items:center;border-radius:8px;background:#edf2ed;color:#315c45;font-size:12px;font-weight:800;flex:0 0 auto}
+.quran-progress-surah-names{min-width:0;display:flex;flex-direction:column;gap:2px}
+.quran-progress-surah-names b{font-family:'Noto Naskh Arabic',serif;font-size:17px;color:#1e3e30;white-space:nowrap}
+.quran-progress-surah-names small{font-size:11px;color:#718075;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quran-progress-admin-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
+.quran-progress-admin-actions span{font-size:13px;color:#617368}
+.taha-student-quran-progress{margin:18px 0;padding:20px;border:1px solid #dce8df;border-radius:18px;background:#f7fbf7}
+.taha-student-quran-progress-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.taha-student-quran-progress-heading h4{margin:4px 0}
+.taha-student-quran-progress-heading p{margin:0;color:#65766b;font-size:13px}
+.taha-student-quran-progress-heading strong{font-size:30px;color:#0c604c}
+.taha-student-quran-progress-bar{margin:14px 0 8px}
+.taha-student-quran-progress-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:#66766b}
+.taha-student-quran-learned-list{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.taha-student-quran-learned-list span{padding:6px 10px;border-radius:999px;background:#e6f0e8;color:#245b46;font-size:12px;font-weight:700}
+.taha-student-quran-learned-list p{margin:0;color:#6b786f;font-size:13px}
+@media(max-width:760px){
+ .quran-mushaf-page{min-height:650px;padding:20px 17px 18px;border-width:3px;border-radius:12px}
+ .quran-mushaf-text{font-size:23px;line-height:2.05;word-spacing:0;padding:15px 0}
+ .quran-mushaf-basmala{font-size:22px}
+ .quran-page-toolbar{justify-content:center}
+ .quran-page-toolbar>label{width:100%;text-align:center}
+ .quran-progress-surah-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .quran-progress-admin{padding:15px}
+ .quran-progress-surah-item{padding:7px 5px;gap:5px}
+ .quran-progress-surah-names b{font-size:15px}
+ .quran-progress-surah-names small{font-size:10px}
+}
+@media(max-width:390px){.quran-progress-surah-grid{grid-template-columns:1fr}.quran-page-jump{gap:5px}.quran-page-jump input{width:58px}}
