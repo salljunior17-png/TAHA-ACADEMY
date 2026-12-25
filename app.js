@@ -1420,6 +1420,17 @@ $('openTahaStudentInbox')?.addEventListener('click',async()=>{
 });
 $('refreshTahaStudentInbox')?.addEventListener('click',loadTahaAdminStudentInbox);
 
+// Global helper shared by the teacher's Quran preview and the student's lesson reader.
+function splitArabicLetters(value){
+ const chars=Array.from(String(value||'').normalize('NFC')),out=[];
+ for(const ch of chars){
+  if(/[\u064B-\u065F\u0670\u0640]/.test(ch)&&out.length)out[out.length-1]+=ch;
+  else if(/\s/.test(ch))out.push(' ');
+  else out.push(ch);
+ }
+ return out;
+}
+
 let tahaStudentLessonInboxChannel=null;
 async function loadStudentFolder(studentId,adminView=false){
  const sameStudentView=String(window.tahaCurrentStudentId||'')===String(studentId||'');
