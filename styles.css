@@ -2636,3 +2636,10 @@ body.taha-student-entry #studentInstallAppBtn{width:100%;min-height:46px}
  #paymentOverview .payment-student-record{flex-direction:column}
  #paymentOverview .payment-dashboard-heading{align-items:flex-start}
 }
+
+#paymentOverview .payment-heading-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#paymentOverview .payment-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#paymentOverview .payment-delete-btn{border:1px solid #e4b9b2;background:#fff8f6;color:#a33d32;border-radius:9px;padding:8px 10px;font-size:12px;font-weight:650;cursor:pointer}
+#paymentOverview .payment-delete-btn:disabled{opacity:.55;cursor:wait}
+#paymentOverview.payment-hide-amounts .payment-sensitive-amount{filter:blur(8px);user-select:none}
+@media(max-width:700px){#paymentOverview .payment-heading-actions{width:100%}#paymentOverview .payment-heading-actions button{flex:1}}
