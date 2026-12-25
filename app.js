@@ -2505,7 +2505,7 @@ async function loadStudentFolder(studentId,adminView=false){
    {key:'profile',title:'Inscription et profil',description:'Identité, coordonnées, informations d’inscription et accès personnel.',icon:'👤',match:['Informations'],extra:[accessCard,toolsPanel]},
    {key:'subjects',title:'Matières et progression',description:'Matières étudiées, sourates, bilans mensuels et observations.',icon:'📚',match:['Sourates et progression','Suivi mensuel des études','Leçons et observations']},
    {key:'schedule',title:'Emploi du temps',description:'Cours programmés, jours, horaires et rappels.',icon:'🗓️',match:['Emploi du temps et cours en ligne'],extra:[timetableTracker]},
-   {key:'lessons',title:'Leçons',description:'Toutes les leçons classées par matière et par date.',icon:'📖',match:['Leçons classées par matière']},
+   {key:'lessons',title:'Leçons',description:'Toutes les leçons classées par matière et par date.',icon:'📖',match:[],extra:[lessonSection]},
    {key:'exercises',title:'Exercices et évaluations',description:'Consignes, vocaux du professeur, réponses et corrections.',icon:'✍️',match:['Exercices et évaluations']},
    {key:'media',title:'Audios, vidéos et photos',description:'Bibliothèque des enregistrements et supports multimédias.',icon:'🎧',match:['Bibliothèque des médias de cet élève']},
    {key:'payments',title:'Paiements mensuels',description:'Historique des mois payés, en attente ou à régulariser.',icon:'💳',match:['Suivi des paiements']},
