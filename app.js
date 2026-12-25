@@ -430,15 +430,32 @@ async function loadSurahList(){
  }catch(e){sel.innerHTML='<option value="">Chargement impossible — vérifiez la connexion</option>'}
 }
 let tahaQuranTranslationEnabled=false;
+let tahaQuranTafsirEnabled=false;
+let tahaQuranTafsirEdition=localStorage.getItem('tahaQuranTafsirEdition')||'ar-tafsir-al-tabari';
+const tahaQuranTafsirCache=new Map();
 let tahaQuranTranslationEdition=localStorage.getItem('tahaQuranTranslationEdition')||'fr.hamidullah';
 function tahaQuranTranslationLabel(edition){
  return edition==='ar.muyassar'?'التفسير الميسّر · Explication en arabe':'Traduction française · Muhammad Hamidullah';
 }
 function syncTahaQuranTranslationControls(){
  const button=$('quranTranslationToggle'),select=$('quranTranslationLanguage'),options=$('quranTranslationOptions');
+ const tafsirButton=$('quranTafsirToggle'),tafsirSelect=$('quranTafsirEdition');
  if(button){button.classList.toggle('active',tahaQuranTranslationEnabled);button.setAttribute('aria-pressed',String(tahaQuranTranslationEnabled));button.textContent=tahaQuranTranslationEnabled?'Masquer la traduction':'Afficher la traduction';}
  if(select)select.value=tahaQuranTranslationEdition;
  if(options)options.hidden=!tahaQuranTranslationEnabled;
+ if(tafsirButton){tafsirButton.classList.toggle('active',tahaQuranTafsirEnabled);tafsirButton.setAttribute('aria-pressed',String(tahaQuranTafsirEnabled));tafsirButton.textContent=tahaQuranTafsirEnabled?'Masquer le tafsir':'Afficher le tafsir';}
+ if(tafsirSelect)tafsirSelect.value=tahaQuranTafsirEdition;
+}
+const tahaQuranTafsirNames={'ar-tafsir-al-tabari':'تفسير الطبري — At-Tabari','ar-tafsir-ibn-kathir':'تفسير ابن كثير — Ibn Kathir','al-kashshaf-al-zamakhshari':'الكشاف — Az-Zamakhshari'};
+async function fetchTahaQuranTafsir(surah,ayah,edition){
+ const key=edition+'/'+surah+'/'+ayah;if(tahaQuranTafsirCache.has(key))return tahaQuranTafsirCache.get(key);
+ const response=await fetch('https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@v1.2.3/tafsir/'+edition+'/'+surah+'/'+ayah+'.json');
+ if(!response.ok)throw new Error('Tafsir indisponible ('+response.status+')');
+ const result=await response.json(),value=result?.text||result?.tafsir||'';
+ if(!value)throw new Error('Texte du tafsir indisponible');tahaQuranTafsirCache.set(key,value);return value;
+}
+async function fetchTahaPageTafsir(ayahs,edition){
+ return new Map(await Promise.all(ayahs.map(async ayah=>{try{return [Number(ayah.number),await fetchTahaQuranTafsir(Number(ayah.surah?.number||0),Number(ayah.numberInSurah),edition)];}catch(error){return [Number(ayah.number),'تعذّر تحميل هذا الموضع من التفسير.'];}})));
 }
 async function fetchTahaSurahWithTranslation(number){
  const edition=tahaQuranTranslationEdition;
@@ -468,6 +485,8 @@ $('quranTranslationToggle')?.addEventListener('click',()=>{
  if($('quranSurahMode')?.hidden)void loadTahaQuranPage(tahaQuranCurrentPage);
  else if($('surahSelect')?.value)void showSurah();
 });
+$('quranTafsirToggle')?.addEventListener('click',()=>{tahaQuranTafsirEnabled=!tahaQuranTafsirEnabled;syncTahaQuranTranslationControls();if($('quranSurahMode')?.hidden)void loadTahaQuranPage(tahaQuranCurrentPage);});
+$('quranTafsirEdition')?.addEventListener('change',event=>{const allowed=['ar-tafsir-al-tabari','ar-tafsir-ibn-kathir','al-kashshaf-al-zamakhshari'];tahaQuranTafsirEdition=allowed.includes(event.target.value)?event.target.value:'ar-tafsir-al-tabari';localStorage.setItem('tahaQuranTafsirEdition',tahaQuranTafsirEdition);tahaQuranTafsirCache.clear();if(tahaQuranTafsirEnabled&&$('quranSurahMode')?.hidden)void loadTahaQuranPage(tahaQuranCurrentPage);});
 $('quranTranslationLanguage')?.addEventListener('change',event=>{
  tahaQuranTranslationEdition=event.target.value==='ar.muyassar'?'ar.muyassar':'fr.hamidullah';
  localStorage.setItem('tahaQuranTranslationEdition',tahaQuranTranslationEdition);
@@ -493,13 +512,14 @@ async function loadTahaQuranPage(page){
   if(!response.ok)throw new Error('Réponse du service Coran : '+response.status);
   const result=await response.json(),ayahs=result?.data?.ayahs||[];
   if(!ayahs.length)throw new Error('Cette page ne contient aucun verset disponible.');
-  let translationMap=new Map();
+  let translationMap=new Map(),tafsirMap=new Map();
   if(tahaQuranTranslationEnabled){
    const translationResponse=await fetch(quranApi+'/page/'+number+'/'+tahaQuranTranslationEdition);
    if(!translationResponse.ok)throw new Error('La traduction de cette page est indisponible ('+translationResponse.status+').');
    const translationResult=await translationResponse.json();
    translationMap=new Map((translationResult?.data?.ayahs||[]).map(item=>[Number(item.number),item.text]));
   }
+  if(tahaQuranTafsirEnabled)tafsirMap=await fetchTahaPageTafsir(ayahs,tahaQuranTafsirEdition);
   let lastSurah=null,content='';
   ayahs.forEach(ayah=>{
    const surah=ayah.surah||{},surahNumber=Number(surah.number||0);
@@ -510,9 +530,12 @@ async function loadTahaQuranPage(page){
     lastSurah=surahNumber;
    }
    const arabic='<span class="quran-mushaf-ayah" lang="ar" dir="rtl">'+escapeTaha(ayah.text)+' <span class="quran-mushaf-ayah-number">﴿'+Number(ayah.numberInSurah)+'﴾</span> </span>';
-   if(tahaQuranTranslationEnabled){
+   if(tahaQuranTranslationEnabled||tahaQuranTafsirEnabled){
     const translated=translationMap.get(Number(ayah.number));
-    content+='<div class="quran-mushaf-ayah-block">'+arabic+'<div class="quran-mushaf-translation" '+(tahaQuranTranslationEdition==='ar.muyassar'?'lang="ar" dir="rtl"':'lang="fr" dir="ltr')+'><span>'+(tahaQuranTranslationEdition==='ar.muyassar'?'التفسير الميسّر':'Traduction')+'</span><p>'+(translated?escapeTaha(translated):'Traduction non disponible pour ce verset.')+'</p></div></div>';
+    const translationHtml=tahaQuranTranslationEnabled?'<div class="quran-mushaf-translation" '+(tahaQuranTranslationEdition==='ar.muyassar'?'lang="ar" dir="rtl"':'lang="fr" dir="ltr')+'><span>'+(tahaQuranTranslationEdition==='ar.muyassar'?'التفسير الميسّر · شرح المعاني':'Traduction française')+'</span><p>'+(translated?escapeTaha(translated):'Traduction non disponible pour ce verset.')+'</p></div>':'';
+    const tafsir=tafsirMap.get(Number(ayah.number));
+    const tafsirHtml=tahaQuranTafsirEnabled?'<div class="quran-mushaf-tafsir" lang="ar" dir="rtl"><span>'+escapeTaha(tahaQuranTafsirNames[tahaQuranTafsirEdition]||'التفسير')+'</span><p>'+(tafsir?escapeTaha(tafsir):'التفسير غير متوفر لهذه الآية.')+'</p></div>':'';
+    content+='<div class="quran-mushaf-ayah-block">'+arabic+translationHtml+tafsirHtml+'</div>';
    }else content+=arabic;
   });
   reader.innerHTML='<div class="quran-mushaf-page-top"><span>الْقُرْآنُ الْكَرِيمُ</span><span>۞ '+number+' ۞</span></div><div class="quran-mushaf-text" lang="ar" dir="rtl">'+content+'</div><div class="quran-mushaf-page-bottom"><span>صَفْحَةُ '+number+'</span><span>الْقُرْآنُ الْكَرِيمُ</span></div>';
