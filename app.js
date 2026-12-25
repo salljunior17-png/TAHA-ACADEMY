@@ -1059,28 +1059,50 @@ function renderPaymentOverview(students,payments,error){
  const fmt=n=>Number(n||0).toLocaleString('fr-FR');
  const categoryLabel=p=>p.payment_category==='registration'?'Inscription':p.payment_category==='monthly'?'Mensualité':p.payment_category==='other'?'Autre':'Paiement';
  const statusLabel=p=>p.status==='paid'?'Confirmé':p.status==='pending'?'En attente':p.validated_at?'Refusé':'Non payé';
+ const money=(n,c='FCFA')=>'<span class="payment-sensitive-amount">'+fmt(n)+' '+escapeTaha(c)+'</span>';
  const renderPayment=(p)=>{
   const created=p.created_at?new Date(p.created_at).toLocaleDateString('fr-FR'):'Date non renseignée';
   const month=p.payment_month?new Date(String(p.payment_month).slice(0,10)+'T12:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'}):'Mois non renseigné';
   const method=p.payment_method||p.provider||'Moyen non précisé',ref=p.transaction_reference||p.reference||'';
   const receipt=p.receipt_name?'<small class="payment-record-extra">Justificatif : '+escapeTaha(p.receipt_name)+'</small>':'';
-  return '<article class="payment-student-record"><div class="payment-record-main"><div class="payment-record-title"><b>'+fmt(p.amount)+' '+escapeTaha(p.currency||'XOF')+'</b><span class="payment-state '+escapeTaha(p.status||'unpaid')+'">'+escapeTaha(statusLabel(p))+'</span></div><small>'+escapeTaha(categoryLabel(p))+' · '+escapeTaha(month)+'</small><small>'+escapeTaha(method)+' · enregistré le '+escapeTaha(created)+'</small>'+(ref?'<small>Référence : '+escapeTaha(ref)+'</small>':'')+receipt+'</div>'+(p.status==='pending'?'<div class="payment-actions"><button type="button" class="secondary-btn" data-payment-confirm="'+escapeTaha(p.id)+'">Confirmer reçu</button><button type="button" class="text-btn" data-payment-reject="'+escapeTaha(p.id)+'">Refuser</button></div>':'')+'</article>';
+  return '<article class="payment-student-record"><div class="payment-record-main"><div class="payment-record-title"><b>'+money(p.amount,p.currency||'XOF')+'</b><span class="payment-state '+escapeTaha(p.status||'unpaid')+'">'+escapeTaha(statusLabel(p))+'</span></div><small>'+escapeTaha(categoryLabel(p))+' · '+escapeTaha(month)+'</small><small>'+escapeTaha(method)+' · enregistré le '+escapeTaha(created)+'</small>'+(ref?'<small>Référence : '+escapeTaha(ref)+'</small>':'')+receipt+'</div><div class="payment-actions">'+(p.status==='pending'?'<button type="button" class="secondary-btn" data-payment-confirm="'+escapeTaha(p.id)+'">Confirmer reçu</button><button type="button" class="text-btn" data-payment-reject="'+escapeTaha(p.id)+'">Refuser</button>':'')+'<button type="button" class="payment-delete-btn" data-payment-delete="'+escapeTaha(p.id)+'">Supprimer</button></div></article>';
  };
  const cards=studentRows.map(st=>{
   const own=rows.filter(p=>String(p.student_id)===String(st.id));
   const confirmed=own.filter(p=>p.status==='paid').reduce((sum,p)=>sum+Number(p.amount||0),0);
   const waiting=own.filter(p=>p.status==='pending').reduce((sum,p)=>sum+Number(p.amount||0),0);
   const ownHistory=own.map(renderPayment).join('');
-  return '<details class="payment-student-card"><summary class="payment-student-card-head"><span class="payment-student-identity"><b>'+escapeTaha(st.full_name||'Élève sans nom')+'</b><small>'+own.length+' paiement(s) enregistré(s)</small></span><span class="payment-student-amounts"><span><b>'+fmt(confirmed)+' FCFA</b><small>Confirmé</small></span><span><b>'+fmt(waiting)+' FCFA</b><small>En attente</small></span></span><span class="payment-student-chevron" aria-hidden="true">＋</span></summary><div class="payment-student-card-body">'+(own.length?'<div class="payment-student-history">'+ownHistory+'</div>':'<p class="empty-state">Aucun paiement enregistré pour cet élève.</p>')+'</div></details>';
+  return '<details class="payment-student-card"><summary class="payment-student-card-head"><span class="payment-student-identity"><b>'+escapeTaha(st.full_name||'Élève sans nom')+'</b><small>'+own.length+' paiement(s) enregistré(s)</small></span><span class="payment-student-amounts"><span><b>'+money(confirmed)+'</b><small>Confirmé</small></span><span><b>'+money(waiting)+'</b><small>En attente</small></span></span><span class="payment-student-chevron" aria-hidden="true">＋</span></summary><div class="payment-student-card-body">'+(own.length?'<div class="payment-student-history">'+ownHistory+'</div>':'<p class="empty-state">Aucun paiement enregistré pour cet élève.</p>')+'</div></details>';
  }).join('');
  const history=rows.map(p=>'<div class="payment-global-record"><b>'+escapeTaha(names.get(String(p.student_id))||'Élève non identifié')+'</b>'+renderPayment(p)+'</div>').join('');
- box.innerHTML='<div class="payment-dashboard-heading"><div><span class="eyebrow">GESTION FINANCIÈRE</span><h3>Suivi des paiements</h3><p>Un dossier individuel par élève. Ouvrez un dossier pour consulter ses paiements.</p></div><button type="button" class="secondary-btn" id="refreshPaymentOverview">↻ Actualiser</button></div><div class="payment-dashboard-totals"><article><small>Total encaissé</small><b>'+fmt(paidAmount)+' FCFA</b><span>'+paidRows.length+' confirmé(s)</span></article><article><small>En attente</small><b>'+fmt(pendingAmount)+' FCFA</b><span>'+pendingRows.length+' à vérifier</span></article><article><small>Élèves</small><b>'+studentRows.length+'</b><span>Dossiers individuels</span></article><article><small>Historique</small><b>'+rows.length+'</b><span>'+unpaidRows.length+' non payé(s) / refusé(s)</span></article></div><div class="payment-students-heading"><h4>Dossiers de paiement des élèves</h4><span>'+studentRows.length+' dossier(s)</span></div><div class="payment-student-cards">'+(cards||'<p class="empty-state">Aucun élève enregistré.</p>')+'</div><details class="payment-global-archive"><summary><span><b>Historique général des paiements</b><small>Tous les paiements, classés du plus récent au plus ancien · '+rows.length+' enregistrement(s)</small></span><span class="payment-student-chevron">＋</span></summary><div class="payment-global-archive-body">'+(history||'<p class="empty-state">Aucun paiement enregistré.</p>')+'</div></details>';
+ box.innerHTML='<div class="payment-dashboard-heading"><div><span class="eyebrow">GESTION FINANCIÈRE</span><h3>Suivi des paiements</h3><p>Un dossier individuel par élève. Ouvrez un dossier pour consulter ses paiements.</p></div><div class="payment-heading-actions"><button type="button" class="secondary-btn" id="togglePaymentAmounts" aria-pressed="false">Masquer les montants</button><button type="button" class="secondary-btn" id="refreshPaymentOverview">↻ Actualiser</button></div></div><div class="payment-dashboard-totals"><article><small>Total encaissé</small><b>'+money(paidAmount)+'</b><span>'+paidRows.length+' confirmé(s)</span></article><article><small>En attente</small><b>'+money(pendingAmount)+'</b><span>'+pendingRows.length+' à vérifier</span></article><article><small>Élèves</small><b>'+studentRows.length+'</b><span>Dossiers individuels</span></article><article><small>Historique</small><b>'+rows.length+'</b><span>'+unpaidRows.length+' non payé(s) / refusé(s)</span></article></div><div class="payment-students-heading"><h4>Dossiers de paiement des élèves</h4><span>'+studentRows.length+' dossier(s)</span></div><div class="payment-student-cards">'+(cards||'<p class="empty-state">Aucun élève enregistré.</p>')+'</div><details class="payment-global-archive"><summary><span><b>Historique général des paiements</b><small>Tous les paiements, classés du plus récent au plus ancien · '+rows.length+' enregistrement(s)</small></span><span class="payment-student-chevron">＋</span></summary><div class="payment-global-archive-body">'+(history||'<p class="empty-state">Aucun paiement enregistré.</p>')+'</div></details>';
  $('refreshPaymentOverview')?.addEventListener('click',()=>loadStudentDirectory());
+ $('togglePaymentAmounts')?.addEventListener('click',event=>{
+  const hidden=box.classList.toggle('payment-hide-amounts');
+  event.currentTarget.textContent=hidden?'Afficher les montants':'Masquer les montants';
+  event.currentTarget.setAttribute('aria-pressed',String(hidden));
+ });
  box.querySelectorAll('[data-payment-confirm],[data-payment-reject]').forEach(btn=>btn.addEventListener('click',async()=>{
   const isConfirm=!!btn.dataset.paymentConfirm,id=btn.dataset.paymentConfirm||btn.dataset.paymentReject;
+  const record=rows.find(p=>String(p.id)===String(id));
+  if(!confirm(isConfirm?'Confirmer que ce paiement a bien été reçu ?':'Refuser cette déclaration de paiement ?'))return;
   btn.disabled=true;const now=new Date().toISOString(),update={status:isConfirm?'paid':'unpaid',validated_at:now,...(isConfirm?{received_at:now}:{})};
   const {error}=await tahaClient.from('payments').update(update).eq('id',id);
   if(error){btn.disabled=false;alert('Mise à jour impossible : '+error.message);return}
+  await loadStudentDirectory();
+ }));
+ box.querySelectorAll('[data-payment-delete]').forEach(btn=>btn.addEventListener('click',async()=>{
+  const id=btn.dataset.paymentDelete,record=rows.find(p=>String(p.id)===String(id));
+  if(!record)return;
+  const studentName=names.get(String(record.student_id))||'cet élève';
+  if(!confirm('Supprimer définitivement ce paiement de '+studentName+' ('+fmt(record.amount)+' '+(record.currency||'XOF')+') ? Cette action ne peut pas être annulée.'))return;
+  btn.disabled=true;
+  const {error}=await tahaClient.from('payments').delete().eq('id',id).eq('student_id',record.student_id);
+  if(error){btn.disabled=false;alert('Suppression impossible : '+error.message);return}
+  if(record.receipt_path){
+   const {error:storageError}=await tahaClient.storage.from('taha-student-documents').remove([record.receipt_path]);
+   if(storageError)alert('Le paiement est supprimé, mais le justificatif stocké n’a pas pu être supprimé : '+storageError.message);
+  }
   await loadStudentDirectory();
  }));
 }
