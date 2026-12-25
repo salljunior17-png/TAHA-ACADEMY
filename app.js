@@ -2183,9 +2183,13 @@ async function loadStudentFolder(studentId,adminView=false){
     // Suivi de récitation en direct : reconnaissance vocale arabe et surlignage progressif.
     const startQuranLiveFollow=manager.querySelector('#startQuranLiveFollow'),stopQuranLiveFollow=manager.querySelector('#stopQuranLiveFollow'),quranLiveFollowStatus=manager.querySelector('#quranLiveFollowStatus');
     let quranSpeechRecognition=null,quranSpeechCursor=0;
-    const normalizeArabicForMatch=value=>String(value||'').normalize('NFD').replace(/[\\u064B-\\u065F\\u0670\\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/[۞۩،؛؟.!:,]/g,' ').trim().split(/\\s+/).filter(Boolean);
+    let quranSpokenWordIndexes=[],quranPreambleHeard=false,quranSpeechTranscript=[];
+    const normalizeArabicForMatch=value=>String(value||'').normalize('NFD').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/[۞۩،؛؟.!:,]/g,' ').trim().split(/\s+/).filter(Boolean);
     const highlightQuranSpokenWords=transcript=>{
      const heard=normalizeArabicForMatch(transcript);if(!heard.length)return;
+     quranSpeechTranscript.push(String(transcript||'').trim());
+     const joined=heard.join(' ');
+     if(joined.includes('اعوذ بالله')||joined.includes('اعوذ بالله من الشيطان الرجيم'))quranPreambleHeard=true;
      const words=[...quranPreview.querySelectorAll('.quran-live-word')];if(!words.length)return;
      const expected=words.map(el=>normalizeArabicForMatch(el.textContent)[0]||'');
      let cursor=quranSpeechCursor;
@@ -2193,17 +2197,19 @@ async function loadStudentFolder(studentId,adminView=false){
       let found=-1;
       for(let i=cursor;i<Math.min(expected.length,cursor+18);i++){if(expected[i]===token){found=i;break;}}
       if(found<0)continue;
-      words[found].classList.add('quran-live-spoken');quranSpeechCursor=found+1;cursor=found+1;
+      words[found].classList.add('quran-live-spoken');
+      if(!quranSpokenWordIndexes.includes(found))quranSpokenWordIndexes.push(found);
+      quranSpeechCursor=found+1;cursor=found+1;
      }
-     quranLiveFollowStatus.textContent='Récitation suivie : '+quranSpeechCursor+' mot(s) repéré(s). Le surlignage suit les mots reconnus par le téléphone.';
+     quranLiveFollowStatus.textContent='Récitation suivie : '+quranSpeechCursor+' mot(s) repéré(s). Les repères seront conservés dans la leçon envoyée.';
     };
     startQuranLiveFollow?.addEventListener('click',()=>{
      const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
      if(!SpeechRecognition){quranLiveFollowStatus.textContent='La reconnaissance vocale en arabe n’est pas prise en charge par ce navigateur. Essayez Chrome à jour.';return;}
      if(!quranPreview.querySelector('.quran-live-word')){quranLiveFollowStatus.textContent='Choisissez d’abord une sourate/versets ou une page pour afficher le texte.';return;}
      try{
-      quranSpeechCursor=0;quranPreview.querySelectorAll('.quran-live-spoken').forEach(el=>el.classList.remove('quran-live-spoken'));
-      quranSpeechRecognition=new SpeechRecognition();quranSpeechRecognition.lang='ar-SA';quranSpeechRecognition.continuous=true;quranSpeechRecognition.interimResults=true;quranSpeechRecognition.maxAlternatives=1;
+      quranSpeechCursor=0;quranSpokenWordIndexes=[];quranPreambleHeard=false;quranSpeechTranscript=[];quranPreview.querySelectorAll('.quran-live-spoken').forEach(el=>el.classList.remove('quran-live-spoken'));
+      quranSpeechRecognition=new SpeechRecognition();quranSpeechRecognition.lang='ar-SA';quranSpeechRecognition.continuous=true;quranSpeechRecognition.interimResults=false;quranSpeechRecognition.maxAlternatives=1;
       quranSpeechRecognition.onresult=event=>{let text='';for(let i=event.resultIndex;i<event.results.length;i++)text+=' '+event.results[i][0].transcript;highlightQuranSpokenWords(text);};
       quranSpeechRecognition.onerror=event=>{quranLiveFollowStatus.textContent='Reconnaissance vocale : '+(event.error==='not-allowed'?'autorisez le micro dans le navigateur.':event.error||'erreur');};
       quranSpeechRecognition.onend=()=>{startQuranLiveFollow.disabled=false;stopQuranLiveFollow.disabled=true;};
@@ -2279,7 +2285,7 @@ async function loadStudentFolder(studentId,adminView=false){
      return {type:'surah',surah_number:surahNumber,surah_name:meta.name,ayah_start:start,ayah_end:end,ayah_count:Number(meta.numberOfAyahs),selected_ayahs:ayahs};
     };
     lessonForm.addEventListener('submit',async ev=>{ev.preventDefault();const fd=new FormData(lessonForm),btn=lessonForm.querySelector('[type=submit]'),st=lessonForm.querySelector('#studentLessonRecordStatus');btn.disabled=true;st.textContent='Préparation de la leçon et de ses supports…';const uploaded=[];try{const media={};const uploadLessonFile=async(file,kind)=>{if(!file||!file.size)return null;const safeName=String(file.name||kind).replace(/[^a-zA-Z0-9._-]/g,'_'),path=studentId+'/lesson-media/'+Date.now()+'-'+kind+'-'+safeName;const result=await tahaClient.storage.from('taha-student-documents').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});if(result.error)throw result.error;uploaded.push(path);return {path,type:file.type||'application/octet-stream',name:file.name||safeName,size:file.size};};const photo=await uploadLessonFile(fd.get('photo_file'),'photo');let audioFile=fd.get('audio_file');if(lessonVoiceBlob)audioFile=new File([lessonVoiceBlob],'vocal-professeur.'+(lessonVoiceBlob.type.includes('mp4')?'mp4':'webm'),{type:lessonVoiceBlob.type||'audio/webm'});const audio=await uploadLessonFile(audioFile,'audio');const legacy=await uploadLessonFile(fd.get('media_file'),'support');if(photo){media.lesson_media_path=photo.path;media.lesson_media_type=photo.type;media.lesson_media_name=photo.name;media.lesson_media_size=photo.size;}else if(legacy){media.lesson_media_path=legacy.path;media.lesson_media_type=legacy.type;media.lesson_media_name=legacy.name;media.lesson_media_size=legacy.size;}if(audio){media.lesson_audio_path=audio.path;media.lesson_audio_type=audio.type;media.lesson_audio_name=audio.name;media.lesson_audio_size=audio.size;}
-     const quranReference=await buildQuranReference(fd),quranLabel=quranReference?(quranReference.type==='page'?'Mushaf · pages '+quranReference.page_start+'–'+quranReference.page_end:quranReference.surah_name+' · versets '+quranReference.ayah_start+'–'+quranReference.ayah_end):null;
+     const quranReference=await buildQuranReference(fd);if(quranReference){quranReference.highlighted_word_indexes=[...quranSpokenWordIndexes];quranReference.preamble_heard=!!quranPreambleHeard;quranReference.recognition_transcript=quranSpeechTranscript.join(' ').slice(0,4000);}const quranLabel=quranReference?(quranReference.type==='page'?'Mushaf · pages '+quranReference.page_start+'–'+quranReference.page_end:quranReference.surah_name+' · versets '+quranReference.ayah_start+'–'+quranReference.ayah_end):null;
      const payload={student_id:studentId,lesson_date:fd.get('lesson_date'),lesson_title:fd.get('lesson_title'),subject:normalizeLessonFolder(fd.get('subject')),lesson_notes:String(fd.get('lesson_notes')||'').trim(),attendance_status:fd.get('attendance_status'),progress_percent:Number(fd.get('progress_percent')||0),created_by:currentTahaUser.id,quran_reference:quranReference,quran_reference_label:quranLabel,...media};
      const {data:created,error}=await tahaClient.from('student_lesson_records').insert(payload).select('id').single();if(error)throw error;
      let pushMessage='';try{const push=await tahaClient.functions.invoke('taha-lesson-push',{body:{lesson_id:created.id}});if(push.error)throw push.error;if(!push.data?.ok)throw new Error(push.data?.error||'Notification non confirmée');pushMessage=Number(push.data.delivered)>0?'Notification push envoyée.':'Leçon publiée ; aucun appareil élève n’est abonné aux notifications push.';}catch(pushError){console.warn('Notification de nouvelle leçon non confirmée',pushError);pushMessage='Leçon publiée ; la notification push n’a pas pu être confirmée.';}
