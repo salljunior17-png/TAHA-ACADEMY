@@ -2768,3 +2768,6 @@ body.taha-student-entry #studentInstallAppBtn{width:100%;min-height:46px}
 
 /* Repères de récitation conservés dans la leçon de l'élève */
 .quran-lesson-word-spoken{background:#f4c542;color:#17202a;border-radius:5px;padding:0 3px;box-shadow:0 0 0 2px #f4c542}.quran-lesson-preamble-spoken{display:block;margin:0 0 10px;padding:9px 12px;border-radius:9px;background:#fff3c4;color:#463400;font-size:1.08em}.quran-lesson-preamble-spoken small{display:block;font-size:.72em;color:#765d16}
+
+/* Surlignage précis lettre par lettre dans le suivi de récitation */
+.quran-live-letter{display:inline;border-radius:3px;transition:background-color .1s,color .1s}.quran-live-letter.quran-live-spoken{background:#f4c542;color:#17202a;box-shadow:0 0 0 1px #f4c542}.quran-lesson-letter-spoken{background:#f4c542;color:#17202a;border-radius:3px;padding:0 1px;box-shadow:0 0 0 1px #f4c542}
