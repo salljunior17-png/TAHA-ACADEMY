@@ -2160,15 +2160,22 @@ async function loadStudentFolder(studentId,adminView=false){
        const summary=coranFolder.querySelector(':scope > summary');
        if(summary)summary.insertAdjacentElement('afterend',workspace);else coranFolder.prepend(workspace);
        workspace.querySelector('[data-open-quran-course-composer]')?.addEventListener('click',async()=>{
-        lessonForm.elements.subject.value='Coran';
-        lessonForm.elements.subject.dispatchEvent(new Event('change',{bubbles:true}));
+        const subjectField=lessonForm.elements.namedItem('subject');
+        if(!subjectField) return;
+        subjectField.value='Coran';
+        subjectField.dispatchEvent(new Event('input',{bubbles:true}));
+        subjectField.dispatchEvent(new Event('change',{bubbles:true}));
         await toggleQuranFields();
+        // Force l’affichage des références Coran avant de placer le formulaire au premier plan.
+        quranFields.hidden=false;
+        quranFields.removeAttribute('hidden');
         const coursePanel=folderRoot.querySelector('#student-admin-courses');
         if(coursePanel)coursePanel.scrollIntoView({behavior:'smooth',block:'start'});
-        lessonForm.scrollIntoView({behavior:'smooth',block:'center'});
-        lessonForm.elements.lesson_title.focus({preventScroll:true});
+        quranFields.scrollIntoView({behavior:'smooth',block:'center'});
         const status=lessonForm.querySelector('#studentLessonRecordStatus');
-        if(status)status.textContent='Programmation ouverte depuis la boîte Coran de cet élève.';
+        if(status)status.textContent='Programmateur Coran activé : choisissez la sourate et les versets, ou les pages du Mushaf.';
+        const firstChoice=quranMode;
+        firstChoice?.focus({preventScroll:true});
        });
       }
      }
