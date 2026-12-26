@@ -2819,3 +2819,10 @@ body.taha-student-entry #studentInstallAppBtn{width:100%;min-height:46px}
 .quran-follow-record-controls{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
 .quran-follow-record-controls button{min-height:44px}
 #quranFollowAudio{display:block;width:100%;margin:10px 0}
+
+/* Quran recitation: one clear microphone control beneath the Mushaf. */
+.quran-mic-panel{display:flex;flex-direction:column;align-items:center;gap:12px;margin:18px auto 8px;padding:16px;border:1px solid var(--border-color,#d8e2dc);border-radius:16px;max-width:760px;background:var(--card-bg,#fff)}
+.quran-mic-main{min-width:min(100%,280px);min-height:52px;font-size:1rem;font-weight:700}
+.quran-mic-panel #quranFollowStatus{display:block;text-align:center;line-height:1.6}
+.quran-mic-panel audio{width:100%;max-width:560px}
+.quran-follow-letter.is-speaking{color:#087f45!important;background:#d9f7e7!important;border-radius:4px;outline:1px solid #087f45}
