@@ -2643,7 +2643,17 @@ async function loadStudentFolder(studentId,adminView=false){
       return true;
      }catch(error){quranSpeechActive=false;voiceStatus.textContent='Le vocal sera enregistré, mais le suivi arabe en direct est indisponible : '+(error.message||'erreur');return false;}
     };
-    const stopQuranSpeechForRecording=()=>{quranSpeechActive=false;try{quranSpeechRecognition?.stop();}catch{}};      return true;
+    const stopQuranSpeechForRecording=()=>new Promise(resolve=>{
+     quranSpeechActive=false;
+     const recognition=quranSpeechRecognition;
+     if(!recognition){resolve();return;}
+     const previous=recognition.onend;
+     let settled=false;
+     const finish=()=>{if(settled)return;settled=true;resolve();};
+     recognition.onend=event=>{try{previous?.call(recognition,event);}finally{finish();}};
+     try{recognition.stop();}catch{finish();}
+     setTimeout(finish,1200);
+    });      return true;
      }catch(error){voiceStatus.textContent='Suivi vocal indisponible : '+(error.message||'erreur');return false;}
     };
     const stopQuranSpeechForRecording=()=>{try{quranSpeechRecognition?.stop();}catch{}};
@@ -2656,14 +2666,15 @@ async function loadStudentFolder(studentId,adminView=false){
       const mime=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(x=>MediaRecorder.isTypeSupported(x))||'';
       lessonVoiceRecorder=new MediaRecorder(lessonVoiceStream,mime?{mimeType:mime}:{});
       lessonVoiceChunks=[];lessonVoiceRecorder.ondataavailable=e=>{if(e.data?.size)lessonVoiceChunks.push(e.data)};
-      lessonVoiceRecorder.onstop=()=>{
-       stopQuranSpeechForRecording();
+      lessonVoiceRecorder.onstop=async()=>{
+       voiceStatus.textContent='Finalisation du vocal et des dernières lettres reconnues…';
+       await stopQuranSpeechForRecording();
        lessonVoiceBlob=new Blob(lessonVoiceChunks,{type:lessonVoiceRecorder.mimeType||'audio/webm'});
        lessonVoiceStream?.getTracks().forEach(t=>t.stop());lessonVoiceStream=null;
        recordLessonVoice.disabled=false;recordLessonVoice.textContent='🎙️ Enregistrer une nouvelle récitation';recordLessonVoice.setAttribute('aria-pressed','false');if(discardQuranDraft)discardQuranDraft.disabled=!lessonVoiceBlob.size;
        [quranMode,quranSurah,lessonForm.elements.quran_ayah_start,lessonForm.elements.quran_ayah_end,lessonForm.elements.quran_page_start,lessonForm.elements.quran_page_end].forEach(el=>el.disabled=false);
        const audioPreview=lessonForm.querySelector('#quranLessonAudioPreview');if(audioPreview){audioPreview.src=URL.createObjectURL(lessonVoiceBlob);audioPreview.hidden=false;}
-       voiceStatus.textContent='Vocal prêt. '+quranSpokenLetterIndexes.length+' lettres reconnues et leur chronologie seront enregistrées avec la leçon. Vous pouvez maintenant enregistrer et envoyer la leçon.';
+       voiceStatus.textContent=quranLetterTimeline.length?'Vocal prêt. '+quranSpokenLetterIndexes.length+' lettres reconnues ; les repères de suivi sont prêts. Vous pouvez enregistrer la leçon.':'Vocal prêt et conservé. Aucune lettre n’a pu être synchronisée par la reconnaissance arabe sur cet appareil ; la leçon reste enregistrable, avec un suivi de secours pendant la lecture.';
       };
       quranAudioRecordingStartedAt=performance.now();quranLetterTimeline=[];if(discardQuranDraft)discardQuranDraft.disabled=true;
       const speechFollowStarted=startQuranSpeechForRecording();
