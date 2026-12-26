@@ -2806,3 +2806,12 @@ body.taha-student-entry #studentInstallAppBtn{width:100%;min-height:46px}
 .quran-follow-word.is-speaking{background:#f3d46b!important;color:#123d2d!important;box-shadow:0 0 0 2px rgba(243,212,107,.25)}
 .quran-follow-end{white-space:pre}
 @media(max-width:640px){.quran-follow-toolbar{align-items:stretch}.quran-follow-toolbar button{width:100%}.quran-follow-toolbar [role="status"]{flex-basis:100%}}
+
+
+/* Letter-by-letter visual recitation tracker */
+#quranFollowAudio{display:block;width:100%;margin:10px 0;min-height:42px}
+.quran-follow-word{display:inline-flex;direction:rtl;white-space:nowrap;align-items:baseline}
+.quran-follow-letter{display:inline-block;border-radius:4px;transition:background-color .08s,color .08s,transform .08s}
+.quran-follow-letter.is-speaking{background:#f3c84b!important;color:#063f2c!important;outline:2px solid rgba(243,200,75,.4);transform:translateY(-2px)}
+.quran-follow-word.is-speaking{background:rgba(243,200,75,.12);border-radius:6px}
+.quran-follow-toolbar [role="status"]{font-weight:600}
