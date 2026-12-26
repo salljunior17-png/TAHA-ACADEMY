@@ -844,7 +844,7 @@ if(tahaQuranMicAudio){
  tahaQuranMicAudio.addEventListener('timeupdate',sync);
  tahaQuranMicAudio.addEventListener('seeked',sync);
  tahaQuranMicAudio.addEventListener('play',sync);
- tahaQuranMicAudio.addEventListener('ended',()=>resetTahaQuranMicLetters());
+ // Les lettres confirmées restent colorées même après la fin de la réécoute.
  tahaQuranMicAudio.addEventListener('loadedmetadata',()=>{tahaQuranMicAudio.currentTime=0;sync();});
 }
 
