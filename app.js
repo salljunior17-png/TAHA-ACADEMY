@@ -565,6 +565,154 @@ $('quranModeSurah')?.addEventListener('click',()=>{
 });
 void loadTahaQuranPage(tahaQuranCurrentPage);
 
+/* Lecture continue du Mushaf avec synchronisation mot par mot à partir des
+   segments audio de Quran Foundation. Les mots actifs sont colorés pendant la récitation. */
+let tahaQuranFollowChunks=[],tahaQuranFollowChunkIndex=0,tahaQuranFollowActive=false,tahaQuranFollowLoading=false;
+const tahaQuranFollowAudio=$('quranFollowAudio');
+const tahaQuranFollowStatus=$('quranFollowStatus');
+function setTahaQuranFollowStatus(message){if(tahaQuranFollowStatus)tahaQuranFollowStatus.textContent=message;}
+function clearTahaQuranWordHighlights(){
+ $('quranMushafPage')?.querySelectorAll('.quran-follow-word.is-speaking').forEach(node=>node.classList.remove('is-speaking'));
+}
+function renderTahaQuranFollowWords(verses){
+ const reader=$('quranMushafPage');if(!reader)return;
+ for(const verse of verses){
+  const key=String(verse.verse_key||((verse.chapter_id||verse.chapter?.id)+':'+(verse.verse_number||verse.verse_number_in_chapter)));
+  const ayahNumber=Number(String(key).split(':')[1]);
+  const target=reader.querySelector('.quran-mushaf-ayah-block .quran-mushaf-ayah')&&[...reader.querySelectorAll('.quran-mushaf-ayah')].find(node=>{
+   const marker=node.querySelector('.quran-mushaf-ayah-number');return Number((marker?.textContent||'').replace(/[^0-9]/g,''))===ayahNumber;
+  });
+  if(!target||!Array.isArray(verse.words)||!verse.words.length)continue;
+  const marker=target.querySelector('.quran-mushaf-ayah-number');
+  const markerHtml=marker?marker.outerHTML:'';
+  const wordHtml=verse.words.map((word,index)=>{
+   const wordText=word.text_uthmani||word.text||'';
+   if(!wordText)return '';
+   if(word.char_type_name==='end')return '<span class="quran-follow-end">'+escapeTaha(wordText)+'</span> ';
+   const position=Number(word.position||index+1);
+   return '<span class="quran-follow-word" data-quran-follow-word="'+escapeTaha(key+':'+position)+'">'+escapeTaha(wordText)+'</span> ';
+  }).join('');
+  target.innerHTML=wordHtml+markerHtml;
+ }
+}
+async function fetchTahaQuranFollowPage(page){
+ const url='https://api.quran.com/api/v4/verses/by_page/'+page+'?words=true&word_fields=text_uthmani&per_page=50';
+ const response=await fetch(url,{headers:{Accept:'application/json'}});
+ if(!response.ok)throw new Error('Le texte synchronisé est indisponible ('+response.status+').');
+ const payload=await response.json(),verses=payload?.verses||[];
+ if(!verses.length)throw new Error('Aucun mot synchronisable n’a été reçu pour cette page.');
+ return verses;
+}
+async function fetchTahaQuranChapterTrack(chapter){
+ const url='https://api.quran.com/api/v4/chapter_recitations/7/'+chapter+'?segments=true';
+ const response=await fetch(url,{headers:{Accept:'application/json'}});
+ if(!response.ok)throw new Error('La piste audio du récitateur est indisponible pour la sourate '+chapter+' ('+response.status+').');
+ const payload=await response.json();
+ const file=payload?.audio_file||payload?.audio_files?.[0]||payload?.audioFile;
+ const audioUrl=file?.audio_url||file?.url;
+ if(!audioUrl)throw new Error('Aucune adresse audio valide pour la sourate '+chapter+'.');
+ return {chapter,audioUrl,timestamps:file.timestamps||payload.timestamps||[]};
+}
+async function prepareTahaQuranFollowPage(page){
+ const verses=await fetchTahaQuranFollowPage(page);
+ renderTahaQuranFollowWords(verses);
+ const grouped=[];
+ for(const verse of verses){
+  const chapter=Number(verse.chapter_id||String(verse.verse_key).split(':')[0]);
+  const verseKey=String(verse.verse_key||chapter+':'+verse.verse_number);
+  let group=grouped[grouped.length-1];
+  if(!group||group.chapter!==chapter){group={chapter,verseKeys:[],timestamps:[]};grouped.push(group);}
+  group.verseKeys.push(verseKey);
+ }
+ for(const group of grouped){
+  const track=await fetchTahaQuranChapterTrack(group.chapter);
+  const timingByKey=new Map((track.timestamps||[]).map(item=>[String(item.verse_key),item]));
+  const selected=group.verseKeys.map(key=>timingByKey.get(key)).filter(Boolean);
+  if(!selected.length)throw new Error('Les repères de synchronisation ne sont pas disponibles pour la sourate '+group.chapter+'.');
+  group.audioUrl=track.audioUrl;group.timestamps=selected;
+  group.startMs=Number(selected[0].timestamp_from||0);
+  group.endMs=Number(selected[selected.length-1].timestamp_to||0);
+  if(!group.timestamps.some(item=>Array.isArray(item.segments)&&item.segments.length))throw new Error('Le récitateur ne fournit pas de repères mot par mot pour la sourate '+group.chapter+'.');
+ }
+ return grouped;
+}
+function highlightTahaQuranFollowWord(chunk,timeMs){
+ let active=null;
+ for(const timing of chunk.timestamps){
+  const segments=Array.isArray(timing.segments)?timing.segments:[];
+  for(const segment of segments){
+   if(Array.isArray(segment)&&Number(segment[1])<=timeMs)active={key:String(timing.verse_key)+':'+Number(segment[0]),start:Number(segment[1]),end:Number(segment[2])};
+  }
+ }
+ if(!active)return;
+ const selector='[data-quran-follow-word="'+CSS.escape(active.key)+'"]';
+ const next=$('quranMushafPage')?.querySelector(selector);
+ if(!next)return;
+ const previous=$('quranMushafPage')?.querySelector('.quran-follow-word.is-speaking');
+ if(previous&&previous!==next)previous.classList.remove('is-speaking');
+ next.classList.add('is-speaking');
+}
+async function startTahaQuranFollowChunk(index){
+ const chunk=tahaQuranFollowChunks[index];if(!chunk)return finishTahaQuranFollow();
+ tahaQuranFollowChunkIndex=index;
+ const audio=tahaQuranFollowAudio;if(!audio)throw new Error('Lecteur audio introuvable.');
+ clearTahaQuranWordHighlights();
+ audio.pause();audio.src=chunk.audioUrl;audio.load();
+ await new Promise((resolve,reject)=>{
+  const done=()=>{cleanup();resolve();},fail=()=>{cleanup();reject(new Error('Impossible de charger le fichier audio.'))};
+  const cleanup=()=>{audio.removeEventListener('loadedmetadata',done);audio.removeEventListener('error',fail);};
+  audio.addEventListener('loadedmetadata',done,{once:true});audio.addEventListener('error',fail,{once:true});
+ });
+ audio.currentTime=Math.max(0,chunk.startMs/1000);
+ await audio.play();
+ if($('quranFollowStop'))$('quranFollowStop').disabled=false;
+ setTahaQuranFollowStatus('Lecture en cours · sourate '+chunk.chapter+' · les mots se colorent au rythme de la récitation.');
+}
+function finishTahaQuranFollow(){
+ tahaQuranFollowActive=false;tahaQuranFollowLoading=false;
+ if(tahaQuranFollowAudio)tahaQuranFollowAudio.pause();
+ clearTahaQuranWordHighlights();
+ if($('quranFollowPlay'))$('quranFollowPlay').disabled=false;
+ if($('quranFollowStop'))$('quranFollowStop').disabled=true;
+ setTahaQuranFollowStatus('Lecture terminée. Vous pouvez relancer le suivi.');
+}
+if(tahaQuranFollowAudio){
+ tahaQuranFollowAudio.addEventListener('timeupdate',()=>{
+  if(!tahaQuranFollowActive)return;
+  const chunk=tahaQuranFollowChunks[tahaQuranFollowChunkIndex];if(!chunk)return;
+  const ms=tahaQuranFollowAudio.currentTime*1000;
+  highlightTahaQuranFollowWord(chunk,ms);
+  if(chunk.endMs&&ms>=chunk.endMs-100){
+   if(tahaQuranFollowChunkIndex<tahaQuranFollowChunks.length-1){
+    void startTahaQuranFollowChunk(tahaQuranFollowChunkIndex+1).catch(error=>{finishTahaQuranFollow();setTahaQuranFollowStatus(error.message||'Lecture impossible.');});
+   }else finishTahaQuranFollow();
+  }
+ });
+ tahaQuranFollowAudio.addEventListener('ended',()=>{
+  if(!tahaQuranFollowActive)return;
+  if(tahaQuranFollowChunkIndex<tahaQuranFollowChunks.length-1)void startTahaQuranFollowChunk(tahaQuranFollowChunkIndex+1).catch(error=>{finishTahaQuranFollow();setTahaQuranFollowStatus(error.message||'Lecture impossible.');});
+  else finishTahaQuranFollow();
+ });
+}
+$('quranFollowPlay')?.addEventListener('click',async()=>{
+ const button=$('quranFollowPlay');if(tahaQuranFollowLoading)return;
+ button.disabled=true;tahaQuranFollowLoading=true;setTahaQuranFollowStatus('Préparation de l’audio et des repères mot par mot…');
+ try{
+  tahaQuranFollowChunks=await prepareTahaQuranFollowPage(tahaQuranCurrentPage);
+  tahaQuranFollowActive=true;tahaQuranFollowLoading=false;
+  await startTahaQuranFollowChunk(0);
+ }catch(error){
+  tahaQuranFollowActive=false;tahaQuranFollowLoading=false;button.disabled=false;
+  setTahaQuranFollowStatus('Suivi indisponible : '+(error?.message||'erreur inconnue')+' Réessayez après vérification de la connexion.');
+ }
+});
+$('quranFollowStop')?.addEventListener('click',()=>{
+ tahaQuranFollowActive=false;if(tahaQuranFollowAudio)tahaQuranFollowAudio.pause();
+ clearTahaQuranWordHighlights();if($('quranFollowPlay'))$('quranFollowPlay').disabled=false;
+ if($('quranFollowStop'))$('quranFollowStop').disabled=true;
+ setTahaQuranFollowStatus('Récitation arrêtée.');
+});
+
 /* Registre privé des 114 sourates apprises par chaque élève. */
 let tahaAdminQuranStudents=[],tahaAdminQuranRows=[],tahaAdminQuranSelectedStudentId='';
 async function applyTahaQuranLessonMastery(studentId,lesson,teacherId){
