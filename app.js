@@ -728,6 +728,77 @@ $('quranFollowPlay')?.addEventListener('click',async()=>{
   setTahaQuranFollowStatus('Suivi indisponible : '+(error?.message||'erreur inconnue')+' Réessayez après vérification de la connexion.');
  }
 });
+/* Microphone mode: record the teacher/student voice and use live Arabic speech
+   recognition to follow the spoken letters on the currently displayed Mushaf page. */
+let tahaQuranMicRecognition=null,tahaQuranMicRecorder=null,tahaQuranMicStream=null,tahaQuranMicParts=[],tahaQuranMicUrl=null,tahaQuranMicActive=false,tahaQuranMicCursor=0;
+function normalizeTahaQuranSpeech(value){
+ return Array.from(String(value||'').normalize('NFD').replace(/[\\u064B-\\u065F\\u0670\\u0640\\u06D6-\\u06ED]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي')).filter(ch=>/[\\u0621-\\u064A]/.test(ch));
+}
+function resetTahaQuranMicLetters(){
+ $('quranMushafPage')?.querySelectorAll('.quran-follow-letter.is-speaking,.quran-follow-word.is-speaking').forEach(el=>el.classList.remove('is-speaking'));
+}
+function followTahaQuranMicTranscript(transcript){
+ const spoken=normalizeTahaQuranSpeech(transcript);
+ if(!spoken.length)return;
+ const nodes=[...($('quranMushafPage')?.querySelectorAll('.quran-follow-letter')||[])];
+ if(!nodes.length){setTahaQuranFollowStatus('Aucun texte arabe synchronisable sur cette page. Rechargez la page du Mushaf.');return;}
+ const expected=nodes.map(node=>normalizeTahaQuranSpeech(node.textContent)[0]||'');
+ for(const char of spoken){
+  let found=-1;
+  for(let i=tahaQuranMicCursor;i<Math.min(expected.length,tahaQuranMicCursor+36);i++){if(expected[i]===char){found=i;break;}}
+  if(found<0)continue;
+  resetTahaQuranMicLetters();
+  nodes[found].classList.add('is-speaking');
+  nodes[found].closest('.quran-follow-word')?.classList.add('is-speaking');
+  tahaQuranMicCursor=found+1;
+ }
+ setTahaQuranFollowStatus('Micro actif · '+tahaQuranMicCursor+' lettres reconnues et suivies dans le Mushaf.');
+}
+async function stopTahaQuranMicFollow(){
+ tahaQuranMicActive=false;
+ try{tahaQuranMicRecognition?.stop();}catch(_){}
+ if(tahaQuranMicRecorder&&tahaQuranMicRecorder.state!=='inactive')tahaQuranMicRecorder.stop();
+ if(tahaQuranMicStream)tahaQuranMicStream.getTracks().forEach(track=>track.stop());
+ $('quranMicFollowStart')?.removeAttribute('disabled');
+ if($('quranMicFollowStop'))$('quranMicFollowStop').disabled=true;
+}
+$('quranMicFollowStart')?.addEventListener('click',async()=>{
+ const start=$('quranMicFollowStart'),stop=$('quranMicFollowStop');
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){setTahaQuranFollowStatus('La reconnaissance vocale arabe nécessite Chrome récent sur Android ou un navigateur compatible.');return;}
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){setTahaQuranFollowStatus('Ce navigateur ne permet pas l’enregistrement audio. Essayez Chrome récent en HTTPS.');return;}
+ if(![...($('quranMushafPage')?.querySelectorAll('.quran-follow-letter')||[])].length){setTahaQuranFollowStatus('Ouvrez d’abord une page du Mushaf et attendez le chargement du texte.');return;}
+ try{
+  start.disabled=true;setTahaQuranFollowStatus('Demande d’accès au microphone…');
+  tahaQuranMicStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  tahaQuranMicParts=[];tahaQuranMicCursor=0;resetTahaQuranMicLetters();
+  tahaQuranMicRecorder=new MediaRecorder(tahaQuranMicStream);
+  tahaQuranMicRecorder.ondataavailable=e=>{if(e.data&&e.data.size)tahaQuranMicParts.push(e.data);};
+  tahaQuranMicRecorder.onstop=()=>{
+   if(tahaQuranMicUrl)URL.revokeObjectURL(tahaQuranMicUrl);
+   tahaQuranMicUrl=URL.createObjectURL(new Blob(tahaQuranMicParts,{type:tahaQuranMicRecorder?.mimeType||'audio/webm'}));
+   const player=$('quranFollowAudio');if(player){player.src=tahaQuranMicUrl;player.hidden=false;player.load();}
+   setTahaQuranFollowStatus('Enregistrement terminé. Appuyez sur lecture pour réécouter votre récitation.');
+  };
+  tahaQuranMicRecorder.start();
+  tahaQuranMicRecognition=new SpeechRecognition();
+  tahaQuranMicRecognition.lang='ar-SA';tahaQuranMicRecognition.continuous=true;tahaQuranMicRecognition.interimResults=true;tahaQuranMicRecognition.maxAlternatives=1;
+  tahaQuranMicRecognition.onresult=event=>{
+   let transcript='';
+   for(let i=event.resultIndex;i<event.results.length;i++)transcript+=' '+event.results[i][0].transcript;
+   followTahaQuranMicTranscript(transcript);
+  };
+  tahaQuranMicRecognition.onerror=event=>setTahaQuranFollowStatus('Micro/reconnaissance : '+(event.error==='not-allowed'?'autorisez le microphone.':event.error||'erreur'));
+  tahaQuranMicRecognition.onend=()=>{if(tahaQuranMicActive){try{tahaQuranMicRecognition.start();}catch(_){}}};
+  tahaQuranMicActive=true;tahaQuranMicRecognition.start();
+  stop.disabled=false;setTahaQuranFollowStatus('Je vous écoute en arabe. Récitez clairement le passage affiché.');
+ }catch(error){
+  start.disabled=false;stop.disabled=true;
+  if(tahaQuranMicStream)tahaQuranMicStream.getTracks().forEach(track=>track.stop());
+  setTahaQuranFollowStatus('Impossible de démarrer le microphone : '+(error?.message||'vérifiez les autorisations du navigateur.'));
+ }
+});
+$('quranMicFollowStop')?.addEventListener('click',()=>{void stopTahaQuranMicFollow();});
 $('quranFollowStop')?.addEventListener('click',()=>{
  tahaQuranFollowActive=false;if(tahaQuranFollowAudio)tahaQuranFollowAudio.pause();
  clearTahaQuranWordHighlights();if($('quranFollowPlay'))$('quranFollowPlay').disabled=false;
