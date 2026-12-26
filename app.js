@@ -776,13 +776,12 @@ function mapTahaQuranMicTranscript(transcript,startCursor,atMs,commit){
   matches.forEach((index,i)=>tahaQuranMicTimeline.push({index,at_ms:Math.max(0,Math.round(atMs+i*spacing))}));
   tahaQuranMicCursor=cursor;
  }
- resetTahaQuranMicLetters();
- const show=commit?matches.slice(-1):matches.slice(-1);
- if(show.length){
-  const node=nodes[show[0]];
+ // Garder la progression visible : les lettres déjà récitées restent colorées.
+ matches.forEach(index=>{
+  const node=nodes[index];
   node.classList.add('is-speaking');
   node.closest('.quran-follow-word')?.classList.add('is-speaking');
- }
+ });
  return {cursor,mapped};
 }
 function followTahaQuranMicTranscript(transcript,isFinal){
@@ -815,7 +814,9 @@ $('quranMicFollowStart')?.addEventListener('click',async()=>{
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){setTahaQuranFollowStatus('Enregistrement indisponible dans ce navigateur. Ouvrez TAHA dans Chrome ou Safari récent, en HTTPS, puis autorisez le microphone.');return;}
  if(![...($('quranMushafPage')?.querySelectorAll('.quran-follow-letter')||[])].length){setTahaQuranFollowStatus('Ouvrez d’abord une page du Mushaf et attendez le chargement du texte.');return;}
  try{
-  start.disabled=true;setTahaQuranFollowStatus('Demande d’accès au microphone…');
+  start.disabled=true;setTahaQuranFollowStatus('Préparation des versets et des lettres…');
+  const micVerses=await fetchTahaQuranFollowPage(tahaQuranCurrentPage);
+  renderTahaQuranFollowWords(micVerses);
   tahaQuranMicStream=await navigator.mediaDevices.getUserMedia({audio:true});
   tahaQuranMicParts=[];tahaQuranMicCursor=0;tahaQuranMicTimeline=[];tahaQuranMicStartedAt=performance.now();resetTahaQuranMicLetters();
   tahaQuranMicRecorder=new MediaRecorder(tahaQuranMicStream);
