@@ -618,6 +618,7 @@ function renderTahaQuranFollowWords(verses){
   const key=String(verse.verse_key||((verse.chapter_id||verse.chapter?.id)+':'+(verse.verse_number||verse.verse_number_in_chapter)));
   const target=pageAyahNodes[verseIndex];
   if(!target||!Array.isArray(verse.words)||!verse.words.length)continue;
+  target.dataset.quranVerseKey=key;
   const marker=target.querySelector('.quran-mushaf-ayah-number');
   const markerHtml=marker?marker.outerHTML:'';
   const wordHtml=verse.words.map((word,index)=>{
@@ -780,8 +781,12 @@ function mapTahaQuranMicTranscript(transcript,startCursor,atMs,commit){
  }
  const spacing=Math.min(90,Math.max(35,Math.round(360/Math.max(1,matches.length))));
  matches.forEach((index,i)=>{
-  tahaQuranMicTimeline.push({index,at_ms:Math.max(0,Math.round(atMs-(matches.length-i-1)*spacing))});
-  const node=nodes[index];node.classList.add('is-speaking');node.closest('.quran-follow-word')?.classList.add('is-speaking');
+  const node=nodes[index],verseNode=node.closest('.quran-mushaf-ayah');
+  const nextVerseNode=nodes[index+1]?.closest('.quran-mushaf-ayah');
+  const verseKey=verseNode?.dataset.quranVerseKey||'';
+  const completesVerse=!!verseNode&&nextVerseNode!==verseNode;
+  tahaQuranMicTimeline.push({index,verse_key:completesVerse?verseKey:'',at_ms:Math.max(0,Math.round(atMs-(matches.length-i-1)*spacing))});
+  if(completesVerse)verseNode.classList.add('quran-follow-verse-complete');
  });
  tahaQuranMicTimeline.sort((a,b)=>a.at_ms-b.at_ms);tahaQuranMicCursor=cursor;
  return {cursor,mapped};
@@ -791,7 +796,7 @@ function followTahaQuranMicTranscript(transcript,isFinal){
  const now=Math.max(0,Math.round(performance.now()-tahaQuranMicStartedAt));
  const result=mapTahaQuranMicTranscript(transcript,tahaQuranMicCursor,now,true);
  if(!result.mapped)return;
- setTahaQuranFollowStatus('Verset reconnu : '+result.mapped+' lettres confirmées et colorées.');
+ setTahaQuranFollowStatus('Récitation reconnue : le trait apparaît uniquement à la fin de chaque verset complet.');
 }
 async function stopTahaQuranMicFollow(){
  if(!tahaQuranMicActive&&(!tahaQuranMicRecorder||tahaQuranMicRecorder.state==='inactive'))return;
@@ -859,12 +864,15 @@ const tahaQuranMicAudio=$('quranFollowAudio');
 if(tahaQuranMicAudio){
  const sync=()=>{
   const ms=tahaQuranMicAudio.currentTime*1000;
-  const nodes=[...($('quranMushafPage')?.querySelectorAll('.quran-follow-letter')||[])];
-  resetTahaQuranMicLetters();let last=null;
+  resetTahaQuranMicLetters();
+  clearTahaQuranCompletedVerses();
+  let last=null;
   for(const item of tahaQuranMicTimeline){
    if(item.at_ms>ms)break;
-   const node=nodes[item.index];if(!node)continue;
-   node.classList.add('is-speaking');node.closest('.quran-follow-word')?.classList.add('is-speaking');last=node;
+   if(!item.verse_key)continue;
+   const verseNode=$('quranMushafPage')?.querySelector('.quran-mushaf-ayah[data-quran-verse-key="'+CSS.escape(item.verse_key)+'"]');
+   if(!verseNode)continue;
+   verseNode.classList.add('quran-follow-verse-complete');last=verseNode;
   }
   if(last)last.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});
  };
