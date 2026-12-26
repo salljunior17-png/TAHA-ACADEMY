@@ -2616,7 +2616,10 @@ async function loadStudentFolder(studentId,adminView=false){
      }
      if(!heard.length){if(!provisional)quranLastRecognizedAtMs=heardAtMs;return;}
      const foundIndexes=findExactArabicLetterRun(expected,heard,quranSpeechCursor,8);
-     if(!foundIndexes.length)return;
+     if(!foundIndexes.length){
+      quranProvisionalLetterIndexes.forEach(index=>{if(!quranSpokenLetterIndexes.includes(index))letters[index]?.classList.remove('quran-live-spoken')});
+      quranProvisionalLetterIndexes=[];quranProvisionalLetterTimes.clear();return;
+     }
      const cursor=foundIndexes[foundIndexes.length-1]+1;
      if(provisional){
       quranProvisionalLetterIndexes.forEach(index=>{if(!quranSpokenLetterIndexes.includes(index))letters[index]?.classList.remove('quran-live-spoken')});
