@@ -78,12 +78,21 @@
     panel.hidden = false;
     panel.classList.remove('taha-call-live-mini');
     const returnSiteButton = byId('tahaCallReturnSite');
-    if (returnSiteButton) { returnSiteButton.textContent = '↙ Réduire · Retour au site'; returnSiteButton.onclick = () => {
-      const mini = !panel.classList.contains('taha-call-live-mini');
-      panel.classList.toggle('taha-call-live-mini', mini);
-      returnSiteButton.textContent = mini ? '↗ Revenir à l’appel' : '↙ Réduire · Retour au site';
-      returnSiteButton.setAttribute('aria-label', mini ? 'Revenir à l’appel sans le quitter' : 'Réduire l’appel et retourner au site');
-    }; }
+    if (returnSiteButton) {
+      returnSiteButton.textContent = '↙ Retour au tableau de bord';
+      returnSiteButton.setAttribute('aria-label','Retourner au site sans quitter l’appel audio/vidéo');
+      returnSiteButton.onclick = () => {
+        const mini = !panel.classList.contains('taha-call-live-mini');
+        // Important : ne jamais déplacer/détruire l’iframe Jitsi, ni appeler
+        // hangup/dispose ici. Seule la taille du panneau change.
+        panel.classList.toggle('taha-call-live-mini', mini);
+        returnSiteButton.textContent = mini ? '↗ Revenir à l’appel' : '↙ Retour au tableau de bord';
+        returnSiteButton.setAttribute('aria-label', mini ? 'Revenir à l’appel en plein écran sans le quitter' : 'Retourner au tableau de bord sans quitter l’appel audio/vidéo');
+        if (mini) {
+          status('tahaCallMediaStatus','Appel maintenu en petite fenêtre. Vous pouvez consulter le tableau de bord et les documents ; touchez « Revenir à l’appel » pour retrouver la salle.');
+        }
+      };
+    }
     byId('tahaCallEndRoom').hidden = !isHost;
     // Les commandes TAHA ne sont actives qu'après l'entrée réelle dans la conférence Jitsi.
     // Avant « Rejoindre », l'iframe de pré-connexion ne possède pas encore les pistes média.
@@ -132,16 +141,23 @@
       const directButton = byId('tahaCallOpenStandalone');
       const shareScreenButton = byId('tahaCallShareScreen');
       if (shareScreenButton) {
+        // Même commande Jitsi pour l’administrateur et l’élève : laisser Jitsi
+        // et le système décider si le partage est disponible sur cet appareil.
+        shareScreenButton.hidden = false;
         shareScreenButton.disabled = false;
         shareScreenButton.textContent = '🖥️ Partager mon écran';
+        shareScreenButton.setAttribute('aria-label','Partager mon écran sans quitter le cours');
         shareScreenButton.onclick = () => {
-          if (!activeApi) return;
-          if (!navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== 'function') {
-            status('tahaCallMediaStatus','Le partage d’écran n’est pas pris en charge par ce navigateur sur cet appareil. L’appel reste actif. Essayez depuis un ordinateur ou un navigateur compatible.');
+          if (!activeApi) {
+            status('tahaCallMediaStatus','La salle audio/vidéo est encore en préparation. Rejoignez d’abord le cours.');
             return;
           }
-          try { activeApi.executeCommand('toggleShareScreen'); status('tahaCallMediaStatus','Choisissez l’écran, la fenêtre ou l’onglet à partager.'); }
-          catch (error) { status('tahaCallMediaStatus','Le partage d’écran n’a pas pu démarrer : ' + (error?.message || 'fonction indisponible sur cet appareil') + '.'); }
+          try {
+            activeApi.executeCommand('toggleShareScreen');
+            status('tahaCallMediaStatus','Demande de partage envoyée. Si votre appareil le permet, choisissez l’écran, la fenêtre ou l’onglet à partager.');
+          } catch (error) {
+            status('tahaCallMediaStatus','Le partage d’écran est indisponible dans ce navigateur ou sur cet appareil : ' + (error?.message || 'fonction non autorisée') + '. L’appel audio/vidéo reste actif.');
+          }
         };
       }
       let micMuted = false;
@@ -212,6 +228,13 @@
         jitsiFrame.setAttribute('allowfullscreen', '');
         jitsiFrame.setAttribute('title', 'Salle de cours TAHA Academy Online');
       }
+      activeApi.addEventListener('screenSharingStatusChanged', event => {
+        const sharing = !!event?.on;
+        if (shareScreenButton) shareScreenButton.textContent = sharing ? '■ Arrêter le partage d’écran' : '🖥️ Partager mon écran';
+        status('tahaCallMediaStatus', sharing
+          ? 'Votre écran est partagé avec les participants. L’appel audio/vidéo continue.'
+          : 'Le partage d’écran est arrêté. L’appel audio/vidéo continue.');
+      });
       activeApi.addEventListener('videoConferenceJoined', () => {
         if (byId('tahaCallMicToggle')) byId('tahaCallMicToggle').disabled = false;
         if (byId('tahaCallCameraToggle')) byId('tahaCallCameraToggle').disabled = room.mode === 'audio';
