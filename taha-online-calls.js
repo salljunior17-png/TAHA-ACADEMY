@@ -7,6 +7,20 @@
   let initUserId = '', pollingTimer = null, jitsiLoader = null, messengerCallListenerUserId = '';
   let requestsInitialized = false, seenCallRequestIds = new Set(), callAudioContext = null;
   let masterclassWhatsappQueue = [];
+  let callHistoryGuardRoomId = '';
+  const ACTIVE_ROOM_STORAGE_KEY = 'taha_active_course_room_v1';
+  const saveActiveRoom = (room, isHost) => { try { sessionStorage.setItem(ACTIVE_ROOM_STORAGE_KEY, JSON.stringify({id:room.id,isHost:!!isHost})); } catch (_) {} };
+  const clearSavedActiveRoom = () => { try { sessionStorage.removeItem(ACTIVE_ROOM_STORAGE_KEY); } catch (_) {} };
+  window.tahaCallHasActiveCourse = () => !!activeRoom;
+  window.addEventListener('popstate', () => {
+    if (!activeRoom) return;
+    try { history.pushState({tahaCallActive:true}, '', location.href); } catch (_) {}
+    const panel = byId('tahaCallLivePanel');
+    if (panel) panel.classList.add('taha-call-live-mini');
+    const button = byId('tahaCallReturnSite');
+    if (button) { button.textContent = '↗ Revenir à l’appel'; button.setAttribute('aria-label','Revenir à l’appel sans le quitter'); }
+    status('tahaCallStudentStatus','Le cours continue. Appuyez sur « Revenir à l’appel » pour retrouver la vidéo.');
+  });
 
   const byId = id => document.getElementById(id);
   const status = (id, message) => {
@@ -63,6 +77,11 @@
   }
   function showRoom(room, isHost) {
     activeRoom = room; activeIsHost = isHost;
+    saveActiveRoom(room, isHost);
+    if (callHistoryGuardRoomId !== room.id) {
+      try { history.pushState({tahaCallActive:true}, '', location.href); } catch (_) {}
+      callHistoryGuardRoomId = room.id;
+    }
     if (roomStatusTimer) { clearInterval(roomStatusTimer); roomStatusTimer = null; }
     const panel = byId('tahaCallLivePanel');
     const mount = byId('tahaCallJitsi');
@@ -106,7 +125,7 @@
         const closingApi = activeApi; activeApi = null;
         if (closingApi) { try { closingApi.executeCommand('hangup'); closingApi.dispose(); } catch (_) {} }
         restoreCallPanel();
-        activeRoom = null; activeIsHost = false;
+        activeRoom = null; activeIsHost = false; clearSavedActiveRoom(); callHistoryGuardRoomId = '';
         status(isHost ? 'tahaCallAdminStatus' : 'tahaCallStudentStatus','Le professeur a terminé le cours. L’appel est fermé.');
       } catch (error) { console.warn('TAHA room status check failed', error); }
     }, 4000);
@@ -568,6 +587,7 @@
       if (roomStatusTimer) { clearInterval(roomStatusTimer); roomStatusTimer = null; }
       if (activeApi) { try { activeApi.executeCommand('hangup'); activeApi.dispose(); } catch (_) {} activeApi = null; }
       restoreCallPanel();
+      activeRoom = null; activeIsHost = false; clearSavedActiveRoom(); callHistoryGuardRoomId = '';
       status('tahaCallAdminStatus','Cours terminé pour tous les participants.');
       await loadAdminRooms();
     } catch (error) { status('tahaCallAdminStatus',error.message || 'Impossible de terminer la séance.'); }
@@ -580,6 +600,7 @@
     activeApi = null;
     if (leavingApi) { try { leavingApi.executeCommand('hangup'); leavingApi.dispose(); } catch (_) {} }
     byId('tahaCallLivePanel').hidden = true;
+    clearSavedActiveRoom(); callHistoryGuardRoomId = '';
     status('tahaCallStudentStatus','Vous avez quitté le cours. Le professeur peut continuer avec les autres participants.');
     activeRoom = null;
   }
@@ -1094,6 +1115,21 @@
   });
   window.addEventListener('online', resumeActiveCourseAfterInterruption);
 
+  async function restoreSavedCourseForMember() {
+    if (!ctx?.client || activeRoom) return;
+    let saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem(ACTIVE_ROOM_STORAGE_KEY) || 'null'); } catch (_) {}
+    if (!saved?.id) return;
+    try {
+      const result = await ctx.client.from('taha_call_rooms')
+        .select('id,status,room_name,room_password,mode,title,student_id,planned_duration_minutes')
+        .eq('id', saved.id).maybeSingle();
+      if (result.error || result.data?.status !== 'live') { clearSavedActiveRoom(); return; }
+      status('tahaCallStudentStatus','Reprise de votre cours en direct…');
+      showRoom(result.data, !!saved.isHost);
+    } catch (error) { console.warn('TAHA restore saved course failed', error); }
+  }
+
   window.initTahaOnlineCalls = function (next) {
     if (!next?.client || !next?.profile || !next?.user) return;
     ctx = next;
@@ -1107,6 +1143,7 @@
     }
     if (initUserId === next.user.id) { loadAdminRooms(); loadRequests(); renderMasterclassRecipients(); refreshMasterclassLink(); return; }
     initUserId = next.user.id;
+    restoreSavedCourseForMember();
     const admin = ['admin','director'].includes(next.profile.role);
     const adminPanel = byId('tahaCallAdminPanel');
     if (adminPanel) adminPanel.hidden = !admin;
