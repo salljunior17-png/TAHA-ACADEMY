@@ -199,10 +199,12 @@
         <div id="quranPageStatus" class="quran-page-status" role="status" aria-live="polite">Chargement de la page du Mushaf…</div>
         <article id="quranMushafPage" class="quran-mushaf-page" aria-label="Page du Noble Coran"><div class="quran-mushaf-loading">جاري تحميل القرآن الكريم…</div></article>
         <div class="quran-mic-panel">
+          <button type="button" class="primary-btn" id="quranFollowPlay">▶ Écouter et colorer pendant la récitation</button>
+          <button type="button" class="secondary-btn" id="quranFollowStop" disabled>Arrêter la lecture</button>
           <button type="button" class="primary-btn quran-mic-main" id="quranMicFollowStart">🎙️ Commencer ma récitation</button>
-          <button type="button" id="quranMicFollowStop" hidden disabled>Arrêter</button>
-          <span id="quranFollowStatus" role="status" aria-live="polite">Choisissez le passage, puis appuyez sur le micro pour réciter et suivre les lettres.</span>
-          <audio id="quranFollowAudio" controls preload="none" playsinline hidden></audio>
+          <button type="button" id="quranMicFollowStop" hidden disabled>Arrêter mon micro</button>
+          <span id="quranFollowStatus" role="status" aria-live="polite">Choisissez une page, puis lancez l’audio : les mots et les lettres se coloreront au rythme de la récitation.</span>
+          <audio id="quranFollowAudio" controls preload="none" playsinline></audio>
         </div>
         <p class="quran-page-note">Texte arabe uthmānī · Pagination du Mushaf de Médine · 604 pages</p>
       </div>
