@@ -1736,6 +1736,34 @@ function splitArabicLetters(value){
  return out;
 }
 
+function normalizeArabicSpeechToken(value){
+ return String(value||'').normalize('NFD')
+  .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'')
+  .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي')
+  .replace(/[۞۩،؛؟.!:,؛ـ]/g,'').trim();
+}
+function normalizeArabicSpeechUnits(value){
+ const names={
+  'الف':'ا','الفا':'ا','باء':'ب','تا':'ت','تاء':'ت','ثاء':'ث','جيم':'ج','حاء':'ح','خاء':'خ',
+  'دال':'د','ذال':'ذ','راء':'ر','زاي':'ز','زين':'ز','سين':'س','شين':'ش','صاد':'ص','ضاد':'ض',
+  'طاء':'ط','ظاء':'ظ','عين':'ع','غين':'غ','فاء':'ف','قاف':'ق','كاف':'ك','لام':'ل','ميم':'م',
+  'نون':'ن','هاء':'ه','واو':'و','ياء':'ي','همزه':'ء','همزة':'ء'
+ };
+ return String(value||'').split(/[\s]+/).flatMap(part=>{
+  const token=normalizeArabicSpeechToken(part);
+  if(!token)return [];
+  if(names[token])return [names[token]];
+  return Array.from(token).filter(ch=>/^[\u0621-\u064A]$/.test(ch));
+ });
+}
+function findExactArabicLetterRun(expectedLetters,spokenUnits,cursor=0,searchAhead=8){
+ const target=expectedLetters.join(''),heard=spokenUnits.join('');
+ if(!target||!heard)return [];
+ const from=Math.max(0,cursor),found=target.indexOf(heard,from);
+ if(found<0||found>from+searchAhead)return [];
+ return Array.from({length:heard.length},(_,i)=>found+i);
+}
+
 let tahaStudentLessonInboxChannel=null;
 async function loadStudentFolder(studentId,adminView=false){
  const quranSyncStyleId='taha-quran-sync-visual-styles';
@@ -1997,12 +2025,11 @@ async function loadStudentFolder(studentId,adminView=false){
     if(!reader){if(status)status.textContent='Le texte du Coran de cette leçon est introuvable.';return;}
     const letters=[...reader.querySelectorAll('[data-quran-letter]')];if(!letters.length){if(status)status.textContent='Aucune lettre à suivre dans cette page.';return;}
     letters.forEach(el=>el.classList.remove('quran-lesson-letter-spoken'));let cursor=0,provisional=[];
-     const normalize=value=>Array.from(String(value||'').normalize('NFD').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي')).filter(ch=>/[\u0621-\u064A]/.test(ch));
+     const expected=letters.map(el=>normalizeArabicSpeechToken(el.textContent)[0]||'');
      const mapSpoken=(text,commit)=>{
-      const spoken=normalize(text),foundIndexes=[];let next=cursor;
-      for(const ch of spoken){let found=-1;for(let j=next;j<Math.min(letters.length,next+64);j++){if(normalize(letters[j].textContent)[0]===ch){found=j;break;}}if(found>=0){foundIndexes.push(found);next=found+1;}}
+      const spoken=normalizeArabicSpeechUnits(text),foundIndexes=findExactArabicLetterRun(expected,spoken,cursor,8);
       provisional.forEach(index=>{if(!foundIndexes.includes(index))letters[index]?.classList.remove('quran-lesson-letter-spoken')});
-      if(commit){foundIndexes.forEach(index=>letters[index]?.classList.add('quran-lesson-letter-spoken'));cursor=next;provisional=[];}
+      if(commit&&foundIndexes.length){foundIndexes.forEach(index=>letters[index]?.classList.add('quran-lesson-letter-spoken'));cursor=foundIndexes[foundIndexes.length-1]+1;provisional=[];}
       else{provisional=foundIndexes;foundIndexes.forEach(index=>letters[index]?.classList.add('quran-lesson-letter-spoken'));}
       if(status)status.textContent='Suivi en direct : '+cursor+' lettre(s) confirmée(s)'+(provisional.length?' · '+provisional.length+' en cours de reconnaissance':'')+'.';
      };
@@ -2576,9 +2603,9 @@ async function loadStudentFolder(studentId,adminView=false){
     const normalizeArabicLetters=value=>splitArabicLetters(value).filter(ch=>ch!==' ').map(ch=>ch.normalize('NFD').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/[۞۩،؛؟.!:,]/g,'')).filter(ch=>/^[\u0621-\u064A]+$/.test(ch));
     let quranProvisionalLetterIndexes=[],quranProvisionalLetterTimes=new Map();
     const highlightQuranSpokenWords=(transcript,heardAtMs=performance.now(),provisional=false)=>{
-     let heard=normalizeArabicLetters(transcript);if(!heard.length)return;
+     let heard=normalizeArabicSpeechUnits(transcript);if(!heard.length)return;
      const letters=[...quranPreview.querySelectorAll('.quran-live-letter')];if(!letters.length)return;
-     const expected=letters.map(el=>normalizeArabicLetters(el.textContent)[0]||'');
+     const expected=letters.map(el=>normalizeArabicSpeechToken(el.textContent)[0]||'');
      const joined=heard.join('');
      if(quranPreambleSkipping||joined.startsWith('اعوذ')||joined.includes('اعوذبالله')){
       if(provisional)return;
@@ -2588,13 +2615,9 @@ async function loadStudentFolder(studentId,adminView=false){
       else{const startPreamble=joined.indexOf('اعوذبالله');if(startPreamble>=0)heard=heard.slice(startPreamble+'اعوذبالله'.length);quranPreambleSkipping=true;}
      }
      if(!heard.length){if(!provisional)quranLastRecognizedAtMs=heardAtMs;return;}
-     let cursor=quranSpeechCursor;const foundIndexes=[];
-     for(const token of heard){
-      let found=-1;
-      for(let i=cursor;i<Math.min(expected.length,cursor+64);i++){if(expected[i]===token){found=i;break;}}
-      if(found<0)continue;
-      foundIndexes.push(found);cursor=found+1;
-     }
+     const foundIndexes=findExactArabicLetterRun(expected,heard,quranSpeechCursor,8);
+     if(!foundIndexes.length)return;
+     const cursor=foundIndexes[foundIndexes.length-1]+1;
      if(provisional){
       quranProvisionalLetterIndexes.forEach(index=>{if(!quranSpokenLetterIndexes.includes(index))letters[index]?.classList.remove('quran-live-spoken')});
       quranProvisionalLetterIndexes=foundIndexes;
