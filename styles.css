@@ -2867,3 +2867,11 @@ body.taha-student-authenticated #loginForm{display:none!important;}
  .taha-call-live-panel.taha-call-live-overlay.taha-call-live-mini .taha-call-subheading h4{font-size:14px}
  .taha-call-live-panel.taha-call-live-overlay.taha-call-live-mini .taha-call-subheading #tahaCallReturnSite{min-height:36px;font-size:11px;padding:7px}
 }
+
+/* Partage écran placé dans la barre supérieure de l’appel pour être immédiatement visible. */
+.taha-call-share-primary{min-height:44px;padding:10px 16px;font-weight:900;border:2px solid #c39a42;background:#fff8e7;color:#63450b;box-shadow:0 3px 12px rgba(99,69,11,.12)}
+.taha-call-share-primary:disabled{opacity:.55;cursor:not-allowed}
+.taha-call-subheading{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.taha-call-subheading #tahaCallShareScreen{order:2}
+.taha-call-subheading #tahaCallReturnSite{margin-left:auto;order:3}
+@media(max-width:760px){.taha-call-subheading #tahaCallShareScreen{width:100%;order:4}.taha-call-subheading #tahaCallReturnSite{margin-left:0;order:5;width:100%}}
