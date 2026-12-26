@@ -2620,19 +2620,48 @@ recordLessonVoice?.addEventListener('click',async()=>{try{
  recordLessonVoice.disabled=true;stopLessonVoice.disabled=false;voiceStatus.textContent='Enregistrement vocal + suivi arabe en cours. Ne changez pas la référence jusqu’à l’arrêt.';
  }catch(error){voiceStatus.textContent=error.message||'Impossible d’accéder au micro.';}});
 stopLessonVoice?.addEventListener('click',()=>{if(lessonVoiceRecorder&&lessonVoiceRecorder.state!=='inactive')lessonVoiceRecorder.stop();});
-recordLessonVideo?.addEventListener('click',async()=>{try{
+recordLessonVideo?.addEventListener('click',async()=>{let canvasStream=null,raf=0;try{
  if(lessonVoiceRecorder&&lessonVoiceRecorder.state!=='inactive')throw new Error('Arrêtez d’abord l’enregistrement audio.');
- if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('La caméra ou le micro ne sont pas disponibles.');
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw new Error('Cet appareil ne permet pas de composer une vidéo avec le texte. Essayez Chrome récent en HTTPS.');
+ if(!quranPreview?.querySelector('.quran-live-letter'))throw new Error('Choisissez d’abord la sourate et les versets, puis attendez que le passage coranique apparaisse.');
  lessonVideoStream=await navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:'user'}});
  if(liveCamera){liveCamera.srcObject=lessonVideoStream;liveCamera.hidden=false;await liveCamera.play().catch(()=>{});}
- const types=['video/mp4','video/webm;codecs=vp8,opus','video/webm'],mime=types.find(t=>MediaRecorder.isTypeSupported(t))||'';
- lessonVideoRecorder=new MediaRecorder(lessonVideoStream,mime?{mimeType:mime}:{});lessonVideoChunks=[];
+ const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;const ctx=canvas.getContext('2d');
+ const draw=()=>{
+  if(!ctx)return;
+  ctx.fillStyle='#071c16';ctx.fillRect(0,0,1280,720);
+  const video=liveCamera;
+  if(video?.videoWidth&&video?.videoHeight){const scale=Math.max(1280/video.videoWidth,720/video.videoHeight),w=video.videoWidth*scale,h=video.videoHeight*scale;ctx.drawImage(video,(1280-w)/2,(720-h)/2,w,h);}
+  ctx.fillStyle='rgba(3,28,21,.91)';ctx.fillRect(34,28,1212,664);
+  ctx.strokeStyle='#d4b66f';ctx.lineWidth=3;ctx.strokeRect(34,28,1212,664);
+  ctx.direction='rtl';ctx.textAlign='right';ctx.fillStyle='#f0d99f';ctx.font='bold 27px Arial';ctx.fillText('TAHA ACADEMY · LEÇON CORANIQUE',1195,82);
+  const title=String(lessonForm.elements.lesson_title.value||'Récitation du Coran').slice(0,65);
+  ctx.fillStyle='#fff';ctx.font='bold 34px Arial';ctx.fillText(title,1195,133);
+  const spans=[...quranPreview.querySelectorAll('.quran-live-letter')],chars=spans.map(x=>x.textContent||'');
+  const lines=[];let line=[],lineWidth=0;ctx.font='42px Amiri, Noto Naskh Arabic, serif';
+  for(let i=0;i<chars.length;i++){const w=ctx.measureText(chars[i]).width;if(line.length&&lineWidth+w>1080){lines.push(line);line=[];lineWidth=0;}line.push({char:chars[i],index:i});lineWidth+=w;}
+  if(line.length)lines.push(line);
+  const visible=lines.slice(0,7),lineHeight=65;let global=0;
+  visible.forEach((items,row)=>{
+   const y=220+row*lineHeight;let x=1190;
+   items.forEach(item=>{const width=ctx.measureText(item.char).width;if(quranSpokenLetterIndexes.includes(item.index)){ctx.fillStyle='rgba(242,190,61,.48)';ctx.fillRect(x-width-5,y-43,width+10,53);}x-=width;});
+   ctx.fillStyle='#fff';ctx.fillText(items.map(x=>x.char).join(''),1190,y,1100);
+  });
+  ctx.direction='ltr';ctx.textAlign='left';ctx.fillStyle='#f0d99f';ctx.font='22px Arial';ctx.fillText('Récitation suivie · '+quranSpokenLetterIndexes.length+' lettres reconnues',72,645);
+  ctx.fillStyle='#fff';ctx.font='18px Arial';ctx.fillText('Sourate / passage sélectionné dans la boîte pédagogique',72,678);
+  raf=requestAnimationFrame(draw);
+ };
+ canvasStream=canvas.captureStream(25);
+ lessonVideoStream.getAudioTracks().forEach(track=>canvasStream.addTrack(track));
+ const types=['video/webm;codecs=vp8,opus','video/webm','video/mp4'],mime=types.find(t=>MediaRecorder.isTypeSupported(t))||'';
+ lessonVideoRecorder=new MediaRecorder(canvasStream,mime?{mimeType:mime}:{});lessonVideoChunks=[];
  lessonVideoRecorder.ondataavailable=e=>{if(e.data?.size)lessonVideoChunks.push(e.data)};
- lessonVideoRecorder.onstop=()=>{stopQuranSpeechForRecording();lessonVideoBlob=new Blob(lessonVideoChunks,{type:lessonVideoRecorder.mimeType||'video/webm'});lessonVideoStream?.getTracks().forEach(t=>t.stop());lessonVideoStream=null;if(liveCamera){liveCamera.pause();liveCamera.srcObject=null;liveCamera.hidden=true;}recordLessonVideo.disabled=false;stopLessonVideo.disabled=true;[quranMode,quranSurah,lessonForm.elements.quran_ayah_start,lessonForm.elements.quran_ayah_end,lessonForm.elements.quran_page_start,lessonForm.elements.quran_page_end].forEach(el=>el.disabled=false);if(videoPreview&&lessonVideoBlob.size){videoPreview.src=URL.createObjectURL(lessonVideoBlob);videoPreview.hidden=false;}videoStatus.textContent='Vidéo prête. Elle sera enregistrée avec la référence coranique et la chronologie des lettres reconnues.';};
- quranAudioRecordingStartedAt=performance.now();quranLetterTimeline=[];lessonVideoRecorder.start(500);startQuranSpeechForRecording();
+ lessonVideoRecorder.onerror=()=>{videoStatus.textContent='Erreur pendant la composition de la vidéo.';};
+ lessonVideoRecorder.onstop=()=>{cancelAnimationFrame(raf);canvasStream?.getTracks().forEach(t=>t.stop());stopQuranSpeechForRecording();lessonVideoBlob=new Blob(lessonVideoChunks,{type:lessonVideoRecorder.mimeType||'video/webm'});lessonVideoStream?.getTracks().forEach(t=>t.stop());lessonVideoStream=null;if(liveCamera){liveCamera.pause();liveCamera.srcObject=null;liveCamera.hidden=true;}recordLessonVideo.disabled=false;stopLessonVideo.disabled=true;[quranMode,quranSurah,lessonForm.elements.quran_ayah_start,lessonForm.elements.quran_ayah_end,lessonForm.elements.quran_page_start,lessonForm.elements.quran_page_end].forEach(el=>el.disabled=false);if(videoPreview&&lessonVideoBlob.size){videoPreview.src=URL.createObjectURL(lessonVideoBlob);videoPreview.hidden=false;}videoStatus.textContent=lessonVideoBlob.size?'Vidéo composée prête : votre voix, le passage coranique et les lettres reconnues colorées sont réunis.':'La vidéo n’a pas été créée. Réessayez.';};
+ quranAudioRecordingStartedAt=performance.now();quranLetterTimeline=[];draw();lessonVideoRecorder.start(500);startQuranSpeechForRecording();
  [quranMode,quranSurah,lessonForm.elements.quran_ayah_start,lessonForm.elements.quran_ayah_end,lessonForm.elements.quran_page_start,lessonForm.elements.quran_page_end].forEach(el=>el.disabled=true);
- recordLessonVideo.disabled=true;stopLessonVideo.disabled=false;videoStatus.textContent='Vidéo + micro + suivi arabe en cours. Votre image et votre récitation sont enregistrées ensemble.';
- }catch(error){lessonVideoStream?.getTracks().forEach(t=>t.stop());lessonVideoStream=null;videoStatus.textContent=error.message||'Impossible de démarrer la caméra.';}});
+ recordLessonVideo.disabled=true;stopLessonVideo.disabled=false;videoStatus.textContent='Vidéo composée en cours : caméra + voix + texte coranique et lettres reconnues colorées.';
+ }catch(error){if(raf)cancelAnimationFrame(raf);canvasStream?.getTracks().forEach(t=>t.stop());lessonVideoStream?.getTracks().forEach(t=>t.stop());lessonVideoStream=null;if(liveCamera){liveCamera.srcObject=null;liveCamera.hidden=true;}videoStatus.textContent=error.message||'Impossible de démarrer la vidéo.';}});
 stopLessonVideo?.addEventListener('click',()=>{if(lessonVideoRecorder&&lessonVideoRecorder.state!=='inactive')lessonVideoRecorder.stop();});
     stopLessonVoice?.addEventListener('click',()=>{if(lessonVoiceRecorder&&lessonVoiceRecorder.state!=='inactive')lessonVoiceRecorder.stop();});
     const photoInput=lessonForm.querySelector('[name="photo_file"]'),audioInput=lessonForm.querySelector('[name="audio_file"]'),photoPreview=lessonForm.querySelector('#quranLessonPhotoPreview'),audioPreview=lessonForm.querySelector('#quranLessonAudioPreview');photoInput?.addEventListener('change',()=>{const file=photoInput.files?.[0];if(photoPreview&&file){photoPreview.src=URL.createObjectURL(file);photoPreview.hidden=false;}});audioInput?.addEventListener('change',()=>{const file=audioInput.files?.[0];if(audioPreview&&file){audioPreview.src=URL.createObjectURL(file);audioPreview.hidden=false;}});
