@@ -36,14 +36,18 @@ if(tahaStudentEntryParams.has('student_code')||tahaStudentEntryParams.has('call'
 $('loginForm')?.addEventListener('submit',async e=>{
  e.preventDefault();
  const form=e.currentTarget,button=form.querySelector('button[type="submit"]');
+ const rawIdentifier=$('loginEmail').value.trim();
+ const studentPortalEntry=tahaStudentEntryParams.get('espace')==='eleve';
+ const isSixDigitPin=/^\d{6}$/.test(rawIdentifier);
+ const isLegacyStudentCode=/^TAHA-[A-Z0-9]{8}$/i.test(rawIdentifier);
+ // Keep the two panels mutually exclusive while authentication is in progress.
+ $('dashboardPanel').hidden=true;
+ $('authPanel').hidden=false;
+ if(studentPortalEntry||isSixDigitPin||isLegacyStudentCode)$('loginEmail').value='';
  if(button)button.disabled=true;
  setAuthMessage('Connexion sécurisée en cours…');
  try{
   await ensureTahaClient();
-  const rawIdentifier=$('loginEmail').value.trim();
-  const studentPortalEntry=tahaStudentEntryParams.get('espace')==='eleve';
-  const isSixDigitPin=/^\d{6}$/.test(rawIdentifier);
-  const isLegacyStudentCode=/^TAHA-[A-Z0-9]{8}$/i.test(rawIdentifier);
   if(studentPortalEntry&&!isSixDigitPin&&!isLegacyStudentCode)throw new Error('Saisissez votre code secret à 6 chiffres.');
   const phoneDigits=rawIdentifier.replace(/\D/g,'');
   const normalizedPhone=phoneDigits.startsWith('221')?phoneDigits.slice(3):phoneDigits;
@@ -51,8 +55,6 @@ $('loginForm')?.addEventListener('submit',async e=>{
   const identifier=isFounderPhone?'salljunior17@gmail.com':(isSixDigitPin?rawIdentifier:(isLegacyStudentCode?rawIdentifier.toUpperCase():rawIdentifier.toLowerCase()));
   const password=$('loginPassword').value;
   if(studentPortalEntry||isSixDigitPin||isLegacyStudentCode){
-   // Effacer immédiatement le secret du champ : il ne reste pas affiché pendant la vérification.
-   $('loginEmail').value='';
    const response=await fetch(TAHA_SUPABASE_URL+'/functions/v1/student-code-login',{
     method:'POST',
     headers:{'Content-Type':'application/json','apikey':TAHA_SUPABASE_KEY},
@@ -71,8 +73,17 @@ $('loginForm')?.addEventListener('submit',async e=>{
    if(!data?.session)throw new Error('Aucune session n’a été créée. Réessayez.');
   }
   await loadTahaSession();
-  if(!currentTahaProfile)setAuthMessage('Connexion reçue, mais votre profil TAHA n’est pas associé. Contactez l’administrateur.');
+  if(!currentTahaProfile){
+   $('dashboardPanel').hidden=true;$('authPanel').hidden=false;
+   setAuthMessage('Connexion reçue, mais votre profil TAHA n’est pas associé. Contactez l’administrateur.');
+  }else if(['student','parent'].includes(currentTahaProfile.role)){
+   // After a verified student code, remove every trace of the credential and show only the personal workspace.
+   $('loginEmail').value='';$('loginPassword').value='';
+   $('authPanel').hidden=true;$('dashboardPanel').hidden=false;
+   const authMessage=$('authMessage');if(authMessage)authMessage.textContent='';
+  }
  }catch(err){
+  $('dashboardPanel').hidden=true;$('authPanel').hidden=false;
   const message=String(err?.message||'Erreur inconnue');
   setAuthMessage('Connexion impossible : '+message);
  }finally{if(button)button.disabled=false}
@@ -1151,7 +1162,12 @@ async function loadTahaSession(){
  if(!session){await stopTahaPresence();$('authPanel').hidden=false;$('dashboardPanel').hidden=true;return}
  currentTahaUser=session.user;
  const {data:profile,error}=await tahaClient.from('profiles').select('user_id,email,role,student_id,photo_path').eq('user_id',session.user.id).maybeSingle();
- if(error||!profile){setAuthMessage('Profil non trouvé. Contactez l’administrateur TAHA.');return}
+ if(error||!profile){
+  currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;
+  $('dashboardPanel').hidden=true;$('authPanel').hidden=false;
+  setAuthMessage('Profil non trouvé. Contactez l’administrateur TAHA.');
+  return;
+ }
  if(['student','parent'].includes(profile.role)&&!tahaStudentCodeVerifiedThisLoad){
   // Une ancienne session Supabase ne suffit jamais à rouvrir une boîte élève.
   currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;
