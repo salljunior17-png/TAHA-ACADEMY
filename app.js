@@ -737,29 +737,55 @@ function normalizeTahaQuranSpeech(value){
 function resetTahaQuranMicLetters(){
  $('quranMushafPage')?.querySelectorAll('.quran-follow-letter.is-speaking,.quran-follow-word.is-speaking').forEach(el=>el.classList.remove('is-speaking'));
 }
-function followTahaQuranMicTranscript(transcript){
+function mapTahaQuranMicTranscript(transcript,startCursor,atMs,commit){
  const spoken=normalizeTahaQuranSpeech(transcript);
- if(!spoken.length)return;
  const nodes=[...($('quranMushafPage')?.querySelectorAll('.quran-follow-letter')||[])];
- if(!nodes.length){setTahaQuranFollowStatus('Aucun texte arabe synchronisable sur cette page. Rechargez la page du Mushaf.');return;}
+ if(!nodes.length)return {cursor:startCursor,mapped:0};
  const expected=nodes.map(node=>normalizeTahaQuranSpeech(node.textContent)[0]||'');
+ let cursor=startCursor,mapped=0;
+ const matches=[];
  for(const char of spoken){
   let found=-1;
-  for(let i=tahaQuranMicCursor;i<Math.min(expected.length,tahaQuranMicCursor+36);i++){if(expected[i]===char){found=i;break;}}
+  for(let i=cursor;i<Math.min(expected.length,cursor+36);i++){
+   if(expected[i]===char){found=i;break;}
+  }
   if(found<0)continue;
-  resetTahaQuranMicLetters();
-  nodes[found].classList.add('is-speaking');
-  nodes[found].closest('.quran-follow-word')?.classList.add('is-speaking');
-  tahaQuranMicTimeline.push({index:found,at_ms:Math.max(0,Math.round(performance.now()-tahaQuranMicStartedAt))});
-  tahaQuranMicCursor=found+1;
+  matches.push(found);cursor=found+1;mapped++;
  }
- setTahaQuranFollowStatus('Micro actif · '+tahaQuranMicCursor+' lettres reconnues et suivies dans le Mushaf.');
+ if(commit){
+  const spacing=Math.min(95,Math.max(28,Math.round(420/Math.max(1,matches.length))));
+  matches.forEach((index,i)=>tahaQuranMicTimeline.push({index,at_ms:Math.max(0,Math.round(atMs+i*spacing))}));
+  tahaQuranMicCursor=cursor;
+ }
+ resetTahaQuranMicLetters();
+ const show=commit?matches.slice(-1):matches.slice(-1);
+ if(show.length){
+  const node=nodes[show[0]];
+  node.classList.add('is-speaking');
+  node.closest('.quran-follow-word')?.classList.add('is-speaking');
+ }
+ return {cursor,mapped};
+}
+function followTahaQuranMicTranscript(transcript,isFinal){
+ const now=Math.max(0,Math.round(performance.now()-tahaQuranMicStartedAt));
+ const result=mapTahaQuranMicTranscript(transcript,tahaQuranMicCursor,now,!!isFinal);
+ if(!result.mapped)return;
+ setTahaQuranFollowStatus('Micro actif · '+(isFinal?tahaQuranMicCursor:result.cursor)+' lettres suivies dans le Mushaf.');
 }
 async function stopTahaQuranMicFollow(){
+ if(!tahaQuranMicActive&&(!tahaQuranMicRecorder||tahaQuranMicRecorder.state==='inactive'))return;
  tahaQuranMicActive=false;
  try{tahaQuranMicRecognition?.stop();}catch(_){}
- if(tahaQuranMicRecorder&&tahaQuranMicRecorder.state!=='inactive')tahaQuranMicRecorder.stop();
+ const recorder=tahaQuranMicRecorder;
+ if(recorder&&recorder.state!=='inactive'){
+  await new Promise(resolve=>{
+   const previous=recorder.onstop;
+   recorder.onstop=event=>{try{previous?.call(recorder,event);}finally{resolve();}};
+   try{recorder.stop();}catch(_){resolve();}
+  });
+ }
  if(tahaQuranMicStream)tahaQuranMicStream.getTracks().forEach(track=>track.stop());
+ tahaQuranMicStream=null;
  const start=$('quranMicFollowStart');if(start){start.disabled=false;start.textContent='🎙️ Recommencer ma récitation';}
  if($('quranMicFollowStop'))$('quranMicFollowStop').disabled=true;
 }
@@ -786,9 +812,10 @@ $('quranMicFollowStart')?.addEventListener('click',async()=>{
   tahaQuranMicRecognition=new SpeechRecognition();
   tahaQuranMicRecognition.lang='ar-SA';tahaQuranMicRecognition.continuous=true;tahaQuranMicRecognition.interimResults=true;tahaQuranMicRecognition.maxAlternatives=1;
   tahaQuranMicRecognition.onresult=event=>{
-   let transcript='';
-   for(let i=event.resultIndex;i<event.results.length;i++)transcript+=' '+event.results[i][0].transcript;
-   followTahaQuranMicTranscript(transcript);
+   for(let i=event.resultIndex;i<event.results.length;i++){
+    const result=event.results[i];
+    followTahaQuranMicTranscript(result[0]?.transcript||'',result.isFinal);
+   }
   };
   tahaQuranMicRecognition.onerror=event=>setTahaQuranFollowStatus('Micro/reconnaissance : '+(event.error==='not-allowed'?'autorisez le microphone.':event.error||'erreur'));
   tahaQuranMicRecognition.onend=()=>{if(tahaQuranMicActive){try{tahaQuranMicRecognition.start();}catch(_){}}};
@@ -803,17 +830,23 @@ $('quranMicFollowStart')?.addEventListener('click',async()=>{
 $('quranMicFollowStop')?.addEventListener('click',()=>{void stopTahaQuranMicFollow();});
 const tahaQuranMicAudio=$('quranFollowAudio');
 if(tahaQuranMicAudio){
- tahaQuranMicAudio.addEventListener('timeupdate',()=>{
+ const sync=()=>{
   const ms=tahaQuranMicAudio.currentTime*1000;
-  const active=tahaQuranMicTimeline.filter(item=>item.at_ms<=ms).slice(-1)[0];
+  let active=null;
+  for(const item of tahaQuranMicTimeline){if(item.at_ms<=ms)active=item;else break;}
   const nodes=[...($('quranMushafPage')?.querySelectorAll('.quran-follow-letter')||[])];
   resetTahaQuranMicLetters();
   if(active&&nodes[active.index]){
    nodes[active.index].classList.add('is-speaking');
    nodes[active.index].closest('.quran-follow-word')?.classList.add('is-speaking');
+   nodes[active.index].scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});
   }
- });
+ };
+ tahaQuranMicAudio.addEventListener('timeupdate',sync);
+ tahaQuranMicAudio.addEventListener('seeked',sync);
+ tahaQuranMicAudio.addEventListener('play',sync);
  tahaQuranMicAudio.addEventListener('ended',()=>resetTahaQuranMicLetters());
+ tahaQuranMicAudio.addEventListener('loadedmetadata',()=>{tahaQuranMicAudio.currentTime=0;sync();});
 }
 
 $('quranFollowStop')?.addEventListener('click',()=>{
