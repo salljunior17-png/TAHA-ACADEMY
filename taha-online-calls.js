@@ -76,6 +76,14 @@
     if (panel.parentNode !== document.body) document.body.appendChild(panel);
     panel.classList.add('taha-call-live-overlay');
     panel.hidden = false;
+    panel.classList.remove('taha-call-live-mini');
+    const returnSiteButton = byId('tahaCallReturnSite');
+    if (returnSiteButton) { returnSiteButton.textContent = '↙ Réduire · Retour au site'; returnSiteButton.onclick = () => {
+      const mini = !panel.classList.contains('taha-call-live-mini');
+      panel.classList.toggle('taha-call-live-mini', mini);
+      returnSiteButton.textContent = mini ? '↗ Revenir à l’appel' : '↙ Réduire · Retour au site';
+      returnSiteButton.setAttribute('aria-label', mini ? 'Revenir à l’appel sans le quitter' : 'Réduire l’appel et retourner au site');
+    }; }
     byId('tahaCallEndRoom').hidden = !isHost;
     // Les commandes TAHA ne sont actives qu'après l'entrée réelle dans la conférence Jitsi.
     // Avant « Rejoindre », l'iframe de pré-connexion ne possède pas encore les pistes média.
@@ -122,6 +130,20 @@
       const cameraButton = byId('tahaCallCameraToggle');
       const cameraFlipButton = byId('tahaCallCameraFlip');
       const directButton = byId('tahaCallOpenStandalone');
+      const shareScreenButton = byId('tahaCallShareScreen');
+      if (shareScreenButton) {
+        shareScreenButton.disabled = false;
+        shareScreenButton.textContent = '🖥️ Partager mon écran';
+        shareScreenButton.onclick = () => {
+          if (!activeApi) return;
+          if (!navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== 'function') {
+            status('tahaCallMediaStatus','Le partage d’écran n’est pas pris en charge par ce navigateur sur cet appareil. L’appel reste actif. Essayez depuis un ordinateur ou un navigateur compatible.');
+            return;
+          }
+          try { activeApi.executeCommand('toggleShareScreen'); status('tahaCallMediaStatus','Choisissez l’écran, la fenêtre ou l’onglet à partager.'); }
+          catch (error) { status('tahaCallMediaStatus','Le partage d’écran n’a pas pu démarrer : ' + (error?.message || 'fonction indisponible sur cet appareil') + '.'); }
+        };
+      }
       let micMuted = false;
       let cameraMuted = room.mode === 'audio';
       if (micButton) { micButton.disabled = false; micButton.textContent = '🎙️ Couper le micro'; micButton.setAttribute('aria-label','Mettre mon microphone en pause'); }
@@ -225,6 +247,7 @@
         status('tahaCallMediaStatus',micMuted ? 'Votre microphone est coupé. Vous pouvez le réactiver.' : 'Votre microphone est activé.');
       });
       activeApi.addEventListener('screenSharingStatusChanged', event => {
+        if (shareScreenButton) shareScreenButton.textContent = event.on ? '■ Arrêter le partage' : '🖥️ Partager mon écran';
         status('tahaCallMediaStatus',event.on ? 'Partage d’écran activé : les participants voient votre écran.' : 'Partage d’écran arrêté.');
       });
       activeApi.addEventListener('participantJoined', event => {
