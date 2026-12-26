@@ -2797,3 +2797,12 @@ body.taha-student-entry #studentInstallAppBtn{width:100%;min-height:46px}
  .taha-call-live-panel.taha-call-live-overlay .taha-call-stage .taha-call-jitsi{height:58dvh;min-height:280px}
  .taha-call-live-panel.taha-call-live-overlay .taha-call-stage .taha-call-jitsi iframe{min-height:280px}
 }
+
+
+/* TAHA Quran synchronized recitation controls and live word highlighting */
+.quran-follow-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0;padding:12px;border:1px solid #d8e5dc;border-radius:14px;background:#f5faf6}
+.quran-follow-toolbar [role="status"]{flex:1 1 220px;color:#31594a;font-size:.92rem}
+.quran-follow-word{display:inline-block;border-radius:5px;padding:0 .025em;transition:background-color .08s,color .08s}
+.quran-follow-word.is-speaking{background:#f3d46b!important;color:#123d2d!important;box-shadow:0 0 0 2px rgba(243,212,107,.25)}
+.quran-follow-end{white-space:pre}
+@media(max-width:640px){.quran-follow-toolbar{align-items:stretch}.quran-follow-toolbar button{width:100%}.quran-follow-toolbar [role="status"]{flex-basis:100%}}
