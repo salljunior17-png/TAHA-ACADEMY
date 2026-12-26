@@ -576,12 +576,11 @@ function clearTahaQuranWordHighlights(){
 }
 function renderTahaQuranFollowWords(verses){
  const reader=$('quranMushafPage');if(!reader)return;
- for(const verse of verses){
+ const pageAyahNodes=[...reader.querySelectorAll('.quran-mushaf-ayah')];
+ for(let verseIndex=0;verseIndex<verses.length;verseIndex++){
+  const verse=verses[verseIndex];
   const key=String(verse.verse_key||((verse.chapter_id||verse.chapter?.id)+':'+(verse.verse_number||verse.verse_number_in_chapter)));
-  const ayahNumber=Number(String(key).split(':')[1]);
-  const target=reader.querySelector('.quran-mushaf-ayah-block .quran-mushaf-ayah')&&[...reader.querySelectorAll('.quran-mushaf-ayah')].find(node=>{
-   const marker=node.querySelector('.quran-mushaf-ayah-number');return Number((marker?.textContent||'').replace(/[^0-9]/g,''))===ayahNumber;
-  });
+  const target=pageAyahNodes[verseIndex];
   if(!target||!Array.isArray(verse.words)||!verse.words.length)continue;
   const marker=target.querySelector('.quran-mushaf-ayah-number');
   const markerHtml=marker?marker.outerHTML:'';
