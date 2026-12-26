@@ -2771,3 +2771,29 @@ body.taha-student-entry #studentInstallAppBtn{width:100%;min-height:46px}
 
 /* Surlignage précis lettre par lettre dans le suivi de récitation */
 .quran-live-letter{display:inline;border-radius:3px;transition:background-color .1s,color .1s}.quran-live-letter.quran-live-spoken{background:#f4c542;color:#17202a;box-shadow:0 0 0 1px #f4c542}.quran-lesson-letter-spoken{background:#f4c542;color:#17202a;border-radius:3px;padding:0 1px;box-shadow:0 0 0 1px #f4c542}
+
+
+/* TAHA incoming calls: keep the current page in place and display the call as an overlay. */
+.taha-call-live-panel.taha-call-live-overlay:not([hidden]){
+  position:fixed!important;
+  inset: max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+  z-index:100000!important;
+  display:block!important;
+  margin:0!important;
+  max-height:calc(100dvh - 16px);
+  overflow:auto!important;
+  overscroll-behavior:contain;
+  border:2px solid #d5b66e!important;
+  border-radius:18px!important;
+  background:#fffefa!important;
+  box-shadow:0 20px 80px rgba(0,0,0,.45)!important;
+}
+.taha-call-live-panel.taha-call-live-overlay .taha-call-stage{min-width:0}
+.taha-call-live-panel.taha-call-live-overlay .taha-call-stage .taha-call-jitsi{height:min(64dvh,680px);min-height:300px}
+.taha-call-live-panel.taha-call-live-overlay .taha-call-stage .taha-call-jitsi iframe{min-height:300px}
+@media(max-width:760px){
+ .taha-call-live-panel.taha-call-live-overlay{padding:10px!important}
+ .taha-call-live-panel.taha-call-live-overlay .taha-call-stage{grid-template-columns:minmax(0,1fr)!important}
+ .taha-call-live-panel.taha-call-live-overlay .taha-call-stage .taha-call-jitsi{height:58dvh;min-height:280px}
+ .taha-call-live-panel.taha-call-live-overlay .taha-call-stage .taha-call-jitsi iframe{min-height:280px}
+}
