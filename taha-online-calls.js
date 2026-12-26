@@ -152,8 +152,8 @@
         // et le système décider si le partage est disponible sur cet appareil.
         shareScreenButton.hidden = false;
         shareScreenButton.disabled = false;
-        shareScreenButton.textContent = '🖥️ Partager mon écran';
-        shareScreenButton.setAttribute('aria-label','Partager mon écran sans quitter le cours');
+        shareScreenButton.textContent = '🖥️ Partage écran';
+        shareScreenButton.setAttribute('aria-label','Partager mon écran avec les participants sans quitter le cours');
         shareScreenButton.onclick = () => {
           if (!activeApi) {
             status('tahaCallMediaStatus','La salle audio/vidéo est encore en préparation. Rejoignez d’abord le cours.');
@@ -161,7 +161,11 @@
           }
           try {
             activeApi.executeCommand('toggleShareScreen');
-            status('tahaCallMediaStatus','Demande de partage envoyée. Si votre appareil le permet, choisissez l’écran, la fenêtre ou l’onglet à partager.');
+            const mobileDevice = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+            const canCapture = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
+            status('tahaCallMediaStatus', mobileDevice && !canCapture
+              ? 'Demande envoyée, mais ce navigateur mobile ne fournit pas la capture d’écran nécessaire. Sur iPhone/iPad, Safari dans un site web ne prend généralement pas en charge le partage d’écran Jitsi. Essayez un ordinateur ou une application de visioconférence compatible. L’appel reste actif.'
+              : 'Demande de partage envoyée. Choisissez « Tout l’écran » (ou la fenêtre/l’onglet) dans la fenêtre du navigateur. L’élève ne verra votre écran qu’après le démarrage confirmé du partage.');
           } catch (error) {
             status('tahaCallMediaStatus','Le partage d’écran est indisponible dans ce navigateur ou sur cet appareil : ' + (error?.message || 'fonction non autorisée') + '. L’appel audio/vidéo reste actif.');
           }
@@ -237,10 +241,10 @@
       }
       activeApi.addEventListener('screenSharingStatusChanged', event => {
         const sharing = !!event?.on;
-        if (shareScreenButton) shareScreenButton.textContent = sharing ? '■ Arrêter le partage d’écran' : '🖥️ Partager mon écran';
+        if (shareScreenButton) shareScreenButton.textContent = sharing ? '■ Arrêter le partage écran' : '🖥️ Partage écran';
         status('tahaCallMediaStatus', sharing
-          ? 'Votre écran est partagé avec les participants. L’appel audio/vidéo continue.'
-          : 'Le partage d’écran est arrêté. L’appel audio/vidéo continue.');
+          ? '✓ Partage écran actif : les participants de la salle, dont votre élève, doivent maintenant voir votre écran. L’appel audio/vidéo continue.'
+          : 'Le partage écran est arrêté. L’appel audio/vidéo continue.');
       });
       activeApi.addEventListener('connectionFailed', event => {
         status('tahaCallMediaStatus','Connexion vidéo interrompue. Vérifiez Internet sur les deux appareils et essayez de rejoindre à nouveau. ' + (event?.message || ''));
