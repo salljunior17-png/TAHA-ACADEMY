@@ -149,7 +149,7 @@
       const buttons = room.mode === 'audio'
         ? ['microphone','desktop','chat','raisehand','participants-pane']
         : ['microphone','camera','desktop','chat','raisehand','participants-pane','tileview'];
-      const iframePermissions = "camera *; microphone *; autoplay *; display-capture *; fullscreen *; speaker-selection *";
+      const iframePermissions = "camera https://meet.jit.si; microphone https://meet.jit.si; autoplay https://meet.jit.si; display-capture https://meet.jit.si; fullscreen https://meet.jit.si; speaker-selection https://meet.jit.si";
       const micButton = byId('tahaCallMicToggle');
       const cameraButton = byId('tahaCallCameraToggle');
       const cameraFlipButton = byId('tahaCallCameraFlip');
@@ -206,6 +206,7 @@
       const prepareJitsiFrame = node => {
         if (node?.tagName === 'IFRAME') {
           node.setAttribute('allow', iframePermissions);
+          node.setAttribute('allowusermedia', '');
           node.setAttribute('allowfullscreen', '');
           node.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
           node.setAttribute('title', 'Salle de cours TAHA Academy Online');
@@ -244,6 +245,7 @@
       const jitsiFrame = mount.querySelector('iframe');
       if (jitsiFrame) {
         jitsiFrame.setAttribute('allow', iframePermissions);
+        jitsiFrame.setAttribute('allowusermedia', '');
         jitsiFrame.setAttribute('allowfullscreen', '');
         jitsiFrame.setAttribute('title', 'Salle de cours TAHA Academy Online');
       }
