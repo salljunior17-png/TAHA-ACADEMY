@@ -2815,3 +2815,7 @@ body.taha-student-entry #studentInstallAppBtn{width:100%;min-height:46px}
 .quran-follow-letter.is-speaking{background:#f3c84b!important;color:#063f2c!important;outline:2px solid rgba(243,200,75,.4);transform:translateY(-2px)}
 .quran-follow-word.is-speaking{background:rgba(243,200,75,.12);border-radius:6px}
 .quran-follow-toolbar [role="status"]{font-weight:600}
+
+.quran-follow-record-controls{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.quran-follow-record-controls button{min-height:44px}
+#quranFollowAudio{display:block;width:100%;margin:10px 0}
