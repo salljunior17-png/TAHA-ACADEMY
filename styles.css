@@ -2836,3 +2836,7 @@ body.taha-student-entry #studentInstallAppBtn{width:100%;min-height:46px}
  .quran-lesson-preview-text{font-size:29px;line-height:2.2;letter-spacing:.025em}
  .quran-lesson-ayah-text{font-size:28px;line-height:2.2;letter-spacing:.025em}
 }
+
+/* Portail élève : après validation du code, le formulaire de connexion ne doit plus pouvoir réapparaître au-dessus de la boîte. */
+body.taha-student-authenticated #authPanel,
+body.taha-student-authenticated #loginForm{display:none!important;}
