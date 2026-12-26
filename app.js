@@ -1078,9 +1078,16 @@ $('courseInboxTabTrash')?.addEventListener('click',()=>{tahaCourseInboxView='tra
 async function activateTahaBackgroundPush(statusNode){
  const setStatus=message=>{if(statusNode)statusNode.textContent=message;};
  try{
-  if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window))throw new Error('Les notifications push ne sont pas prises en charge par ce navigateur.');
-  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent),installed=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-  if(isIOS&&!installed)throw new Error('Sur iPhone : ouvrez Safari, partagez TAHA ACADEMY, choisissez « Sur l’écran d’accueil », ouvrez ensuite cette icône et revenez activer les notifications.');
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const installed=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  // iOS/iPadOS autorise Web Push uniquement depuis une web app ajoutée à l’écran d’accueil.
+  // Tester ce prérequis avant les API évite d'afficher à tort « navigateur non pris en charge »
+  // lorsque l'élève ouvre TAHA dans un navigateur intégré ou un onglet Safari.
+  if(isIOS&&!installed)throw new Error('Pour recevoir les notifications sur iPhone/iPad : ouvrez cette adresse dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter, puis ouvrez TAHA avec sa nouvelle icône. Revenez ensuite ici et activez les notifications.');
+  if(!window.isSecureContext)throw new Error('Les notifications TAHA exigent une connexion HTTPS sécurisée. Ouvrez https://taha-academy-sigma.vercel.app.');
+  if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window)){
+   throw new Error('Ce navigateur intégré ne permet pas les notifications push. Ouvrez TAHA dans Safari (iPhone/iPad) ou dans Chrome/Firefox/Edge (Android et ordinateur), puis réessayez. Sur iPhone/iPad, ajoutez d’abord TAHA à l’écran d’accueil.');
+  }
   if(!currentTahaUser)throw new Error('Connectez-vous à votre compte TAHA.');
   let permission=Notification.permission;if(permission!=='granted')permission=await Notification.requestPermission();
   if(permission!=='granted')throw new Error('Autorisation refusée. Activez les notifications dans les réglages du téléphone.');
