@@ -100,7 +100,7 @@
       // The room identifier is shared through the call record so both sides join exactly the same room.
       const sharedRoom='taha-messenger-'+String(row.id).replace(/-/g,'');
       const standaloneButton=ui().querySelector('#tmOpenStandalone');
-      if(standaloneButton)standaloneButton.onclick=()=>{const opened=window.open('https://meet.jit.si/'+encodeURIComponent(sharedRoom),'_blank','noopener');const info=ui().querySelector('#tmCallInfo');if(info)info.textContent=opened?'Salle ouverte dans un nouvel onglet. Autorisez le microphone et la caméra pour meet.jit.si dans les réglages du navigateur.':'Le navigateur a bloqué la nouvelle fenêtre. Autorisez les fenêtres pour TAHA puis réessayez.';};
+      if(standaloneButton)standaloneButton.onclick=()=>{const url='https://meet.jit.si/'+encodeURIComponent(sharedRoom);const opened=window.open(url,'_blank');const info=ui().querySelector('#tmCallInfo');if(opened){try{opened.opener=null}catch(_){}if(info)info.textContent='Salle ouverte directement dans le navigateur. Autorisez le microphone et la caméra pour meet.jit.si, puis appuyez sur Rejoindre.'}else{if(info)info.textContent='Ouverture bloquée. Copiez ce lien et ouvrez-le directement dans Safari : '+url;try{navigator.clipboard.writeText(url)}catch(_){}}};
       const iframePermissions="camera *; microphone *; autoplay *; display-capture *; fullscreen *; speaker-selection *";
       const nativeAppend=mount.appendChild.bind(mount),nativeInsert=mount.insertBefore.bind(mount);
       const prepareFrame=node=>{
