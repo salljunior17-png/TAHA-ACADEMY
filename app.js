@@ -833,7 +833,7 @@ $('quranMicFollowStart')?.addEventListener('click',async()=>{
    if(tahaQuranMicUrl)URL.revokeObjectURL(tahaQuranMicUrl);
    tahaQuranMicUrl=URL.createObjectURL(new Blob(tahaQuranMicParts,{type:tahaQuranMicRecorder?.mimeType||'audio/webm'}));
    const player=$('quranFollowAudio');if(player){player.src=tahaQuranMicUrl;player.hidden=false;player.load();}
-   setTahaQuranFollowStatus('Récitation enregistrée. Utilisez le lecteur pour réécouter avec le suivi des lettres.');
+   setTahaQuranFollowStatus('Récitation enregistrée. Réécoutez-la : le trait suit chaque verset uniquement après sa fin.');
   };
   tahaQuranMicRecorder.start();
   tahaQuranMicActive=true;
