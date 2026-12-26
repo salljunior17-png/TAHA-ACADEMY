@@ -1947,7 +1947,7 @@ async function loadStudentFolder(studentId,adminView=false){
    if(mastery?.status==='approved')return '<div class="lesson-mastery-approved">✓ Votre professeur a validé cette leçon : vous l’avez maîtrisée !</div>';
    if(mastery?.status==='pending')return '<div class="lesson-mastery-pending">📨 Votre récitation a été envoyée. Votre professeur doit encore l’écouter et la valider.</div>';
    const retry=mastery?.status==='needs_practice';
-   return '<details class="taha-recitation-box" '+(retry?'open':'')+'><summary>📦 Réciter ma leçon</summary><div class="lesson-mastery-student" data-lesson-mastery="'+escapeTaha(x.id)+'">'+(retry?'<div class="lesson-mastery-needs-practice"><b>↻ Leçon à reprendre</b><p>'+escapeTaha(mastery.review_note||'Votre professeur vous demande de reprendre cette leçon.')+'</p></div>':'<p>Choisissez comment vous souhaitez réciter cette leçon.</p>')+'<label>Récitation écrite<textarea rows="3" maxlength="3000" data-mastery-text placeholder="Écrivez votre récitation ici…"></textarea></label><div class="lesson-mastery-student-actions"><button type="button" class="secondary-btn" data-send-mastery-text="'+escapeTaha(x.id)+'">✍️ Envoyer l’écrit</button><button type="button" class="secondary-btn" data-record-mastery-voice="'+escapeTaha(x.id)+'">🎙️ Enregistrer un vocal</button><label class="mastery-video-upload">🎥 Choisir une vidéo depuis le téléphone<input type="file" accept="video/*" capture="user" data-mastery-video-file></label><button type="button" class="secondary-btn" data-send-mastery-video="'+escapeTaha(x.id)+'">Envoyer la vidéo</button><button type="button" class="mastery-bell-btn" data-send-mastery-bell="'+escapeTaha(x.id)+'">🔔 Signaler que j’ai terminé</button></div><small data-mastery-status role="status">Votre professeur sera averti après l’envoi.</small></div></details>';
+   return '<details class="taha-recitation-box" '+(retry?'open':'')+'><summary>📦 Réciter ma leçon</summary><div class="lesson-mastery-student" data-lesson-mastery="'+escapeTaha(x.id)+'">'+(retry?'<div class="lesson-mastery-needs-practice"><b>↻ Leçon à reprendre</b><p>'+escapeTaha(mastery.review_note||'Votre professeur vous demande de reprendre cette leçon.')+'</p></div>':'<p>Choisissez comment vous souhaitez réciter cette leçon.</p>')+'<label>Récitation écrite<textarea rows="3" maxlength="3000" data-mastery-text placeholder="Écrivez votre récitation ici…"></textarea></label><div class="lesson-mastery-student-actions"><button type="button" class="secondary-btn" data-send-mastery-text="'+escapeTaha(x.id)+'">✍️ Envoyer l’écrit</button><button type="button" class="secondary-btn" data-record-mastery-voice="'+escapeTaha(x.id)+'">🎙️ Commencer ma récitation au micro</button><button type="button" class="mastery-bell-btn" data-submit-mastery-voice="'+escapeTaha(x.id)+'" disabled>✓ Je maîtrise — envoyer au professeur</button><label class="mastery-video-upload">🎥 Choisir une vidéo depuis le téléphone<input type="file" accept="video/*" capture="user" data-mastery-video-file></label><button type="button" class="secondary-btn" data-send-mastery-video="'+escapeTaha(x.id)+'">Envoyer la vidéo</button></div><small data-mastery-status role="status">Votre professeur sera averti après l’envoi.</small></div></details>';
   };
   const renderSubjectMedia=(rows,kind)=>{
    const items=rows.map(x=>({x,index:mediaRows.indexOf(x)})).filter(({x})=>{
@@ -2281,7 +2281,51 @@ async function loadStudentFolder(studentId,adminView=false){
    lessonSection.querySelectorAll('[data-send-mastery-bell]').forEach(button=>button.addEventListener('click',async()=>{if(!confirm('Confirmez-vous avoir bien maîtrisé cette leçon ? Votre professeur recevra une demande de validation.'))return;button.disabled=true;const status=button.closest('[data-lesson-mastery]')?.querySelector('[data-mastery-status]');if(status)status.textContent='Envoi de la cloche…';try{await sendMasteryRequest(button.dataset.sendMasteryBell,'bell');}catch(error){if(status)status.textContent='Enregistrement impossible : '+error.message;button.disabled=false;}}));
    lessonSection.querySelectorAll('[data-confirm-mastery-existing]').forEach(button=>button.addEventListener('click',async()=>{if(!confirm('Confirmez-vous avoir maîtrisé cette leçon ? Votre progression augmentera immédiatement de 1 point.'))return;button.disabled=true;button.textContent='Enregistrement…';try{const {data,error}=await tahaClient.from('student_lesson_mastery_requests').update({status:'approved',validated_at:new Date().toISOString(),validated_by:null}).eq('id',button.dataset.confirmMasteryExisting).eq('student_id',studentId).eq('status','pending').is('validated_at',null).select('id');if(error)throw error;if(!data?.length)throw new Error('Cette demande a déjà été traitée.');await loadStudentFolder(studentId,false);await loadStudentDirectory();}catch(error){alert('Progression non enregistrée : '+error.message);button.disabled=false;button.textContent='Réessayer';}}));
    lessonSection.querySelectorAll('[data-send-mastery-video]').forEach(button=>button.addEventListener('click',async()=>{const panel=button.closest('[data-lesson-mastery]'),status=panel?.querySelector('[data-mastery-status]'),input=panel?.querySelector('[data-mastery-video-file]'),file=input?.files?.[0];if(!file){if(status)status.textContent='Choisissez d’abord une vidéo de récitation.';return;}if(!file.type.startsWith('video/')){if(status)status.textContent='Choisissez un fichier vidéo valide.';return;}if(file.size>100*1024*1024){if(status)status.textContent='Vidéo trop volumineuse : maximum 100 Mo.';return;}button.disabled=true;if(status)status.textContent='Envoi de la récitation vidéo…';try{const ext=(file.name.split('.').pop()||'mp4').replace(/[^a-z0-9]/gi,'').slice(0,8)||'mp4',path=studentId+'/lesson-mastery/'+Date.now()+'-'+button.dataset.sendMasteryVideo+'.'+ext;const upload=await tahaClient.storage.from('taha-student-documents').upload(path,file,{contentType:file.type,upsert:false});if(upload.error)throw upload.error;await sendMasteryRequest(button.dataset.sendMasteryVideo,'video',null,null,false,path,file.type,file.name);}catch(error){if(status)status.textContent='Envoi de la vidéo impossible : '+error.message;button.disabled=false;}}));
-   lessonSection.querySelectorAll('[data-record-mastery-voice]').forEach(button=>button.addEventListener('click',async()=>{const panel=button.closest('[data-lesson-mastery]'),status=panel?.querySelector('[data-mastery-status]');if(button.dataset.recording!=='yes'){try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('Le micro n’est pas disponible. Utilisez le message écrit ou la cloche.');const stream=await navigator.mediaDevices.getUserMedia({audio:true}),mime=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(type=>MediaRecorder.isTypeSupported(type))||'',recorder=new MediaRecorder(stream,mime?{mimeType:mime}:{}),chunks=[];button.dataset.recording='yes';button.textContent='⏹ Arrêter et envoyer le vocal';if(status)status.textContent='Enregistrement en cours… Parlez, puis appuyez sur Arrêter.';recorder.ondataavailable=event=>{if(event.data?.size)chunks.push(event.data)};recorder.onstop=async()=>{stream.getTracks().forEach(track=>track.stop());button.disabled=true;try{const type=recorder.mimeType||'audio/webm',blob=new Blob(chunks,{type}),ext=type.includes('mp4')?'mp4':'webm',path=studentId+'/lesson-mastery/'+Date.now()+'-'+button.dataset.recordMasteryVoice+'.'+ext;const upload=await tahaClient.storage.from('taha-student-documents').upload(path,blob,{contentType:type,upsert:false});if(upload.error)throw upload.error;await sendMasteryRequest(button.dataset.recordMasteryVoice,'voice',null,path);}catch(error){if(status)status.textContent='Envoi du vocal impossible : '+error.message;button.disabled=false;button.dataset.recording='';button.textContent='🎙️ Réessayer le vocal';}};button._masteryRecorder=recorder;recorder.start(500);}catch(error){if(status)status.textContent=error.message;}}else{button.dataset.recording='';button.textContent='Envoi du vocal…';button._masteryRecorder?.stop();}}));
+   lessonSection.querySelectorAll('[data-record-mastery-voice]').forEach(button=>button.addEventListener('click',async()=>{
+    const panel=button.closest('[data-lesson-mastery]'),status=panel?.querySelector('[data-mastery-status]'),submit=panel?.querySelector('[data-submit-mastery-voice]');
+    if(button.dataset.recording!=='yes'){
+     try{
+      if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('Le micro n’est pas disponible. Autorisez le micro dans le navigateur.');
+      const stream=await navigator.mediaDevices.getUserMedia({audio:true}),mime=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(type=>MediaRecorder.isTypeSupported(type))||'',recorder=new MediaRecorder(stream,mime?{mimeType:mime}:{}),chunks=[];
+      delete panel.dataset.masteryAudioPath;if(submit)submit.disabled=true;
+      button.dataset.recording='yes';button.textContent='⏹ Arrêter ma récitation';
+      if(status)status.textContent='Micro actif : récitez toute la leçon, puis appuyez sur « Arrêter ma récitation ». Ensuite, appuyez sur « Je maîtrise ».';
+      recorder.ondataavailable=event=>{if(event.data?.size)chunks.push(event.data);};
+      recorder.onerror=event=>{if(status)status.textContent='Erreur du microphone : '+(event.error?.message||'enregistrement interrompu');};
+      recorder.onstop=async()=>{
+       stream.getTracks().forEach(track=>track.stop());button.disabled=true;
+       try{
+        const type=recorder.mimeType||'audio/webm',blob=new Blob(chunks,{type});
+        if(!blob.size)throw new Error('Aucun audio n’a été enregistré. Recommencez la récitation.');
+        const ext=type.includes('mp4')?'mp4':'webm',path=studentId+'/lesson-mastery/'+Date.now()+'-'+button.dataset.recordMasteryVoice+'.'+ext;
+        if(status)status.textContent='Envoi et sauvegarde de votre récitation…';
+        const upload=await tahaClient.storage.from('taha-student-documents').upload(path,blob,{contentType:type,upsert:false});
+        if(upload.error)throw upload.error;
+        panel.dataset.masteryAudioPath=path;
+        if(submit)submit.disabled=false;
+        if(status)status.textContent='✓ Votre vocal est enregistré. Écoutez-vous si nécessaire, puis appuyez sur « Je maîtrise — envoyer au professeur ».';
+        button.textContent='↻ Refaire ma récitation';button.dataset.recording='';button.disabled=false;
+       }catch(error){
+        if(status)status.textContent='Envoi du vocal impossible : '+(error.message||'erreur inconnue');
+        button.dataset.recording='';button.textContent='🎙️ Réessayer la récitation';button.disabled=false;
+       }
+      };
+      button._masteryRecorder=recorder;recorder.start(500);
+     }catch(error){if(status)status.textContent=error.message||'Impossible de démarrer le microphone.';}
+    }else{
+     button.dataset.recording='';button.textContent='Envoi du vocal…';button.disabled=true;
+     try{button._masteryRecorder?.stop();}catch(error){button.disabled=false;if(status)status.textContent='Impossible d’arrêter le microphone : '+error.message;}
+    }
+   }));
+   lessonSection.querySelectorAll('[data-submit-mastery-voice]').forEach(button=>button.addEventListener('click',async()=>{
+    const panel=button.closest('[data-lesson-mastery]'),status=panel?.querySelector('[data-mastery-status]'),audioPath=panel?.dataset.masteryAudioPath;
+    if(!audioPath){if(status)status.textContent='Enregistrez d’abord votre récitation au micro, puis appuyez sur Je maîtrise.';return;}
+    if(!confirm('Confirmez-vous avoir récité et maîtrisé cette leçon ? Votre vocal sera envoyé au professeur pour validation.'))return;
+    button.disabled=true;if(status)status.textContent='Envoi de votre récitation au professeur…';
+    try{await sendMasteryRequest(button.dataset.submitMasteryVoice,'voice',null,audioPath);if(status)status.textContent='✓ Votre récitation a été envoyée au professeur. Vous recevrez sa réponse après écoute.';}
+    catch(error){if(status)status.textContent='Envoi impossible : '+error.message;button.disabled=false;}
+   }));
+
   }
   const requestedLessonId=new URLSearchParams(window.location.search).get('lesson_id');
   if(!adminView&&requestedLessonId&&lessonRows.some(row=>String(row.id)===String(requestedLessonId))){
