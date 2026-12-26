@@ -2,7 +2,7 @@
   const SUPABASE_URL = 'https://wtxuzsycptlhzezfdulr.supabase.co';
   const SUPABASE_KEY = 'sb_publishable__H6smlWB3TYFqg1pAAxUMg_zUmTOYY0';
   const GATEWAY = SUPABASE_URL + '/functions/v1/call-join-gateway';
-  let ctx = null, activeApi = null, activeRoom = null, activeIsHost = false, roomStatusTimer = null, conferenceJoined = false;
+  let ctx = null, activeApi = null, activeRoom = null, activeIsHost = false, roomStatusTimer = null, conferenceJoined = false, nativeHandoffRoomId = null;
   let callPanelOriginalParent = null, callPanelOriginalNextSibling = null;
   let initUserId = '', pollingTimer = null, jitsiLoader = null, messengerCallListenerUserId = '';
   let requestsInitialized = false, seenCallRequestIds = new Set(), callAudioContext = null;
@@ -167,15 +167,42 @@
             status('tahaCallMediaStatus','Rejoignez d’abord le cours et attendez la connexion complète avant de partager votre écran.');
             return;
           }
+          const ua = navigator.userAgent || '';
+          const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+          const isAndroid = /Android/i.test(ua);
+          const canCapture = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
+          if ((isIOS || isAndroid) && !canCapture) {
+            // Mobile browsers cannot reliably capture the device display. Hand off
+            // the same room to the official Jitsi app, which uses native screen capture.
+            nativeHandoffRoomId = room.id;
+            const closingApi = activeApi;
+            activeApi = null;
+            conferenceJoined = false;
+            try { closingApi.executeCommand('hangup'); } catch (_) {}
+            try { closingApi.dispose(); } catch (_) {}
+            mount.innerHTML = '<div class="taha-call-loading"><strong>Passage au partage d’écran natif…</strong><p>La salle TAHA reste ouverte. Rejoignez exactement la même salle dans Jitsi Meet, puis choisissez « Partager l’écran ». Le professeur et l’élève peuvent tous deux lancer le partage.</p><p>Si l’application ne s’ouvre pas automatiquement, installez-la avec le lien ci-dessous, puis revenez ici et appuyez sur « Revenir à l’appel dans TAHA ».</p><p><a href="' + (isIOS ? 'https://apps.apple.com/app/jitsi-meet/id1165103905' : 'https://play.google.com/store/apps/details?id=org.jitsi.meet') + '" target="_blank" rel="noopener noreferrer">Installer Jitsi Meet</a></p></div>';
+            if (directButton) {
+              directButton.hidden = false;
+              directButton.textContent = '↻ Revenir à l’appel dans TAHA';
+              directButton.onclick = () => {
+                nativeHandoffRoomId = null;
+                showRoom(room, isHost);
+              };
+            }
+            status('tahaCallMediaStatus','Pour partager l’écran sur ce téléphone, TAHA passe la même salle à l’application Jitsi Meet. Dans l’application, rejoignez la salle et choisissez « Partager l’écran ». Cette action est disponible pour le professeur comme pour l’élève.');
+            const encodedRoom = encodeURIComponent(room.room_name);
+            if (isIOS) {
+              window.location.href = 'org.jitsi.meet://meet.jit.si/' + encodedRoom;
+            } else if (isAndroid) {
+              window.location.href = 'intent://meet.jit.si/' + encodedRoom + '#Intent;scheme=org.jitsi.meet;package=org.jitsi.meet;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dorg.jitsi.meet;end';
+            }
+            return;
+          }
           try {
             activeApi.executeCommand('toggleShareScreen');
-            const mobileDevice = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-            const canCapture = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
-            status('tahaCallMediaStatus', mobileDevice && !canCapture
-              ? 'Demande envoyée, mais ce navigateur mobile ne fournit pas la capture d’écran nécessaire. Sur iPhone/iPad, Safari dans un site web ne prend généralement pas en charge le partage d’écran Jitsi. Essayez un ordinateur ou une application de visioconférence compatible. L’appel reste actif.'
-              : 'Demande de partage envoyée. Choisissez « Tout l’écran » (ou la fenêtre/l’onglet) dans la fenêtre du navigateur. L’élève ne verra votre écran qu’après le démarrage confirmé du partage.');
+            status('tahaCallMediaStatus','Demande de partage envoyée. Choisissez « Tout l’écran » ou la fenêtre à partager. Le partage sera confirmé ici lorsqu’il démarrera. Le professeur et l’élève peuvent tous deux partager leur écran.');
           } catch (error) {
-            status('tahaCallMediaStatus','Le partage d’écran est indisponible dans ce navigateur ou sur cet appareil : ' + (error?.message || 'fonction non autorisée') + '. L’appel audio/vidéo reste actif.');
+            status('tahaCallMediaStatus','Le partage d’écran est indisponible dans ce navigateur : ' + (error?.message || 'fonction non autorisée') + '. Vérifiez les autorisations du navigateur.');
           }
         };
       }
@@ -313,6 +340,7 @@
         // Certains téléphones suspendent la WebView pendant un appel GSM.
         // Si Jitsi signale une sortie inattendue, reprendre la même salle si elle est toujours active.
         const roomId = room.id;
+        if (nativeHandoffRoomId === roomId) return;
         window.setTimeout(async () => {
           if (activeRoom?.id !== roomId) return;
           try {
@@ -328,6 +356,7 @@
         }, 1200);
       });
       activeApi.addEventListener('readyToClose', async () => {
+        if (nativeHandoffRoomId === room.id) return;
         const closingApi = activeApi;
         activeApi = null;
         if (closingApi) { try { closingApi.dispose(); } catch (_) {} }
