@@ -2840,3 +2840,8 @@ body.taha-student-entry #studentInstallAppBtn{width:100%;min-height:46px}
 /* Portail élève : après validation du code, le formulaire de connexion ne doit plus pouvoir réapparaître au-dessus de la boîte. */
 body.taha-student-authenticated #authPanel,
 body.taha-student-authenticated #loginForm{display:none!important;}
+
+
+/* Synchronisation audio du Coran : mise en évidence d'un verset entier, jamais lettre par lettre. */
+.quran-lesson-verse{display:inline;line-height:2.25;transition:background-color .18s ease,color .18s ease,border-radius .18s ease;padding:0 .12em;border-radius:.3em}
+.quran-lesson-verse-spoken{background:rgba(21,128,83,.19);color:#075b3d;box-shadow:inset 0 -2px 0 rgba(21,128,83,.58);border-radius:.32em}
