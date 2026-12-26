@@ -3,6 +3,7 @@
   const SUPABASE_KEY = 'sb_publishable__H6smlWB3TYFqg1pAAxUMg_zUmTOYY0';
   const GATEWAY = SUPABASE_URL + '/functions/v1/call-join-gateway';
   let ctx = null, activeApi = null, activeRoom = null, activeIsHost = false, roomStatusTimer = null;
+  let callPanelOriginalParent = null, callPanelOriginalNextSibling = null;
   let initUserId = '', pollingTimer = null, jitsiLoader = null, messengerCallListenerUserId = '';
   let requestsInitialized = false, seenCallRequestIds = new Set(), callAudioContext = null;
   let masterclassWhatsappQueue = [];
@@ -45,14 +46,35 @@
     });
     return jitsiLoader;
   }
+  function restoreCallPanel() {
+    const panel = byId('tahaCallLivePanel');
+    if (!panel) return;
+    panel.hidden = true;
+    panel.classList.remove('taha-call-live-overlay');
+    if (callPanelOriginalParent) {
+      if (callPanelOriginalNextSibling && callPanelOriginalNextSibling.parentNode === callPanelOriginalParent) {
+        callPanelOriginalParent.insertBefore(panel, callPanelOriginalNextSibling);
+      } else {
+        callPanelOriginalParent.appendChild(panel);
+      }
+    }
+    callPanelOriginalParent = null;
+    callPanelOriginalNextSibling = null;
+  }
   function showRoom(room, isHost) {
     activeRoom = room; activeIsHost = isHost;
     if (roomStatusTimer) { clearInterval(roomStatusTimer); roomStatusTimer = null; }
     const panel = byId('tahaCallLivePanel');
     const mount = byId('tahaCallJitsi');
     if (!panel || !mount) return;
-    const studentFolder = byId('studentFolder');
-    if (studentFolder && !studentFolder.hidden && !studentFolder.contains(panel)) studentFolder.appendChild(panel);
+    // Keep the current dashboard/lesson page mounted. Show the live call as an
+    // in-place modal layer instead of navigating to a different section or resetting the app.
+    if (!callPanelOriginalParent) {
+      callPanelOriginalParent = panel.parentNode;
+      callPanelOriginalNextSibling = panel.nextSibling;
+    }
+    if (panel.parentNode !== document.body) document.body.appendChild(panel);
+    panel.classList.add('taha-call-live-overlay');
     panel.hidden = false;
     byId('tahaCallEndRoom').hidden = !isHost;
     byId('tahaCallMicToggle').disabled = false;
@@ -72,7 +94,7 @@
         if (roomStatusTimer) { clearInterval(roomStatusTimer); roomStatusTimer = null; }
         const closingApi = activeApi; activeApi = null;
         if (closingApi) { try { closingApi.executeCommand('hangup'); closingApi.dispose(); } catch (_) {} }
-        if (byId('tahaCallLivePanel')) byId('tahaCallLivePanel').hidden = true;
+        restoreCallPanel();
         activeRoom = null; activeIsHost = false;
         status(isHost ? 'tahaCallAdminStatus' : 'tahaCallStudentStatus','Le professeur a terminé le cours. L’appel est fermé.');
       } catch (error) { console.warn('TAHA room status check failed', error); }
@@ -510,7 +532,7 @@
       if (result.error) throw result.error;
       if (roomStatusTimer) { clearInterval(roomStatusTimer); roomStatusTimer = null; }
       if (activeApi) { try { activeApi.executeCommand('hangup'); activeApi.dispose(); } catch (_) {} activeApi = null; }
-      byId('tahaCallLivePanel').hidden = true;
+      restoreCallPanel();
       status('tahaCallAdminStatus','Cours terminé pour tous les participants.');
       await loadAdminRooms();
     } catch (error) { status('tahaCallAdminStatus',error.message || 'Impossible de terminer la séance.'); }
@@ -707,8 +729,9 @@
     }
     if (!room) throw new Error('Demande acceptée, mais les informations de la salle sont manquantes. Ouvrez la salle depuis « Mes appels ».');
     hideIncomingCallOverlay();
-    status('tahaCallAdminStatus','Appel accepté. Ouverture immédiate de la salle vidéo…');
+    status('tahaCallAdminStatus','Appel accepté. Ouverture de la salle sans quitter votre page…');
     showRoom(room,true);
+    // Refresh only the request list; do not change location, hash, route, or page state.
     await loadRequests();
   }
   function stopIncomingRingtone() {
