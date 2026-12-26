@@ -1759,8 +1759,8 @@ function normalizeArabicSpeechUnits(value){
 function findExactArabicLetterRun(expectedLetters,spokenUnits,cursor=0,searchAhead=8){
  const target=expectedLetters.join(''),heard=spokenUnits.join('');
  if(!target||!heard)return [];
- const from=Math.max(0,cursor),found=target.indexOf(heard,from);
- if(found<0||found>from+searchAhead)return [];
+ const from=Math.max(0,cursor),found=target.indexOf(heard,from),allowedAhead=heard.length===1?64:searchAhead;
+ if(found<0||found>from+allowedAhead)return [];
  return Array.from({length:heard.length},(_,i)=>found+i);
 }
 
