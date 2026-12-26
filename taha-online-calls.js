@@ -40,8 +40,15 @@
       const script = document.createElement('script');
       script.src = 'https://meet.jit.si/external_api.js';
       script.async = true;
-      script.onload = () => window.JitsiMeetExternalAPI ? resolve() : reject(new Error('Le service vidéo n’a pas répondu.'));
-      script.onerror = () => reject(new Error('Impossible de charger le service vidéo. Vérifiez votre connexion.'));
+      script.onload = () => {
+        if (window.JitsiMeetExternalAPI) resolve();
+        else { jitsiLoader = null; reject(new Error('Le service vidéo n’a pas répondu. Réessayez dans quelques instants.')); }
+      };
+      script.onerror = () => {
+        jitsiLoader = null;
+        script.remove();
+        reject(new Error('Impossible de charger le service vidéo. Vérifiez votre connexion, puis réessayez.'));
+      };
       document.head.appendChild(script);
     });
     return jitsiLoader;
@@ -344,7 +351,7 @@
         if (byId('tahaCallMicToggle')) byId('tahaCallMicToggle').disabled = true;
         if (byId('tahaCallCameraToggle')) byId('tahaCallCameraToggle').disabled = true;
         status('tahaCallMediaStatus','La salle rencontre une erreur de connexion. Vérifiez Internet, puis quittez et rejoignez de nouveau la salle.');
-        status('tahaCallMediaStatus','Erreur de réunion. Rechargez la salle et vérifiez la connexion Internet.');
+        
       });
     }).catch(error => {
       const directButton = byId('tahaCallOpenStandalone');
