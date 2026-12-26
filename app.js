@@ -42,17 +42,21 @@ $('loginForm')?.addEventListener('submit',async e=>{
   await ensureTahaClient();
   const rawIdentifier=$('loginEmail').value.trim();
   const studentPortalEntry=tahaStudentEntryParams.get('espace')==='eleve';
-  if(studentPortalEntry&&!/^TAHA-[A-Z0-9]{8}$/i.test(rawIdentifier))throw new Error('Saisissez votre code élève TAHA.');
+  const isSixDigitPin=/^\d{6}$/.test(rawIdentifier);
+  const isLegacyStudentCode=/^TAHA-[A-Z0-9]{8}$/i.test(rawIdentifier);
+  if(studentPortalEntry&&!isSixDigitPin&&!isLegacyStudentCode)throw new Error('Saisissez votre code secret à 6 chiffres.');
   const phoneDigits=rawIdentifier.replace(/\D/g,'');
   const normalizedPhone=phoneDigits.startsWith('221')?phoneDigits.slice(3):phoneDigits;
   const isFounderPhone=normalizedPhone==='786070768';
-  const identifier=isFounderPhone?'salljunior17@gmail.com':(/^TAHA-[A-Z0-9]{8}$/i.test(rawIdentifier)?rawIdentifier.toUpperCase():rawIdentifier.toLowerCase());
+  const identifier=isFounderPhone?'salljunior17@gmail.com':(isSixDigitPin?rawIdentifier:(isLegacyStudentCode?rawIdentifier.toUpperCase():rawIdentifier.toLowerCase()));
   const password=$('loginPassword').value;
-  if(studentPortalEntry||/^TAHA-[A-Z0-9]{8}$/i.test(identifier)){
+  if(studentPortalEntry||isSixDigitPin||isLegacyStudentCode){
+   // Effacer immédiatement le secret du champ : il ne reste pas affiché pendant la vérification.
+   $('loginEmail').value='';
    const response=await fetch(TAHA_SUPABASE_URL+'/functions/v1/student-code-login',{
     method:'POST',
     headers:{'Content-Type':'application/json','apikey':TAHA_SUPABASE_KEY},
-    body:JSON.stringify({student_code:identifier.toUpperCase()})
+    body:JSON.stringify({student_code:identifier})
    });
    const result=await response.json().catch(()=>({}));
    if(!response.ok||!result.success||!result.session)throw new Error(result.error||'Code élève incorrect.');
@@ -85,13 +89,13 @@ function buildTahaStudentAccessUrl(studentCode){
   const label=$('loginIdentifierLabel');
   if(label){const labelText=Array.from(label.childNodes).find(node=>node.nodeType===Node.TEXT_NODE);if(labelText)labelText.nodeValue='Code élève ';else label.insertBefore(document.createTextNode('Code élève '),label.firstChild);label.setAttribute('aria-label','Code élève');}
   const field=$('loginEmail');
-  if(field){field.value='';field.placeholder='Saisissez votre code élève';field.autocomplete='off';field.inputMode='text';field.maxLength=13;field.setAttribute('aria-label','Code élève');}
+  if(field){field.value='';field.placeholder='Code secret à 6 chiffres';field.autocomplete='one-time-code';field.inputMode='numeric';field.maxLength=6;field.pattern='[0-9]{6}';field.setAttribute('aria-label','Code secret à 6 chiffres');}
   const password=$('loginPassword');
   if(password){password.required=false;password.disabled=true;password.closest('label')?.setAttribute('hidden','');}
   const submit=$('loginForm')?.querySelector('button[type="submit"]');
   if(submit)submit.textContent='Vérifier le code et accéder';
   const form=$('loginForm');
-  if(form&&!$('studentCodeOnlyNote')){const note=document.createElement('p');note.id='studentCodeOnlyNote';note.className='student-code-only-note';note.textContent='Saisissez votre code élève personnel, puis appuyez sur « Vérifier le code et accéder ». Votre boîte ne s’ouvrira qu’après validation du code.';form.insertBefore(note,submit);}
+  if(form&&!$('studentCodeOnlyNote')){const note=document.createElement('p');note.id='studentCodeOnlyNote';note.className='student-code-only-note';note.textContent='Saisissez votre code secret à 6 chiffres. Après validation, le code disparaît et votre boîte pédagogique personnelle s’ouvre directement.';form.insertBefore(note,submit);}
   if(form&&submit&&!$('studentInstallAppBtn')){const install=document.createElement('button');install.type='button';install.id='studentInstallAppBtn';install.className='secondary-btn';install.textContent='Installer l’application TAHA';install.addEventListener('click',()=>window.installTahaApp?.());form.insertBefore(install,submit);}
   if(form)form.scrollIntoView({block:'center'});
   // Aucune connexion automatique : le code doit être saisi et validé par l'élève.
