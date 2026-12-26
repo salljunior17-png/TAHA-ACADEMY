@@ -2852,18 +2852,18 @@ body.taha-student-authenticated #loginForm{display:none!important;}
 /* TAHA call dock: minimize the live meeting without disposing its Jitsi iframe or media tracks. */
 .taha-call-live-panel.taha-call-live-overlay .taha-call-subheading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .taha-call-live-panel.taha-call-live-overlay .taha-call-subheading #tahaCallReturnSite{flex:0 0 auto;min-height:40px}
-.taha-call-live-panel.taha-call-live-overlay.taha-call-live-mini{inset:auto 12px 12px auto!important;width:min(390px,calc(100vw - 24px));max-height:min(460px,58dvh);overflow:auto!important;padding:10px!important;border-width:2px!important}
-.taha-call-live-panel.taha-call-live-overlay.taha-call-live-mini .taha-call-stage{grid-template-columns:minmax(0,1fr)!important;gap:7px}
-.taha-call-live-panel.taha-call-live-overlay.taha-call-live-mini .taha-call-stage .taha-call-jitsi{height:190px!important;min-height:160px!important}
-.taha-call-live-panel.taha-call-live-overlay.taha-call-live-mini .taha-call-stage .taha-call-jitsi iframe{min-height:160px!important}
+.taha-call-live-panel.taha-call-live-overlay.taha-call-live-mini{inset:auto 12px 12px auto!important;width:min(330px,calc(100vw - 24px));max-height:min(310px,44dvh);overflow:auto!important;padding:9px!important;border-width:2px!important}
+.taha-call-live-panel.taha-call-live-overlay.taha-call-live-mini .taha-call-stage{grid-template-columns:minmax(0,1fr)!important;gap:6px}
+.taha-call-live-panel.taha-call-live-overlay.taha-call-live-mini .taha-call-stage .taha-call-jitsi{height:132px!important;min-height:112px!important}
+.taha-call-live-panel.taha-call-live-overlay.taha-call-live-mini .taha-call-stage .taha-call-jitsi iframe{min-height:112px!important}
 .taha-call-live-panel.taha-call-live-overlay.taha-call-live-mini .taha-call-side-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:7px}
 .taha-call-live-panel.taha-call-live-overlay.taha-call-live-mini .taha-call-side-title,.taha-call-live-panel.taha-call-live-overlay.taha-call-live-mini .taha-call-note{display:none}
 .taha-call-live-panel.taha-call-live-overlay.taha-call-live-mini .taha-call-side-controls button{min-height:40px;font-size:11px;padding:7px 5px}
 .taha-call-live-panel.taha-call-live-overlay.taha-call-live-mini .taha-call-media-status{font-size:11px;line-height:1.35;margin:4px 0}
 @media(max-width:760px){
- .taha-call-live-panel.taha-call-live-overlay.taha-call-live-mini{inset:auto 8px 8px auto!important;width:calc(100vw - 16px);max-height:48dvh;padding:8px!important}
- .taha-call-live-panel.taha-call-live-overlay.taha-call-live-mini .taha-call-stage .taha-call-jitsi{height:145px!important;min-height:125px!important}
- .taha-call-live-panel.taha-call-live-overlay.taha-call-live-mini .taha-call-stage .taha-call-jitsi iframe{min-height:125px!important}
+ .taha-call-live-panel.taha-call-live-overlay.taha-call-live-mini{inset:auto 8px 8px auto!important;width:min(270px,calc(100vw - 16px));max-height:34dvh;padding:7px!important}
+ .taha-call-live-panel.taha-call-live-overlay.taha-call-live-mini .taha-call-stage .taha-call-jitsi{height:105px!important;min-height:90px!important}
+ .taha-call-live-panel.taha-call-live-overlay.taha-call-live-mini .taha-call-stage .taha-call-jitsi iframe{min-height:90px!important}
  .taha-call-live-panel.taha-call-live-overlay.taha-call-live-mini .taha-call-subheading h4{font-size:14px}
  .taha-call-live-panel.taha-call-live-overlay.taha-call-live-mini .taha-call-subheading #tahaCallReturnSite{min-height:36px;font-size:11px;padding:7px}
 }
