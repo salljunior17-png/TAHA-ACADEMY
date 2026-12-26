@@ -2740,8 +2740,8 @@ async function loadStudentFolder(studentId,adminView=false){
        voiceStatus.textContent=quranLetterTimeline.length?'Vocal prêt. '+quranSpokenLetterIndexes.length+' lettres reconnues ; les repères de suivi sont prêts. Vous pouvez enregistrer la leçon.':'Vocal prêt et conservé. Aucune lettre n’a pu être synchronisée par la reconnaissance arabe sur cet appareil ; la leçon reste enregistrable, avec un suivi de secours pendant la lecture.';
       };
       quranAudioRecordingStartedAt=performance.now();quranLetterTimeline=[];if(discardQuranDraft)discardQuranDraft.disabled=true;
-      const speechFollowStarted=startQuranSpeechForRecording();
       lessonVoiceRecorder.start(250);
+      const speechFollowStarted=startQuranSpeechForRecording();
       [quranMode,quranSurah,lessonForm.elements.quran_ayah_start,lessonForm.elements.quran_ayah_end,lessonForm.elements.quran_page_start,lessonForm.elements.quran_page_end].forEach(el=>el.disabled=true);
       recordLessonVoice.textContent='⏹ Arrêter la récitation';recordLessonVoice.setAttribute('aria-pressed','true');
       voiceStatus.textContent=speechFollowStarted?'Enregistrement et suivi arabe en direct… Récitez les versets affichés.':'Enregistrement audio actif. La reconnaissance arabe n’est pas disponible ici : le vocal sera conservé, mais les lettres ne pourront pas être synchronisées automatiquement.';
