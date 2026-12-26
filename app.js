@@ -24,6 +24,8 @@ const letterForms=[
 ];
 const $=id=>document.getElementById(id);
 const tahaStudentEntryParams=new URLSearchParams(window.location.search);
+// Une validation du code élève n'est valable que pour le chargement courant de la page.
+let tahaStudentCodeVerifiedThisLoad=false;
 if(tahaStudentEntryParams.has('student_code')||tahaStudentEntryParams.has('call')||tahaStudentEntryParams.get('espace')==='eleve'){
  document.body.classList.add('taha-student-entry');
  if(tahaStudentEntryParams.has('call'))document.body.classList.add('taha-call-entry');
@@ -54,6 +56,8 @@ $('loginForm')?.addEventListener('submit',async e=>{
    });
    const result=await response.json().catch(()=>({}));
    if(!response.ok||!result.success||!result.session)throw new Error(result.error||'Code élève incorrect.');
+   // Déverrouiller uniquement après validation serveur du code élève, dans cet onglet et ce chargement.
+   tahaStudentCodeVerifiedThisLoad=true;
    const {data,error}=await tahaClient.auth.setSession({access_token:result.session.access_token,refresh_token:result.session.refresh_token});
    if(error)throw error;
    if(!data?.session)throw new Error('La session élève n’a pas pu être ouverte. Réessayez.');
@@ -1144,6 +1148,16 @@ async function loadTahaSession(){
  currentTahaUser=session.user;
  const {data:profile,error}=await tahaClient.from('profiles').select('user_id,email,role,student_id,photo_path').eq('user_id',session.user.id).maybeSingle();
  if(error||!profile){setAuthMessage('Profil non trouvé. Contactez l’administrateur TAHA.');return}
+ if(['student','parent'].includes(profile.role)&&!tahaStudentCodeVerifiedThisLoad){
+  // Une ancienne session Supabase ne suffit jamais à rouvrir une boîte élève.
+  currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;
+  await stopTahaPresence();
+  await tahaClient.auth.signOut({scope:'local'}).catch(()=>{});
+  $('dashboardPanel').hidden=true;$('authPanel').hidden=false;
+  document.body.classList.add('taha-student-entry');
+  setAuthMessage('Pour protéger votre boîte pédagogique, saisissez votre code élève et validez-le à chaque nouvelle visite.');
+  return;
+ }
  currentTahaProfile=profile;
   await startTahaPresence(profile,session.user);
   // Fail closed: never let an unlinked student account open an unassigned or shared student folder.
@@ -1374,7 +1388,7 @@ $('closeTahaBooks')?.addEventListener('click',()=>{
 });
 
 $('enableAdminCourseAlerts')?.addEventListener('click',()=>activateTahaBackgroundPush($('adminReminderStatus')));
-$('logoutBtn')?.addEventListener('click',async()=>{await stopTahaPresence();await tahaClient.auth.signOut();stopTahaStudentLessonAlerts();stopTahaLessonMasteryAdminAlerts();stopTahaAdminLessonReceiptAlerts();currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;$('dashboardPanel').hidden=true;$('authPanel').hidden=false;setAuthMessage('Vous êtes déconnecté.')});
+$('logoutBtn')?.addEventListener('click',async()=>{tahaStudentCodeVerifiedThisLoad=false;await stopTahaPresence();await tahaClient.auth.signOut();stopTahaStudentLessonAlerts();stopTahaLessonMasteryAdminAlerts();stopTahaAdminLessonReceiptAlerts();currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;$('dashboardPanel').hidden=true;$('authPanel').hidden=false;setAuthMessage('Vous êtes déconnecté.')});
 async function loadStudentDirectory(){
  const box=$('studentList');
  if(!box||!tahaClient)return;
@@ -3097,6 +3111,21 @@ tahaClient?.auth.onAuthStateChange((event,session)=>{
    $('authPanel').hidden=false;$('dashboardPanel').hidden=true;
    setAuthMessage('Connexion établie, mais ouverture du tableau de bord impossible : '+(error?.message||'réessayez.'));
   }),0);
+ }
+});
+// Verrouiller immédiatement le portail élève lorsqu'on quitte la page; une restauration BFCache redemande aussi le code.
+window.addEventListener('pagehide',()=>{
+ if(['student','parent'].includes(currentTahaProfile?.role)){
+  tahaStudentCodeVerifiedThisLoad=false;
+  $('dashboardPanel').hidden=true;$('authPanel').hidden=false;
+  void tahaClient?.auth.signOut({scope:'local'}).catch(()=>{});
+ }
+});
+window.addEventListener('pageshow',event=>{
+ if(event.persisted&&!tahaStudentCodeVerifiedThisLoad&&document.body.classList.contains('taha-student-entry')){
+  $('dashboardPanel').hidden=true;$('authPanel').hidden=false;
+  void tahaClient?.auth.signOut({scope:'local'}).catch(()=>{});
+  setAuthMessage('Saisissez à nouveau votre code élève pour accéder à votre boîte.');
  }
 });
 ensureTahaClient().then(()=>loadTahaSession()).catch(error=>{setAuthMessage('Le service de connexion ne répond pas encore. Vérifiez Internet puis réessayez.');console.error('TAHA Supabase init:',error);});
