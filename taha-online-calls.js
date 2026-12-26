@@ -2,7 +2,7 @@
   const SUPABASE_URL = 'https://wtxuzsycptlhzezfdulr.supabase.co';
   const SUPABASE_KEY = 'sb_publishable__H6smlWB3TYFqg1pAAxUMg_zUmTOYY0';
   const GATEWAY = SUPABASE_URL + '/functions/v1/call-join-gateway';
-  let ctx = null, activeApi = null, activeRoom = null, activeIsHost = false, roomStatusTimer = null;
+  let ctx = null, activeApi = null, activeRoom = null, activeIsHost = false, roomStatusTimer = null, conferenceJoined = false;
   let callPanelOriginalParent = null, callPanelOriginalNextSibling = null;
   let initUserId = '', pollingTimer = null, jitsiLoader = null, messengerCallListenerUserId = '';
   let requestsInitialized = false, seenCallRequestIds = new Set(), callAudioContext = null;
@@ -62,7 +62,7 @@
     callPanelOriginalNextSibling = null;
   }
   function showRoom(room, isHost) {
-    activeRoom = room; activeIsHost = isHost;
+    activeRoom = room; activeIsHost = isHost; conferenceJoined = false;
     if (roomStatusTimer) { clearInterval(roomStatusTimer); roomStatusTimer = null; }
     const panel = byId('tahaCallLivePanel');
     const mount = byId('tahaCallJitsi');
@@ -106,6 +106,7 @@
     if (byId('tahaCallMicToggle')) byId('tahaCallMicToggle').disabled = true;
     if (byId('tahaCallCameraToggle')) byId('tahaCallCameraToggle').disabled = true;
     if (byId('tahaCallCameraFlip')) byId('tahaCallCameraFlip').disabled = true;
+    if (byId('tahaCallShareScreen')) byId('tahaCallShareScreen').disabled = true;
     byId('tahaCallLeaveRoom').hidden = isHost;
     const pauseButton = byId('tahaCallPauseRoom');
     if (pauseButton) { pauseButton.hidden = false; pauseButton.textContent = '⏸ Mettre mon cours en pause'; pauseButton.dataset.paused = 'no'; }
@@ -151,12 +152,12 @@
         // Même commande Jitsi pour l’administrateur et l’élève : laisser Jitsi
         // et le système décider si le partage est disponible sur cet appareil.
         shareScreenButton.hidden = false;
-        shareScreenButton.disabled = false;
+        shareScreenButton.disabled = true;
         shareScreenButton.textContent = '🖥️ Partage écran';
         shareScreenButton.setAttribute('aria-label','Partager mon écran avec les participants sans quitter le cours');
         shareScreenButton.onclick = () => {
-          if (!activeApi) {
-            status('tahaCallMediaStatus','La salle audio/vidéo est encore en préparation. Rejoignez d’abord le cours.');
+          if (!activeApi || !conferenceJoined) {
+            status('tahaCallMediaStatus','Rejoignez d’abord le cours et attendez la connexion complète avant de partager votre écran.');
             return;
           }
           try {
@@ -173,20 +174,20 @@
       }
       let micMuted = false;
       let cameraMuted = room.mode === 'audio';
-      if (micButton) { micButton.disabled = false; micButton.textContent = '🎙️ Couper le micro'; micButton.setAttribute('aria-label','Mettre mon microphone en pause'); }
-      if (cameraButton) { cameraButton.disabled = room.mode === 'audio'; cameraButton.textContent = room.mode === 'audio' ? 'Caméra indisponible' : '📷 Couper la caméra'; cameraButton.setAttribute('aria-label','Mettre ma caméra en pause'); }
-      if (cameraFlipButton) { cameraFlipButton.hidden = room.mode === 'audio'; cameraFlipButton.disabled = room.mode === 'audio'; }
+      if (micButton) { micButton.disabled = true; micButton.textContent = '🎙️ Micro (après connexion)'; micButton.setAttribute('aria-label','Le micro sera disponible après la connexion au cours'); }
+      if (cameraButton) { cameraButton.disabled = true; cameraButton.textContent = room.mode === 'audio' ? 'Caméra indisponible' : '📷 Caméra (après connexion)'; cameraButton.setAttribute('aria-label','La caméra sera disponible après la connexion au cours'); }
+      if (cameraFlipButton) { cameraFlipButton.hidden = room.mode === 'audio'; cameraFlipButton.disabled = true; }
       if (directButton) { directButton.hidden = false; directButton.textContent = '↗ Ouvrir dans Safari / navigateur (micro + caméra)'; directButton.onclick = () => { const url = 'https://meet.jit.si/' + encodeURIComponent(room.room_name); const opened = window.open(url, '_blank'); if (opened) { try { opened.opener = null; } catch (_) {} status('tahaCallMediaStatus','Salle ouverte directement dans le navigateur. Autorisez le microphone et la caméra pour meet.jit.si, puis appuyez sur Rejoindre.'); } else { status('tahaCallMediaStatus','Ouverture bloquée : utilisez le menu Partager de Safari ou copiez ce lien : ' + url); try { navigator.clipboard.writeText(url); } catch (_) {} } }; }
       if (micButton) micButton.onclick = () => {
-        if (!activeApi) return;
+        if (!activeApi || !conferenceJoined) return;
         try { activeApi.executeCommand('toggleAudio'); } catch (_) {}
       };
       if (cameraButton) cameraButton.onclick = () => {
-        if (!activeApi || room.mode === 'audio') return;
+        if (!activeApi || !conferenceJoined || room.mode === 'audio') return;
         try { activeApi.executeCommand('toggleVideo'); } catch (_) { status('tahaCallMediaStatus','Impossible de modifier la caméra. Vérifiez son autorisation sur le téléphone.'); }
       };
       if (cameraFlipButton) cameraFlipButton.onclick = () => {
-        if (!activeApi || room.mode === 'audio') return;
+        if (!activeApi || !conferenceJoined || room.mode === 'audio') return;
         try { activeApi.executeCommand('toggleCamera'); status('tahaCallMediaStatus','Changement de caméra demandé : avant / arrière.'); }
         catch (_) { status('tahaCallMediaStatus','Le changement de caméra n’est pas disponible sur cet appareil.'); }
       };
@@ -253,6 +254,8 @@
         status('tahaCallMediaStatus','La salle n’a pas pu établir la conférence. Vérifiez la connexion et les autorisations caméra/microphone. ' + (event?.message || event?.name || ''));
       });
       activeApi.addEventListener('videoConferenceJoined', () => {
+        conferenceJoined = true;
+        if (shareScreenButton) shareScreenButton.disabled = false;
         if (byId('tahaCallMicToggle')) byId('tahaCallMicToggle').disabled = false;
         if (byId('tahaCallCameraToggle')) byId('tahaCallCameraToggle').disabled = room.mode === 'audio';
         if (byId('tahaCallCameraFlip')) byId('tahaCallCameraFlip').disabled = room.mode === 'audio';
@@ -286,17 +289,15 @@
         if (micButton) { micButton.textContent = micMuted ? '▶ Réactiver micro' : '🎙️ Couper le micro'; micButton.setAttribute('aria-label',micMuted ? 'Réactiver mon microphone' : 'Mettre mon microphone en pause'); }
         status('tahaCallMediaStatus',micMuted ? 'Votre microphone est coupé. Vous pouvez le réactiver.' : 'Votre microphone est activé.');
       });
-      activeApi.addEventListener('screenSharingStatusChanged', event => {
-        if (shareScreenButton) shareScreenButton.textContent = event.on ? '■ Arrêter le partage' : '🖥️ Partager mon écran';
-        status('tahaCallMediaStatus',event.on ? 'Partage d’écran activé : les participants voient votre écran.' : 'Partage d’écran arrêté.');
-      });
-      activeApi.addEventListener('participantJoined', event => {
+            activeApi.addEventListener('participantJoined', event => {
         status('tahaCallMediaStatus','Un participant a rejoint le cours.');
       });
       activeApi.addEventListener('passwordRequired', () => {
         if (room.room_password) activeApi.executeCommand('password', room.room_password);
       });
       activeApi.addEventListener('videoConferenceLeft', async () => {
+        conferenceJoined = false;
+        if (shareScreenButton) shareScreenButton.disabled = true;
         if (byId('tahaCallMicToggle')) byId('tahaCallMicToggle').disabled = true;
         if (byId('tahaCallCameraToggle')) byId('tahaCallCameraToggle').disabled = true;
         if (byId('tahaCallCameraFlip')) byId('tahaCallCameraFlip').disabled = true;
