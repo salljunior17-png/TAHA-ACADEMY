@@ -576,10 +576,17 @@ function splitTahaArabicGraphemes(value){
  try{
   if(typeof Intl!=='undefined'&&Intl.Segmenter)return [...new Intl.Segmenter('ar',{granularity:'grapheme'}).segment(text)].map(item=>item.segment);
  }catch(_){}
- return text.match(/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF][\\u064B-\\u065F\\u0670\\u06D6-\\u06ED]*/g)||Array.from(text);
+ const clusters=[];
+ for(const char of Array.from(text)){
+  const cp=char.codePointAt(0);
+  const isArabicMark=(cp>=0x064B&&cp<=0x065F)||cp===0x0670||(cp>=0x06D6&&cp<=0x06ED);
+  if(isArabicMark&&clusters.length)clusters[clusters.length-1]+=char;
+  else clusters.push(char);
+ }
+ return clusters;
 }
 function clearTahaQuranWordHighlights(){
- $('quranMushafPage')?.querySelectorAll('.quran-follow-word.is-speaking').forEach(node=>node.classList.remove('is-speaking'));
+ $('quranMushafPage')?.querySelectorAll('.quran-follow-word.is-speaking,.quran-follow-letter.is-speaking').forEach(node=>node.classList.remove('is-speaking'));
 }
 function renderTahaQuranFollowWords(verses){
  const reader=$('quranMushafPage');if(!reader)return;
