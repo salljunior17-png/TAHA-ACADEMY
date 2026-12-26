@@ -77,8 +77,11 @@
     panel.classList.add('taha-call-live-overlay');
     panel.hidden = false;
     byId('tahaCallEndRoom').hidden = !isHost;
-    byId('tahaCallMicToggle').disabled = false;
-    byId('tahaCallCameraToggle').disabled = room.mode === 'audio';
+    // Les commandes TAHA ne sont actives qu'après l'entrée réelle dans la conférence Jitsi.
+    // Avant « Rejoindre », l'iframe de pré-connexion ne possède pas encore les pistes média.
+    if (byId('tahaCallMicToggle')) byId('tahaCallMicToggle').disabled = true;
+    if (byId('tahaCallCameraToggle')) byId('tahaCallCameraToggle').disabled = true;
+    if (byId('tahaCallCameraFlip')) byId('tahaCallCameraFlip').disabled = true;
     byId('tahaCallLeaveRoom').hidden = isHost;
     const pauseButton = byId('tahaCallPauseRoom');
     if (pauseButton) { pauseButton.hidden = false; pauseButton.textContent = '⏸ Mettre mon cours en pause'; pauseButton.dataset.paused = 'no'; }
@@ -188,7 +191,10 @@
         jitsiFrame.setAttribute('title', 'Salle de cours TAHA Academy Online');
       }
       activeApi.addEventListener('videoConferenceJoined', () => {
-        status('tahaCallMediaStatus','Connecté à la salle. Microphone, caméra et partage d’écran sont disponibles selon les autorisations de votre appareil.');
+        if (byId('tahaCallMicToggle')) byId('tahaCallMicToggle').disabled = false;
+        if (byId('tahaCallCameraToggle')) byId('tahaCallCameraToggle').disabled = room.mode === 'audio';
+        if (byId('tahaCallCameraFlip')) byId('tahaCallCameraFlip').disabled = room.mode === 'audio';
+        status('tahaCallMediaStatus','Vous êtes connecté. Les commandes micro et caméra TAHA sont maintenant actives. Si le navigateur demande une autorisation, choisissez Autoriser.');
         if (isHost && room.room_password) {
           try { activeApi.executeCommand('password', room.room_password); } catch (_) {}
         }
@@ -228,6 +234,9 @@
         if (room.room_password) activeApi.executeCommand('password', room.room_password);
       });
       activeApi.addEventListener('videoConferenceLeft', async () => {
+        if (byId('tahaCallMicToggle')) byId('tahaCallMicToggle').disabled = true;
+        if (byId('tahaCallCameraToggle')) byId('tahaCallCameraToggle').disabled = true;
+        if (byId('tahaCallCameraFlip')) byId('tahaCallCameraFlip').disabled = true;
         // Certains téléphones suspendent la WebView pendant un appel GSM.
         // Si Jitsi signale une sortie inattendue, reprendre la même salle si elle est toujours active.
         const roomId = room.id;
@@ -268,6 +277,9 @@
         mount.innerHTML = '<p class="taha-call-ended">La séance est terminée.</p>';
       });
       activeApi.addEventListener('errorOccurred', event => {
+        if (byId('tahaCallMicToggle')) byId('tahaCallMicToggle').disabled = true;
+        if (byId('tahaCallCameraToggle')) byId('tahaCallCameraToggle').disabled = true;
+        status('tahaCallMediaStatus','La salle rencontre une erreur de connexion. Vérifiez Internet, puis quittez et rejoignez de nouveau la salle.');
         status('tahaCallMediaStatus','Erreur de réunion. Rechargez la salle et vérifiez la connexion Internet.');
       });
     }).catch(error => {
