@@ -1702,10 +1702,26 @@ async function renderTahaStudentMessages(folderRoot,studentId,adminView){
   ev.preventDefault();const fd=new FormData(form),body=String(fd.get('body')||'').trim();if(!body)return;
   const button=form.querySelector('button[type=submit]');button.disabled=true;status.textContent='Envoi du message…';
   const payload={student_id:studentId,sender_user_id:currentTahaUser.id,sender_role:adminView?'admin':'student',subject:String(fd.get('subject')||'').trim()||'Message TAHA ACADEMY',body,status:'new'};
-  const {error}=await tahaClient.from('taha_messages').insert(payload);
+  const {data:savedMessage,error}=await tahaClient.from('taha_messages').insert(payload).select('id').single();
   button.disabled=false;
   if(error){status.textContent='Envoi impossible : '+error.message;return;}
-  form.reset();status.textContent=adminView?'Message envoyé dans la boîte de l’élève.':'Message envoyé au professeur. Vous recevrez sa réponse ici.';
+  form.reset();
+  if(adminView){
+   status.textContent='Message enregistré. Envoi de la notification à l’élève…';
+   try{
+    const {data:pushResult,error:pushError}=await tahaClient.functions.invoke('taha-spiritual-push',{body:{action:'box_message_submitted',message_id:savedMessage.id}});
+    if(pushError)throw pushError;
+    if(!pushResult?.ok)throw new Error(pushResult?.error||'Notification non confirmée.');
+    status.textContent=pushResult.delivered>0
+     ? 'Message envoyé et notification transmise à '+pushResult.delivered+' appareil(s) de l’élève.'
+     : 'Message enregistré. Aucun appareil de cet élève n’a encore activé les notifications push. Demandez-lui d’appuyer sur « Activer les notifications et rappels » dans sa boîte.';
+   }catch(pushError){
+    console.warn('Message enregistré mais notification élève non confirmée:',pushError);
+    status.textContent='Message enregistré dans la boîte, mais notification non confirmée : '+(pushError.message||'vérifiez la connexion push de l’élève.');
+   }
+  }else{
+   status.textContent='Message envoyé au professeur. Vous recevrez sa réponse ici.';
+  }
   await load();
  });
 }
