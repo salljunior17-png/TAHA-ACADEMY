@@ -650,94 +650,77 @@ async function fetchTahaQuranChapterTrack(chapter){
 async function prepareTahaQuranFollowPage(page){
  const verses=await fetchTahaQuranFollowPage(page);
  renderTahaQuranFollowWords(verses);
- const grouped=[];
+ const tracks=new Map(),sequence=[];
  for(const verse of verses){
   const chapter=Number(verse.chapter_id||String(verse.verse_key).split(':')[0]);
   const verseKey=String(verse.verse_key||chapter+':'+verse.verse_number);
-  let group=grouped[grouped.length-1];
-  if(!group||group.chapter!==chapter){group={chapter,verseKeys:[],timestamps:[]};grouped.push(group);}
-  group.verseKeys.push(verseKey);
+  if(!tracks.has(chapter))tracks.set(chapter,await fetchTahaQuranChapterTrack(chapter));
+  const track=tracks.get(chapter);
+  const timing=(track.timestamps||[]).find(item=>String(item.verse_key)===verseKey);
+  if(!timing||!Number.isFinite(Number(timing.timestamp_from))||!Number.isFinite(Number(timing.timestamp_to)))throw new Error('Les repères audio du verset '+verseKey+' sont indisponibles.');
+  if(!Array.isArray(timing.segments)||!timing.segments.length)throw new Error('Les repères des mots du verset '+verseKey+' sont indisponibles.');
+  sequence.push({chapter,verseKey,audioUrl:track.audioUrl,timing,startMs:Number(timing.timestamp_from),endMs:Number(timing.timestamp_to)});
  }
- for(const group of grouped){
-  const track=await fetchTahaQuranChapterTrack(group.chapter);
-  const timingByKey=new Map((track.timestamps||[]).map(item=>[String(item.verse_key),item]));
-  const selected=group.verseKeys.map(key=>timingByKey.get(key)).filter(Boolean);
-  if(!selected.length)throw new Error('Les repères de synchronisation ne sont pas disponibles pour la sourate '+group.chapter+'.');
-  group.audioUrl=track.audioUrl;group.timestamps=selected;
-  group.startMs=Number(selected[0].timestamp_from||0);
-  group.endMs=Number(selected[selected.length-1].timestamp_to||0);
-  if(!group.timestamps.some(item=>Array.isArray(item.segments)&&item.segments.length))throw new Error('Le récitateur ne fournit pas de repères mot par mot pour la sourate '+group.chapter+'.');
- }
- return grouped;
+ if(!sequence.length)throw new Error('Aucun verset audio disponible sur cette page.');
+ return sequence;
 }
-function highlightTahaQuranFollowWord(chunk,timeMs){
- let active=null;
- for(const timing of chunk.timestamps){
-  const segments=Array.isArray(timing.segments)?timing.segments:[];
-  for(const segment of segments){
-   if(Array.isArray(segment)&&Number(segment[1])<=timeMs&&Number(segment[2])>=timeMs)active={key:String(timing.verse_key)+':'+Number(segment[0]),start:Number(segment[1]),end:Number(segment[2])};
-  }
- }
- if(!active)return;
- const next=$('quranMushafPage')?.querySelector('[data-quran-follow-word="'+CSS.escape(active.key)+'"]');
- if(!next)return;
- const reader=$('quranMushafPage');
- reader?.querySelectorAll('.quran-follow-word.is-speaking').forEach(node=>node.classList.remove('is-speaking'));
- reader?.querySelectorAll('.quran-follow-letter.is-speaking').forEach(node=>node.classList.remove('is-speaking'));
- next.classList.add('is-speaking');
- const letters=[...next.querySelectorAll('.quran-follow-letter')];
- if(letters.length){
-  const duration=Math.max(1,active.end-active.start);
-  const progress=Math.max(0,Math.min(.999,(timeMs-active.start)/duration));
-  const currentIndex=Math.min(letters.length-1,Math.floor(progress*letters.length));
-  letters[currentIndex].classList.add('is-speaking');
- }
+function highlightTahaQuranFollowVerse(chunk){
+ const reader=$('quranMushafPage');if(!reader)return;
+ const verseWords=[...reader.querySelectorAll('.quran-follow-word[data-quran-follow-word^="'+CSS.escape(chunk.verseKey)+':"]')];
+ verseWords.forEach(word=>{
+  word.classList.add('is-speaking');
+  word.querySelectorAll('.quran-follow-letter').forEach(letter=>letter.classList.add('is-speaking'));
+ });
+ const first=verseWords[0];if(first)first.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});
 }
 async function startTahaQuranFollowChunk(index){
- const chunk=tahaQuranFollowChunks[index];if(!chunk)return finishTahaQuranFollow();
+ const chunk=tahaQuranFollowChunks[index];
+ if(!chunk){finishTahaQuranFollow();return;}
  tahaQuranFollowChunkIndex=index;
  const audio=tahaQuranFollowAudio;if(!audio)throw new Error('Lecteur audio introuvable.');
- clearTahaQuranWordHighlights();
- audio.pause();audio.src=chunk.audioUrl;audio.load();
- await new Promise((resolve,reject)=>{
-  const done=()=>{cleanup();resolve();},fail=()=>{cleanup();reject(new Error('Impossible de charger le fichier audio.'))};
-  const cleanup=()=>{audio.removeEventListener('loadedmetadata',done);audio.removeEventListener('error',fail);};
-  audio.addEventListener('loadedmetadata',done,{once:true});audio.addEventListener('error',fail,{once:true});
- });
+ audio.pause();
+ if(audio.src!==chunk.audioUrl){audio.src=chunk.audioUrl;audio.load();}
+ if(audio.readyState<1){
+  await new Promise((resolve,reject)=>{
+   const done=()=>{cleanup();resolve();},fail=()=>{cleanup();reject(new Error('Impossible de charger le fichier audio.'));};
+   const cleanup=()=>{audio.removeEventListener('loadedmetadata',done);audio.removeEventListener('error',fail);};
+   audio.addEventListener('loadedmetadata',done,{once:true});audio.addEventListener('error',fail,{once:true});
+  });
+ }
  audio.currentTime=Math.max(0,chunk.startMs/1000);
  await audio.play();
  if($('quranFollowStop'))$('quranFollowStop').disabled=false;
- setTahaQuranFollowStatus('Lecture en cours · sourate '+chunk.chapter+' · les mots se colorent au rythme de la récitation.');
+ setTahaQuranFollowStatus('Écoute du verset '+chunk.verseKey+'… La coloration arrivera après la fin de son audio.');
 }
 function finishTahaQuranFollow(){
  tahaQuranFollowActive=false;tahaQuranFollowLoading=false;
  if(tahaQuranFollowAudio)tahaQuranFollowAudio.pause();
- clearTahaQuranWordHighlights();
  if($('quranFollowPlay'))$('quranFollowPlay').disabled=false;
  if($('quranFollowStop'))$('quranFollowStop').disabled=true;
- setTahaQuranFollowStatus('Lecture terminée. Vous pouvez relancer le suivi.');
+ setTahaQuranFollowStatus('Lecture terminée. Tous les versets écoutés restent colorés.');
+}
+function completeTahaQuranFollowVerse(){
+ const chunk=tahaQuranFollowChunks[tahaQuranFollowChunkIndex];if(!chunk||!tahaQuranFollowActive)return;
+ highlightTahaQuranFollowVerse(chunk);
+ if(tahaQuranFollowChunkIndex<tahaQuranFollowChunks.length-1){
+  void startTahaQuranFollowChunk(tahaQuranFollowChunkIndex+1).catch(error=>{finishTahaQuranFollow();setTahaQuranFollowStatus(error.message||'Lecture impossible.');});
+ }else finishTahaQuranFollow();
 }
 if(tahaQuranFollowAudio){
  tahaQuranFollowAudio.addEventListener('timeupdate',()=>{
   if(!tahaQuranFollowActive)return;
   const chunk=tahaQuranFollowChunks[tahaQuranFollowChunkIndex];if(!chunk)return;
   const ms=tahaQuranFollowAudio.currentTime*1000;
-  highlightTahaQuranFollowWord(chunk,ms);
-  if(chunk.endMs&&ms>=chunk.endMs-100){
-   if(tahaQuranFollowChunkIndex<tahaQuranFollowChunks.length-1){
-    void startTahaQuranFollowChunk(tahaQuranFollowChunkIndex+1).catch(error=>{finishTahaQuranFollow();setTahaQuranFollowStatus(error.message||'Lecture impossible.');});
-   }else finishTahaQuranFollow();
-  }
+  if(ms>=chunk.endMs-60)completeTahaQuranFollowVerse();
  });
  tahaQuranFollowAudio.addEventListener('ended',()=>{
-  if(!tahaQuranFollowActive)return;
-  if(tahaQuranFollowChunkIndex<tahaQuranFollowChunks.length-1)void startTahaQuranFollowChunk(tahaQuranFollowChunkIndex+1).catch(error=>{finishTahaQuranFollow();setTahaQuranFollowStatus(error.message||'Lecture impossible.');});
-  else finishTahaQuranFollow();
+  if(tahaQuranFollowActive)completeTahaQuranFollowVerse();
  });
 }
 $('quranFollowPlay')?.addEventListener('click',async()=>{
  const button=$('quranFollowPlay');if(tahaQuranFollowLoading)return;
- button.disabled=true;tahaQuranFollowLoading=true;setTahaQuranFollowStatus('Préparation de l’audio et des repères mot par mot…');
+ button.disabled=true;tahaQuranFollowLoading=true;
+ setTahaQuranFollowStatus('Préparation de l’audio du premier verset…');
  try{
   tahaQuranFollowChunks=await prepareTahaQuranFollowPage(tahaQuranCurrentPage);
   tahaQuranFollowActive=true;tahaQuranFollowLoading=false;
