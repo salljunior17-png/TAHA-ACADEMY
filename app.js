@@ -1727,12 +1727,14 @@ $('refreshTahaStudentInbox')?.addEventListener('click',loadTahaAdminStudentInbox
 function splitArabicLetters(value){
  const chars=Array.from(String(value||'').normalize('NFC')),out=[];
  for(const ch of chars){
-  if(/[\u064B-\u065F\u0670\u0640]/.test(ch)&&out.length)out[out.length-1]+=ch;
-  else if(/\s/.test(ch))out.push(' ');
-  else out.push(ch);
+  if(/[\u06D6-\u06ED\u06DD-\u06DF]/.test(ch))continue;
+  if(/[\u0610-\u061A\u064B-\u065F\u0670]/.test(ch)&&out.length){out[out.length-1]+=ch;continue;}
+  if(ch==='\u0640')continue;
+  if(/\s/.test(ch)){if(out[out.length-1]!==' ')out.push(' ');continue;}
+  out.push(ch);
  }
  return out;
-}
+}}
 
 let tahaStudentLessonInboxChannel=null;
 async function loadStudentFolder(studentId,adminView=false){
@@ -1994,11 +1996,19 @@ async function loadStudentFolder(studentId,adminView=false){
     if(!Speech){if(status)status.textContent='Reconnaissance arabe indisponible dans ce navigateur. Essayez Chrome à jour.';return;}
     if(!reader){if(status)status.textContent='Le texte du Coran de cette leçon est introuvable.';return;}
     const letters=[...reader.querySelectorAll('[data-quran-letter]')];if(!letters.length){if(status)status.textContent='Aucune lettre à suivre dans cette page.';return;}
-    letters.forEach(el=>el.classList.remove('quran-lesson-letter-spoken'));let cursor=0;
-    const normalize=value=>Array.from(String(value||'').normalize('NFD').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي')).filter(ch=>/[\u0621-\u064A]/.test(ch));
-    try{
-     recognition=new Speech();recognition.lang='ar-SA';recognition.continuous=true;recognition.interimResults=false;recognition.maxAlternatives=1;
-     recognition.onresult=event=>{for(let i=event.resultIndex;i<event.results.length;i++){if(!event.results[i].isFinal)continue;const spoken=normalize(event.results[i][0].transcript);for(const ch of spoken){let found=-1;for(let j=cursor;j<Math.min(letters.length,cursor+24);j++){if(normalize(letters[j].textContent)[0]===ch){found=j;break;}}if(found>=0){letters[found].classList.add('quran-lesson-letter-spoken');cursor=found+1;}}if(status)status.textContent='Récitation suivie : '+cursor+' lettre(s) reconnue(s).';}};
+    letters.forEach(el=>el.classList.remove('quran-lesson-letter-spoken'));let cursor=0,provisional=[];
+     const normalize=value=>Array.from(String(value||'').normalize('NFD').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي')).filter(ch=>/[\u0621-\u064A]/.test(ch));
+     const mapSpoken=(text,commit)=>{
+      const spoken=normalize(text),foundIndexes=[];let next=cursor;
+      for(const ch of spoken){let found=-1;for(let j=next;j<Math.min(letters.length,next+64);j++){if(normalize(letters[j].textContent)[0]===ch){found=j;break;}}if(found>=0){foundIndexes.push(found);next=found+1;}}
+      provisional.forEach(index=>{if(!foundIndexes.includes(index))letters[index]?.classList.remove('quran-lesson-letter-spoken')});
+      if(commit){foundIndexes.forEach(index=>letters[index]?.classList.add('quran-lesson-letter-spoken'));cursor=next;provisional=[];}
+      else{provisional=foundIndexes;foundIndexes.forEach(index=>letters[index]?.classList.add('quran-lesson-letter-spoken'));}
+      if(status)status.textContent='Suivi en direct : '+cursor+' lettre(s) confirmée(s)'+(provisional.length?' · '+provisional.length+' en cours de reconnaissance':'')+'.';
+     };
+     try{
+     recognition=new Speech();recognition.lang='ar-SA';recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=1;
+     recognition.onresult=event=>{let interim='';for(let i=event.resultIndex;i<event.results.length;i++){const result=event.results[i],spokenText=result[0]?.transcript||'';if(!spokenText)continue;if(result.isFinal)mapSpoken(spokenText,true);else interim+=' '+spokenText;}if(interim.trim())mapSpoken(interim,false);};
      recognition.onerror=event=>{if(status)status.textContent='Micro / reconnaissance : '+(event.error==='not-allowed'?'autorisez le micro.':event.error||'erreur');button.dataset.listening='';button.textContent='🎙️ Suivre ma récitation et colorer les lettres';};
      recognition.onend=()=>{button.dataset.listening='';button.textContent='🎙️ Suivre ma récitation et colorer les lettres';};
      recognition.start();button.dataset.listening='yes';button.textContent='⏹ Arrêter le suivi';if(status)status.textContent='Écoute en arabe activée. Récitez la page à voix claire.';
@@ -2550,14 +2560,20 @@ async function loadStudentFolder(studentId,adminView=false){
     quranMode.addEventListener('change',updateQuranLessonPreview);
     // Suivi de récitation en direct : reconnaissance vocale arabe et surlignage progressif.
     const startQuranLiveFollow=manager.querySelector('#startQuranLiveFollow'),stopQuranLiveFollow=manager.querySelector('#stopQuranLiveFollow'),quranLiveFollowStatus=manager.querySelector('#quranLiveFollowStatus')||manager.querySelector('#quranLessonVoiceStatus');
-    let quranSpeechRecognition=null,quranSpeechCursor=0,quranLastRecognizedAtMs=null;
+    let quranSpeechRecognition=null,quranSpeechActive=false,quranSpeechCursor=0,quranLastRecognizedAtMs=null;
     let quranSpokenLetterIndexes=[],quranPreambleHeard=false,quranPreambleSkipping=false,quranSpeechTranscript=[],quranLetterTimeline=[],quranAudioRecordingStartedAt=null;
     const splitArabicLetters=value=>{
      const chars=Array.from(String(value||'').normalize('NFC')),out=[];
-     for(const ch of chars){if(/[\u064B-\u065F\u0670\u0640]/.test(ch)&&out.length)out[out.length-1]+=ch;else if(/\s/.test(ch))out.push(' ');else out.push(ch);}
+     for(const ch of chars){
+      if(/[\u06D6-\u06ED\u06DD-\u06DF]/.test(ch))continue;
+      if(/[\u0610-\u061A\u064B-\u065F\u0670]/.test(ch)&&out.length){out[out.length-1]+=ch;continue;}
+      if(ch==='\u0640')continue;
+      if(/\s/.test(ch)){if(out[out.length-1]!==' ')out.push(' ');continue;}
+      out.push(ch);
+     }
      return out;
     };
-    const normalizeArabicLetters=value=>splitArabicLetters(value).filter(ch=>ch!==' '&&!/[\u064B-\u065F\u0670\u0640]/.test(ch)).map(ch=>ch.normalize('NFD').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/[۞۩،؛؟.!:,]/g,'')).filter(Boolean);
+    const normalizeArabicLetters=value=>splitArabicLetters(value).filter(ch=>ch!==' ').map(ch=>ch.normalize('NFD').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/[۞۩،؛؟.!:,]/g,'')).filter(ch=>/^[\u0621-\u064A]+$/.test(ch));
     let quranProvisionalLetterIndexes=[],quranProvisionalLetterTimes=new Map();
     const highlightQuranSpokenWords=(transcript,heardAtMs=performance.now(),provisional=false)=>{
      let heard=normalizeArabicLetters(transcript);if(!heard.length)return;
@@ -2575,7 +2591,7 @@ async function loadStudentFolder(studentId,adminView=false){
      let cursor=quranSpeechCursor;const foundIndexes=[];
      for(const token of heard){
       let found=-1;
-      for(let i=cursor;i<Math.min(expected.length,cursor+28);i++){if(expected[i]===token){found=i;break;}}
+      for(let i=cursor;i<Math.min(expected.length,cursor+64);i++){if(expected[i]===token){found=i;break;}}
       if(found<0)continue;
       foundIndexes.push(found);cursor=found+1;
      }
@@ -2586,7 +2602,7 @@ async function loadStudentFolder(studentId,adminView=false){
       return;
      }
      quranSpeechTranscript.push(String(transcript||'').trim());
-     const previous=Number.isFinite(quranLastRecognizedAtMs)?quranLastRecognizedAtMs:(quranAudioRecordingStartedAt||heardAtMs),span=Math.max(0,heardAtMs-previous);
+     const previous=Number.isFinite(quranLastRecognizedAtMs)?quranLastRecognizedAtMs:Math.max(quranAudioRecordingStartedAt||0,heardAtMs-Math.min(2200,Math.max(450,heard.length*105))),span=Math.max(0,heardAtMs-previous);
      foundIndexes.forEach((found,i)=>{
       letters[found]?.classList.add('quran-live-spoken');
       if(!quranSpokenLetterIndexes.includes(found))quranSpokenLetterIndexes.push(found);
@@ -2602,77 +2618,32 @@ async function loadStudentFolder(studentId,adminView=false){
      try{
       quranSpeechCursor=0;quranSpokenLetterIndexes=[];quranPreambleHeard=false;quranPreambleSkipping=false;quranSpeechTranscript=[];quranLetterTimeline=[];quranPreview.querySelectorAll('.quran-live-spoken').forEach(el=>el.classList.remove('quran-live-spoken'));
       quranSpeechRecognition=new SpeechRecognition();quranSpeechRecognition.lang='ar-SA';quranSpeechRecognition.continuous=true;quranSpeechRecognition.interimResults=false;quranSpeechRecognition.maxAlternatives=1;
-      quranSpeechRecognition.onresult=event=>{let text='';for(let i=event.resultIndex;i<event.results.length;i++)text+=' '+event.results[i][0].transcript;highlightQuranSpokenWords(text,event.timeStamp||performance.now());};
-      quranSpeechRecognition.onerror=event=>{quranLiveFollowStatus.textContent='Reconnaissance vocale : '+(event.error==='not-allowed'?'autorisez le micro dans le navigateur.':event.error||'erreur');};
-      quranSpeechRecognition.onend=()=>{startQuranLiveFollow.disabled=false;stopQuranLiveFollow.disabled=true;};
-      quranSpeechRecognition.start();startQuranLiveFollow.disabled=true;stopQuranLiveFollow.disabled=false;quranLiveFollowStatus.textContent='Écoute en arabe… récitez à voix claire. Les mots reconnus seront colorés.';
-     }catch(error){quranLiveFollowStatus.textContent='Impossible de démarrer le suivi vocal : '+(error.message||'réessayez.');}
-    });
-    stopQuranLiveFollow?.addEventListener('click',()=>{if(lessonVoiceRecorder?.state==='recording'||lessonVideoRecorder?.state==='recording'){quranLiveFollowStatus.textContent='Le suivi automatique reste actif jusqu’à l’arrêt de l’enregistrement.';return;}try{quranSpeechRecognition?.stop();}catch{}startQuranLiveFollow.disabled=false;stopQuranLiveFollow.disabled=true;});
-
-     // Accès direct au programmateur Coran depuis la sous-boîte Coran de l'élève.
-     if(adminView){
-      const coranFolder=folderGrid.querySelector('.student-subject-folder[data-subject-folder="Coran"]');
-      if(coranFolder){
-       const workspace=document.createElement('section');workspace.className='student-quran-course-workspace';
-       workspace.innerHTML='<div><span class="eyebrow">COURS INDIVIDUEL · CORAN</span><h6>📖 Programmer une leçon de Coran</h6><p>Choisissez une sourate et ses versets, une page ou une plage de pages du Mushaf, puis enregistrez votre vocal de professeur. La leçon sera envoyée dans cette boîte Coran.</p></div><button type="button" class="primary-btn" data-open-quran-course-composer>Ouvrir le programmateur Coran →</button>';
-       const summary=coranFolder.querySelector(':scope > summary');
-       if(summary)summary.insertAdjacentElement('afterend',workspace);else coranFolder.prepend(workspace);
-       workspace.querySelector('[data-open-quran-course-composer]')?.addEventListener('click',()=>{
-        // Le formulaire complet est déplacé DANS la sous-boîte Coran : aucun renvoi vers une autre section.
-        const subjectField=lessonForm.querySelector('[name="subject"]');
-        if(!subjectField||!quranFields){alert('Le formulaire de cours Coran est indisponible. Rechargez cette boîte élève.');return;}
-        subjectField.value='Coran';
-        subjectField.dispatchEvent(new Event('input',{bubbles:true}));
-        subjectField.dispatchEvent(new Event('change',{bubbles:true}));
-        quranFields.hidden=false;
-        quranFields.removeAttribute('hidden');
-        quranFields.style.display='grid';
-        quranFields.classList.remove('quran-lesson-hidden');
-        lessonForm.hidden=false;
-        lessonForm.removeAttribute('hidden');
-        lessonForm.style.display='grid';
-        lessonForm.style.visibility='visible';
-        lessonForm.style.opacity='1';
-        lessonForm.style.maxHeight='none';
-        lessonForm.style.overflow='visible';
-        lessonForm.style.marginTop='16px';
-        lessonForm.style.width='100%';
-        workspace.appendChild(lessonForm);
-        const status=lessonForm.querySelector('#studentLessonRecordStatus');
-        if(status)status.textContent='Le formulaire est ouvert directement dans la boîte Coran de cet élève.';
-        requestAnimationFrame(()=>{
-         lessonForm.scrollIntoView({behavior:'smooth',block:'start'});
-         lessonForm.querySelector('[name="lesson_title"]')?.focus({preventScroll:true});
-        });
-        // Le chargement des sourates n’empêche jamais l’ouverture ni la saisie du cours.
-        void toggleQuranFields().then(()=>{
-         quranFields.hidden=false;
-         quranFields.style.display='grid';
-         if(quranSurah.options.length<=1){
-          const metas=window.tahaSurahMeta||[];
-          if(metas.length)quranSurah.innerHTML='<option value="">Choisir une sourate</option>'+metas.map(x=>'<option value="'+x.number+'">'+x.number+' · '+escapeTaha(x.name)+' — '+escapeTaha(x.englishName||'')+'</option>').join('');
-         }
-        }).catch(error=>console.warn('Chargement des sourates :',error));
-       });;
-      }
-     }
-    const recordLessonVoice=manager.querySelector('#recordQuranLessonVoice'),voiceStatus=manager.querySelector('#quranLessonVoiceStatus');
-     const discardQuranDraft=manager.querySelector('#discardQuranLessonDraft');
-     discardQuranDraft?.addEventListener('click',()=>{if(lessonVoiceRecorder&&lessonVoiceRecorder.state!=='inactive'){voiceStatus.textContent='Arrêtez d’abord la récitation avant d’effacer le brouillon.';return;}lessonVoiceBlob=null;quranSpokenLetterIndexes=[];quranLetterTimeline=[];quranSpeechTranscript=[];quranSpeechCursor=0;quranProvisionalLetterIndexes=[];quranProvisionalLetterTimes.clear();quranPreview.querySelectorAll('.quran-live-spoken').forEach(el=>el.classList.remove('quran-live-spoken'));const player=lessonForm.querySelector('#quranLessonAudioPreview');if(player){player.pause();player.removeAttribute('src');player.hidden=true;}discardQuranDraft.disabled=true;voiceStatus.textContent='Enregistrement effacé. Vous pouvez recommencer sans enregistrer de leçon dans la boîte.';});
-    const startQuranSpeechForRecording=()=>{
-     const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
-     if(!Speech){voiceStatus.textContent='La reconnaissance vocale arabe est indisponible dans ce navigateur. Utilisez Chrome à jour pour enregistrer avec le suivi des lettres.';return false;}
-     try{
-      try{quranSpeechRecognition?.stop();}catch{}
-      quranSpeechCursor=0;quranSpokenLetterIndexes=[];quranPreambleHeard=false;quranPreambleSkipping=false;quranSpeechTranscript=[];quranLetterTimeline=[];quranProvisionalLetterIndexes=[];quranProvisionalLetterTimes.clear();quranLastRecognizedAtMs=quranAudioRecordingStartedAt||performance.now();
-      quranPreview.querySelectorAll('.quran-live-spoken').forEach(el=>el.classList.remove('quran-live-spoken'));
-      quranSpeechRecognition=new Speech();quranSpeechRecognition.lang='ar-SA';quranSpeechRecognition.continuous=true;quranSpeechRecognition.interimResults=true;quranSpeechRecognition.maxAlternatives=1;
-      quranSpeechRecognition.onresult=event=>{for(let i=event.resultIndex;i<event.results.length;i++){const result=event.results[i],heardText=result[0]?.transcript||'';if(heardText)highlightQuranSpokenWords(heardText,performance.now(),!result.isFinal);}};
-      quranSpeechRecognition.onerror=event=>{voiceStatus.textContent='Suivi vocal : '+(event.error==='not-allowed'?'autorisez le microphone.':event.error||'erreur de reconnaissance');};
-      quranSpeechRecognition.onend=()=>{if(lessonVoiceRecorder?.state==='recording'){try{quranSpeechRecognition.start();}catch{}}};
-      quranSpeechRecognition.start();voiceStatus.textContent='Micro actif : récitation enregistrée et reconnaissance arabe en cours. Les lettres reconnues apparaissent en vert.';
+      quranSpeechActive=true;
+      quranSpeechRecognition.onresult=event=>{
+       let interim='';
+       for(let i=event.resultIndex;i<event.results.length;i++){
+        const result=event.results[i],heardText=result[0]?.transcript||'';
+        if(!heardText)continue;
+        if(result.isFinal)highlightQuranSpokenWords(heardText,performance.now(),false);
+        else interim+=' '+heardText;
+       }
+       if(interim.trim())highlightQuranSpokenWords(interim,performance.now(),true);
+      };
+      quranSpeechRecognition.onerror=event=>{
+       const fatal=['not-allowed','service-not-allowed','audio-capture','language-not-supported'].includes(event.error);
+       if(fatal)quranSpeechActive=false;
+       voiceStatus.textContent='Audio en cours. '+(fatal?'Suivi arabe arrêté : ':'Suivi vocal : ')+(event.error==='not-allowed'?'autorisez le microphone et la reconnaissance vocale.':event.error==='audio-capture'?'le microphone est utilisé par une autre application.':event.error||'erreur de reconnaissance');
+      };
+      quranSpeechRecognition.onend=()=>{
+       if(quranSpeechActive&&lessonVoiceRecorder?.state==='recording'){
+        setTimeout(()=>{if(!quranSpeechActive||lessonVoiceRecorder?.state!=='recording')return;try{quranSpeechRecognition.start();}catch(error){quranSpeechActive=false;voiceStatus.textContent='Audio conservé. Le suivi arabe ne peut pas redémarrer sur ce navigateur.';}},300);
+       }
+      };
+      quranSpeechRecognition.start();voiceStatus.textContent='Micro actif : audio enregistré et suivi arabe en direct. Les lettres reconnues apparaissent en vert.';
       return true;
+     }catch(error){quranSpeechActive=false;voiceStatus.textContent='Le vocal sera enregistré, mais le suivi arabe en direct est indisponible : '+(error.message||'erreur');return false;}
+    };
+    const stopQuranSpeechForRecording=()=>{quranSpeechActive=false;try{quranSpeechRecognition?.stop();}catch{}};      return true;
      }catch(error){voiceStatus.textContent='Suivi vocal indisponible : '+(error.message||'erreur');return false;}
     };
     const stopQuranSpeechForRecording=()=>{try{quranSpeechRecognition?.stop();}catch{}};
@@ -2695,11 +2666,11 @@ async function loadStudentFolder(studentId,adminView=false){
        voiceStatus.textContent='Vocal prêt. '+quranSpokenLetterIndexes.length+' lettres reconnues et leur chronologie seront enregistrées avec la leçon. Vous pouvez maintenant enregistrer et envoyer la leçon.';
       };
       quranAudioRecordingStartedAt=performance.now();quranLetterTimeline=[];if(discardQuranDraft)discardQuranDraft.disabled=true;
-      if(!startQuranSpeechForRecording()){lessonVoiceStream.getTracks().forEach(t=>t.stop());lessonVoiceStream=null;throw new Error('Enregistrement annulé : le suivi arabe doit être disponible pour synchroniser les lettres.');}
+      const speechFollowStarted=startQuranSpeechForRecording();
       lessonVoiceRecorder.start(250);
       [quranMode,quranSurah,lessonForm.elements.quran_ayah_start,lessonForm.elements.quran_ayah_end,lessonForm.elements.quran_page_start,lessonForm.elements.quran_page_end].forEach(el=>el.disabled=true);
       recordLessonVoice.textContent='⏹ Arrêter la récitation';recordLessonVoice.setAttribute('aria-pressed','true');
-      voiceStatus.textContent='Enregistrement et suivi en direct… Récitez les versets affichés.';
+      voiceStatus.textContent=speechFollowStarted?'Enregistrement et suivi arabe en direct… Récitez les versets affichés.':'Enregistrement audio actif. La reconnaissance arabe n’est pas disponible ici : le vocal sera conservé, mais les lettres ne pourront pas être synchronisées automatiquement.';
      }catch(error){voiceStatus.textContent=error.message||'Impossible de démarrer le microphone.';}
     });
     const photoInput=lessonForm.querySelector('[name="photo_file"]'),audioInput=lessonForm.querySelector('[name="audio_file"]'),photoPreview=lessonForm.querySelector('#quranLessonPhotoPreview'),audioPreview=lessonForm.querySelector('#quranLessonAudioPreview');photoInput?.addEventListener('change',()=>{const file=photoInput.files?.[0];if(photoPreview&&file){photoPreview.src=URL.createObjectURL(file);photoPreview.hidden=false;}});audioInput?.addEventListener('change',()=>{const file=audioInput.files?.[0];if(audioPreview&&file){audioPreview.src=URL.createObjectURL(file);audioPreview.hidden=false;}});
