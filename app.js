@@ -571,6 +571,13 @@ let tahaQuranFollowChunks=[],tahaQuranFollowChunkIndex=0,tahaQuranFollowActive=f
 const tahaQuranFollowAudio=$('quranFollowAudio');
 const tahaQuranFollowStatus=$('quranFollowStatus');
 function setTahaQuranFollowStatus(message){if(tahaQuranFollowStatus)tahaQuranFollowStatus.textContent=message;}
+function splitTahaArabicGraphemes(value){
+ const text=String(value||'');
+ try{
+  if(typeof Intl!=='undefined'&&Intl.Segmenter)return [...new Intl.Segmenter('ar',{granularity:'grapheme'}).segment(text)].map(item=>item.segment);
+ }catch(_){}
+ return text.match(/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF][\\u064B-\\u065F\\u0670\\u06D6-\\u06ED]*/g)||Array.from(text);
+}
 function clearTahaQuranWordHighlights(){
  $('quranMushafPage')?.querySelectorAll('.quran-follow-word.is-speaking').forEach(node=>node.classList.remove('is-speaking'));
 }
@@ -589,7 +596,9 @@ function renderTahaQuranFollowWords(verses){
    if(!wordText)return '';
    if(word.char_type_name==='end')return '<span class="quran-follow-end">'+escapeTaha(wordText)+'</span> ';
    const position=Number(word.position||index+1);
-   return '<span class="quran-follow-word" data-quran-follow-word="'+escapeTaha(key+':'+position)+'">'+escapeTaha(wordText)+'</span> ';
+   const letterParts=splitTahaArabicGraphemes(wordText);
+   const lettersHtml=letterParts.map((letter,letterIndex)=>'<span class="quran-follow-letter" data-quran-follow-letter="'+letterIndex+'">'+escapeTaha(letter)+'</span>').join('');
+   return '<span class="quran-follow-word" data-quran-follow-word="'+escapeTaha(key+':'+position)+'">'+lettersHtml+'</span> ';
   }).join('');
   target.innerHTML=wordHtml+markerHtml;
  }
@@ -640,16 +649,23 @@ function highlightTahaQuranFollowWord(chunk,timeMs){
  for(const timing of chunk.timestamps){
   const segments=Array.isArray(timing.segments)?timing.segments:[];
   for(const segment of segments){
-   if(Array.isArray(segment)&&Number(segment[1])<=timeMs)active={key:String(timing.verse_key)+':'+Number(segment[0]),start:Number(segment[1]),end:Number(segment[2])};
+   if(Array.isArray(segment)&&Number(segment[1])<=timeMs&&Number(segment[2])>=timeMs)active={key:String(timing.verse_key)+':'+Number(segment[0]),start:Number(segment[1]),end:Number(segment[2])};
   }
  }
  if(!active)return;
- const selector='[data-quran-follow-word="'+CSS.escape(active.key)+'"]';
- const next=$('quranMushafPage')?.querySelector(selector);
+ const next=$('quranMushafPage')?.querySelector('[data-quran-follow-word="'+CSS.escape(active.key)+'"]');
  if(!next)return;
- const previous=$('quranMushafPage')?.querySelector('.quran-follow-word.is-speaking');
- if(previous&&previous!==next)previous.classList.remove('is-speaking');
+ const reader=$('quranMushafPage');
+ reader?.querySelectorAll('.quran-follow-word.is-speaking').forEach(node=>node.classList.remove('is-speaking'));
+ reader?.querySelectorAll('.quran-follow-letter.is-speaking').forEach(node=>node.classList.remove('is-speaking'));
  next.classList.add('is-speaking');
+ const letters=[...next.querySelectorAll('.quran-follow-letter')];
+ if(letters.length){
+  const duration=Math.max(1,active.end-active.start);
+  const progress=Math.max(0,Math.min(.999,(timeMs-active.start)/duration));
+  const currentIndex=Math.min(letters.length-1,Math.floor(progress*letters.length));
+  letters[currentIndex].classList.add('is-speaking');
+ }
 }
 async function startTahaQuranFollowChunk(index){
  const chunk=tahaQuranFollowChunks[index];if(!chunk)return finishTahaQuranFollow();
