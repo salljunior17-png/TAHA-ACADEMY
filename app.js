@@ -1188,6 +1188,7 @@ async function loadTahaSession(){
   }
   const isTahaAdmin=['admin','director'].includes(profile.role);
   document.body.classList.toggle('taha-student-entry',['student','parent'].includes(profile.role)||tahaStudentEntryParams.has('student_code')||tahaStudentEntryParams.has('call')||tahaStudentEntryParams.get('espace')==='eleve');
+  document.body.classList.toggle('taha-student-authenticated',['student','parent'].includes(profile.role));
   document.body.classList.toggle('taha-call-entry',tahaStudentEntryParams.has('call'));
   $('authPanel').hidden=true;$('dashboardPanel').hidden=false;
  $('userRole').textContent='ESPACE '+profile.role.toUpperCase();$('welcomeName').textContent=session.user.email||'Bienvenue';
@@ -1408,7 +1409,7 @@ $('closeTahaBooks')?.addEventListener('click',()=>{
 });
 
 $('enableAdminCourseAlerts')?.addEventListener('click',()=>activateTahaBackgroundPush($('adminReminderStatus')));
-$('logoutBtn')?.addEventListener('click',async()=>{tahaStudentCodeVerifiedThisLoad=false;await stopTahaPresence();await tahaClient.auth.signOut();stopTahaStudentLessonAlerts();stopTahaLessonMasteryAdminAlerts();stopTahaAdminLessonReceiptAlerts();currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;$('dashboardPanel').hidden=true;$('authPanel').hidden=false;setAuthMessage('Vous êtes déconnecté.')});
+$('logoutBtn')?.addEventListener('click',async()=>{tahaStudentCodeVerifiedThisLoad=false;await stopTahaPresence();await tahaClient.auth.signOut();stopTahaStudentLessonAlerts();stopTahaLessonMasteryAdminAlerts();stopTahaAdminLessonReceiptAlerts();currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;document.body.classList.remove('taha-student-authenticated');$('dashboardPanel').hidden=true;$('authPanel').hidden=false;setAuthMessage('Vous êtes déconnecté.')});
 async function loadStudentDirectory(){
  const box=$('studentList');
  if(!box||!tahaClient)return;
