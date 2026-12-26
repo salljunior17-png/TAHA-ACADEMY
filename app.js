@@ -2598,7 +2598,7 @@ async function loadStudentFolder(studentId,adminView=false){
      if(provisional){
       quranProvisionalLetterIndexes.forEach(index=>{if(!quranSpokenLetterIndexes.includes(index))letters[index]?.classList.remove('quran-live-spoken')});
       quranProvisionalLetterIndexes=foundIndexes;
-      foundIndexes.forEach((index,i)=>{letters[index]?.classList.add('quran-live-spoken');if(!quranProvisionalLetterTimes.has(index)){const previous=Number.isFinite(quranLastRecognizedAtMs)?quranLastRecognizedAtMs:(quranAudioRecordingStartedAt||heardAtMs);const span=Math.max(0,heardAtMs-previous);quranProvisionalLetterTimes.set(index,Math.max(0,Math.round(previous+span*((i+1)/Math.max(1,foundIndexes.length))-(quranAudioRecordingStartedAt||previous))));}});
+      foundIndexes.forEach((index,i)=>{letters[index]?.classList.add('quran-live-spoken');if(!quranProvisionalLetterTimes.has(index)){const previous=Number.isFinite(quranLastRecognizedAtMs)?quranLastRecognizedAtMs:Math.max(quranAudioRecordingStartedAt||0,heardAtMs-Math.min(2200,Math.max(450,heard.length*105)));const span=Math.max(0,heardAtMs-previous);quranProvisionalLetterTimes.set(index,Math.max(0,Math.round(previous+span*((i+1)/Math.max(1,foundIndexes.length))-(quranAudioRecordingStartedAt||previous))));}});
       return;
      }
      quranSpeechTranscript.push(String(transcript||'').trim());
@@ -2681,7 +2681,7 @@ async function loadStudentFolder(studentId,adminView=false){
      if(!Speech){voiceStatus.textContent='La reconnaissance arabe n’est pas disponible dans ce navigateur. Le vocal sera tout de même enregistré ; le suivi automatique sera limité.';return false;}
      try{
       try{quranSpeechRecognition?.stop();}catch{}
-      quranSpeechCursor=0;quranSpokenLetterIndexes=[];quranPreambleHeard=false;quranPreambleSkipping=false;quranSpeechTranscript=[];quranLetterTimeline=[];quranProvisionalLetterIndexes=[];quranProvisionalLetterTimes.clear();quranLastRecognizedAtMs=quranAudioRecordingStartedAt||performance.now();
+      quranSpeechCursor=0;quranSpokenLetterIndexes=[];quranPreambleHeard=false;quranPreambleSkipping=false;quranSpeechTranscript=[];quranLetterTimeline=[];quranProvisionalLetterIndexes=[];quranProvisionalLetterTimes.clear();quranLastRecognizedAtMs=null;
       quranPreview.querySelectorAll('.quran-live-spoken').forEach(el=>el.classList.remove('quran-live-spoken'));
       quranSpeechRecognition=new Speech();quranSpeechRecognition.lang='ar-SA';quranSpeechRecognition.continuous=true;quranSpeechRecognition.interimResults=true;quranSpeechRecognition.maxAlternatives=1;
       quranSpeechActive=true;
