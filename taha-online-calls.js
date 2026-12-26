@@ -83,13 +83,20 @@
       returnSiteButton.setAttribute('aria-label','Retourner au site sans quitter l’appel audio/vidéo');
       returnSiteButton.onclick = () => {
         const mini = !panel.classList.contains('taha-call-live-mini');
-        // Important : ne jamais déplacer/détruire l’iframe Jitsi, ni appeler
-        // hangup/dispose ici. Seule la taille du panneau change.
+        // Keep the same Jitsi iframe mounted: never hang up, dispose, or reload it.
         panel.classList.toggle('taha-call-live-mini', mini);
-        returnSiteButton.textContent = mini ? '↗ Revenir à l’appel' : '↙ Retour au tableau de bord';
-        returnSiteButton.setAttribute('aria-label', mini ? 'Revenir à l’appel en plein écran sans le quitter' : 'Retourner au tableau de bord sans quitter l’appel audio/vidéo');
+        returnSiteButton.textContent = mini ? '↗ Revenir à l’appel' : '↙ Tableau de bord (appel actif)';
+        returnSiteButton.setAttribute('aria-label', mini
+          ? 'Revenir à l’appel en plein écran sans le quitter'
+          : 'Afficher le tableau de bord tout en maintenant l’appel audio et vidéo');
         if (mini) {
-          status('tahaCallMediaStatus','Appel maintenu en petite fenêtre. Vous pouvez consulter le tableau de bord et les documents ; touchez « Revenir à l’appel » pour retrouver la salle.');
+          const targetId = ['admin','director'].includes(ctx?.profile?.role) ? 'dashboardOverview' : 'espace-eleves';
+          const target = document.getElementById(targetId);
+          if (target) {
+            try { history.replaceState(null, '', '#' + targetId); } catch (_) {}
+            target.scrollIntoView({behavior:'smooth', block:'start'});
+          }
+          status('tahaCallMediaStatus','Le tableau de bord est affiché. La caméra, le microphone et la connexion de l’appel restent actifs dans la petite fenêtre. Touchez « Revenir à l’appel » pour agrandir la salle.');
         }
       };
     }
@@ -234,6 +241,12 @@
         status('tahaCallMediaStatus', sharing
           ? 'Votre écran est partagé avec les participants. L’appel audio/vidéo continue.'
           : 'Le partage d’écran est arrêté. L’appel audio/vidéo continue.');
+      });
+      activeApi.addEventListener('connectionFailed', event => {
+        status('tahaCallMediaStatus','Connexion vidéo interrompue. Vérifiez Internet sur les deux appareils et essayez de rejoindre à nouveau. ' + (event?.message || ''));
+      });
+      activeApi.addEventListener('conferenceFailed', event => {
+        status('tahaCallMediaStatus','La salle n’a pas pu établir la conférence. Vérifiez la connexion et les autorisations caméra/microphone. ' + (event?.message || event?.name || ''));
       });
       activeApi.addEventListener('videoConferenceJoined', () => {
         if (byId('tahaCallMicToggle')) byId('tahaCallMicToggle').disabled = false;
