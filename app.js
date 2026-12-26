@@ -64,6 +64,7 @@ $('loginForm')?.addEventListener('submit',async e=>{
    if(!response.ok||!result.success||!result.session)throw new Error(result.error||'Code élève incorrect.');
    // Déverrouiller uniquement après validation serveur du code élève, dans cet onglet et ce chargement.
    tahaStudentCodeVerifiedThisLoad=true;
+   try{localStorage.setItem('taha_student_code_saved_v1',identifier);}catch(_){/* stockage local indisponible */}
    const {data,error}=await tahaClient.auth.setSession({access_token:result.session.access_token,refresh_token:result.session.refresh_token});
    if(error)throw error;
    if(!data?.session)throw new Error('La session élève n’a pas pu être ouverte. Réessayez.');
@@ -85,6 +86,7 @@ $('loginForm')?.addEventListener('submit',async e=>{
  }catch(err){
   $('dashboardPanel').hidden=true;$('authPanel').hidden=false;
   const message=String(err?.message||'Erreur inconnue');
+  if(tahaStudentEntryParams.get('espace')==='eleve'&&$('loginEmail'))$('loginEmail').value=rawIdentifier;
   setAuthMessage('Connexion impossible : '+message);
  }finally{if(button)button.disabled=false}
 });
@@ -100,7 +102,7 @@ function buildTahaStudentAccessUrl(studentCode){
   const label=$('loginIdentifierLabel');
   if(label){const labelText=Array.from(label.childNodes).find(node=>node.nodeType===Node.TEXT_NODE);if(labelText)labelText.nodeValue='Code élève ';else label.insertBefore(document.createTextNode('Code élève '),label.firstChild);label.setAttribute('aria-label','Code élève');}
   const field=$('loginEmail');
-  if(field){field.value='';field.placeholder='Code secret à 6 chiffres';field.autocomplete='one-time-code';field.inputMode='text';field.maxLength=13;field.removeAttribute('pattern');field.setAttribute('aria-label','Code secret à 6 chiffres');}
+  if(field){try{field.value=localStorage.getItem('taha_student_code_saved_v1')||'';}catch(_){field.value='';}field.placeholder='Code secret à 6 chiffres';field.autocomplete='one-time-code';field.inputMode='text';field.maxLength=13;field.removeAttribute('pattern');field.setAttribute('aria-label','Code secret à 6 chiffres');}
   const password=$('loginPassword');
   if(password){password.required=false;password.disabled=true;password.closest('label')?.setAttribute('hidden','');}
   const submit=$('loginForm')?.querySelector('button[type="submit"]');
@@ -3180,6 +3182,8 @@ tahaClient?.auth.onAuthStateChange((event,session)=>{
 });
 // Verrouiller immédiatement le portail élève lorsqu'on quitte la page; une restauration BFCache redemande aussi le code.
 window.addEventListener('pagehide',()=>{
+ const courseMustStayConnected=typeof window.tahaCallHasActiveCourse==='function'&&window.tahaCallHasActiveCourse();
+ if(courseMustStayConnected)return;
  if(['student','parent'].includes(currentTahaProfile?.role)){
   tahaStudentCodeVerifiedThisLoad=false;
   $('dashboardPanel').hidden=true;$('authPanel').hidden=false;
