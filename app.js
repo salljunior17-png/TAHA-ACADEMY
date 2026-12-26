@@ -1780,7 +1780,7 @@ async function loadStudentFolder(studentId,adminView=false){
  const quranSyncStyleId='taha-quran-sync-visual-styles';
  if(!document.getElementById(quranSyncStyleId)){
   const style=document.createElement('style');style.id=quranSyncStyleId;
-  style.textContent='.quran-live-spoken,.quran-lesson-letter-spoken{color:#fff!important;background:#13865b!important;border-radius:.22em;padding:0 .035em;box-shadow:0 0 0 1px rgba(19,134,91,.16);text-decoration:none!important;-webkit-box-decoration-break:clone;box-decoration-break:clone}.quran-lesson-ayah-text [data-quran-letter]{transition:background-color .12s ease,color .12s ease}.quran-lesson-ayah-text.quran-audio-following{scroll-margin-top:24px}.quran-live-spoken{outline:1px solid rgba(19,134,91,.16)}';
+  style.textContent='.quran-live-spoken,.quran-lesson-letter-spoken{color:inherit!important;background:transparent!important;box-shadow:none!important;text-decoration:none!important;outline:none!important}.quran-live-ayah-spoken,.quran-lesson-verse-spoken{text-decoration:underline!important;text-decoration-thickness:2px!important;text-underline-offset:.28em!important;text-decoration-color:#13865b!important}.quran-lesson-ayah-text [data-quran-letter]{transition:none}.quran-lesson-ayah-text.quran-audio-following{scroll-margin-top:24px}';
   document.head.appendChild(style);
  }
  const sameStudentView=String(window.tahaCurrentStudentId||'')===String(studentId||'');
@@ -2043,12 +2043,12 @@ async function loadStudentFolder(studentId,adminView=false){
     verses.forEach((verse,index)=>{
      const endAt=verseEndTimes[index],spoken=hasReliableTimeline&&Number.isFinite(endAt)&&elapsed>=endAt;
      verse.classList.toggle('quran-lesson-verse-spoken',spoken);
-     verse.querySelectorAll('[data-quran-letter]').forEach(letter=>letter.classList.toggle('quran-lesson-letter-spoken',spoken));
+     verse.querySelectorAll('[data-quran-letter]').forEach(letter=>letter.classList.remove('quran-lesson-letter-spoken'));
      if(spoken&&media.paused===false)verse.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});
     });
    };
-   media.addEventListener('loadedmetadata',()=>{if(status)status.textContent=hasReliableTimeline?'Repères de récitation chargés. Appuyez sur Lecture.':'Audio chargé, mais aucun repère fiable de récitation n’est enregistré : le texte ne sera pas coloré automatiquement.';syncVerses();});
-   media.addEventListener('canplay',()=>{if(status)status.textContent=hasReliableTimeline?'Prêt : la coloration suivra les fins de versets enregistrées.':'Prêt à écouter. La coloration automatique est indisponible sans repères de récitation.';});
+   media.addEventListener('loadedmetadata',()=>{if(status)status.textContent=hasReliableTimeline?'Repères de récitation chargés. Appuyez sur Lecture.':'Audio chargé, mais aucun repère fiable n’est enregistré : aucun trait automatique ne sera affiché.';syncVerses();});
+   media.addEventListener('canplay',()=>{if(status)status.textContent=hasReliableTimeline?'Prêt : un trait apparaîtra sous chaque verset à la fin de sa récitation.':'Prêt à écouter. Aucun trait automatique sans repères de récitation fiables.';});
    media.addEventListener('error',()=>{const code=media.error?.code;const message=code===2?'problème réseau':code===3?'fichier audio/vidéo illisible':code===4?'format ou adresse du média non pris en charge':'erreur de chargement';if(status)status.textContent='Impossible de lire ce média : '+message+'. Réessayez avec une connexion stable ou demandez au professeur de renvoyer le fichier.';console.error('TAHA media error',lessonId,code,media.currentSrc);});
    media.addEventListener('timeupdate',syncVerses);media.addEventListener('seeked',syncVerses);media.addEventListener('play',()=>{if(reader){reader.classList.add('quran-audio-following');reader.scrollIntoView({behavior:'smooth',block:'center'});}if(status)status.textContent=hasReliableTimeline?'Lecture en cours · chaque verset se colorera à la fin de sa récitation.':'Lecture en cours · pas de coloration sans repères de récitation fiables.';syncVerses();});media.addEventListener('pause',()=>{if(reader)reader.classList.remove('quran-audio-following');syncVerses();});
    media.addEventListener('ended',()=>{syncVerses();if(reader)reader.classList.remove('quran-audio-following');
@@ -2072,7 +2072,7 @@ async function loadStudentFolder(studentId,adminView=false){
      const mapSpoken=(text,commit)=>{
       const spoken=normalizeArabicSpeechUnits(text),foundIndexes=findExactArabicLetterRun(expected,spoken,cursor,8);
       provisional.forEach(index=>{if(!foundIndexes.includes(index))letters[index]?.classList.remove('quran-lesson-letter-spoken')});
-      if(commit&&foundIndexes.length){foundIndexes.forEach(index=>letters[index]?.classList.add('quran-lesson-letter-spoken'));cursor=foundIndexes[foundIndexes.length-1]+1;provisional=[];}
+      if(commit&&foundIndexes.length){cursor=foundIndexes[foundIndexes.length-1]+1;provisional=[];reader.querySelectorAll('[data-quran-verse]').forEach(verse=>{const verseLetters=[...verse.querySelectorAll('[data-quran-letter]')];const allIndexes=verseLetters.map(letter=>letters.indexOf(letter));verse.classList.toggle('quran-lesson-verse-spoken',allIndexes.length>0&&allIndexes.every(index=>index>=0&&index<cursor));});}
       else{provisional=foundIndexes;foundIndexes.forEach(index=>letters[index]?.classList.add('quran-lesson-letter-spoken'));}
       if(status)status.textContent='Suivi en direct : '+cursor+' lettre(s) confirmée(s)'+(provisional.length?' · '+provisional.length+' en cours de reconnaissance':'')+'.';
      };
@@ -2722,7 +2722,8 @@ async function loadStudentFolder(studentId,adminView=false){
       if(Number.isFinite(quranAudioRecordingStartedAt)){const at=quranProvisionalLetterTimes.has(found)?quranProvisionalLetterTimes.get(found):Math.max(0,Math.round(previous+span*((i+1)/Math.max(1,foundIndexes.length))-quranAudioRecordingStartedAt));quranLetterTimeline.push({index:found,at_ms:at});}
      });
      quranProvisionalLetterIndexes=[];quranProvisionalLetterTimes.clear();quranSpeechCursor=cursor;quranLastRecognizedAtMs=heardAtMs;
-     if(quranLiveFollowStatus)quranLiveFollowStatus.textContent='Suivi lettre par lettre : '+quranSpeechCursor+' lettre(s) reconnue(s). La coloration et les repères audio sont enregistrés avec la leçon.';
+     quranPreview.querySelectorAll('.quran-live-ayah').forEach(ayah=>{const ayahLetters=[...ayah.querySelectorAll('.quran-live-letter')];ayah.classList.toggle('quran-live-ayah-spoken',ayahLetters.length>0&&ayahLetters.every(letter=>quranSpokenLetterIndexes.includes(letters.indexOf(letter))));});
+     if(quranLiveFollowStatus)quranLiveFollowStatus.textContent='Suivi de récitation : un trait apparaît sous chaque verset terminé. Aucun coloriage.';
     };
     startQuranLiveFollow?.addEventListener('click',()=>{if(lessonVoiceRecorder?.state==='recording'){quranLiveFollowStatus.textContent='Le suivi vocal est déjà actif pendant cet enregistrement.';return;}
      const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
