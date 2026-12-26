@@ -692,14 +692,14 @@ async function startTahaQuranFollowChunk(index){
  audio.currentTime=Math.max(0,chunk.startMs/1000);
  await audio.play();
  if($('quranFollowStop'))$('quranFollowStop').disabled=false;
- setTahaQuranFollowStatus('Écoute du verset '+chunk.verseKey+'… Il sera souligné uniquement après la fin de son audio.');
+ setTahaQuranFollowStatus('Écoute du verset '+chunk.verseKey+'… Il sera coloré uniquement après la fin complète de son audio.');
 }
 function finishTahaQuranFollow(){
  tahaQuranFollowActive=false;tahaQuranFollowLoading=false;tahaQuranFollowCompleting=false;
  if(tahaQuranFollowAudio)tahaQuranFollowAudio.pause();
  if($('quranFollowPlay'))$('quranFollowPlay').disabled=false;
  if($('quranFollowStop'))$('quranFollowStop').disabled=true;
- setTahaQuranFollowStatus('Lecture terminée. Les versets entièrement écoutés restent soulignés.');
+ setTahaQuranFollowStatus('Lecture terminée. Les versets entièrement écoutés restent coloriés.');
 }
 function completeTahaQuranFollowVerse(){
  const chunk=tahaQuranFollowChunks[tahaQuranFollowChunkIndex];if(!chunk||!tahaQuranFollowActive||tahaQuranFollowCompleting)return;
@@ -727,7 +727,7 @@ $('quranFollowPlay')?.addEventListener('click',async()=>{
   if(tahaQuranFollowPrepared&&tahaQuranFollowPreparedPage===tahaQuranCurrentPage){
    tahaQuranFollowPrepared=false;tahaQuranFollowActive=true;tahaQuranFollowLoading=false;
    await startTahaQuranFollowChunk(0);
-   button.textContent='▶ Écouter puis souligner chaque verset';
+   button.textContent='▶ Écouter puis colorer chaque verset';
    return;
   }
   clearTahaQuranCompletedVerses();
@@ -737,7 +737,7 @@ $('quranFollowPlay')?.addEventListener('click',async()=>{
   tahaQuranFollowActive=true;tahaQuranFollowLoading=false;
   try{
    await startTahaQuranFollowChunk(0);
-   button.textContent='▶ Écouter puis souligner chaque verset';
+   button.textContent='▶ Écouter puis colorer chaque verset';
   }catch(playError){
    if(playError?.name!=='NotAllowedError')throw playError;
    tahaQuranFollowActive=false;
@@ -751,11 +751,11 @@ $('quranFollowPlay')?.addEventListener('click',async()=>{
    audio.currentTime=Math.max(0,first.startMs/1000);
    tahaQuranFollowPrepared=true;
    button.disabled=false;button.textContent='▶ Démarrer l’écoute';
-   setTahaQuranFollowStatus('Le premier audio est prêt. Touchez encore une fois « Démarrer l’écoute » pour lancer la lecture. Aucun verset ne sera souligné avant sa fin.');
+   setTahaQuranFollowStatus('Le premier audio est prêt. Touchez encore une fois « Démarrer l’écoute » pour lancer la lecture. Aucun verset ne sera coloré avant sa fin.');
   }
  }catch(error){
   tahaQuranFollowActive=false;tahaQuranFollowLoading=false;tahaQuranFollowPrepared=false;button.disabled=false;
-  button.textContent='▶ Écouter puis souligner chaque verset';
+  button.textContent='▶ Écouter puis colorer chaque verset';
   setTahaQuranFollowStatus('Lecture impossible : '+(error?.message||'erreur inconnue')+' Vérifiez la connexion puis réessayez.');
  }
 });
@@ -796,7 +796,7 @@ function followTahaQuranMicTranscript(transcript,isFinal){
  const now=Math.max(0,Math.round(performance.now()-tahaQuranMicStartedAt));
  const result=mapTahaQuranMicTranscript(transcript,tahaQuranMicCursor,now,true);
  if(!result.mapped)return;
- setTahaQuranFollowStatus('Récitation reconnue : le trait apparaît uniquement à la fin de chaque verset complet.');
+ setTahaQuranFollowStatus('Verset reconnu et terminé : sa couleur apparaît seulement après la fin de la récitation.');
 }
 async function stopTahaQuranMicFollow(){
  if(!tahaQuranMicActive&&(!tahaQuranMicRecorder||tahaQuranMicRecorder.state==='inactive'))return;
@@ -833,7 +833,7 @@ $('quranMicFollowStart')?.addEventListener('click',async()=>{
    if(tahaQuranMicUrl)URL.revokeObjectURL(tahaQuranMicUrl);
    tahaQuranMicUrl=URL.createObjectURL(new Blob(tahaQuranMicParts,{type:tahaQuranMicRecorder?.mimeType||'audio/webm'}));
    const player=$('quranFollowAudio');if(player){player.src=tahaQuranMicUrl;player.hidden=false;player.load();}
-   setTahaQuranFollowStatus('Récitation enregistrée. Réécoutez-la : le trait suit chaque verset uniquement après sa fin.');
+   setTahaQuranFollowStatus('Récitation enregistrée. Réécoutez-la : chaque verset se colore seulement après sa fin complète.');
   };
   tahaQuranMicRecorder.start();
   tahaQuranMicActive=true;
