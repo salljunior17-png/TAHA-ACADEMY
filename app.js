@@ -1734,7 +1734,7 @@ function splitArabicLetters(value){
   out.push(ch);
  }
  return out;
-}}
+}
 
 let tahaStudentLessonInboxChannel=null;
 async function loadStudentFolder(studentId,adminView=false){
