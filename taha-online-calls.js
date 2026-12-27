@@ -1196,7 +1196,8 @@
         founderAlertsButton.textContent = '⏳ Activation en cours…';
         try {
           await enableCallAlerts('tahaFounderCallAlertStatus');
-          founderAlertsButton.textContent = '✓ Sonnerie et notifications activées';
+          const enabled = await hasCallPushSubscription();
+          founderAlertsButton.textContent = enabled ? '✓ Sonnerie et notifications activées' : '🔔 Réessayer l’activation';
         } catch (error) {
           founderAlertsButton.textContent = '🔔 Réessayer l’activation';
           status('tahaFounderCallAlertStatus', error?.message || 'Activation impossible. Vérifiez les autorisations du téléphone.');
