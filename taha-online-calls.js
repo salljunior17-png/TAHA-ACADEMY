@@ -190,12 +190,13 @@
           const ua = navigator.userAgent || '';
           const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
           const canCapture = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
-          if (isIOS || !canCapture) {
+          if (!canCapture) {
+            // Détecter la capacité réelle du navigateur : Safari 27+ sur iPhone prend
+            // désormais en charge getDisplayMedia, contrairement aux versions iOS antérieures.
             // Ne jamais fermer la conférence ni basculer vers une autre application.
-            // iOS Safari ne fournit pas getDisplayMedia aux sites web ordinaires.
             status('tahaCallMediaStatus', isIOS
-              ? 'Votre appel reste actif dans TAHA. Limite iPhone : Safari ne permet pas à cette page de partager l’écran. Le partage intégré fonctionne sur ordinateur et sur les navigateurs Android compatibles.'
-              : 'Votre appel reste actif dans TAHA. Ce navigateur ne propose pas le partage d’écran intégré. Essayez Chrome ou Edge sur ordinateur, ou un navigateur Android compatible.');
+              ? 'Votre appel reste actif dans TAHA. Cette version de Safari/iOS ne propose pas encore le partage d’écran dans les sites web. Mettez iOS à jour vers une version qui prend en charge le partage Web, puis rechargez TAHA.'
+              : 'Votre appel reste actif dans TAHA. Ce navigateur ne propose pas le partage d’écran intégré. Essayez un navigateur qui prend en charge getDisplayMedia, par exemple Chrome ou Edge sur ordinateur.');
             return;
           }
           try {
