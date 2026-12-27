@@ -54,6 +54,7 @@ Deno.serve(async (req: Request) => {
 
     if (profileError || !profile) return json({ success: false, error: "Profil TAHA introuvable." }, 403);
 
+    const isStaff = ["admin", "director", "teacher"].includes(profile.role);
     const body = await req.json().catch(() => ({}));
     const roomId = String(body?.room_id || "").trim();
     const inviteToken = String(body?.invite_token || "").trim().toLowerCase();
@@ -63,7 +64,7 @@ Deno.serve(async (req: Request) => {
       .select("id,title,status,student_id,created_by")
       .eq("status", "live");
 
-    if (roomId && profile.role === "admin") {
+    if (roomId && isStaff) {
       roomQuery = roomQuery.eq("id", roomId);
     } else {
       if (!/^[a-f0-9]{64}$/.test(inviteToken)) return invalid();
@@ -80,7 +81,6 @@ Deno.serve(async (req: Request) => {
     const { data: room, error: roomError } = await roomQuery.maybeSingle();
     if (roomError || !room) return invalid();
 
-    const isStaff = ["admin", "director", "teacher"].includes(profile.role);
     if (isStaff) {
       if (profile.role !== "admin" && room.created_by !== user.id) {
         return json({ success: false, error: "Cette salle ne vous est pas attribuée." }, 403);
