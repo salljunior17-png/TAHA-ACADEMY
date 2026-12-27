@@ -1188,6 +1188,27 @@
     }
     if (initUserId === next.user.id) { loadAdminRooms(); loadRequests(); renderMasterclassRecipients(); refreshMasterclassLink(); return; }
     initUserId = next.user.id;
+    const founderAlertsButton = byId('tahaFounderCallEnableAlerts');
+    if (founderAlertsButton && !founderAlertsButton.dataset.bound) {
+      founderAlertsButton.dataset.bound = 'yes';
+      founderAlertsButton.addEventListener('click', async () => {
+        founderAlertsButton.disabled = true;
+        founderAlertsButton.textContent = '⏳ Activation en cours…';
+        try {
+          await enableCallAlerts('tahaFounderCallAlertStatus');
+          founderAlertsButton.textContent = '✓ Sonnerie et notifications activées';
+        } catch (error) {
+          founderAlertsButton.textContent = '🔔 Réessayer l’activation';
+          status('tahaFounderCallAlertStatus', error?.message || 'Activation impossible. Vérifiez les autorisations du téléphone.');
+        } finally { founderAlertsButton.disabled = false; }
+      });
+      hasCallPushSubscription().then(enabled => {
+        if (!enabled) return;
+        founderAlertsButton.textContent = '✓ Sonnerie déjà activée sur ce téléphone';
+        const note = byId('tahaFounderCallAlertStatus');
+        if (note) note.textContent = 'Ce téléphone est déjà enregistré pour recevoir les notifications TAHA.';
+      }).catch(() => {});
+    }
     const admin = ['admin','director','teacher'].includes(next.profile.role);
     const adminPanel = byId('tahaCallAdminPanel');
     if (adminPanel) adminPanel.hidden = !admin;
