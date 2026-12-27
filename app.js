@@ -106,7 +106,25 @@ function buildTahaStudentAccessUrl(studentCode){
   const submit=$('loginForm')?.querySelector('button[type="submit"]');
   if(submit)submit.textContent='Vérifier le code et accéder';
   const form=$('loginForm');
-  if(form&&!$('studentCodeOnlyNote')){const note=document.createElement('p');note.id='studentCodeOnlyNote';note.className='student-code-only-note';note.textContent='Saisissez votre code secret à 6 chiffres. Après validation, le code disparaît et votre boîte pédagogique personnelle s’ouvre directement.';form.insertBefore(note,submit);}
+  if(form&&!$('studentCodeOnlyNote')){const note=document.createElement('p');note.id='studentCodeOnlyNote';note.className='student-code-only-note';note.textContent='Saisissez votre code secret à 6 chiffres. Vous pouvez aussi le coller directement depuis WhatsApp. Après validation, votre boîte personnelle s’ouvre.';form.insertBefore(note,submit);}
+  if(form&&field&&!$('studentCodePasteBtn')){
+   const paste=document.createElement('button');paste.type='button';paste.id='studentCodePasteBtn';paste.className='secondary-btn';paste.textContent='📋 Coller mon code élève';
+   paste.addEventListener('click',async()=>{
+    try{
+     if(!navigator.clipboard?.readText)throw new Error('paste');
+     const copied=(await navigator.clipboard.readText()).trim();
+     if(!copied)throw new Error('empty');
+     field.value=copied.replace(/[^0-9A-Za-z-]/g,'').slice(0,13);
+     field.dispatchEvent(new Event('input',{bubbles:true}));
+     field.focus();
+     const message=$('authMessage');if(message)message.textContent='Code collé. Appuyez sur « Vérifier le code et accéder ».';
+    }catch(_){
+     field.focus();field.select();
+     const message=$('authMessage');if(message)message.textContent='Appuyez dans le champ du code, maintenez votre doigt, puis choisissez « Coller ».';
+    }
+   });
+   field.parentElement.insertAdjacentElement('afterend',paste);
+  }
   if(form&&submit&&!$('studentInstallAppBtn')){const install=document.createElement('button');install.type='button';install.id='studentInstallAppBtn';install.className='secondary-btn';install.textContent='Installer l’application TAHA';install.addEventListener('click',()=>window.installTahaApp?.());form.insertBefore(install,submit);}
   if(form)form.scrollIntoView({block:'center'});
   // Aucune connexion automatique : le code doit être saisi et validé par l'élève.
@@ -1186,16 +1204,8 @@ async function loadTahaSession(){
   setAuthMessage('Profil non trouvé. Contactez l’administrateur TAHA.');
   return;
  }
- if(['student','parent'].includes(profile.role)&&!tahaStudentCodeVerifiedThisLoad){
-  // Une ancienne session Supabase ne suffit jamais à rouvrir une boîte élève.
-  currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;
-  await stopTahaPresence();
-  await tahaClient.auth.signOut({scope:'local'}).catch(()=>{});
-  $('dashboardPanel').hidden=true;$('authPanel').hidden=false;
-  document.body.classList.add('taha-student-entry');
-  setAuthMessage('Pour protéger votre boîte pédagogique, saisissez votre code élève et validez-le à chaque nouvelle visite.');
-  return;
- }
+ // Une session élève déjà vérifiée est conservée de façon sécurisée par Supabase.
+ // L'élève ne ressaisit son code qu'après une déconnexion volontaire ou l'expiration réelle de sa session.
  currentTahaProfile=profile;
   await startTahaPresence(profile,session.user);
   // Fail closed: never let an unlinked student account open an unassigned or shared student folder.
@@ -3201,21 +3211,9 @@ tahaClient?.auth.onAuthStateChange((event,session)=>{
   }),0);
  }
 });
-// Verrouiller immédiatement le portail élève lorsqu'on quitte la page; une restauration BFCache redemande aussi le code.
-window.addEventListener('pagehide',()=>{
- if(['student','parent'].includes(currentTahaProfile?.role)){
-  tahaStudentCodeVerifiedThisLoad=false;
-  $('dashboardPanel').hidden=true;$('authPanel').hidden=false;
-  void tahaClient?.auth.signOut({scope:'local'}).catch(()=>{});
- }
-});
-window.addEventListener('pageshow',event=>{
- if(event.persisted&&!tahaStudentCodeVerifiedThisLoad&&document.body.classList.contains('taha-student-entry')){
-  $('dashboardPanel').hidden=true;$('authPanel').hidden=false;
-  void tahaClient?.auth.signOut({scope:'local'}).catch(()=>{});
-  setAuthMessage('Saisissez à nouveau votre code élève pour accéder à votre boîte.');
- }
-});
+// Ne pas déconnecter un élève à la fermeture ou au changement d'application.
+ // La session Supabase persistante permet de retrouver sa boîte à la prochaine ouverture.
+ // La déconnexion reste disponible uniquement via le bouton « Déconnexion ».
 ensureTahaClient().then(()=>loadTahaSession()).catch(error=>{setAuthMessage('Le service de connexion ne répond pas encore. Vérifiez Internet puis réessayez.');console.error('TAHA Supabase init:',error);});
 
 const lessonTranslations = {
