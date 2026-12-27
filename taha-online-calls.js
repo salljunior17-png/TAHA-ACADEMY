@@ -661,6 +661,7 @@
     byId('tahaCallLivePanel').hidden = true;
     status('tahaCallStudentStatus','Vous avez quitté le cours. Le professeur peut continuer avec les autres participants.');
     activeRoom = null;
+    callHistoryGuard = false;
   }
   function toggleCoursePause() {
     if (!activeApi) return;
