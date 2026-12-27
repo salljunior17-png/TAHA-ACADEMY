@@ -93,6 +93,32 @@ export class TahaWebRTCEngine extends EventTarget {
     }
   }
 
+  async connectFromTaha({ supabaseUrl, supabaseAnonKey, supabaseAccessToken, roomId, inviteToken, audio = true, video = true }) {
+    if (!supabaseUrl || !supabaseAnonKey || !supabaseAccessToken) {
+      throw new Error("La session TAHA n’est pas prête. Reconnectez-vous.");
+    }
+    const response = await fetch(`${supabaseUrl.replace(/\\/$/, "")}/functions/v1/taha-livekit-token`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": supabaseAnonKey,
+        "Authorization": `Bearer ${supabaseAccessToken}`
+      },
+      body: JSON.stringify({ room_id: roomId || undefined, invite_token: inviteToken || undefined })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.success || !data.serverUrl || !data.participantToken) {
+      throw new Error(data.error || "Impossible d’obtenir l’accès sécurisé à la salle TAHA.");
+    }
+    await this.connect({
+      serverUrl: data.serverUrl,
+      token: data.participantToken,
+      audio,
+      video
+    });
+    return { roomName: data.roomName, roomTitle: data.roomTitle };
+  }
+
   get connected() {
     return !!this.room && !this.closed;
   }
