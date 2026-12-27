@@ -2,7 +2,7 @@
   const SUPABASE_URL = 'https://wtxuzsycptlhzezfdulr.supabase.co';
   const SUPABASE_KEY = 'sb_publishable__H6smlWB3TYFqg1pAAxUMg_zUmTOYY0';
   const GATEWAY = SUPABASE_URL + '/functions/v1/call-join-gateway';
-  let ctx = null, activeApi = null, activeRoom = null, activeIsHost = false, roomStatusTimer = null, conferenceJoined = false, nativeHandoffRoomId = null;
+  let ctx = null, activeApi = null, activeRoom = null, activeIsHost = false, roomStatusTimer = null, conferenceJoined = false, nativeHandoffRoomId = null, callHistoryGuard = false;
   let callPanelOriginalParent = null, callPanelOriginalNextSibling = null;
   let initUserId = '', pollingTimer = null, jitsiLoader = null, messengerCallListenerUserId = '';
   let requestsInitialized = false, seenCallRequestIds = new Set(), callAudioContext = null;
@@ -84,6 +84,26 @@
     panel.classList.add('taha-call-live-overlay');
     panel.hidden = false;
     panel.classList.remove('taha-call-live-mini');
+    // Le bouton Retour du navigateur minimise la salle au lieu de quitter la conférence.
+    if (!callHistoryGuard) {
+      try { history.pushState({tahaCallActive:true}, '', location.href); callHistoryGuard = true; } catch (_) {}
+    }
+    if (!window.__tahaCallPopstateBound) {
+      window.__tahaCallPopstateBound = true;
+      window.addEventListener('popstate', () => {
+        if (!activeRoom) { callHistoryGuard = false; return; }
+        const livePanel = byId('tahaCallLivePanel');
+        const returnButton = byId('tahaCallReturnSite');
+        if (livePanel && !livePanel.classList.contains('taha-call-live-mini')) {
+          livePanel.classList.add('taha-call-live-mini');
+          if (returnButton) returnButton.textContent = '↗ Revenir à l’appel';
+          const targetId = ['admin','director'].includes(ctx?.profile?.role) ? 'dashboardOverview' : 'espace-eleves';
+          document.getElementById(targetId)?.scrollIntoView({behavior:'smooth',block:'start'});
+          status('tahaCallMediaStatus','Retour au site effectué. Votre appel reste connecté dans la fenêtre réduite.');
+        }
+        try { history.pushState({tahaCallActive:true}, '', location.href); callHistoryGuard = true; } catch (_) {}
+      });
+    }
     const returnSiteButton = byId('tahaCallReturnSite');
     if (returnSiteButton) {
       returnSiteButton.textContent = '↙ Retour au tableau de bord';
@@ -169,33 +189,13 @@
           }
           const ua = navigator.userAgent || '';
           const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-          const isAndroid = /Android/i.test(ua);
           const canCapture = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
-          if ((isIOS || isAndroid) && !canCapture) {
-            // Mobile browsers cannot reliably capture the device display. Hand off
-            // the same room to the official Jitsi app, which uses native screen capture.
-            nativeHandoffRoomId = room.id;
-            const closingApi = activeApi;
-            activeApi = null;
-            conferenceJoined = false;
-            try { closingApi.executeCommand('hangup'); } catch (_) {}
-            try { closingApi.dispose(); } catch (_) {}
-            mount.innerHTML = '<div class="taha-call-loading"><strong>Passage au partage d’écran natif…</strong><p>La salle TAHA reste ouverte. Rejoignez exactement la même salle dans Jitsi Meet, puis choisissez « Partager l’écran ». Le professeur et l’élève peuvent tous deux lancer le partage.</p><p>Si l’application ne s’ouvre pas automatiquement, installez-la avec le lien ci-dessous, puis revenez ici et appuyez sur « Revenir à l’appel dans TAHA ».</p><p><a href="' + (isIOS ? 'https://apps.apple.com/app/jitsi-meet/id1165103905' : 'https://play.google.com/store/apps/details?id=org.jitsi.meet') + '" target="_blank" rel="noopener noreferrer">Installer Jitsi Meet</a></p></div>';
-            if (directButton) {
-              directButton.hidden = false;
-              directButton.textContent = '↻ Revenir à l’appel dans TAHA';
-              directButton.onclick = () => {
-                nativeHandoffRoomId = null;
-                showRoom(room, isHost);
-              };
-            }
-            status('tahaCallMediaStatus','Pour partager l’écran sur ce téléphone, TAHA passe la même salle à l’application Jitsi Meet. Dans l’application, rejoignez la salle et choisissez « Partager l’écran ». Cette action est disponible pour le professeur comme pour l’élève.');
-            const encodedRoom = encodeURIComponent(room.room_name);
-            if (isIOS) {
-              window.location.href = 'org.jitsi.meet://meet.jit.si/' + encodedRoom;
-            } else if (isAndroid) {
-              window.location.href = 'intent://meet.jit.si/' + encodedRoom + '#Intent;scheme=org.jitsi.meet;package=org.jitsi.meet;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dorg.jitsi.meet;end';
-            }
+          if (isIOS || !canCapture) {
+            // Ne jamais fermer la conférence ni basculer vers une autre application.
+            // iOS Safari ne fournit pas getDisplayMedia aux sites web ordinaires.
+            status('tahaCallMediaStatus', isIOS
+              ? 'Votre appel reste actif dans TAHA. Limite iPhone : Safari ne permet pas à cette page de partager l’écran. Le partage intégré fonctionne sur ordinateur et sur les navigateurs Android compatibles.'
+              : 'Votre appel reste actif dans TAHA. Ce navigateur ne propose pas le partage d’écran intégré. Essayez Chrome ou Edge sur ordinateur, ou un navigateur Android compatible.');
             return;
           }
           try {
