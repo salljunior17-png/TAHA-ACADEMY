@@ -39,6 +39,7 @@ Sans SFU hébergé et TURN fiable, on peut préparer et tester un prototype WebR
 
 ## Étape B1 — préparation du service de jetons
 - Ajout du fichier isolé `supabase/functions/taha-livekit-token/index.ts` sur la branche de préparation.
+- Le client `taha-webrtc-engine.js` sait maintenant appeler ce point d’accès avec la session TAHA et utiliser le jeton LiveKit renvoyé; il reste volontairement non chargé par la page tant que les services et les tests ne sont pas prêts.
 - Le service vérifie le JWT Supabase côté serveur, le rôle TAHA, le statut actif du dossier élève, l'affectation à une salle personnelle et le jeton d'invitation non révoqué/non expiré.
 - Il génère un jeton LiveKit de courte durée (10 minutes) avec une identité opaque et les droits de publication/abonnement nécessaires.
 - Les secrets LiveKit restent exclusivement côté serveur : `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`.
