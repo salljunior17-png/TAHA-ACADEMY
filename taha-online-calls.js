@@ -97,7 +97,7 @@
         if (livePanel && !livePanel.classList.contains('taha-call-live-mini')) {
           livePanel.classList.add('taha-call-live-mini');
           if (returnButton) returnButton.textContent = '↗ Revenir à l’appel';
-          const targetId = ['admin','director'].includes(ctx?.profile?.role) ? 'dashboardOverview' : 'espace-eleves';
+          const targetId = ['admin','director','teacher'].includes(ctx?.profile?.role) ? 'dashboardOverview' : 'espace-eleves';
           document.getElementById(targetId)?.scrollIntoView({behavior:'smooth',block:'start'});
           status('tahaCallMediaStatus','Retour au site effectué. Votre appel reste connecté dans la fenêtre réduite.');
         }
@@ -117,7 +117,7 @@
           ? 'Revenir à l’appel en plein écran sans le quitter'
           : 'Afficher le tableau de bord tout en maintenant l’appel audio et vidéo');
         if (mini) {
-          const targetId = ['admin','director'].includes(ctx?.profile?.role) ? 'dashboardOverview' : 'espace-eleves';
+          const targetId = ['admin','director','teacher'].includes(ctx?.profile?.role) ? 'dashboardOverview' : 'espace-eleves';
           const target = document.getElementById(targetId);
           if (target) {
             try { history.replaceState(null, '', '#' + targetId); } catch (_) {}
@@ -462,7 +462,7 @@
     if (all) all.checked = false;
   }
   async function ensureMasterclassRoomAndInvite() {
-    if (!ctx?.client || !ctx?.user || !['admin','director'].includes(ctx.profile?.role)) {
+    if (!ctx?.client || !ctx?.user || !['admin','director','teacher'].includes(ctx.profile?.role)) {
       throw new Error('Connectez-vous avec le compte administrateur TAHA.');
     }
     let {data:room,error:roomError} = await ctx.client.from('taha_call_rooms')
@@ -618,7 +618,7 @@
   }
   window.tahaStartMasterclass = async function() {
     const button = byId('tahaMasterclassStartButton');
-    if (!ctx || !['admin','director'].includes(ctx.profile?.role)) return status('tahaMasterclassPushStatus','Connectez-vous avec le compte administrateur TAHA.');
+    if (!ctx || !['admin','director','teacher'].includes(ctx.profile?.role)) return status('tahaMasterclassPushStatus','Connectez-vous avec le compte administrateur TAHA.');
     if (button) { button.disabled = true; button.textContent = 'Préparation du cours…'; }
     try {
       const {room,invite} = await ensureMasterclassRoomAndInvite();
@@ -715,7 +715,7 @@
     }
   }
   async function loadAdminRooms() {
-    if (!ctx || !['admin','director'].includes(ctx.profile.role)) return;
+    if (!ctx || !['admin','director','teacher'].includes(ctx.profile.role)) return;
     const box = byId('tahaCallRoomList');
     if (!box) return;
     const result = await ctx.client.from('taha_call_rooms')
@@ -863,7 +863,7 @@
     if (!incomingRingtoneTimer) incomingRingtoneTimer = setInterval(() => { playPair(); vibrate(); },2200);
   }
   function showIncomingCallOverlay(request) {
-    if (!request || !request.id || !['admin','director'].includes(ctx?.profile?.role)) return;
+    if (!request || !request.id || !['admin','director','teacher'].includes(ctx?.profile?.role)) return;
     let overlay = document.getElementById('tahaIncomingCallOverlay');
     if (!overlay) {
       overlay = document.createElement('div');
@@ -903,7 +903,7 @@
     stopIncomingRingtone();
   }
   async function loadRequests() {
-    if (!ctx || !['admin','director'].includes(ctx.profile.role)) return;
+    if (!ctx || !['admin','director','teacher'].includes(ctx.profile.role)) return;
     const box = byId('tahaCallRequests');
     if (!box) return;
     try {
@@ -1078,7 +1078,7 @@
     const popup = window.open('about:blank','_blank');
     const statusNode = byId('tahaFolderCallStatus');
     const say = message => { if(statusNode) statusNode.textContent = message; };
-    if (!ctx?.user || !['admin','director'].includes(ctx.profile?.role)) {
+    if (!ctx?.user || !['admin','director','teacher'].includes(ctx.profile?.role)) {
       if(popup)popup.close(); say('Connectez-vous comme administrateur pour lancer un appel.'); return;
     }
     if (!student?.id) { if(popup)popup.close(); say('Dossier élève introuvable.'); return; }
@@ -1188,7 +1188,7 @@
     }
     if (initUserId === next.user.id) { loadAdminRooms(); loadRequests(); renderMasterclassRecipients(); refreshMasterclassLink(); return; }
     initUserId = next.user.id;
-    const admin = ['admin','director'].includes(next.profile.role);
+    const admin = ['admin','director','teacher'].includes(next.profile.role);
     const adminPanel = byId('tahaCallAdminPanel');
     if (adminPanel) adminPanel.hidden = !admin;
     const studentPanel = byId('tahaCallStudentPanel');
@@ -1228,7 +1228,7 @@
       });
       byId('tahaCallEnableAlerts')?.addEventListener('click',()=>enableCallAlerts('tahaCallAlertStatus'));
       loadAdminRooms(); loadRequests(); renderMasterclassRecipients(); refreshMasterclassLink();
-      window.setInterval(() => { if (ctx?.profile?.role === 'admin' || ctx?.profile?.role === 'director') loadRequests(); },5000);
+      window.setInterval(() => { if (['admin','director','teacher'].includes(ctx?.profile?.role)) loadRequests(); },5000);
     }
     // Bind the student alert button for student accounts too. Previously this
     // listener was nested inside the admin-only form block, so student devices
