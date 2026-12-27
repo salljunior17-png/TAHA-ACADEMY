@@ -2044,7 +2044,7 @@ async function loadStudentFolder(studentId,adminView=false){
     return '<article id="student-lesson-'+escapeTaha(x.id)+'-'+kind+'" class="student-subject-media-item"><b><span class="student-item-number">'+String(i+1).padStart(2,'0')+'.</span> '+escapeTaha(x.lesson_title||label)+'</b><small>'+mediaDateTime(x.created_at||x.lesson_date)+'</small><div class="student-subject-media-actions"><button type="button" class="secondary-btn" data-media-kind="'+kind+'" data-open-subject-media="'+index+'">Ouvrir '+(kind==='photo'?'la photo':kind==='audio'?'l’audio':'la vidéo')+'</button>'+(adminView?'<button type="button" class="secondary-btn" data-share-lesson="'+escapeTaha(x.id)+'">↗ Partager</button><button type="button" class="secondary-btn student-media-delete" data-delete-media-kind="'+kind+'" data-delete-subject-media="'+index+'" aria-label="Supprimer ce média">⋮ Supprimer</button>':'')+'</div>'+listenControl+renderMasteryControl(x)+'</article>';
    }).join('')+'</div>':'<p class="empty-state">Aucun '+empty+' enregistré ici.</p>')+'</section>';
   };
-  lessonSection=document.createElement('article');lessonSection.className='student-box-section';
+  lessonSection=document.createElement('article');lessonSection.className='student-box-section taha-learning-status-card taha-learning-pending-card';lessonSection.style.cssText='display:block;width:100%;box-sizing:border-box;margin:18px 0;padding:18px;border:2px solid #e6b64f;border-radius:22px;background:linear-gradient(145deg,#fffaf0 0%,#ffffff 82%);box-shadow:0 8px 24px rgba(31,70,52,.07);';
   // Les trois matières officielles uniquement. Aucun enregistrement n'est supprimé.
   const subjectOrder=['Coran','Fiqh','Laayanté biir'];
   const normalizeLessonFolder=value=>{
@@ -2171,13 +2171,13 @@ async function loadStudentFolder(studentId,adminView=false){
   folderGrid.insertBefore(recitationSection,lessonSection.nextSibling);
   // Boîte d'archives non destructive : les leçons approuvées restent dans leur table et leurs médias.
   const masteredSection=document.createElement('article');
-  masteredSection.className='student-box-section taha-mastered-lessons';
+  masteredSection.className='student-box-section taha-mastered-lessons taha-learning-status-card taha-learning-approved-card';masteredSection.style.cssText='display:block;width:100%;box-sizing:border-box;margin:18px 0;padding:18px;border:2px solid #70c98a;border-radius:22px;background:linear-gradient(145deg,#effbf1 0%,#ffffff 82%);box-shadow:0 8px 24px rgba(31,70,52,.07);';
   masteredSection.id='student-box-mastered-lessons';
   const masteredBySubject=new Map(subjectOrder.map(name=>[name,[]]));
   masteredLessonRows.forEach(row=>masteredBySubject.get(normalizeLessonFolder(row.subject)).push(row));
   masteredBySubject.forEach(rows=>rows.sort((a,b)=>lessonChronology(b)-lessonChronology(a)||String(b.id).localeCompare(String(a.id))));
   masteredSection.innerHTML='<div class="taha-mastered-heading"><span class="eyebrow">ARCHIVE DE RÉVISION</span><h4>📦 Leçons déjà maîtrisées</h4><p>'+(adminView?'Retrouvez ici les leçons validées par le professeur. Elles restent conservées et consultables dans le dossier de l’élève.':'Toutes les leçons que votre professeur a validées sont conservées ici. Ouvrez-les à tout moment pour réécouter, revoir les supports et réviser.')+'</p><b>'+masteredLessonRows.length+' leçon(s) maîtrisée(s)</b></div>'+(masteredLessonRows.length?subjectOrder.map(subject=>{const rows=masteredBySubject.get(subject);return rows.length?'<details class="student-subject-folder" open><summary class="student-subject-folder-summary"><div class="student-subject-folder-title"><h5>'+escapeTaha(subject)+'</h5><span>'+rows.length+' leçon(s)</span></div></summary><div class="student-box-record-list">'+rows.map((row,index)=>'<div class="student-item-numbered"><span class="student-item-number">'+String(index+1).padStart(2,'0')+'.</span>'+renderLessonCard(row)+'</div>').join('')+'</div></details>':''}).join(''):'<p class="empty-state">Aucune leçon n’a encore été validée. Lorsqu’une leçon sera maîtrisée et validée par le professeur, elle apparaîtra ici automatiquement.</p>');
-  folderGrid.insertBefore(masteredSection,recitationSection.nextSibling);
+  folderGrid.insertBefore(masteredSection,recitationSection);
   recitationSection.querySelectorAll('[data-open-recitation-lesson]').forEach(button=>button.addEventListener('click',()=>{
    const lessonId=button.dataset.openRecitationLesson;
    const recitationItem=lessonSection.querySelector('[data-subject-recitation-lesson="'+CSS.escape(String(lessonId))+'"]');
