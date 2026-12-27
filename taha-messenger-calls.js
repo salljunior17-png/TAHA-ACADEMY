@@ -204,6 +204,14 @@
       if(error)throw error;
       call=data;watch();
       show('Appel sortant','Appel '+(mode==='video'?'vidéo':'audio')+' vers '+ctx.contact.display_name+'…');
+      // Web Push alerts the callee even when TAHA is not currently open.
+      void client.functions.invoke('taha-messenger-call-push',{body:{call_id:data.id}})
+        .then(({data:pushData,error:pushError})=>{
+          const info=ui().querySelector('#tmCallInfo');
+          if(pushError){console.warn('TAHA Messenger background call notification failed:',pushError);if(info)info.textContent='Appel envoyé. Notification téléphone non confirmée ; gardez TAHA ouvert.';}
+          else if(Number(pushData?.delivered||0)>0){if(info)info.textContent='Appel envoyé. Notification acceptée par le service push sur '+pushData.delivered+' appareil(s).';}
+          else if(info){info.textContent='Appel envoyé. Le correspondant doit activer les notifications TAHA sur son téléphone.';}
+        }).catch(error=>console.warn('TAHA Messenger push:',error));
       const info=ui().querySelector('#tmCallInfo');
       if(info)info.textContent='Appel envoyé. Préparation de votre caméra et de votre microphone pendant que votre correspondant reçoit la sonnerie.';
       // Ouvrir immédiatement la même salle partagée côté appelant : le professeur
