@@ -35,3 +35,20 @@ Remplacer progressivement le moteur Jitsi des cours TAHA par un moteur WebRTC in
 
 ## Limite connue
 Sans SFU hébergé et TURN fiable, on peut préparer et tester un prototype WebRTC, mais on ne peut pas promettre des cours de groupe fiables de 10 à 20 personnes ni une disponibilité de type application native à coût nul.
+
+
+## Étape B1 — préparation du service de jetons
+- Ajout du fichier isolé `supabase/functions/taha-livekit-token/index.ts` sur la branche de préparation.
+- Le service vérifie le JWT Supabase côté serveur, le rôle TAHA, le statut actif du dossier élève, l'affectation à une salle personnelle et le jeton d'invitation non révoqué/non expiré.
+- Il génère un jeton LiveKit de courte durée (10 minutes) avec une identité opaque et les droits de publication/abonnement nécessaires.
+- Les secrets LiveKit restent exclusivement côté serveur : `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`.
+- La fonction n'est PAS déployée et aucun secret LiveKit n'a été créé. Elle répondra volontairement « service non configuré » tant que l'infrastructure SFU et les secrets ne sont pas provisionnés.
+- Aucun changement de base de données, de politique RLS, de dossier élève ou de contenu de production n'a été effectué.
+
+## Travail restant avant activation
+1. Choisir et provisionner un serveur LiveKit accessible publiquement avec DNS/TLS, ports WebRTC et TURN.
+2. Ajouter les trois secrets LiveKit au coffre de secrets Supabase.
+3. Déployer et tester la fonction de jetons.
+4. Adapter l'interface actuelle pour demander le jeton et connecter le client LiveKit, sans charger Jitsi dans le prototype.
+5. Tester d'abord deux appareils, puis 3/5/10/20 participants; vérifier les contrôles et le comportement du bouton Retour.
+6. Basculer la production uniquement après validation et accord explicite.
