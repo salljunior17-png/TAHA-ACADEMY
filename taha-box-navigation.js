@@ -77,7 +77,7 @@
       }
     });
     document.querySelector('.brand[href="#"], .brand[href="#accueil"]')?.addEventListener('click',event=>{event.preventDefault();showHome();});
-    showHome(false);
+    if(location.hash && location.hash !== '#') openHash(location.hash); else showHome(false);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',install,{once:true});
   else install();
