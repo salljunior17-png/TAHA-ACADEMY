@@ -19,8 +19,9 @@ Remplacer progressivement le moteur Jitsi des cours TAHA par un moteur WebRTC in
 6. Partage d'écran : activé uniquement sur les navigateurs/appareils qui exposent réellement l'API; limitations iOS/Android documentées dans l'interface.
 
 ## Plan d'implémentation sécurisé
-- Étape A — audit et préparation (ce document).
-- Étape B — choisir et provisionner le SFU et le TURN; valider les limites/prix avant toute bascule. Le logiciel SFU open source peut être gratuit, mais l'hébergement et le trafic ne sont pas garantis gratuits.
+- Étape A — audit et préparation (ce document), réalisée sur la branche `prep/taha-webrtc-migration`.
+- Étape B0 — ajout d’un premier adaptateur client isolé `taha-webrtc-engine.js` basé sur LiveKit Client/WebRTC : connexion à un SFU via jeton éphémère, publication micro/caméra, abonnement aux pistes, commandes micro/caméra/partage d’écran et déconnexion. Le fichier n’est volontairement pas encore chargé par `index.html` et ne peut pas se connecter tant que le SFU et l’Edge Function de jetons ne sont pas provisionnés.
+- Étape B — choisir et provisionner le SFU et le TURN; valider les limites/prix avant toute bascule. L’adaptateur actuel cible LiveKit, mais aucun serveur LiveKit ni secret de production n’a été créé. Le logiciel SFU open source peut être gratuit, mais l'hébergement et le trafic ne sont pas garantis gratuits.
 - Étape C — ajouter un moteur expérimental dans un fichier séparé et des ressources de signalisation dédiées; garder Jitsi comme solution de secours pendant les essais.
 - Étape D — tests à deux appareils (iPhone Safari, Android Chrome, ordinateur), puis tests de groupe progressifs (3, 5, 10, jusqu'à 20).
 - Étape E — bascule de production uniquement après validation, sauvegarde et accord explicite du propriétaire.
