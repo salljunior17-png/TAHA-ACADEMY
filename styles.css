@@ -2875,3 +2875,14 @@ body.taha-student-authenticated #loginForm{display:none!important;}
 .taha-call-subheading #tahaCallShareScreen{order:2}
 .taha-call-subheading #tahaCallReturnSite{margin-left:auto;order:3}
 @media(max-width:760px){.taha-call-subheading #tahaCallShareScreen{width:100%;order:4}.taha-call-subheading #tahaCallReturnSite{margin-left:0;order:5;width:100%}}
+
+
+/* Bouton permanent et très visible pour activer les alertes d’appel sous les informations du fondateur */
+.founder-call-alert-card{display:flex;flex-direction:column;gap:10px;max-width:760px;margin:20px 0 4px;padding:18px;border:2px solid #c9a45c;border-radius:18px;background:linear-gradient(135deg,#073d32,#0c604c);box-shadow:0 12px 28px rgba(7,61,50,.2);color:#fff}
+.founder-call-alert-card strong{display:block;color:#f6dfa8;font-size:17px}
+.founder-call-alert-card p{margin:5px 0;color:#f0f7f1;font-size:13px;line-height:1.5}
+.founder-call-alert-button{width:100%;min-height:58px;padding:14px 18px;border:2px solid #f4d58b;border-radius:14px;background:linear-gradient(135deg,#f4d58b,#e8b957);color:#123c30;font-size:clamp(15px,2.5vw,18px);font-weight:900;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.16);transition:transform .15s,filter .15s}
+.founder-call-alert-button:active{transform:translateY(2px);filter:brightness(.96)}
+.founder-call-alert-button:disabled{opacity:.7;cursor:wait}
+#tahaFounderCallAlertStatus{margin:0!important;color:#fff!important;font-size:12px!important}
+@media(max-width:640px){.founder-call-alert-card{grid-column:1/-1;margin-top:16px;padding:14px}.founder-call-alert-button{min-height:62px}}
