@@ -75,11 +75,11 @@ function installTahaGlobalStudentSearch(){
    add(el,title,"section");
   });
   document.querySelectorAll("#mainNav a,.taha-home-box").forEach(el=>{
-   const title=(el.textContent||"").trim();if(title.toLocaleLowerCase("fr").includes(q))add(el,title,"link");
+   const title=(el.textContent||"").trim();if(normalize(title).includes(q))add(el,title,"link");
   });
   const students=Array.isArray(window.tahaAdminStudents)?window.tahaAdminStudents:[];
   students.forEach(student=>{
-   const name=String(student.full_name||"");if(name.toLocaleLowerCase("fr").includes(q))items.push({student,title:"Élève · "+name,kind:"student"});
+   const name=String(student.full_name||"");if(normalize(name).includes(q))items.push({student,title:"Élève · "+name,kind:"student"});
   });
   items.slice(0,10).forEach(item=>{
    const button=document.createElement("button");button.type="button";button.style.cssText="display:block;width:100%;text-align:left;padding:11px;border:0;border-radius:8px;background:#fff;color:#174b39;cursor:pointer";button.textContent="🔎 "+item.title+" · ouvrir";
