@@ -299,6 +299,7 @@ installTahaGlobalStudentSearch();
   groups.forEach((g,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=String(i+1).padStart(2,"0")+" · "+g[0];main.appendChild(o);
    const b=document.createElement("button");b.type="button";b.textContent=String(i+1).padStart(2,"0")+" · "+g[0];b.style.cssText="width:100%;padding:10px 12px;text-align:left;border:1px solid #d5e3d8;border-radius:9px;background:#fff;color:#174b39;font-weight:700;cursor:pointer";b.addEventListener("click",()=>{main.value=String(i);main.dispatchEvent(new Event("change"));sub.focus();});themeList.appendChild(b);
   });
+  let blob=null,recorder=null,stream=null,chunks=[];
   function selectedIndex(){return Number(sub.value)||0}
   function fillSubtopics(){
    const g=groups[Number(main.value)||0];sub.innerHTML="";
@@ -313,7 +314,6 @@ installTahaGlobalStudentSearch();
    status.textContent="Cours affiché en arabe et en français. Vous pouvez préparer la fiche, enregistrer votre explication ou préparer un exercice.";
   }
   main.addEventListener("change",fillSubtopics);sub.addEventListener("change",render);main.value="0";fillSubtopics();
-  let blob=null,recorder=null,stream=null,chunks=[];
   const player=studio.querySelector(".st-playback"),record=studio.querySelector(".st-record"),stop=studio.querySelector(".st-stop");
   const setForm=(form,x)=>{
    const set=(name,value)=>{const field=form.elements.namedItem(name);if(field)field.value=value;};
