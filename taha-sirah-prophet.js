@@ -1143,3 +1143,21 @@ installTahaGlobalStudentSearch();
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
  window.addEventListener("taha-dashboard-ready",mount);
 })();
+
+
+/* V15 — carte Sīrah statique dans le HTML admin, ouverture robuste du programmateur. */
+(()=>{"use strict";
+ const id="tahaSirahStaticAdminCardV15";
+ function bind(){
+  const card=document.getElementById(id);if(!card||card.dataset.sirahBound==="1")return;
+  card.dataset.sirahBound="1";
+  card.addEventListener("click",()=>{
+   try{if(typeof window.tahaSirahOpenTeacherStudio==="function")window.tahaSirahOpenTeacherStudio();}catch(e){}
+   const root=document.getElementById("tahaSirahSpecialLessonBox");
+   if(root){root.hidden=false;root.removeAttribute("hidden");root.style.setProperty("display","block","important");root.style.setProperty("visibility","visible","important");root.scrollIntoView({behavior:"smooth",block:"start"});}
+   else if(typeof window.tahaSirahMountTeacherStudio==="function"){try{window.tahaSirahMountTeacherStudio();}catch(e){}}
+  });
+ }
+ const start=()=>{bind();new MutationObserver(bind).observe(document.body,{childList:true,subtree:true});};
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();
