@@ -748,3 +748,63 @@ installTahaGlobalStudentSearch();
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
  window.addEventListener("taha-dashboard-ready",ensure);
 })();;
+
+
+/* TAHA SĪRAH — accès direct et unique au programmateur depuis la matière. */
+(()=>{"use strict";
+ if(window.__tahaSirahDirectPlannerV7)return;
+ window.__tahaSirahDirectPlannerV7=true;
+ const shown=el=>!!el&&!el.hidden&&getComputedStyle(el).display!=="none"&&getComputedStyle(el).visibility!=="hidden";
+ const isTeacher=()=>{
+  const p=window.tahaCallContext?.profile||window.currentTahaProfile||window.tahaCurrentProfile||window.currentUser||{};
+  const role=String(p.role||p.user_role||p.account_role||p.type||"").toLowerCase().replace(/[\s_-]+/g,"");
+  const roles=["admin","administrator","administrateur","director","teacher","founder","superadmin","owner","staff"];
+  const flags=["is_admin","isAdmin","is_teacher","isTeacher","is_founder","isFounder","admin","teacher"].some(k=>p[k]===true||p[k]==="true");
+  return roles.includes(role)||flags||
+   ["#adminTools",".folder-admin-tools","#student-admin-courses",".student-box-manager","#studentLessonRecordForm"].some(sel=>[...document.querySelectorAll(sel)].some(shown));
+ };
+ function mount(){
+  const lessons=document.querySelector("#student-box-lessons")||
+   document.querySelector('.taha-student-content-panel[data-student-panel="lessons"]');
+  if(!lessons||!isTeacher())return;
+  if(typeof window.tahaSirahMountLessonBox==="function")window.tahaSirahMountLessonBox();
+  const subject=lessons.querySelector('.student-subject-folder[data-subject-folder="Sīrah du Prophète"]')||
+   [...lessons.querySelectorAll(".student-subject-folder")].find(el=>(el.textContent||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().includes("sirah du prophete"));
+  const root=document.querySelector("#tahaSirahSpecialLessonBox");
+  if(!subject||!root)return;
+  subject.open=true;subject.hidden=false;subject.removeAttribute("hidden");
+  subject.style.setProperty("display","block","important");
+  if(!subject.contains(root)){const summary=subject.querySelector(":scope > summary");if(summary)summary.insertAdjacentElement("afterend",root);else subject.appendChild(root);}
+  root.hidden=false;root.removeAttribute("hidden");root.style.setProperty("display","block","important");
+  let button=subject.querySelector("#tahaSirahPlannerDirectButton");
+  if(!button){
+   button=document.createElement("button");button.type="button";button.id="tahaSirahPlannerDirectButton";
+   button.textContent="📚 OUVRIR LE PROGRAMMATEUR DES 35 COURS DE SĪRAH ﷺ";
+   button.style.cssText="display:block;width:100%;box-sizing:border-box;margin:12px 0;padding:15px;border:0;border-radius:12px;background:#176347;color:#fff;font-size:16px;font-weight:800;cursor:pointer";
+   const summary=subject.querySelector(":scope > summary");
+   if(summary)summary.insertAdjacentElement("afterend",button);else subject.prepend(button);
+  }
+  if(!button.dataset.bound){
+   button.dataset.bound="yes";
+   button.addEventListener("click",()=>{
+    const status=root.querySelector(".taha-sirah-reliable-status");
+    button.disabled=true;
+    try{
+     subject.open=true;root.hidden=false;root.style.display="block";
+     let opened=typeof window.tahaSirahOpenTeacherStudio==="function"&&window.tahaSirahOpenTeacherStudio();
+     if(!opened&&typeof window.tahaSirahMountTeacherStudio==="function"){
+      window.tahaSirahMountTeacherStudio();
+      opened=typeof window.tahaSirahOpenTeacherStudio==="function"&&window.tahaSirahOpenTeacherStudio();
+     }
+     const studio=root.querySelector(".sirah-teacher-studio");
+     if(studio){studio.hidden=false;studio.removeAttribute("hidden");studio.style.setProperty("display","block","important");studio.style.setProperty("visibility","visible","important");studio.scrollIntoView({behavior:"smooth",block:"start"});}
+     else if(status)status.textContent="Le programmateur se prépare. Vérifiez que le dossier de l’élève est bien ouvert dans sa rubrique Leçons.";
+    }catch(e){if(status)status.textContent="Ouverture impossible : "+(e.message||"réessayez après avoir ouvert la boîte Leçons.");}
+    finally{button.disabled=false;}
+   });
+  }
+ }
+ const start=()=>{mount();const observer=new MutationObserver(()=>mount());observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","style","class"]});};
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+ window.addEventListener("taha-dashboard-ready",mount);
+})();
