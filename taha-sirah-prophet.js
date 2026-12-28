@@ -162,13 +162,13 @@ function installSirahLessonBox(){
   exerciseTopic.addEventListener("change",updateAnswer);updateAnswer();
   launch.addEventListener("click",()=>{
    const item=L[Number(exerciseTopic.value)||0],lang=exerciseLanguage.value;
-   const question={fr:item[5],en:item[5],wo:item[5],ar:item[5]}[lang];
-   const choices=lang==="ar"?["أَعْبُدُ اللَّهَ وَحْدَهُ","أَطْلُبُ الْمَالَ","أَتَسَلَّطُ عَلَى الشُّعُوبِ"]:lang==="wo"?["Jaamu Yàlla rekk","Wut alal","Noo nit ñi"]:lang==="en"?["Worship Allah alone","Seek wealth","Dominate people"]:[item[6],item[7],item[8]];
-   const q=lang==="ar"?"السُّؤَالُ: ":lang==="wo"?"Laaj: ":lang==="en"?"Question: ":"Question : ";
+   const lessonText=item[{fr:1,en:2,wo:3,ar:4}[lang]];
+   const prompt=lang==="ar"?"بَعْدَ قِرَاءَةِ الدَّرْسِ، اُكْتُبْ حَقِيقَتَيْنِ تَعَلَّمْتَهُمَا.":lang==="en"?"After reading the lesson, write two important facts you learned.":lang==="wo"?"Gannaaw bi nga jàngé leçon bi, bind ñaari xibaar yu am solo nga jàng.":"Après avoir lu la leçon, écrivez deux informations importantes que vous avez retenues.";
+   const frenchChoices="\n\nQuestion : "+item[5]+"\nA. "+item[6]+"\nB. "+item[7]+"\nC. "+item[8];
    exerciseForm.elements.namedItem("title").value="Sīrah — "+item[0];
    subject.value="Sīrah du Prophète";
    exerciseForm.elements.namedItem("exercise_type").value="written";
-   exerciseForm.elements.namedItem("instructions").value=item[0]+"\n\n"+q+question+"\nA. "+choices[0]+"\nB. "+choices[1]+"\nC. "+choices[2]+"\n\n"+(lang==="ar"?"اِخْتَرِ الْجَوَابَ الصَّحِيحَ وَاكْتُبْ تَعْلِيلًا قَصِيرًا.":lang==="en"?"Choose the correct answer and briefly explain.":lang==="wo"?"Tànn tontu bi jub te wax lu tax.":"Choisissez la bonne réponse et expliquez brièvement.");
+   exerciseForm.elements.namedItem("instructions").value=item[0]+"\n\n"+lessonText+"\n\n"+prompt+(lang==="fr"?frenchChoices:"");
    exerciseForm.elements.namedItem("max_score").value="20";
    status.textContent="Exercice préparé. Envoi en cours…";
    if(typeof exerciseForm.requestSubmit==="function")exerciseForm.requestSubmit();else exerciseForm.querySelector('[type="submit"]')?.click();
