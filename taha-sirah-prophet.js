@@ -129,4 +129,57 @@ function addTeacherBank(root){
  exerciseForm.insertAdjacentElement("beforebegin",panel);showKey();
 }
 const folder=document.querySelector("#studentFolder");if(folder){const mo=new MutationObserver(()=>addTeacherBank(folder));mo.observe(folder,{childList:true,subtree:true});addTeacherBank(folder);}
+/* Boîte Sīrah dédiée dans la rubrique Leçons de chaque dossier élève. */
+window.tahaSirahCurriculum=L;
+function installSirahLessonBox(){
+ const folder=document.querySelector("#studentFolder");
+ const library=folder?.querySelector(".student-mastery-library");
+ if(!library||library.querySelector("#tahaSirahSpecialLessonBox"))return;
+ const box=document.createElement("section");
+ box.id="tahaSirahSpecialLessonBox";
+ box.style.cssText="display:block;margin:18px 0;padding:18px;border:2px solid #b8d7c2;border-radius:20px;background:linear-gradient(145deg,#f0f8f1,#fff);color:#173d2c;box-shadow:0 8px 24px rgba(23,61,44,.08)";
+ box.innerHTML="<div style='font-size:12px;font-weight:800;letter-spacing:.06em'>TAHA ACADEMY · PARCOURS SPÉCIAL</div><h3 style='margin:7px 0;font-family:Amiri,serif;font-size:25px'>السِّيرَةُ النَّبَوِيَّةُ ﷺ</h3><p style='margin:0 0 12px'>La vie du Prophète Muhammad ﷺ — apprenez thème par thème, en arabe vocalisé et dans la langue de votre choix.</p><label style='display:block;font-weight:700;margin:10px 0 6px'>اختيار اللغة · Choisir la langue</label><select class='sirah-box-language' aria-label='Choisir la langue' style='width:100%;padding:11px;border:1px solid #b8cdbd;border-radius:10px;background:white'><option value='fr'>🇫🇷 Français</option><option value='ar'>🇸🇦 العربية</option><option value='en'>🇬🇧 English</option><option value='wo'>🇸🇳 Wolof</option></select><div class='sirah-box-topics' style='display:grid;gap:9px;margin-top:14px'></div><div class='sirah-box-teacher' hidden style='margin-top:16px;padding:14px;border:1px solid #c8dccd;border-radius:14px;background:#fff'><h4 style='margin:0 0 8px'>✍️ Préparer et lancer un exercice Sīrah</h4><p>Choisissez un thème et une langue, puis lancez l’exercice. Il sera attribué à l’élève dont le dossier est ouvert.</p><label style='display:block;margin:8px 0'>Thème<select class='sirah-exercise-topic' style='width:100%;padding:10px;border:1px solid #b8cdbd;border-radius:9px'></select></label><label style='display:block;margin:8px 0'>Langue de l’exercice<select class='sirah-exercise-language' style='width:100%;padding:10px;border:1px solid #b8cdbd;border-radius:9px'><option value='fr'>Français</option><option value='ar'>العربية</option><option value='en'>English</option><option value='wo'>Wolof</option></select></label><button type='button' class='sirah-launch-exercise' style='width:100%;padding:12px;border:0;border-radius:10px;background:#176347;color:white;font-weight:800'>🚀 Lancer cet exercice à l’élève</button><p class='sirah-launch-status' role='status' style='margin:8px 0 0'></p><details class='sirah-answer-key' style='margin-top:10px'><summary>Corrigé réservé au professeur</summary><p></p></details></div>";
+ const language=box.querySelector(".sirah-box-language"),topics=box.querySelector(".sirah-box-topics");
+ const labels={fr:1, en:2, wo:3, ar:4};
+ L.forEach((item,index)=>{
+  const details=document.createElement("details");details.style.cssText="border:1px solid #d8e6db;border-radius:12px;background:#fff;overflow:hidden";
+  const summary=document.createElement("summary");summary.style.cssText="padding:13px;cursor:pointer;font-weight:800;line-height:1.7";summary.textContent=String(index+1).padStart(2,"0")+". "+item[0];
+  const content=document.createElement("div");content.style.cssText="padding:12px 14px;border-top:1px solid #e4eee6";
+  const arabic=document.createElement("p");arabic.lang="ar";arabic.dir="rtl";arabic.style.cssText="font-family:Amiri,'Noto Naskh Arabic',serif;font-size:25px;line-height:2.1;text-align:right;margin:0 0 12px";arabic.textContent=item[4];
+  const translation=document.createElement("p");translation.style.cssText="margin:0;line-height:1.8;font-size:15px";
+  const setLanguage=()=>{translation.lang=language.value;translation.dir=language.value==="ar"?"rtl":"ltr";translation.style.textAlign=language.value==="ar"?"right":"left";translation.style.fontFamily=language.value==="ar"?"Amiri,'Noto Naskh Arabic',serif":"inherit";translation.textContent=item[labels[language.value]];};
+  language.addEventListener("change",setLanguage);setLanguage();
+  content.append(arabic,translation);details.append(summary,content);topics.appendChild(details);
+ });
+ const teacher=box.querySelector(".sirah-box-teacher"),exerciseTopic=box.querySelector(".sirah-exercise-topic"),exerciseLanguage=box.querySelector(".sirah-exercise-language"),launch=box.querySelector(".sirah-launch-exercise"),status=box.querySelector(".sirah-launch-status"),answer=box.querySelector(".sirah-answer-key p");
+ L.forEach((item,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent=String(index+1)+". "+item[0];exerciseTopic.appendChild(option);});
+ const exerciseForm=folder.querySelector("#studentExerciseForm");
+ if(exerciseForm){
+  teacher.hidden=false;
+  const subject=exerciseForm.elements.namedItem("subject");
+  if(subject&&!Array.from(subject.options).some(o=>o.value==="Sīrah du Prophète")){const option=document.createElement("option");option.value="Sīrah du Prophète";option.textContent="Sīrah du Prophète";subject.appendChild(option);}
+  function updateAnswer(){const item=L[Number(exerciseTopic.value)||0];answer.textContent="Réponse correcte : "+item[6+item[9]]+" — "+item[10];}
+  exerciseTopic.addEventListener("change",updateAnswer);updateAnswer();
+  launch.addEventListener("click",()=>{
+   const item=L[Number(exerciseTopic.value)||0],lang=exerciseLanguage.value;
+   const question={fr:item[5],en:item[5],wo:item[5],ar:item[5]}[lang];
+   const choices=lang==="ar"?["أَعْبُدُ اللَّهَ وَحْدَهُ","أَطْلُبُ الْمَالَ","أَتَسَلَّطُ عَلَى الشُّعُوبِ"]:lang==="wo"?["Jaamu Yàlla rekk","Wut alal","Noo nit ñi"]:lang==="en"?["Worship Allah alone","Seek wealth","Dominate people"]:[item[6],item[7],item[8]];
+   const q=lang==="ar"?"السُّؤَالُ: ":lang==="wo"?"Laaj: ":lang==="en"?"Question: ":"Question : ";
+   exerciseForm.elements.namedItem("title").value="Sīrah — "+item[0];
+   subject.value="Sīrah du Prophète";
+   exerciseForm.elements.namedItem("exercise_type").value="written";
+   exerciseForm.elements.namedItem("instructions").value=item[0]+"\n\n"+q+question+"\nA. "+choices[0]+"\nB. "+choices[1]+"\nC. "+choices[2]+"\n\n"+(lang==="ar"?"اِخْتَرِ الْجَوَابَ الصَّحِيحَ وَاكْتُبْ تَعْلِيلًا قَصِيرًا.":lang==="en"?"Choose the correct answer and briefly explain.":lang==="wo"?"Tànn tontu bi jub te wax lu tax.":"Choisissez la bonne réponse et expliquez brièvement.");
+   exerciseForm.elements.namedItem("max_score").value="20";
+   status.textContent="Exercice préparé. Envoi en cours…";
+   if(typeof exerciseForm.requestSubmit==="function")exerciseForm.requestSubmit();else exerciseForm.querySelector('[type="submit"]')?.click();
+   setTimeout(()=>{if(status.isConnected)status.textContent="L’exercice a été lancé si le formulaire a confirmé son enregistrement. Vérifiez le message de statut du formulaire ci-dessous.";},1200);
+  });
+ }
+ const subjectFolders=library.querySelector(".student-mastery-subjects");
+ if(subjectFolders)library.insertBefore(box,subjectFolders);else library.appendChild(box);
+}
+const sirahLessonBoxObserver=new MutationObserver(installSirahLessonBox);
+const sirahLessonBoxRoot=document.querySelector("#studentFolder");
+if(sirahLessonBoxRoot){sirahLessonBoxObserver.observe(sirahLessonBoxRoot,{childList:true,subtree:true});installSirahLessonBox();}
+
 })();
