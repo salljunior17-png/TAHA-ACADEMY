@@ -131,6 +131,8 @@ function installSirahLessonBox(){
  const library=folder.querySelector(".student-mastery-library")||document.querySelector(".student-mastery-library");
  const target=lessonsBox||lessonsPanel||library;
  if(!target)return;
+ /* Côté élève, ne pas afficher le catalogue pédagogique non publié : les vraies leçons publiées sont rendues par student_lesson_records dans la matière Sīrah. */
+ if(!isTahaSirahTeacher()){document.querySelector('#tahaSirahSpecialLessonBox')?.remove();return;}
  const already=document.querySelector("#tahaSirahSpecialLessonBox");
  if(already){
   if(already.parentElement!==target)target.appendChild(already);
