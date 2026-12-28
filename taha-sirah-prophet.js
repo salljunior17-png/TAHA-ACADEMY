@@ -95,7 +95,7 @@ function addTeacherBank(root){
  });
  panel.querySelector(".sirah-bank-load").addEventListener("click",()=>{
   const x=L[Number(select.value)];
-  exerciseForm.elements.title.value="Sīrah — "+x[0];exerciseForm.elements.subject.value="Sīrah du Prophète";exerciseForm.elements.exercise_type.value="written";
+  exerciseForm.elements.title.value="Sīrah — "+x[0];const subjectSelect=exerciseForm.elements.subject;if(![...subjectSelect.options].some(option=>option.value==="Sīrah du Prophète")){const option=document.createElement("option");option.value="Sīrah du Prophète";option.textContent="Sīrah du Prophète";subjectSelect.appendChild(option);}subjectSelect.value="Sīrah du Prophète";exerciseForm.elements.exercise_type.value="written";
   exerciseForm.elements.instructions.value="Leçon : "+x[0]+"\n\nQuestion : "+x[5]+"\nA. "+x[6]+"\nB. "+x[7]+"\nC. "+x[8]+"\n\nConsigne : choisissez une seule réponse et expliquez brièvement votre choix.";
   exerciseForm.elements.max_score.value="20";exerciseForm.scrollIntoView({behavior:"smooth",block:"center"});
   const status=root.querySelector("#studentExerciseStatus");if(status)status.textContent="Exercice préparé pour cet élève. Vérifiez la consigne puis appuyez sur « Envoyer l’exercice et notifier l’élève ».";
