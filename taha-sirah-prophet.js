@@ -1,8 +1,8 @@
 (()=>{"use strict";if(window.__tahaSirahBoxLoaded)return;window.__tahaSirahBoxLoaded=true;
 const isTahaSirahTeacher=()=>{
  const profile=window.tahaCallContext?.profile||window.currentTahaProfile||window.tahaCurrentProfile||{};
- const role=String(profile.role||"").toLowerCase();
- const allowed=["admin","director","teacher","founder","super_admin","superadmin"];
+ const role=String(profile.role||profile.user_role||profile.account_role||profile.type||"").toLowerCase().replace(/[\\s_-]+/g,"");
+ const allowed=["admin","administrator","administrateur","director","teacher","founder","superadmin","owner","staff"];
  const tools=document.querySelector("#adminTools,.folder-admin-tools,#student-admin-courses,.student-box-manager");
  const visibleTools=!!(tools&&!tools.hidden&&getComputedStyle(tools).display!=="none"&&getComputedStyle(tools).visibility!=="hidden");
  return allowed.includes(role)||visibleTools||!!document.querySelector("#studentLessonRecordForm");
@@ -502,7 +502,7 @@ installTahaGlobalStudentSearch();
  const canTeach=()=>{
   const p=window.tahaCallContext?.profile||window.currentTahaProfile||window.tahaCurrentProfile||{};
   const role=String(p.role||"").toLowerCase();
-  if(["admin","director","teacher","founder","super_admin","superadmin","owner"].includes(role))return true;
+  if(["admin","administrator","administrateur","director","teacher","founder","superadmin","owner","staff"].includes(role))return true;
   const admin=document.querySelector("#adminTools,.folder-admin-tools,#student-admin-courses,.student-box-manager");
   const adminVisible=!!(admin&&!admin.hidden&&getComputedStyle(admin).display!=="none"&&getComputedStyle(admin).visibility!=="hidden");
   return adminVisible||!!document.querySelector("#studentLessonRecordForm");
@@ -651,7 +651,7 @@ installTahaGlobalStudentSearch();
  const canTeach=()=>{
   const p=window.tahaCallContext?.profile||window.currentTahaProfile||window.tahaCurrentProfile||{};
   const role=String(p.role||"").toLowerCase();
-  if(["admin","director","teacher","founder","super_admin","superadmin","owner"].includes(role))return true;
+  if(["admin","administrator","administrateur","director","teacher","founder","superadmin","owner","staff"].includes(role))return true;
   const admin=document.querySelector("#adminTools,.folder-admin-tools,#student-admin-courses,.student-box-manager");
   return !!(admin&&!admin.hidden&&getComputedStyle(admin).display!=="none"&&getComputedStyle(admin).visibility!=="hidden")||!!document.querySelector("#studentLessonRecordForm");
  };
@@ -702,7 +702,7 @@ installTahaGlobalStudentSearch();
  const canTeach=()=>{
   const p=window.tahaCallContext?.profile||window.currentTahaProfile||window.tahaCurrentProfile||{};
   const role=String(p.role||"").toLowerCase();
-  if(["admin","director","teacher","founder","super_admin","superadmin","owner"].includes(role))return true;
+  if(["admin","administrator","administrateur","director","teacher","founder","superadmin","owner","staff"].includes(role))return true;
   return ["#adminTools",".folder-admin-tools","#student-admin-courses",".student-box-manager","#studentLessonRecordForm"].some(sel=>[...document.querySelectorAll(sel)].some(visible));
  };
  function ensure(){
