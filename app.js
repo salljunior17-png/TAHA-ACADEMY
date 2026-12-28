@@ -2544,7 +2544,7 @@ async function loadStudentFolder(studentId,adminView=false){
   });
   Object.entries(exerciseGroups).forEach(([subject,cards])=>{
    if(!cards.length)return;
-   const normalizeSubject=value=>String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('fr').replace(/[^a-z0-9]+/g,' ').trim();
+   const normalizeSubject=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').replace(/[^a-z0-9]+/g,' ').trim();
    let subjectDoor=[...lessonSection.querySelectorAll('[data-subject-folder]')].find(node=>normalizeSubject(node.dataset.subjectFolder)===normalizeSubject(subject));
    if(!subjectDoor){
     subjectDoor=document.createElement('details');subjectDoor.className='student-subject-folder';subjectDoor.dataset.subjectFolder=subject;
