@@ -2656,7 +2656,8 @@ async function loadStudentFolder(studentId,adminView=false){
       if(phone)window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank','noopener');
       else{try{navigator.clipboard.writeText(message).then(()=>{status.textContent='Identifiants copiés. Aucun numéro WhatsApp n’est renseigné.';}).catch(()=>window.prompt('Copiez les identifiants :',message));}catch(_){window.prompt('Copiez les identifiants :',message);}}
      });
-    lessonSection.querySelectorAll('[data-add-subject-lesson]').forEach(addButton=>addButton.addEventListener('click',()=>{
+    lessonSection.querySelectorAll('[data-add-subject-lesson]').forEach(addButton=>addButton.addEventListener('click',event=>{
+      event.preventDefault();event.stopPropagation();
      const subject=addButton.dataset.addSubjectLesson||'';
      const form=manager.querySelector('#studentLessonRecordForm');
      if(subject==='Sīrah du Prophète'){
