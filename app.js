@@ -2006,7 +2006,16 @@ async function loadStudentFolder(studentId,adminView=false){
    window.open('https://wa.me/'+accessPhone+'?text='+encodeURIComponent(message),'_blank','noopener');
   });
  }
- await renderTahaStudentMessages(folderRoot,studentId,adminView);
+ try{
+  await renderTahaStudentMessages(folderRoot,studentId,adminView);
+ }catch(messageError){
+  console.warn('TAHA dossier: messagerie indisponible, les leçons restent accessibles.',messageError);
+  const warning=document.createElement('p');
+  warning.className='folder-query-warning';
+  warning.setAttribute('role','status');
+  warning.textContent='La messagerie de cette boîte est momentanément indisponible. Les leçons et les autres rubriques restent accessibles.';
+  folderRoot.querySelector('.folder-header')?.after(warning);
+ }
  // Admin timetable tracker: edit an existing lesson without recreating it.
  if(adminView){
   const tracker=document.createElement('section');tracker.className='student-timetable-tracker';
