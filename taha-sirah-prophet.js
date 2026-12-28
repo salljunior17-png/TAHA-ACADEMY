@@ -47,7 +47,7 @@ const L=[
 
 /* Recherche générale persistante : rubriques du site + dossiers accessibles. */
 function installTahaGlobalStudentSearch(){
- const header=document.querySelector(".topbar");
+ const header=document.querySelector(".topbar")||document.querySelector("#dashboardPanel .dashboard-top")||document.querySelector("#dashboardPanel");
  if(!header)return;
  let wrap=header.querySelector("#tahaGlobalStudentSearch");
  if(!wrap){
