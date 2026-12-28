@@ -1096,3 +1096,50 @@ installTahaGlobalStudentSearch();
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
  window.addEventListener("taha-dashboard-ready",mount);
 })();
+
+
+/* V14 — entrée Sīrah toujours visible en tête du tableau de bord administrateur. */
+(()=>{"use strict";
+ if(window.__tahaSirahTopDashboardV14)return;window.__tahaSirahTopDashboardV14=true;
+ const cardId="tahaSirahTopDashboardCardV14", sectionId="tahaSirahTopDashboardWorkspaceV14";
+ const shown=el=>!!el&&!el.hidden&&getComputedStyle(el).display!=="none"&&getComputedStyle(el).visibility!=="hidden";
+ function isAdmin(){
+  const p=window.tahaCallContext?.profile||window.currentTahaProfile||window.tahaCurrentProfile||window.currentUser||{};
+  const role=String(p.role||p.user_role||p.account_role||p.type||"").toLowerCase().replace(/[\\s_-]+/g,"");
+  const roles=["admin","administrator","administrateur","director","teacher","founder","superadmin","owner","staff"];
+  const flags=["is_admin","isAdmin","is_teacher","isTeacher","is_founder","isFounder","admin","teacher"].some(k=>p[k]===true||p[k]==="true");
+  return roles.includes(role)||flags||shown(document.querySelector("#adminTools"));
+ }
+ function mount(){
+  const panel=document.querySelector("#dashboardPanel");
+  const top=panel?.querySelector(".dashboard-top");
+  if(!panel||!top||!shown(panel)||!isAdmin())return;
+  let card=document.getElementById(cardId);
+  if(!card){
+   card=document.createElement("button");card.type="button";card.id=cardId;card.className="dashboard-action-card";
+   card.style.cssText="display:block!important;visibility:visible!important;width:100%;box-sizing:border-box;margin:14px 0;padding:18px;text-align:left;cursor:pointer;font:inherit;border:2px solid #c5a85b;border-radius:16px;background:linear-gradient(120deg,#f5fbf6,#fffdf4);color:#174b39;position:relative;z-index:2";
+   card.innerHTML="<span style='font-size:24px'>ﷺ</span><b style='display:block;font-size:18px;margin:5px 0'>SĪRAH DU PROPHÈTE MUHAMMAD ﷺ</b><small style='display:block;margin:5px 0'>Boîte indépendante · 35 thèmes · العربية · Français · Wolof · English</small><strong style='display:block;margin-top:8px'>📚 OUVRIR LE PROGRAMMATEUR SĪRAH →</strong>";
+   top.insertAdjacentElement("afterend",card);
+  }
+  let section=document.getElementById(sectionId);
+  if(!section){
+   section=document.createElement("section");section.id=sectionId;section.style.cssText="display:none;margin:12px 0 22px;padding:18px;border:2px solid #b8d7c2;border-radius:18px;background:#f4faf5;color:#173d2c";
+   section.innerHTML="<div style='display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap'><div><b>السِّيرَةُ النَّبَوِيَّةُ ﷺ</b><h2 style='margin:6px 0'>Sīrah du Prophète Muhammad ﷺ</h2><p>35 thèmes · quatre langues · programmateur et microphone</p></div><button type='button' id='tahaSirahTopBackV14' class='secondary-btn'>← Retour au tableau de bord</button></div><div id='tahaSirahTopMountV14'></div>";
+   card.insertAdjacentElement("afterend",section);
+   section.querySelector("#tahaSirahTopBackV14").addEventListener("click",()=>{section.style.display="none";card.scrollIntoView({behavior:"smooth",block:"start"});});
+  }
+  if(!card.dataset.bound){card.dataset.bound="1";card.addEventListener("click",()=>{
+   section.style.display="block";const mountPoint=section.querySelector("#tahaSirahTopMountV14");
+   let opened=false;try{opened=typeof window.tahaSirahOpenTeacherStudio==="function"&&window.tahaSirahOpenTeacherStudio();}catch(e){}
+   const root=document.querySelector("#tahaSirahSpecialLessonBox");
+   if(root&&mountPoint&&!mountPoint.contains(root))mountPoint.appendChild(root);
+   if(root){root.hidden=false;root.removeAttribute("hidden");root.style.cssText="display:block!important;visibility:visible!important;margin:14px 0;padding:16px;border:1px solid #c9ddce;border-radius:14px;background:#fff;color:#173d2c";}
+   const studio=root?.querySelector(".sirah-teacher-studio");if(studio){studio.hidden=false;studio.removeAttribute("hidden");studio.style.setProperty("display","block","important");studio.style.setProperty("visibility","visible","important");}
+   if(!opened&&!studio&&typeof window.tahaSirahMountTeacherStudio==="function")window.tahaSirahMountTeacherStudio();
+   section.scrollIntoView({behavior:"smooth",block:"start"});
+  });}
+ }
+ const start=()=>{mount();new MutationObserver(mount).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","class","style"]});};
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+ window.addEventListener("taha-dashboard-ready",mount);
+})();
