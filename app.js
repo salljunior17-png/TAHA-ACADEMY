@@ -2046,17 +2046,17 @@ async function loadStudentFolder(studentId,adminView=false){
    }).join('')+'</div>':'<p class="empty-state">Aucun '+empty+' enregistré ici.</p>')+'</section>';
   };
   lessonSection=document.createElement('article');lessonSection.className='student-box-section taha-learning-status-card taha-learning-pending-card';lessonSection.style.cssText='display:block;width:100%;box-sizing:border-box;margin:18px 0;padding:18px;border:2px solid #e6b64f;border-radius:22px;background:linear-gradient(145deg,#fffaf0 0%,#ffffff 82%);box-shadow:0 8px 24px rgba(31,70,52,.07);';
-  // Les trois matières officielles uniquement. Aucun enregistrement n'est supprimé.
-  const subjectOrder=['Coran','Fiqh','Laayanté biir','Sīrah du Prophète'];
+  // Trois matières visibles dans la boîte élève. Les anciennes matières non classées restent en base, sans suppression.
+  const subjectOrder=['Coran','Fiqh','Sīrah du Prophète'];
   const normalizeLessonFolder=value=>{
    const v=String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').trim();
    if(/coran|quran|tajwid|tajw|sourate|surah|recitation|memorisation|hourane|alhourane/.test(v))return 'Coran';
    if(/fiqh|akhdari|akhdary|purification|ablution|priere|salat|jeune|zakat/.test(v))return 'Fiqh';
    if(/sira|sirah|سيرة/.test(v))return 'Sīrah du Prophète';
-   return 'Laayanté biir';
+   return null;
   };
   const lessonSubjects=new Map(subjectOrder.map(name=>[name,[]]));
-  activeLessonRows.forEach(row=>lessonSubjects.get(normalizeLessonFolder(row.subject)).push(row));
+  activeLessonRows.forEach(row=>{const subject=normalizeLessonFolder(row.subject);if(subject)lessonSubjects.get(subject).push(row);});
   const subjectFolders=subjectOrder.map(name=>[name,lessonSubjects.get(name)]);
   const lessonChronology=row=>{const value=row.lesson_date||row.created_at;const time=value?new Date(value).getTime():0;return Number.isFinite(time)?time:0;};
   subjectFolders.forEach(([,rows])=>rows.sort((a,b)=>lessonChronology(b)-lessonChronology(a)||String(b.id).localeCompare(String(a.id))));
@@ -2201,7 +2201,7 @@ async function loadStudentFolder(studentId,adminView=false){
   masteredSection.className='student-box-section taha-mastered-lessons taha-learning-status-card taha-learning-approved-card';masteredSection.style.cssText='display:block;width:100%;box-sizing:border-box;margin:18px 0;padding:18px;border:2px solid #70c98a;border-radius:22px;background:linear-gradient(145deg,#effbf1 0%,#ffffff 82%);box-shadow:0 8px 24px rgba(31,70,52,.07);';
   masteredSection.id='student-box-mastered-lessons';
   const masteredBySubject=new Map(subjectOrder.map(name=>[name,[]]));
-  masteredLessonRows.forEach(row=>masteredBySubject.get(normalizeLessonFolder(row.subject)).push(row));
+  masteredLessonRows.forEach(row=>{const subject=normalizeLessonFolder(row.subject);if(subject)masteredBySubject.get(subject).push(row);});
   masteredBySubject.forEach(rows=>rows.sort((a,b)=>lessonChronology(b)-lessonChronology(a)||String(b.id).localeCompare(String(a.id))));
   masteredSection.innerHTML='<div class="taha-mastered-heading"><span class="eyebrow">ARCHIVE DE RÉVISION</span><h4>📦 Leçons déjà maîtrisées</h4><p>'+(adminView?'Retrouvez ici les leçons validées par le professeur. Elles restent conservées et consultables dans le dossier de l’élève.':'Toutes les leçons que votre professeur a validées sont conservées ici. Ouvrez-les à tout moment pour réécouter, revoir les supports et réviser.')+'</p><b>'+masteredLessonRows.length+' leçon(s) maîtrisée(s)</b></div>'+(masteredLessonRows.length?subjectOrder.map(subject=>{const rows=masteredBySubject.get(subject);return rows.length?'<details class="student-subject-folder" open><summary class="student-subject-folder-summary"><div class="student-subject-folder-title"><h5>'+escapeTaha(subject)+'</h5><span>'+rows.length+' leçon(s)</span></div></summary><div class="student-box-record-list">'+rows.map((row,index)=>'<div class="student-item-numbered"><span class="student-item-number">'+String(index+1).padStart(2,'0')+'.</span>'+renderLessonCard(row)+'</div>').join('')+'</div></details>':''}).join(''):'<p class="empty-state">Aucune leçon n’a encore été validée. Lorsqu’une leçon sera maîtrisée et validée par le professeur, elle apparaîtra ici automatiquement.</p>');
   folderGrid.insertBefore(masteredSection,recitationSection);
