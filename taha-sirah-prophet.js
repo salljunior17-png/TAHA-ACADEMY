@@ -871,3 +871,42 @@ installTahaGlobalStudentSearch();
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
  window.addEventListener("taha-dashboard-ready",mount);
 })();
+
+/* TAHA SĪRAH — V8: le programmateur s'ouvre sans dépendre d'une boîte élève préalablement montée. */
+(()=>{
+ if(window.__tahaSirahPlannerIndependentV8)return;
+ window.__tahaSirahPlannerIndependentV8=true;
+ function ensureRoot(){
+  let root=document.querySelector('#tahaSirahSpecialLessonBox');
+  if(!root){
+   const host=document.querySelector('#adminTools .dashboard-action-launcher')||document.querySelector('#adminTools')||document.querySelector('#student-box-lessons')||document.querySelector('main')||document.body;
+   root=document.createElement('section');root.id='tahaSirahSpecialLessonBox';
+   root.style.cssText='display:block!important;visibility:visible!important;margin:16px 0;padding:16px;border:2px solid #b8d7c2;border-radius:16px;background:#f4faf5;color:#173d2c';
+   root.innerHTML='<h3>السِّيرَةُ النَّبَوِيَّةُ ﷺ — Sīrah du Prophète Muhammad ﷺ</h3><p>Programmateur des 35 thèmes en quatre langues. Choisissez un thème, préparez votre explication au microphone, puis envoyez-la au dossier de l’élève ouvert.</p><div class="sirah-box-topics" style="display:grid;gap:8px"></div><div class="sirah-box-teacher" style="display:block!important;visibility:visible!important"></div>';
+   host.appendChild(root);
+  }
+  root.hidden=false;root.removeAttribute('hidden');root.style.setProperty('display','block','important');root.style.setProperty('visibility','visible','important');
+  let teacher=root.querySelector('.sirah-box-teacher');
+  if(!teacher){teacher=document.createElement('div');teacher.className='sirah-box-teacher';root.appendChild(teacher);}
+  teacher.hidden=false;teacher.removeAttribute('hidden');teacher.style.setProperty('display','block','important');teacher.style.setProperty('visibility','visible','important');
+  if(typeof window.tahaSirahMountTeacherStudio==='function')window.tahaSirahMountTeacherStudio();
+  const studio=root.querySelector('.sirah-teacher-studio');
+  if(studio){studio.hidden=false;studio.removeAttribute('hidden');studio.style.setProperty('display','block','important');studio.style.setProperty('visibility','visible','important');const list=studio.querySelector('.st-theme-list');if(list){list.hidden=false;list.removeAttribute('hidden');list.style.setProperty('display','grid','important');}studio.scrollIntoView({behavior:'smooth',block:'start'});studio.querySelector('.st-main')?.focus();return true;}
+  return false;
+ }
+ function mountButton(){
+  const admin=document.querySelector('#adminTools');
+  const actions=admin?.querySelector('.dashboard-action-launcher')||admin;
+  if(actions&&!actions.querySelector('#tahaSirahPlannerOpenV8')){
+   const card=document.createElement('section');card.id='tahaSirahPlannerOpenV8';card.style.cssText='display:block;margin:12px 0;padding:14px;border:1px solid #d8e5da;border-radius:14px;background:#f5faf5;color:#173d2c';
+   card.innerHTML='<h3 style="margin:0 0 8px">السِّيرَةُ النَّبَوِيَّةُ ﷺ</h3><p style="margin:0 0 10px">Ouvrez directement le programmateur et choisissez parmi les 35 thèmes préparés en arabe, français, wolof et anglais.</p><button type="button" id="tahaSirahPlannerOpenV8Button" style="width:100%;padding:14px;border:0;border-radius:10px;background:#176347;color:white;font-weight:800;font-size:16px">📚 OUVRIR LE PROGRAMMATEUR — SĪRAH DU PROPHÈTE MUHAMMAD ﷺ</button><p id="tahaSirahPlannerOpenV8Status" role="status" style="margin:8px 0 0;font-size:13px"></p>';
+   actions.appendChild(card);
+   card.querySelector('button').addEventListener('click',()=>{const status=card.querySelector('#tahaSirahPlannerOpenV8Status');const ok=ensureRoot();status.textContent=ok?'Les 35 thèmes sont affichés. Choisissez un thème, puis utilisez le microphone.':'Le programmateur est en cours de chargement. Appuyez encore une fois dans un instant.';});
+  }
+  const old=admin?.querySelector('#tahaSirahDashboardLaunch');
+  if(old){const b=old.querySelector('b');if(b)b.textContent='Ouvrir le programmateur Sīrah du Prophète Muhammad ﷺ';const sm=old.querySelector('small');if(sm)sm.textContent='Accès direct aux 35 thèmes, choix de la langue, microphone et envoi au dossier de l’élève.';}
+ }
+ const start=()=>{mountButton();new MutationObserver(mountButton).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','style','class']});};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+ window.addEventListener('taha-dashboard-ready',mountButton);
+})();
