@@ -2660,8 +2660,12 @@ async function loadStudentFolder(studentId,adminView=false){
      const subject=addButton.dataset.addSubjectLesson||'';
      const form=manager.querySelector('#studentLessonRecordForm');
      if(subject==='Sīrah du Prophète'){
-      const studio=lessonSection.querySelector('#tahaSirahSpecialLessonBox .sirah-teacher-studio')||document.querySelector('#tahaSirahSpecialLessonBox .sirah-teacher-studio');
-      if(studio){studio.scrollIntoView({behavior:'smooth',block:'center'});studio.querySelector('.st-sub')?.focus();return;}
+      if(typeof window.tahaSirahOpenTeacherStudio==='function'&&window.tahaSirahOpenTeacherStudio())return;
+      const root=document.querySelector('#tahaSirahSpecialLessonBox');
+      if(root){root.hidden=false;root.style.display='block';root.style.visibility='visible';const panel=root.querySelector('.sirah-box-teacher');if(panel){panel.hidden=false;panel.style.display='block';}window.tahaSirahMountTeacherStudio?.();}
+      const studio=document.querySelector('#tahaSirahSpecialLessonBox .sirah-teacher-studio');
+      if(studio){studio.scrollIntoView({behavior:'smooth',block:'center'});studio.querySelector('.st-main')?.focus();return;}
+      const status=manager.querySelector('#studentLessonRecordStatus');if(status)status.textContent='Ouverture du programme Sīrah… réessayez dans un instant.';return;
      }
      if(!form)return;
      form.elements.subject.value=subject;form.elements.subject.dispatchEvent(new Event('change',{bubbles:true}));
