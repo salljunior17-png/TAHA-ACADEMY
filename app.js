@@ -790,7 +790,7 @@ function mapTahaQuranMicTranscript(transcript,startCursor,atMs,commit){
  const spoken=normalizeTahaQuranSpeech(transcript);
  const nodes=[...($('quranMushafPage')?.querySelectorAll('.quran-follow-letter')||[])];
  if(!nodes.length||!commit)return {cursor:startCursor,mapped:0};
- const expected=nodes.map(node=>normalizeTahaQuranSpeech(node.textContent)[0]||'');
+ const expected=nodes.map(node=>(normalizeTahaQuranSpeech(node.textContent)||'')[0]||'');
  let cursor=startCursor,mapped=0;const matches=[];
  for(const char of spoken){
   let found=-1;
@@ -930,7 +930,7 @@ async function loadTahaAdminQuranProgress(students){
  const prior=tahaAdminQuranSelectedStudentId;
  if(select){
   select.innerHTML=tahaAdminQuranStudents.map(student=>'<option value="'+escapeTaha(student.id)+'">'+escapeTaha(student.full_name||'Élève sans nom')+'</option>').join('');
-  tahaAdminQuranSelectedStudentId=tahaAdminQuranStudents.some(student=>String(student.id)===String(prior))?String(prior):String(tahaAdminQuranStudents[0].id);
+  tahaAdminQuranSelectedStudentId=tahaAdminQuranStudents.some(student=>String(student.id)===String(prior))?String(prior):String(tahaAdminQuranStudents[0]?.id||'');
   select.value=tahaAdminQuranSelectedStudentId;
   if(!select.dataset.bound){select.dataset.bound='yes';select.addEventListener('change',()=>{tahaAdminQuranSelectedStudentId=select.value;renderTahaQuranSurahEditor();});}
  }
@@ -2165,7 +2165,7 @@ async function loadStudentFolder(studentId,adminView=false){
     if(!reader){if(status)status.textContent='Le texte du Coran de cette leçon est introuvable.';return;}
     const letters=[...reader.querySelectorAll('[data-quran-letter]')];if(!letters.length){if(status)status.textContent='Aucune lettre à suivre dans cette page.';return;}
     letters.forEach(el=>el.classList.remove('quran-lesson-letter-spoken'));let cursor=0,provisional=[];
-     const expected=letters.map(el=>normalizeArabicSpeechToken(el.textContent)[0]||'');
+     const expected=letters.map(el=>(normalizeArabicSpeechToken(el.textContent)||'')[0]||'');
      const mapSpoken=(text,commit)=>{
       const spoken=normalizeArabicSpeechUnits(text),foundIndexes=findExactArabicLetterRun(expected,spoken,cursor,8);
       provisional.forEach(index=>{if(!foundIndexes.includes(index))letters[index]?.classList.remove('quran-lesson-letter-spoken')});
@@ -2851,7 +2851,7 @@ async function loadStudentFolder(studentId,adminView=false){
     const highlightQuranSpokenWords=(transcript,heardAtMs=performance.now(),provisional=false)=>{
      let heard=normalizeArabicSpeechUnits(transcript);if(!heard.length)return;
      const letters=[...quranPreview.querySelectorAll('.quran-live-letter')];if(!letters.length)return;
-     const expected=letters.map(el=>normalizeArabicSpeechToken(el.textContent)[0]||'');
+     const expected=letters.map(el=>(normalizeArabicSpeechToken(el.textContent)||'')[0]||'');
      const joined=heard.join('');
      if(quranPreambleSkipping||joined.startsWith('اعوذ')||joined.includes('اعوذبالله')){
       if(provisional)return;
@@ -2891,7 +2891,7 @@ async function loadStudentFolder(studentId,adminView=false){
      try{
       quranSpeechCursor=0;quranSpokenLetterIndexes=[];quranPreambleHeard=false;quranPreambleSkipping=false;quranSpeechTranscript=[];quranLetterTimeline=[];quranPreview.querySelectorAll('.quran-live-spoken').forEach(el=>el.classList.remove('quran-live-spoken'));
       quranSpeechRecognition=new SpeechRecognition();quranSpeechRecognition.lang='ar-SA';quranSpeechRecognition.continuous=true;quranSpeechRecognition.interimResults=false;quranSpeechRecognition.maxAlternatives=1;
-      quranSpeechRecognition.onresult=event=>{let text='';for(let i=event.resultIndex;i<event.results.length;i++)text+=' '+event.results[i][0].transcript;highlightQuranSpokenWords(text,event.timeStamp||performance.now());};
+      quranSpeechRecognition.onresult=event=>{let text='';for(let i=event.resultIndex;i<event.results.length;i++)text+=' '+event.results[i]?.[0]?.transcript||'';highlightQuranSpokenWords(text,event.timeStamp||performance.now());};
       quranSpeechRecognition.onerror=event=>{quranLiveFollowStatus.textContent='Reconnaissance vocale : '+(event.error==='not-allowed'?'autorisez le micro dans le navigateur.':event.error||'erreur');};
       quranSpeechRecognition.onend=()=>{startQuranLiveFollow.disabled=false;stopQuranLiveFollow.disabled=true;};
       quranSpeechRecognition.start();startQuranLiveFollow.disabled=true;stopQuranLiveFollow.disabled=false;quranLiveFollowStatus.textContent='Écoute en arabe… récitez à voix claire. Les mots reconnus seront colorés.';
@@ -3580,7 +3580,7 @@ document.addEventListener('click',async ev=>{
   r.lang=lang==='ar'?'ar-SA':lang==='wo'?'fr-SN':(/[\u0600-\u06FF]/.test(input.value)?'ar-SA':'fr-FR');
   r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
   mic.disabled=true;mic.textContent='🎙️ Écoute…';mic.setAttribute('aria-pressed','true');
-  r.onresult=e=>{let finalText='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)finalText+=e.results[i][0].transcript}if(finalText){const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.setRangeText((input.value&&start>0?' ':'')+finalText,start,end,'end');input.dispatchEvent(new Event('input',{bubbles:true}));}};
+  r.onresult=e=>{let finalText='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)finalText+=e.results[i]?.[0]?.transcript||''}if(finalText){const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.setRangeText((input.value&&start>0?' ':'')+finalText,start,end,'end');input.dispatchEvent(new Event('input',{bubbles:true}));}};
   r.onerror=e=>{const msg=e.error==='not-allowed'?'Autorisez le microphone dans les réglages du navigateur.':e.error==='no-speech'?'Aucune voix détectée. Réessayez.':'Le microphone ne répond pas. Utilisez aussi le micro du clavier iPhone.';add(msg,'assistant')};
   r.onend=()=>{activeRecognition=null;mic.disabled=false;mic.textContent='🎙️ Dicter au microphone';mic.setAttribute('aria-pressed','false');input.focus();if(voiceQuestionPending&&input.value.trim())form.requestSubmit()};
   try{r.start()}catch(e){activeRecognition=null;mic.disabled=false;mic.textContent='🎙️ Dicter au microphone';mic.setAttribute('aria-pressed','false');add('Impossible de démarrer le microphone. Vérifiez les autorisations du navigateur.','assistant')}
@@ -3591,7 +3591,7 @@ document.addEventListener('click',async ev=>{
 (function(){
  const validMeet=tahaValidCallInviteUrl;
  document.addEventListener('click',ev=>{const a=ev.target.closest('a[href]');if(a&&a.closest('#studentFolder')&&a.textContent.includes('Rejoindre le cours')&&!validMeet(a.href)){ev.preventDefault();alert('Lien TAHA Academy Online invalide. Le professeur doit vérifier le lien.')}});
- const attachMic=field=>{if(field.dataset.tahaMic==='1'||field.type==='file'||field.type==='password'||field.type==='email'||field.type==='number'||field.type==='date'||field.type==='time')return;field.dataset.tahaMic='1';const b=document.createElement('button');b.type='button';b.className='voice-dictation-btn inline-mic';b.textContent='🎙️ Dicter';b.setAttribute('aria-label','Dicter le texte dans ce champ');field.insertAdjacentElement('afterend',b);b.addEventListener('click',()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('La dictée vocale n’est pas disponible dans ce navigateur. Utilisez le clavier.');return}const r=new SR();r.lang=field.closest('[dir=rtl]')?'ar-SA':(currentTahaProfile?.preferred_language==='wo'?'fr-SN':currentTahaProfile?.preferred_language==='ar'?'ar-SA':'fr-FR');r.interimResults=false;r.onresult=e=>{const text=e.results[0][0].transcript;const start=field.selectionStart??field.value.length,end=field.selectionEnd??field.value.length;field.setRangeText(text+' ',start,end,'end');field.dispatchEvent(new Event('input',{bubbles:true}))};r.onerror=()=>alert('Micro indisponible. Vérifiez l’autorisation du navigateur.');r.start()})};
+ const attachMic=field=>{if(field.dataset.tahaMic==='1'||field.type==='file'||field.type==='password'||field.type==='email'||field.type==='number'||field.type==='date'||field.type==='time')return;field.dataset.tahaMic='1';const b=document.createElement('button');b.type='button';b.className='voice-dictation-btn inline-mic';b.textContent='🎙️ Dicter';b.setAttribute('aria-label','Dicter le texte dans ce champ');field.insertAdjacentElement('afterend',b);b.addEventListener('click',()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('La dictée vocale n’est pas disponible dans ce navigateur. Utilisez le clavier.');return}const r=new SR();r.lang=field.closest('[dir=rtl]')?'ar-SA':(currentTahaProfile?.preferred_language==='wo'?'fr-SN':currentTahaProfile?.preferred_language==='ar'?'ar-SA':'fr-FR');r.interimResults=false;r.onresult=e=>{const text=e.results?.[0]?.[0]?.transcript||'';const start=field.selectionStart??field.value.length,end=field.selectionEnd??field.value.length;field.setRangeText(text+' ',start,end,'end');field.dispatchEvent(new Event('input',{bubbles:true}))};r.onerror=()=>alert('Micro indisponible. Vérifiez l’autorisation du navigateur.');r.start()})};
  const observe=()=>document.querySelectorAll('#studentFolder input:not([type=hidden]),#studentFolder textarea,#noteForm input,#noteForm textarea,#progressForm input,#progressForm textarea').forEach(attachMic);
  const target=document.getElementById('studentFolder');if(target)new MutationObserver(observe).observe(target,{childList:true,subtree:true});observe();
 })();
