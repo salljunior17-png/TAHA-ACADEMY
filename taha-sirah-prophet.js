@@ -207,8 +207,8 @@ function installSirahLessonBox(){
  const teacherPanel=box.querySelector(".sirah-box-teacher");
  if(teacherPanel)teacherPanel.hidden=!teacherMode;
  /* Les thèmes L constituent le programme de Sīrah déjà préparé : ils sont visibles et lisibles par les élèves. Les outils de préparation, le microphone et l'envoi restent réservés au professeur. Les leçons enregistrées et personnalisées s'ajoutent aussi dans student_lesson_records. */
- if(!teacherMode){topics.hidden=false;const intro=box.querySelector("p");if(intro)intro.textContent="Voici les leçons de Sīrah du Prophète Muhammad ﷺ déjà préparées. Ouvrez chaque thème pour lire le cours et écouter la lecture.";}
- box.hidden=false;box.style.display="block";box.style.visibility="visible";box.setAttribute("aria-label","Boîte Sīrah du Prophète");
+ if(!teacherMode){topics.hidden=true;box.hidden=true;box.style.display="none";const intro=box.querySelector("p");if(intro)intro.textContent="Les leçons de Sīrah envoyées par votre professeur apparaissent dans votre liste personnelle de leçons.";}
+ box.hidden=!teacherMode;box.style.display=teacherMode?"block":"none";box.style.visibility=teacherMode?"visible":"hidden";box.setAttribute("aria-label","Boîte Sīrah du Prophète");
  target.insertBefore(box,target.firstChild);
 }
 const sirahLessonBoxObserver=new MutationObserver(installSirahLessonBox);
