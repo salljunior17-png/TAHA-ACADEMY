@@ -43,6 +43,33 @@ const studentDoorObserver=new MutationObserver(installStudentSirahDoor);
 studentDoorObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
 installStudentSirahDoor();
 const adminStyle=document.createElement("style");adminStyle.textContent=".taha-sirah-teacher-bank{border:1px solid #d7e4d9;border-radius:14px;background:#f3f8f3;padding:16px;margin:14px 0}.taha-sirah-teacher-bank select{display:block;width:100%;padding:10px;margin:8px 0;border:1px solid #cbd9ce;border-radius:9px}.taha-sirah-teacher-bank button{padding:10px 14px;border:0;border-radius:9px;background:#176347;color:white;cursor:pointer}.taha-sirah-teacher-bank .answer-key{margin-top:10px;padding:10px;background:#fff;border-radius:9px;line-height:1.6}";document.head.appendChild(adminStyle);
-function addTeacherBank(root){const form=root.querySelector("#studentExerciseForm");if(!form||root.querySelector(".taha-sirah-teacher-bank"))return;const panel=document.createElement("section");panel.className="taha-sirah-teacher-bank";panel.innerHTML="<b>📚 Banque d’exercices préparés · Sīrah du Prophète ﷺ</b><p>Choisissez une leçon pour charger automatiquement sa question dans le formulaire d’exercice de cet élève. La réponse correcte reste visible uniquement dans cet espace professeur.</p><label>Leçon à évaluer<select class='sirah-bank-select'></select></label><button type='button' class='sirah-bank-load'>Charger cet exercice dans le formulaire</button><div class='answer-key' hidden></div>";const select=panel.querySelector("select");select.innerHTML=L.map((x,i)=>"<option value='"+i+"'>"+(i+1)+". "+x[0]+"</option>").join("");const key=panel.querySelector(".answer-key");function showKey(){const x=L[Number(select.value)];key.hidden=false;key.innerHTML="<b>Corrigé réservé au professeur</b><p>"+x[5]+"</p><p><b>Réponse attendue :</b> "+x[6+x[9]]+"</p><p>"+x[10]+"</p>";}select.addEventListener("change",showKey);panel.querySelector(".sirah-bank-load").addEventListener("click",()=>{const x=L[Number(select.value)];form.elements.title.value="Sīrah — "+x[0];form.elements.subject.value="Sīrah du Prophète";form.elements.exercise_type.value="written";form.elements.instructions.value="Leçon : "+x[0]+"\n\nQuestion : "+x[5]+"\nA. "+x[6]+"\nB. "+x[7]+"\nC. "+x[8]+"\n\nConsigne : choisissez une seule réponse et expliquez brièvement votre choix.";form.elements.max_score.value="20";form.scrollIntoView({behavior:"smooth",block:"center"});const status=root.querySelector("#studentExerciseStatus");if(status)status.textContent="Exercice préparé. Vérifiez la consigne puis appuyez sur « Envoyer l’exercice et notifier l’élève ».";showKey();});form.insertAdjacentElement("beforebegin",panel);showKey();}
+
+function addTeacherBank(root){
+ const exerciseForm=root.querySelector("#studentExerciseForm"),lessonForm=root.querySelector("#studentLessonRecordForm");
+ if(!exerciseForm||root.querySelector(".taha-sirah-teacher-bank"))return;
+ const panel=document.createElement("section");panel.className="taha-sirah-teacher-bank";
+ panel.innerHTML="<b>📚 Banque pédagogique · Sīrah du Prophète ﷺ</b><p>Choisissez une leçon pour la préparer et l’envoyer uniquement à l’élève dont le dossier est ouvert. L’élève ne verra que les éléments enregistrés dans sa boîte personnelle.</p><label>Leçon<select class='sirah-bank-select'></select></label><div style='display:flex;gap:8px;flex-wrap:wrap'><button type='button' class='sirah-load-lesson'>Préparer la leçon</button><button type='button' class='sirah-bank-load'>Préparer l’exercice</button></div><div class='answer-key' hidden></div>";
+ const select=panel.querySelector("select");select.innerHTML=L.map((x,i)=>"<option value='"+i+"'>"+(i+1)+". "+x[0]+"</option>").join("");
+ const key=panel.querySelector(".answer-key");
+ function showKey(){const x=L[Number(select.value)];key.hidden=false;key.innerHTML="<b>Corrigé réservé au professeur</b><p>"+x[5]+"</p><p><b>Réponse attendue :</b> "+x[6+x[9]]+"</p><p>"+x[10]+"</p>";}
+ panel.querySelector(".sirah-load-lesson").addEventListener("click",()=>{
+  if(!lessonForm){key.hidden=false;key.textContent="Le formulaire d’ajout de leçon n’est pas disponible dans ce dossier.";return;}
+  const x=L[Number(select.value)];
+  lessonForm.elements.lesson_title.value="Sīrah — "+x[0];lessonForm.elements.subject.value="Sīrah du Prophète";
+  lessonForm.elements.lesson_notes.value="LEÇON · FRANÇAIS\n"+x[1]+"\n\nLESSON · ENGLISH\n"+x[2]+"\n\nJÀNG · WOLOF\n"+x[3]+"\n\nالدَّرْسُ · الْعَرَبِيَّةُ\n"+x[4];
+  lessonForm.scrollIntoView({behavior:"smooth",block:"center"});
+  const status=root.querySelector("#studentLessonRecordStatus");if(status)status.textContent="Leçon Sīrah préparée pour cet élève. Vérifiez la date puis appuyez sur « Enregistrer et envoyer dans la boîte de cet élève ».";
+  showKey();
+ });
+ panel.querySelector(".sirah-bank-load").addEventListener("click",()=>{
+  const x=L[Number(select.value)];
+  exerciseForm.elements.title.value="Sīrah — "+x[0];exerciseForm.elements.subject.value="Sīrah du Prophète";exerciseForm.elements.exercise_type.value="written";
+  exerciseForm.elements.instructions.value="Leçon : "+x[0]+"\n\nQuestion : "+x[5]+"\nA. "+x[6]+"\nB. "+x[7]+"\nC. "+x[8]+"\n\nConsigne : choisissez une seule réponse et expliquez brièvement votre choix.";
+  exerciseForm.elements.max_score.value="20";exerciseForm.scrollIntoView({behavior:"smooth",block:"center"});
+  const status=root.querySelector("#studentExerciseStatus");if(status)status.textContent="Exercice préparé pour cet élève. Vérifiez la consigne puis appuyez sur « Envoyer l’exercice et notifier l’élève ».";
+  showKey();
+ });
+ exerciseForm.insertAdjacentElement("beforebegin",panel);showKey();
+}
 const folder=document.querySelector("#studentFolder");if(folder){const mo=new MutationObserver(()=>addTeacherBank(folder));mo.observe(folder,{childList:true,subtree:true});addTeacherBank(folder);}
 })();
