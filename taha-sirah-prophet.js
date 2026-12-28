@@ -687,12 +687,10 @@ installTahaGlobalStudentSearch();
 })();
 
 
-/* TAHA SĪRAH — correctif final de montage et d’ouverture.
-   Le programmateur est créé dans la rubrique Leçons même si l’observateur
-   initial a manqué le chargement dynamique du dossier élève. */
+/* TAHA SĪRAH — montage fiable dans la matière Sīrah et bouton unique du programmateur. */
 (()=>{"use strict";
- if(window.__tahaSirahReliableMountV5)return;
- window.__tahaSirahReliableMountV5=true;
+ if(window.__tahaSirahReliableMountV6)return;
+ window.__tahaSirahReliableMountV6=true;
  const visible=el=>!!el&&!el.hidden&&getComputedStyle(el).display!=="none"&&getComputedStyle(el).visibility!=="hidden";
  const canTeach=()=>{
   const p=window.tahaCallContext?.profile||window.currentTahaProfile||window.tahaCurrentProfile||{};
@@ -703,49 +701,40 @@ installTahaGlobalStudentSearch();
  function ensure(){
   const lessons=document.querySelector("#student-box-lessons")||document.querySelector('.taha-student-content-panel[data-student-panel="lessons"]');
   if(!lessons||!canTeach())return;
+  if(typeof window.tahaSirahMountLessonBox==="function")window.tahaSirahMountLessonBox();
+  const subject=lessons.querySelector('.student-subject-folder[data-subject-folder="Sīrah du Prophète"]');
   let root=document.querySelector("#tahaSirahSpecialLessonBox");
-  if(!root){
-   root=document.createElement("section");root.id="tahaSirahSpecialLessonBox";
-   root.style.cssText="display:block!important;visibility:visible!important;margin:18px 0;padding:18px;border:2px solid #b8d7c2;border-radius:18px;background:#f4faf5;color:#173d2c";
-   root.innerHTML="<h3 lang='ar' dir='rtl'>السِّيرَةُ النَّبَوِيَّةُ ﷺ</h3><p>Parcours complet de Sīrah du Prophète ﷺ — 35 thèmes préparés.</p><div class='sirah-box-topics' style='display:grid;gap:8px'></div><div class='sirah-box-teacher' style='display:block!important;visibility:visible!important'></div>";
-   lessons.prepend(root);
-  }else if(!lessons.contains(root)){lessons.prepend(root);}
+  if(!root)return;
+  if(subject&&!subject.contains(root)){const summary=subject.querySelector(":scope > summary");if(summary)summary.insertAdjacentElement("afterend",root);else subject.appendChild(root);}
   root.hidden=false;root.removeAttribute("hidden");root.style.setProperty("display","block","important");root.style.setProperty("visibility","visible","important");
+  if(subject)subject.open=true;
+  root.querySelectorAll("#tahaSirahPlannerLaunchCard,#tahaSirahPlannerLaunchCardV2,#tahaSirahPlannerLaunchCardV3,#tahaSirahLessonsEntry").forEach(el=>el.remove());
   let teacher=root.querySelector(".sirah-box-teacher");
   if(!teacher){teacher=document.createElement("div");teacher.className="sirah-box-teacher";root.append(teacher);}
   teacher.hidden=false;teacher.removeAttribute("hidden");teacher.style.setProperty("display","block","important");teacher.style.setProperty("visibility","visible","important");
-  let button=root.querySelector("#tahaSirahReliableOpenV5");
-  if(!button){
-   const card=document.createElement("section");card.style.cssText="margin:12px 0;padding:15px;border:2px solid #d5bf77;border-radius:14px;background:#fffdf3;color:#173d2c";
-   card.innerHTML="<h4 style='margin:0 0 8px'>📚 Programmateur des leçons de Sīrah</h4><p style='margin:0 0 10px'>Ouvrez les 35 thèmes préparés, choisissez un chapitre et affichez sa fiche arabe/français.</p><button id='tahaSirahReliableOpenV5' type='button' style='width:100%;padding:14px;border:0;border-radius:10px;background:#176347;color:white;font-weight:800;font-size:16px'>Ouvrir le programmateur de Sīrah ﷺ</button><p class='taha-sirah-reliable-status' role='status' style='margin:8px 0 0'></p>";
-   root.insertBefore(card,teacher);button=card.querySelector("button");
+  let card=root.querySelector("#tahaSirahReliableOpenV6");
+  if(!card){
+   card=document.createElement("section");card.id="tahaSirahReliableOpenV6";
+   card.style.cssText="margin:12px 0;padding:15px;border:2px solid #d5bf77;border-radius:14px;background:#fffdf3;color:#173d2c";
+   card.innerHTML="<h4 style='margin:0 0 8px'>📚 Programmateur des leçons de Sīrah</h4><p style='margin:0 0 10px;line-height:1.6'>Choisissez l’un des 35 thèmes, sélectionnez le français, l’arabe, le wolof ou l’anglais, puis enregistrez votre explication au microphone.</p><button type='button' style='width:100%;padding:14px;border:0;border-radius:10px;background:#176347;color:white;font-weight:800;font-size:16px'>📚 Ouvrir le programmateur des leçons de Sīrah du Prophète ﷺ</button><p class='taha-sirah-reliable-status' role='status' style='margin:8px 0 0'></p>";
+   root.insertBefore(card,teacher);
   }
+  const button=card.querySelector("button");
   if(!button.dataset.bound){
    button.dataset.bound="yes";
    button.addEventListener("click",()=>{
     window.__tahaSirahTeacherStudioRequested=true;
-    const status=root.querySelector(".taha-sirah-reliable-status");
-    const launch=()=>{
-     teacher.hidden=false;teacher.removeAttribute("hidden");teacher.style.setProperty("display","block","important");
-     if(typeof window.tahaSirahMountTeacherStudio==="function")window.tahaSirahMountTeacherStudio();
-     const studio=root.querySelector(".sirah-teacher-studio");
-     if(!studio)return false;
-     studio.hidden=false;studio.removeAttribute("hidden");studio.style.setProperty("display","block","important");studio.style.setProperty("visibility","visible","important");
-     const list=studio.querySelector(".st-theme-list");if(list){list.hidden=false;list.removeAttribute("hidden");list.style.setProperty("display","grid","important");}
-     button.closest("section").style.display="none";
-     studio.scrollIntoView({behavior:"smooth",block:"start"});
-     studio.querySelector(".st-main")?.focus();
-     return true;
-    };
-    if(!launch()){
-     if(status)status.textContent="Chargement des 35 thèmes…";
-     let count=0;const retry=()=>{if(launch())return;if(count++<20)setTimeout(retry,200);else if(status)status.textContent="Le programmateur ne s’est pas chargé. Le dossier reste ouvert; veuillez réessayer.";
-     };setTimeout(retry,100);
-    }
-   });
+    const status=card.querySelector(".taha-sirah-reliable-status");
+    teacher.hidden=false;teacher.removeAttribute("hidden");teacher.style.setProperty("display","block","important");
+    if(typeof window.tahaSirahMountTeacherStudio==="function")window.tahaSirahMountTeacherStudio();
+    const studio=root.querySelector(".sirah-teacher-studio");
+    if(!studio){if(status)status.textContent="Le programmateur charge. Réessayez dans un instant.";return;}
+    studio.hidden=false;studio.removeAttribute("hidden");studio.style.setProperty("display","block","important");studio.style.setProperty("visibility","visible","important");
+    studio.scrollIntoView({behavior:"smooth",block:"start"});studio.querySelector(".st-main")?.focus();
+  });
   }
  }
  const start=()=>{ensure();const mo=new MutationObserver(ensure);mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","style","class"]});};
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
  window.addEventListener("taha-dashboard-ready",ensure);
-})();
+})();;
