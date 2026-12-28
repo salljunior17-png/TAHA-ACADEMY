@@ -1652,11 +1652,11 @@ function tahaMasteryTrack(subject){
  if(/sira|sirah|سيرة/.test(value))return 'sirah';
  if(/fiqh|akhdari|akhdary/.test(value))return 'akhdari';
  if(/coran|quran|hourane|alquran|tajw/.test(value))return 'quran';
- if(/laayant|laayante|tawhid|tawḥīd|hadith|aqida|ʿaqida|spirituel/.test(value))return 'spiritual';
+
  return null;
 }
 function renderStudentJourney(students,submissionRows,assignmentRows,lessonMasteryRows=[],lessonRows=[]){
- const tracks=[{key:'quran',target:'quranJourneyRows'},{key:'akhdari',target:'akhdariJourneyRows'},{key:'spiritual',target:'spiritualJourneyRows'}],assignments=new Map((assignmentRows||[]).map(row=>[String(row.id),row])),lessons=new Map((lessonRows||[]).map(row=>[String(row.id),row]));
+ const tracks=[{key:'quran',target:'quranJourneyRows'},{key:'akhdari',target:'akhdariJourneyRows'},{key:'sirah',target:'sirahJourneyRows'}],assignments=new Map((assignmentRows||[]).map(row=>[String(row.id),row])),lessons=new Map((lessonRows||[]).map(row=>[String(row.id),row]));
  tracks.forEach(track=>{const target=$(track.target);if(!target)return;const rows=(students||[]).map(student=>{const mastered=new Set();
  (submissionRows||[]).filter(row=>String(row.student_id)===String(student.id)&&row.mastery_track===track.key&&!!row.mastery_validated_at).forEach(row=>{const a=assignments.get(String(row.assignment_id));mastered.add(String(a?.source_lesson_id||row.assignment_id||row.id));});
  (lessonMasteryRows||[]).filter(row=>String(row.student_id)===String(student.id)&&row.status==='approved'&&row.validated_at).forEach(row=>{const lesson=lessons.get(String(row.lesson_id));if(lesson&&tahaMasteryTrack(lesson.subject)===track.key)mastered.add(String(row.lesson_id));});
@@ -1930,7 +1930,7 @@ async function loadStudentFolder(studentId,adminView=false){
  const reminders={fr:'Rappel TAHA ACADEMY : '+studentName+', cours '+reminderDate+(reminderTime?' à '+reminderTime:'')+(surahText?' · '+surahText:'')+'.'+(courseLink?'\nLien direct du cours : '+courseLink:'')+'\nEspace élève TAHA : '+studentPortal+'\nÀ bientôt !',wo:'TAHA ACADEMY: Ñu ngi lay fàttali coursu '+studentName+' '+reminderDate+(reminderTime?' ci '+reminderTime:'')+(surahText?' · '+surahText:'')+'.'+(courseLink?'\nLink bu dugg ci cours: '+courseLink:'')+'\nEspace élève: '+studentPortal+' Jërejëf, ba suba!',ar:'تذكير من أكاديمية طه: درس '+studentName+' يوم '+reminderDate+(reminderTime?'، الساعة '+reminderTime:'')+(surahText?'، '+surahText:'')+'.'+(courseLink?'\nرابط الدخول المباشر إلى الدرس: '+courseLink:'')+'\nفضاء الطالب: '+studentPortal+'\nنراكم على خير.'};
 
  const parentReminder=reminders.fr;
- const journeyTracks=[{key:'quran',label:'Coran'},{key:'akhdari',label:'Fiqh'},{key:'spiritual',label:'Laayanté biir'},{key:'sirah',label:'Sīrah du Prophète ﷺ'}];
+ const journeyTracks=[{key:'quran',label:'Coran'},{key:'akhdari',label:'Fiqh'},{key:'sirah',label:'Sīrah du Prophète Muhammad ﷺ'}];
  const journeyHtml='<section class="student-personal-journey"><div class="student-personal-journey-heading"><span class="eyebrow">SUIVI INDIVIDUEL</span><h4>'+(adminView?'Parcours de cet élève':'Mon parcours par matière')+'</h4><p>Chaque pourcentage est calculé uniquement avec les leçons et exercices de cette matière dans ce dossier.</p></div><div class="student-personal-journey-grid">'+journeyTracks.map(track=>{
   const total=new Set(),mastered=new Set();
   (lessonRecords.data||[]).filter(row=>tahaMasteryTrack(row.subject)===track.key).forEach(row=>total.add(String(row.id)));
@@ -2662,10 +2662,10 @@ async function loadStudentFolder(studentId,adminView=false){
      const desc=document.createElement('p');desc.textContent=(item&&item[1])||title;desc.style.margin='0';content.append(desc);
      details.append(summary,content);topicList.append(details);
     });
-    const plannerButton=document.createElement('button');plannerButton.type='button';plannerButton.textContent='📚 Ouvrir le programmateur et préparer une leçon';plannerButton.style.cssText='display:block;width:100%;margin:12px 0 4px;padding:13px;border:0;border-radius:10px;background:#176347;color:#fff;font-weight:800;font-size:15px;cursor:pointer';plannerButton.addEventListener('click',()=>{if(typeof window.tahaSirahMountLessonBox==='function')window.tahaSirahMountLessonBox();if(typeof window.tahaSirahOpenTeacherStudio==='function'){window.tahaSirahOpenTeacherStudio();}else{plannerButton.insertAdjacentHTML('afterend',"<p role='status'>Le programmateur n’est pas encore chargé. Rechargez la page puis réessayez.</p>");}});sirahCard.append(intro,plannerButton,topicList);lessonSection.prepend(sirahCard);
+    const plannerButton=document.createElement('button');plannerButton.type='button';plannerButton.textContent='📚 Ouvrir le programmateur et préparer une leçon';plannerButton.style.cssText='display:block;width:100%;margin:12px 0 4px;padding:13px;border:0;border-radius:10px;background:#176347;color:#fff;font-weight:800;font-size:15px;cursor:pointer';plannerButton.addEventListener('click',()=>{if(typeof window.tahaSirahOpenTeacherStudio==='function'){window.tahaSirahOpenTeacherStudio();}else{plannerButton.insertAdjacentHTML('afterend',"<p role='status'>Le programmateur de Sīrah n’est pas encore chargé. Actualisez la page puis réessayez.</p>");}});sirahCard.append(intro,plannerButton,topicList);lessonSection.prepend(sirahCard);
    }
    /* Point d'ancrage explicite : le dossier élève vient de construire et d'identifier sa vraie rubrique Leçons. Monter la Sīrah maintenant, sans attendre une mutation DOM incertaine. */
-   if(typeof window.tahaSirahMountLessonBox==='function')window.tahaSirahMountLessonBox();
+   if(typeof window.tahaSirahMountTeacherStudio==='function')window.tahaSirahMountTeacherStudio();
   const showStudentMedia=(url,type,title)=>{
    const previous=document.getElementById('tahaStudentMediaViewer');previous?.remove();
    const overlay=document.createElement('div');overlay.id='tahaStudentMediaViewer';overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:16px;';
