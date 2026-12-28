@@ -2660,7 +2660,7 @@ async function loadStudentFolder(studentId,adminView=false){
       event.preventDefault();event.stopPropagation();
      const subject=addButton.dataset.addSubjectLesson||'';
      const form=manager.querySelector('#studentLessonRecordForm');
-     if(subject==='Sīrah du Prophète'){
+     if(String(subject).normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase()==='sirah du prophete'){
       if(typeof window.tahaSirahOpenTeacherStudio==='function'&&window.tahaSirahOpenTeacherStudio())return;
       const root=document.querySelector('#tahaSirahSpecialLessonBox');
       if(root){root.hidden=false;root.style.display='block';root.style.visibility='visible';const panel=root.querySelector('.sirah-box-teacher');if(panel){panel.hidden=false;panel.style.display='block';}window.tahaSirahMountTeacherStudio?.();}
