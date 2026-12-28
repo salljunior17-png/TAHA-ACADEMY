@@ -1529,9 +1529,6 @@ async function loadStudentDirectory(){
   else if(navigator.clipboard?.writeText){navigator.clipboard.writeText(message).then(()=>alert('Le message contenant le lien et le code a été copié. Aucun numéro WhatsApp élève/parent n’est renseigné dans cette fiche.')).catch(()=>alert(message));}
   else alert(message);
  }));
- box.querySelectorAll('[data-student]').forEach(btn=>btn.addEventListener('click',event=>{
-  event.stopPropagation();openStudentBox(btn.dataset.student,btn.dataset.studentSection||'info');
- }));
  // Toute la carte de l'élève ouvre aussi son dossier; les boutons et liens internes gardent leur action propre.
  box.querySelectorAll('.student-profile-card[data-student-card]').forEach(card=>{
   card.style.cursor='pointer';
