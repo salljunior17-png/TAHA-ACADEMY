@@ -164,7 +164,7 @@ function addTeacherBank(root){
   const dateField=lessonForm.elements.namedItem("lesson_date");if(dateField&&!dateField.value)dateField.value=new Date().toISOString().slice(0,10);
   audioStatus.textContent="Leçon préparée. Vous pouvez maintenant enregistrer votre explication au microphone.";
   lessonForm.scrollIntoView({behavior:"smooth",block:"center"});
-  const submit=lessonForm.querySelector("button[type=submit]");if(submit)submit.textContent="💾 Enregistrer et envoyer la leçon Sīrah à cet élève";const status=root.querySelector("#studentLessonRecordStatus");if(status)status.textContent="Leçon Sīrah remplie. Choisissez la date, puis appuyez sur le bouton vert pour l’enregistrer réellement dans le dossier de cet élève.";
+  const submit=lessonForm.querySelector("button[type=submit]");if(submit)submit.textContent="💾 Enregistrer et envoyer la leçon Sīrah avec le vocal à cet élève";const status=root.querySelector("#studentLessonRecordStatus");if(status)status.textContent="Leçon Sīrah remplie. Choisissez la date, puis appuyez sur le bouton vert pour l’enregistrer réellement dans le dossier de cet élève.";
   showKey();
  });
  panel.querySelector(".sirah-bank-load").addEventListener("click",()=>{
