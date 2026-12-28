@@ -2543,8 +2543,14 @@ async function loadStudentFolder(studentId,adminView=false){
    exerciseGroups[key].push(card);
   });
   Object.entries(exerciseGroups).forEach(([subject,cards])=>{
-   const subjectDoor=[...lessonSection.querySelectorAll('[data-subject-folder]')].find(node=>node.dataset.subjectFolder===subject);
-   if(!subjectDoor)return;
+   if(!cards.length)return;
+   const normalizeSubject=value=>String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('fr').replace(/[^a-z0-9]+/g,' ').trim();
+   let subjectDoor=[...lessonSection.querySelectorAll('[data-subject-folder]')].find(node=>normalizeSubject(node.dataset.subjectFolder)===normalizeSubject(subject));
+   if(!subjectDoor){
+    subjectDoor=document.createElement('details');subjectDoor.className='student-subject-folder';subjectDoor.dataset.subjectFolder=subject;
+    subjectDoor.innerHTML='<summary class="student-subject-folder-summary"><div class="student-subject-folder-title"><h5>'+escapeTaha(subject)+'</h5><span>'+cards.length+' exercice(s)</span></div></summary>';
+    const container=lessonSection.querySelector('.student-subject-folders')||lessonSection;container.appendChild(subjectDoor);
+   }
    const exerciseDoor=document.createElement('details');
    exerciseDoor.className='student-subject-exercise-folder';
    exerciseDoor.innerHTML='<summary><span>✍️ Exercices et devoirs</span><small>'+cards.length+' exercice(s)</small></summary><div class="student-subject-exercise-list"></div>';
