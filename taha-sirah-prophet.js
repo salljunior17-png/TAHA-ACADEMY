@@ -138,8 +138,9 @@ function installSirahLessonBox(){
   const form=folder.querySelector("#studentExerciseForm")||document.querySelector("#studentExerciseForm");
   const teacher=already.querySelector(".sirah-box-teacher");
   if(teacher){teacher.hidden=!isTahaSirahTeacher();}
-  already.hidden=false;already.style.display="block";already.style.visibility="visible";
-  const topics=already.querySelector(".sirah-box-topics");if(topics)topics.hidden=false;
+  const teacherMode=isTahaSirahTeacher();
+  already.hidden=!teacherMode;already.style.display=teacherMode?"block":"none";already.style.visibility=teacherMode?"visible":"hidden";
+  const topics=already.querySelector(".sirah-box-topics");if(topics)topics.hidden=!teacherMode;
   return;
  }
  const box=document.createElement("section");
