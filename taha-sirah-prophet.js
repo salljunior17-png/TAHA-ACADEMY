@@ -252,3 +252,56 @@ globalSearchObserver.observe(document.body,{childList:true,subtree:true});
 installTahaGlobalStudentSearch();
 
 })();
+
+/* Atelier professeur Sīrah : thème, sous-thème, page de cours, microphone et envoi. */
+(()=>{"use strict";
+ if(window.__tahaSirahTeacherStudio)return;window.__tahaSirahTeacherStudio=true;
+ const curriculum=window.tahaSirahCurriculum||[];
+ if(!curriculum.length)return;
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ function mount(){
+  const box=document.querySelector("#tahaSirahSpecialLessonBox .sirah-box-teacher");
+  if(!box||box.querySelector(".sirah-teacher-studio"))return;
+  const studio=document.createElement("section");studio.className="sirah-teacher-studio";
+  studio.style.cssText="margin-top:14px;padding:14px;border:1px solid #c8dccd;border-radius:14px;background:#f7fbf7";
+  studio.innerHTML="<h4 style='margin:0 0 10px'>📖 Préparer une leçon Sīrah pour un élève</h4><label style='display:block;font-weight:700;margin:8px 0'>Thème principal<select class='st-main' style='width:100%;padding:11px;border:1px solid #b8cdbd;border-radius:9px'><option value='sirah'>السِّيرَةُ النَّبَوِيَّةُ ﷺ — La Sīrah du Prophète ﷺ</option></select></label><label style='display:block;font-weight:700;margin:8px 0'>Sous-thème / leçon<select class='st-sub' style='width:100%;padding:11px;border:1px solid #b8cdbd;border-radius:9px'></select></label><div class='st-page' style='margin:12px 0;padding:16px;border:1px solid #dce8de;border-radius:12px;background:#fff'><div style='font-size:11px;letter-spacing:.08em;color:#53725f;font-weight:800'>PAGE DE COURS · TAHA ACADEMY</div><h3 class='st-title' style='margin:8px 0;font-family:Amiri,serif;color:#174b39'></h3><div class='st-ar' lang='ar' dir='rtl' style='font-family:Amiri,"Noto Naskh Arabic",serif;font-size:25px;line-height:2.1;text-align:right;margin:12px 0'></div><div class='st-fr' style='font-size:16px;line-height:1.85;color:#263d30'></div><div class='st-lesson-note' style='margin-top:12px;padding:10px;background:#f1f7f1;border-radius:8px;font-size:14px'></div></div><div style='display:flex;gap:8px;flex-wrap:wrap'><button type='button' class='st-prepare' style='flex:1;padding:12px;border:0;border-radius:9px;background:#176347;color:#fff;font-weight:800'>📚 Préparer dans le dossier élève</button><button type='button' class='st-record' style='padding:12px;border:0;border-radius:9px;background:#8b3b36;color:#fff;font-weight:800'>🎙️ Enregistrer</button><button type='button' class='st-stop' disabled style='padding:12px;border:0;border-radius:9px;background:#53665a;color:#fff;font-weight:800'>⏹ Arrêter</button></div><audio class='st-playback' controls hidden style='width:100%;margin-top:10px'></audio><p class='st-status' role='status' style='font-size:13px;line-height:1.6;margin:8px 0'>Choisissez un sous-thème, vérifiez la page, puis préparez et enregistrez votre explication.</p><button type='button' class='st-send' style='width:100%;padding:13px;border:0;border-radius:10px;background:#0c604c;color:#fff;font-weight:800'>📨 Enregistrer et envoyer la leçon à cet élève</button>";
+  const sub=studio.querySelector(".st-sub"),title=studio.querySelector(".st-title"),ar=studio.querySelector(".st-ar"),fr=studio.querySelector(".st-fr"),note=studio.querySelector(".st-lesson-note"),status=studio.querySelector(".st-status");
+  curriculum.forEach((item,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=String(i+1).padStart(2,"0")+" · "+item[0];sub.appendChild(o)});
+  let blob=null,recorder=null,stream=null,chunks=[];
+  function current(){return curriculum[Number(sub.value)||0]}
+  function render(){const x=current();title.textContent=x[0];ar.textContent=x[4]||"";fr.textContent=x[1]||"";note.textContent="Question de révision : "+(x[5]||"Relisez le thème et retenez les informations essentielles.")+" — "+(x[10]||"");blob=null;studio.querySelector(".st-playback").hidden=true;status.textContent="Page de cours affichée. Vous pouvez la préparer pour l’élève et enregistrer votre explication."}
+  sub.addEventListener("change",render);render();
+  studio.querySelector(".st-prepare").addEventListener("click",()=>{
+   const x=current(),form=document.querySelector("#studentLessonRecordForm");
+   if(!form){status.textContent="Le formulaire d’envoi de leçon n’est pas ouvert. Ouvrez d’abord le dossier de l’élève et sa rubrique d’ajout de leçon.";return}
+   const set=(name,value)=>{const el=form.elements.namedItem(name);if(el)el.value=value};
+   set("lesson_title","Sīrah — "+x[0]);
+   const subject=form.elements.namedItem("subject");if(subject){if(![...subject.options].some(o=>o.value==="Sīrah du Prophète")){const o=document.createElement("option");o.value="Sīrah du Prophète";o.textContent="Sīrah du Prophète";subject.appendChild(o)}subject.value="Sīrah du Prophète"}
+   set("lesson_notes","السِّيرَةُ النَّبَوِيَّةُ ﷺ\n"+x[0]+"\n\nالنَّصُّ الْعَرَبِيُّ\n"+x[4]+"\n\nLEÇON EN FRANÇAIS\n"+x[1]+"\n\nLESSON IN ENGLISH\n"+x[2]+"\n\nJÀNG CI WOLOF\n"+x[3]+"\n\nQUESTION DE RÉVISION\n"+x[5]+"\n\n"+x[10]);
+   const date=form.elements.namedItem("lesson_date");if(date&&!date.value)date.value=new Date().toISOString().slice(0,10);
+   form.scrollIntoView({behavior:"smooth",block:"center"});status.textContent="Leçon préparée dans le formulaire de l’élève. Enregistrez votre vocal, puis appuyez sur « Enregistrer et envoyer ».";
+  });
+  studio.querySelector(".st-record").addEventListener("click",async()=>{
+   try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error("Microphone indisponible. Ouvrez TAHA ACADEMY en HTTPS et autorisez le microphone.");
+    stream=await navigator.mediaDevices.getUserMedia({audio:true});const mime=["audio/webm;codecs=opus","audio/webm","audio/mp4"].find(t=>MediaRecorder.isTypeSupported(t))||"";
+    recorder=new MediaRecorder(stream,mime?{mimeType:mime}:{});chunks=[];
+    recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
+    recorder.onstop=()=>{const type=recorder.mimeType||"audio/webm";blob=new Blob(chunks,{type});const url=URL.createObjectURL(blob),player=studio.querySelector(".st-playback");player.src=url;player.hidden=false;stream?.getTracks().forEach(t=>t.stop());stream=null;studio.querySelector(".st-record").disabled=false;studio.querySelector(".st-stop").disabled=true;status.textContent="Explication enregistrée. Écoutez-la, puis envoyez la leçon avec le bouton vert."};
+    recorder.start(500);studio.querySelector(".st-record").disabled=true;studio.querySelector(".st-stop").disabled=false;status.textContent="Enregistrement en cours… expliquez le sous-thème.";
+   }catch(e){status.textContent=e.message||"Impossible d’ouvrir le microphone."}
+  });
+  studio.querySelector(".st-stop").addEventListener("click",()=>{if(recorder&&recorder.state!=="inactive")recorder.stop()});
+  studio.querySelector(".st-send").addEventListener("click",()=>{
+   const form=document.querySelector("#studentLessonRecordForm");if(!form){status.textContent="Ouvrez d’abord le dossier de l’élève et le formulaire d’ajout de leçon.";return}
+   if(!blob){status.textContent="Enregistrez d’abord votre explication au microphone avant l’envoi.";return}
+   try{const type=blob.type||"audio/webm",ext=type.includes("mp4")?"mp4":"webm",file=new File([blob],"explication-sirah."+ext,{type}),input=form.elements.namedItem("audio_file");
+    if(!input){status.textContent="Le champ audio du formulaire n’est pas disponible. Enregistrez d’abord la leçon, puis importez le vocal dans Audio / vocal.";return}
+    const dt=new DataTransfer();dt.items.add(file);input.files=dt.files;
+    const submit=form.querySelector('button[type="submit"]');if(submit)submit.click();else if(form.requestSubmit)form.requestSubmit();
+    status.textContent="Le formulaire d’envoi a été soumis. Vérifiez le message de confirmation du dossier élève.";
+   }catch(e){status.textContent="Le navigateur n’a pas pu joindre automatiquement le vocal. Importez-le dans le champ Audio / vocal."}
+  });
+  box.appendChild(studio);
+ }
+ const observer=new MutationObserver(mount);observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});mount();
+})();
