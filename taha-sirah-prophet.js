@@ -627,7 +627,7 @@ installTahaGlobalStudentSearch();
 })();
 
 
-/* TAHA SĪRAH — launcher indépendant dans la rubrique Leçons.
+/* TAHA SĪRAH — launcher indépendant dans la rubrique Leçons. */
 (()=>{"use strict";
  if(window.__tahaSirahLessonsEntryV1)return;
  window.__tahaSirahLessonsEntryV1=true;
