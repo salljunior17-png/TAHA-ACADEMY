@@ -1044,3 +1044,55 @@ installTahaGlobalStudentSearch();
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
  window.addEventListener("taha-dashboard-ready",mount);
 })();
+
+
+/* V12 — boîte Sīrah autonome au tableau de bord, hors Matières et hors Leçons. */
+(()=>{"use strict";
+ if(window.__tahaSirahStandaloneBoxV12)return;window.__tahaSirahStandaloneBoxV12=true;
+ const cardId="tahaSirahStandaloneDashboardCardV12", sectionId="tahaSirahStandaloneWorkspaceV12";
+ function cleanOldEntries(){
+  ["tahaSirahVisibleLessonsV11","tahaSirahPlannerOpenV10","tahaSirahPlannerBoxButton","tahaSirahPlannerLessonButton0_0","tahaSirahPlannerSubjectButton"].forEach(id=>document.getElementById(id)?.remove());
+  document.querySelectorAll(".student-subject-folder #tahaSirahPlannerOpenV10, #student-box-lessons #tahaSirahPlannerOpenV10").forEach(el=>el.remove());
+  document.querySelectorAll("#student-box-lessons #tahaSirahVisibleLessonsV11").forEach(el=>el.remove());
+ }
+ function mount(){
+  const admin=document.querySelector("#adminTools");
+  const actions=admin?.querySelector(".dashboard-action-launcher");
+  if(!admin||!actions)return;
+  cleanOldEntries();
+  let card=actions.querySelector("#"+cardId);
+  if(!card){
+   card=document.createElement("button");card.type="button";card.id=cardId;card.className="dashboard-action-card";
+   card.style.cssText="text-align:left;cursor:pointer;font:inherit";
+   card.innerHTML="<span>ﷺ</span><b>Sīrah du Prophète Muhammad ﷺ</b><small>Boîte indépendante · 35 thèmes · cours multilingues · préparation et microphone.</small><strong>Ouvrir la boîte Sīrah →</strong>";
+   actions.appendChild(card);
+  }
+  let section=document.getElementById(sectionId);
+  if(!section){
+   section=document.createElement("section");section.id=sectionId;section.className="taha-sirah-standalone-workspace";
+   section.style.cssText="display:none;margin:18px 0;padding:18px;border:2px solid #b8d7c2;border-radius:18px;background:#f4faf5;color:#173d2c";
+   section.innerHTML="<div style='display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap'><div><span class='eyebrow'>BOÎTE PÉDAGOGIQUE INDÉPENDANTE</span><h2 style='margin:6px 0'>السِّيرَةُ النَّبَوِيَّةُ ﷺ</h2><p style='margin:0'>Sīrah du Prophète Muhammad ﷺ · 35 thèmes · العربية · Français · Wolof · English</p></div><button type='button' class='secondary-btn' id='tahaSirahStandaloneBackV12'>← Retour au tableau de bord</button></div><div id='tahaSirahStandaloneMountV12' style='margin-top:14px'></div>";
+   actions.insertAdjacentElement("afterend",section);
+  }
+  const back=section.querySelector("#tahaSirahStandaloneBackV12");
+  if(back&&!back.dataset.bound){back.dataset.bound="1";back.addEventListener("click",()=>{section.style.display="none";actions.scrollIntoView({behavior:"smooth",block:"start"});});}
+  if(!card.dataset.bound){
+   card.dataset.bound="1";
+   card.addEventListener("click",()=>{
+    section.style.display="block";
+    const opened=typeof window.tahaSirahOpenTeacherStudio==="function"&&window.tahaSirahOpenTeacherStudio();
+    const root=document.querySelector("#tahaSirahSpecialLessonBox");
+    const mountPoint=section.querySelector("#tahaSirahStandaloneMountV12");
+    if(root&&mountPoint&&!mountPoint.contains(root))mountPoint.appendChild(root);
+    if(root){root.hidden=false;root.removeAttribute("hidden");root.style.cssText="display:block!important;visibility:visible!important;margin:14px 0;padding:16px;border:1px solid #c9ddce;border-radius:14px;background:#fff;color:#173d2c";}
+    const studio=root?.querySelector(".sirah-teacher-studio");
+    if(studio){studio.hidden=false;studio.removeAttribute("hidden");studio.style.setProperty("display","block","important");studio.style.setProperty("visibility","visible","important");}
+    section.scrollIntoView({behavior:"smooth",block:"start"});
+    if(!opened&&!studio){let msg=section.querySelector("#tahaSirahStandaloneStatusV12");if(!msg){msg=document.createElement("p");msg.id="tahaSirahStandaloneStatusV12";section.appendChild(msg);}msg.textContent="Le programmateur se charge. Patientez quelques secondes puis appuyez de nouveau sur la boîte.";}
+   });
+  }
+ }
+ const start=()=>{mount();new MutationObserver(mount).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","class","style"]});};
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+ window.addEventListener("taha-dashboard-ready",mount);
+})();
