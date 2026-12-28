@@ -213,10 +213,11 @@ function installSirahLessonBox(){
  const teacherMode=isTahaSirahTeacher()||window.__tahaSirahTeacherStudioRequested===true;
  const teacherPanel=box.querySelector(".sirah-box-teacher");
  if(teacherPanel)teacherPanel.hidden=!teacherMode;
- if(topics)topics.hidden=true;
- /* Les thèmes L constituent le programme de Sīrah déjà préparé : ils sont visibles et lisibles par les élèves. Les outils de préparation, le microphone et l'envoi restent réservés au professeur. Les leçons enregistrées et personnalisées s'ajoutent aussi dans student_lesson_records. */
- if(!teacherMode){topics.hidden=true;box.hidden=true;box.style.display="none";const intro=box.querySelector("p");if(intro)intro.textContent="Les leçons de Sīrah envoyées par votre professeur apparaissent dans votre liste personnelle de leçons.";}
- box.hidden=!teacherMode;box.style.display=teacherMode?"block":"none";box.style.visibility=teacherMode?"visible":"hidden";box.setAttribute("aria-label","Boîte Sīrah du Prophète");
+ /* Afficher systématiquement le programme des thèmes aux élèves et aux professeurs.
+    Seuls les outils de préparation, le microphone et l'envoi restent réservés au professeur. */
+ if(topics){topics.hidden=false;topics.removeAttribute("hidden");topics.style.display="grid";topics.style.visibility="visible";}
+ box.hidden=false;box.removeAttribute("hidden");box.style.display="block";box.style.visibility="visible";
+ const intro=box.querySelector("p");if(intro)intro.textContent="Choisissez un thème de Sīrah pour ouvrir la leçon en arabe et dans la langue sélectionnée. Les outils de préparation et le microphone sont réservés au professeur.";box.setAttribute("aria-label","Boîte Sīrah du Prophète");
  target.insertBefore(box,target.firstChild);
 }
 const sirahLessonBoxObserver=new MutationObserver(installSirahLessonBox);
