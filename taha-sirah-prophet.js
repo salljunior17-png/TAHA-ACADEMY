@@ -160,16 +160,18 @@ const folder=document.querySelector("#studentFolder");if(folder){const mo=new Mu
 /* Boîte Sīrah dédiée dans la rubrique Leçons de chaque dossier élève. */
 window.tahaSirahCurriculum=L;
 function installSirahLessonBox(){
- const folder=document.querySelector("#studentFolder");
- if(!folder)return;
- const library=folder.querySelector(".student-mastery-library");
- const lessonsPanel=folder.querySelector('.taha-student-content-panel[data-student-panel="lessons"]');
- const target=library||lessonsPanel;
+ /* The lesson view is also rendered for the signed-in student outside the
+    teacher's directory in some sessions. Resolve the visible lesson area
+    globally as a fallback so the Sīrah box is mounted in both views. */
+ const folder=document.querySelector("#studentFolder")||document;
+ const library=folder.querySelector(".student-mastery-library")||document.querySelector(".student-mastery-library");
+ const lessonsPanel=folder.querySelector('.taha-student-content-panel[data-student-panel="lessons"]')||document.querySelector('.taha-student-content-panel[data-student-panel="lessons"]');
+ const target=library||lessonsPanel||document.querySelector("#student-box-lessons");
  if(!target)return;
- const already=folder.querySelector("#tahaSirahSpecialLessonBox");
+ const already=document.querySelector("#tahaSirahSpecialLessonBox");
  if(already){
   if(already.parentElement!==target)target.appendChild(already);
-  const form=folder.querySelector("#studentExerciseForm");
+  const form=folder.querySelector("#studentExerciseForm")||document.querySelector("#studentExerciseForm");
   const teacher=already.querySelector(".sirah-box-teacher");
   if(form&&teacher)teacher.hidden=false;
   already.hidden=false;already.style.display="block";already.style.visibility="visible";
@@ -193,7 +195,7 @@ function installSirahLessonBox(){
  });
  const teacher=box.querySelector(".sirah-box-teacher"),exerciseTopic=box.querySelector(".sirah-exercise-topic"),exerciseLanguage=box.querySelector(".sirah-exercise-language"),launch=box.querySelector(".sirah-launch-exercise"),status=box.querySelector(".sirah-launch-status"),answer=box.querySelector(".sirah-answer-key p");
  L.forEach((item,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent=String(index+1)+". "+item[0];exerciseTopic.appendChild(option);});
- const exerciseForm=folder.querySelector("#studentExerciseForm");
+ const exerciseForm=folder.querySelector("#studentExerciseForm")||document.querySelector("#studentExerciseForm");
  if(exerciseForm){
   teacher.hidden=false;
   const subject=exerciseForm.elements.namedItem("subject");
