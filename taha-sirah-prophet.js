@@ -625,3 +625,53 @@ installTahaGlobalStudentSearch();
  const start=()=>{mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","style","class"]});addButton();};
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
+
+
+/* TAHA SĪRAH — launcher indépendant dans la rubrique Leçons.
+(()=>{"use strict";
+ if(window.__tahaSirahLessonsEntryV1)return;
+ window.__tahaSirahLessonsEntryV1=true;
+ const canTeach=()=>{
+  const p=window.tahaCallContext?.profile||window.currentTahaProfile||window.tahaCurrentProfile||{};
+  const role=String(p.role||"").toLowerCase();
+  if(["admin","director","teacher","founder","super_admin","superadmin","owner"].includes(role))return true;
+  const admin=document.querySelector("#adminTools,.folder-admin-tools,#student-admin-courses,.student-box-manager");
+  return !!(admin&&!admin.hidden&&getComputedStyle(admin).display!=="none"&&getComputedStyle(admin).visibility!=="hidden")||!!document.querySelector("#studentLessonRecordForm");
+ };
+ function mount(){
+  if(!canTeach())return;
+  const lessons=document.querySelector("#student-box-lessons")||
+    document.querySelector('.taha-student-content-panel[data-student-panel="lessons"]');
+  if(!lessons)return;
+  let host=lessons.querySelector('.student-subject-folder[data-subject-folder="Sīrah du Prophète"]')||lessons;
+  let card=host.querySelector("#tahaSirahLessonsEntry");
+  if(!card){
+   card=document.createElement("section");
+   card.id="tahaSirahLessonsEntry";
+   card.style.cssText="display:block;margin:14px 0;padding:16px;border:1px solid #dfca89;border-radius:16px;background:linear-gradient(135deg,#fffdf6,#f2f8f3);color:#173d2c";
+   card.innerHTML="<div style='font-size:12px;font-weight:800;letter-spacing:.1em;color:#a1843f'>COURS INDIVIDUEL · SĪRAH DU PROPHÈTE ﷺ</div><h3 style='margin:8px 0;font-size:20px'>السِّيرَةُ النَّبَوِيَّةُ ﷺ</h3><p style='margin:0 0 12px;line-height:1.65'>35 thèmes préparés. Choisissez un thème, ouvrez sa fiche en arabe et en français, puis enregistrez et envoyez votre explication à l’élève dont le dossier est ouvert.</p><button type='button' id='tahaSirahLessonsOpen' style='width:100%;padding:14px;border:0;border-radius:11px;background:#e9d18d;color:#173d2c;font-weight:800;font-size:16px'>📚 Ouvrir le programmateur Sīrah →</button><p class='taha-sirah-entry-status' role='status' style='margin:8px 0 0;font-size:12px'></p>";
+   host.prepend(card);
+  }
+  const button=card.querySelector("#tahaSirahLessonsOpen");
+  if(button&&!button.dataset.bound){
+   button.dataset.bound="yes";
+   button.addEventListener("click",()=>{
+    window.__tahaSirahTeacherStudioRequested=true;
+    const status=card.querySelector(".taha-sirah-entry-status");
+    const open=()=>{
+     if(typeof window.tahaSirahOpenTeacherStudio!=="function"){if(status)status.textContent="Le programmateur charge. Réessayez dans un instant.";return;}
+     const ok=window.tahaSirahOpenTeacherStudio();
+     const studio=document.querySelector("#tahaSirahSpecialLessonBox .sirah-teacher-studio");
+     if(ok&&studio){studio.hidden=false;studio.removeAttribute("hidden");studio.style.display="block";studio.style.visibility="visible";studio.scrollIntoView({behavior:"smooth",block:"start"});studio.querySelector(".st-main")?.focus();}
+     else if(status)status.textContent="Le programmateur n’a pas pu s’ouvrir. Vérifiez que le dossier de l’élève et sa rubrique Leçons sont ouverts.";
+    };
+    open();
+    if(!document.querySelector("#tahaSirahSpecialLessonBox .sirah-teacher-studio"))setTimeout(open,300);
+   });
+  }
+ }
+ const observer=new MutationObserver(mount);
+ const start=()=>{observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","style","class"]});mount();};
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+ window.addEventListener("taha-dashboard-ready",mount);
+})();
