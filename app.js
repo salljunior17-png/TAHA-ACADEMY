@@ -1520,6 +1520,18 @@ async function loadStudentDirectory(){
   }
  };
 
+ // Liaison directe des boutons d'ouverture : le premier clic fonctionne aussi
+ // avant qu'un autre événement ait initialisé la délégation.
+ box.querySelectorAll('button[data-student][data-student-section]').forEach(trigger=>{
+  trigger.addEventListener('click',event=>{
+   event.preventDefault();
+   event.stopPropagation();
+   const id=String(trigger.dataset.student||'').trim();
+   const section=String(trigger.dataset.studentSection||'info').trim()||'info';
+   if(id)void openStudentBox(id,section);
+  });
+ });
+
  box.querySelectorAll('[data-student-messenger-open],[data-student-messenger-audio],[data-student-messenger-video]').forEach(btn=>btn.addEventListener('click',async()=>{
   const uid=btn.dataset.studentMessengerOpen||btn.dataset.studentMessengerAudio||btn.dataset.studentMessengerVideo;
   if(!uid){alert('Ce compte élève n’est pas encore associé à un compte TAHA Messenger.');return;}
