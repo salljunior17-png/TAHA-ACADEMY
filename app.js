@@ -4045,7 +4045,7 @@ async function loadTahaStudentStudioMedia(studentId){
    folder.scrollIntoView({behavior:"smooth",block:"start"});
   }
   try{
-   await loadStudentFolder(id,true);
+   await window.loadStudentFolder(id,true);
    if(folder){
     folder.hidden=false;folder.removeAttribute("hidden");
     folder.style.setProperty("display","block","important");
