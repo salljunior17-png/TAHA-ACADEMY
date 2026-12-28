@@ -228,33 +228,11 @@ installTahaGlobalStudentSearch();
 
 })();
 
-/* Atelier professeur Sīrah : 20 thèmes chronologiques, sous-thèmes, cours, microphone et envoi. */
+/* Atelier professeur Sīrah : 35 leçons sélectionnables, pages de cours, microphone et envoi à l'élève ouvert. */
 (()=>{"use strict";
  if(window.__tahaSirahTeacherStudio)return;window.__tahaSirahTeacherStudio=true;
  const curriculum=window.tahaSirahCurriculum||[];
  if(!curriculum.length)return;
- const groups=[
-  ["Présentation du Prophète Muhammad ﷺ",[0]],
-  ["Naissance et année de l’Éléphant",[1,27]],
-  ["Lignée et famille du Prophète ﷺ",[26]],
-  ["Ses parents et son enfance orpheline",[2,22]],
-  ["Allaitement et séjour chez Banū Saʿd",[4,23,24]],
-  ["Enfance, protection et éducation",[3,25,28]],
-  ["Jeunesse et activités avant la prophétie",[5]],
-  ["Véracité, loyauté et caractère",[8,29]],
-  ["Mariage avec Khadījah رضي الله عنها",[6,30]],
-  ["Début de la révélation",[7,31]],
-  ["Prédication secrète puis publique",[32]],
-  ["Les épouses : Mères des croyants",[9]],
-  ["Les enfants du Prophète ﷺ",[10]],
-  ["L’Hégire et la construction de Médine",[11,33]],
-  ["Badr, Uḥud et la bataille du Fossé",[12,13,14]],
-  ["Le pacte d’al-Ḥudaybiyyah",[15]],
-  ["La conquête de La Mecque",[16]],
-  ["Ḥunayn et Tabūk",[17,18]],
-  ["Ses miracles et son héritage pour la communauté",[19,20]],
-  ["Le pèlerinage d’adieu et son décès ﷺ",[34,21]]
- ];
  const titles=[
   "Qui est le Prophète Muhammad ﷺ ?",
   "Sa naissance et sa lignée",
@@ -292,6 +270,7 @@ installTahaGlobalStudentSearch();
   "L’Hégire et la construction de la communauté à Médine",
   "Le pèlerinage d’adieu et ses grandes recommandations"
  ];
+  const groups=titles.map((title,index)=>[title,[index]]);
  function mount(){
   const box=document.querySelector("#tahaSirahSpecialLessonBox .sirah-box-teacher");
   if(!box)return;
@@ -299,7 +278,7 @@ installTahaGlobalStudentSearch();
   if(studio)return;
   studio=document.createElement("section");studio.className="sirah-teacher-studio";
   studio.style.cssText="display:block;margin-top:14px;padding:16px;border:1px solid #c8dccd;border-radius:14px;background:#f7fbf7";
-  studio.innerHTML="<h4 style='margin:0 0 8px'>📚 Préparer une leçon de Sīrah</h4><p style='margin:0 0 12px;line-height:1.6'>Choisissez l’un des 20 thèmes chronologiques, puis un sous-thème. La page du cours s’ouvrira en arabe et en français.</p><div class='st-theme-list' style='display:grid;grid-template-columns:1fr;gap:7px;margin:10px 0 14px'></div><label style='display:block;font-weight:700;margin:8px 0'>Thème choisi<select class='st-main' style='width:100%;padding:11px;border:1px solid #b8cdbd;border-radius:9px'></select></label><label style='display:block;font-weight:700;margin:8px 0'>Sous-thème / leçon<select class='st-sub' style='width:100%;padding:11px;border:1px solid #b8cdbd;border-radius:9px'></select></label><div class='st-page' style='margin:12px 0;padding:16px;border:1px solid #dce8de;border-radius:12px;background:#fff'><div style='font-size:11px;letter-spacing:.08em;color:#53725f;font-weight:800'>PAGE DE COURS · TAHA ACADEMY</div><h3 class='st-title' style='margin:8px 0;font-family:Amiri,serif;color:#174b39'></h3><div class='st-ar' lang='ar' dir='rtl' style='font-family:Amiri,\"Noto Naskh Arabic\",serif;font-size:25px;line-height:2.1;text-align:right;margin:12px 0'></div><div class='st-fr' style='font-size:16px;line-height:1.85;color:#263d30'></div><div class='st-lesson-note' style='margin-top:12px;padding:10px;background:#f1f7f1;border-radius:8px;font-size:14px'></div></div><div style='display:flex;gap:8px;flex-wrap:wrap'><button type='button' class='st-prepare' style='flex:1;padding:12px;border:0;border-radius:9px;background:#176347;color:#fff;font-weight:800'>📄 Préparer la fiche du cours</button><button type='button' class='st-exercise' style='flex:1;padding:12px;border:0;border-radius:9px;background:#eaf2ec;color:#174b39;font-weight:800'>✍️ Préparer un exercice</button></div><div style='margin-top:12px;padding:12px;border:1px solid #d8e5da;border-radius:12px;background:#fff'><b>🎙️ Enregistrement de l’explication du professeur</b><p style='margin:6px 0;font-size:13px'>Enregistrez votre explication, arrêtez, écoutez-la, puis envoyez-la à l’élève dont le dossier est ouvert.</p><div style='display:flex;gap:8px;flex-wrap:wrap'><button type='button' class='st-record' style='padding:11px;border:0;border-radius:9px;background:#8b3b36;color:#fff;font-weight:800'>🎙️ Enregistrer</button><button type='button' class='st-stop' disabled style='padding:11px;border:0;border-radius:9px;background:#53665a;color:#fff;font-weight:800'>⏹ Arrêter</button></div><audio class='st-playback' controls hidden style='width:100%;margin-top:10px'></audio></div><p class='st-status' role='status' style='font-size:13px;line-height:1.6;margin:8px 0'>Choisissez un thème pour afficher ses sous-thèmes et la page du cours.</p><button type='button' class='st-send' style='width:100%;padding:13px;border:0;border-radius:10px;background:#0c604c;color:#fff;font-weight:800'>📨 Envoyer cette leçon et son audio à cet élève</button>";
+  studio.innerHTML="<h4 style='margin:0 0 8px'>📚 Préparer une leçon de Sīrah</h4><p style='margin:0 0 12px;line-height:1.6'>Choisissez directement l’une des 35 leçons préparées. Chaque sélection ouvre sa page complète en arabe et en français.</p><div class='st-theme-list' style='display:grid;grid-template-columns:1fr;gap:7px;margin:10px 0 14px'></div><label style='display:block;font-weight:700;margin:8px 0'>Thème choisi<select class='st-main' style='width:100%;padding:11px;border:1px solid #b8cdbd;border-radius:9px'></select></label><label style='display:block;font-weight:700;margin:8px 0'>Sous-thème / leçon<select class='st-sub' style='width:100%;padding:11px;border:1px solid #b8cdbd;border-radius:9px'></select></label><div class='st-page' style='margin:12px 0;padding:16px;border:1px solid #dce8de;border-radius:12px;background:#fff'><div style='font-size:11px;letter-spacing:.08em;color:#53725f;font-weight:800'>PAGE DE COURS · TAHA ACADEMY</div><h3 class='st-title' style='margin:8px 0;font-family:Amiri,serif;color:#174b39'></h3><div class='st-ar' lang='ar' dir='rtl' style='font-family:Amiri,\"Noto Naskh Arabic\",serif;font-size:25px;line-height:2.1;text-align:right;margin:12px 0'></div><div class='st-fr' style='font-size:16px;line-height:1.85;color:#263d30'></div><div class='st-lesson-note' style='margin-top:12px;padding:10px;background:#f1f7f1;border-radius:8px;font-size:14px'></div></div><div style='display:flex;gap:8px;flex-wrap:wrap'><button type='button' class='st-prepare' style='flex:1;padding:12px;border:0;border-radius:9px;background:#176347;color:#fff;font-weight:800'>📄 Préparer la fiche du cours</button><button type='button' class='st-exercise' style='flex:1;padding:12px;border:0;border-radius:9px;background:#eaf2ec;color:#174b39;font-weight:800'>✍️ Préparer un exercice</button></div><div style='margin-top:12px;padding:12px;border:1px solid #d8e5da;border-radius:12px;background:#fff'><b>🎙️ Enregistrement de l’explication du professeur</b><p style='margin:6px 0;font-size:13px'>Enregistrez votre explication, arrêtez, écoutez-la, puis envoyez-la à l’élève dont le dossier est ouvert.</p><div style='display:flex;gap:8px;flex-wrap:wrap'><button type='button' class='st-record' style='padding:11px;border:0;border-radius:9px;background:#8b3b36;color:#fff;font-weight:800'>🎙️ Enregistrer</button><button type='button' class='st-stop' disabled style='padding:11px;border:0;border-radius:9px;background:#53665a;color:#fff;font-weight:800'>⏹ Arrêter</button></div><audio class='st-playback' controls hidden style='width:100%;margin-top:10px'></audio></div><p class='st-status' role='status' style='font-size:13px;line-height:1.6;margin:8px 0'>Choisissez une leçon parmi les 35 thèmes pour afficher sa page complète, puis utilisez le microphone.</p><button type='button' class='st-send' style='width:100%;padding:13px;border:0;border-radius:10px;background:#0c604c;color:#fff;font-weight:800'>📨 Envoyer cette leçon et son audio à cet élève</button>";
   const main=studio.querySelector(".st-main"),sub=studio.querySelector(".st-sub"),themeList=studio.querySelector(".st-theme-list");
   const title=studio.querySelector(".st-title"),ar=studio.querySelector(".st-ar"),fr=studio.querySelector(".st-fr"),note=studio.querySelector(".st-lesson-note"),status=studio.querySelector(".st-status");
   groups.forEach((g,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=String(i+1).padStart(2,"0")+" · "+g[0];main.appendChild(o);
@@ -365,10 +344,14 @@ installTahaGlobalStudentSearch();
  window.tahaSirahMountTeacherStudio=mount;
  window.tahaSirahOpenTeacherStudio=()=>{
   const root=document.querySelector("#tahaSirahSpecialLessonBox");if(!root)return false;
-  root.hidden=false;root.style.display="block";root.style.visibility="visible";
-  const teacher=root.querySelector(".sirah-box-teacher");if(teacher){teacher.hidden=false;teacher.style.display="block";}
-  mount();const studio=root.querySelector(".sirah-teacher-studio");if(!studio)return false;
-  studio.hidden=false;studio.style.display="block";studio.scrollIntoView({behavior:"smooth",block:"center"});studio.querySelector(".st-main")?.focus();return true;
+  root.hidden=false;root.removeAttribute("hidden");root.style.display="block";root.style.visibility="visible";
+  const teacher=root.querySelector(".sirah-box-teacher");
+  if(teacher){teacher.hidden=false;teacher.removeAttribute("hidden");teacher.style.display="block";teacher.style.visibility="visible";}
+  const topicList=root.querySelector(".sirah-box-topics");if(topicList){topicList.hidden=false;topicList.style.display="grid";}
+  mount();
+  const studio=root.querySelector(".sirah-teacher-studio");if(!studio)return false;
+  studio.hidden=false;studio.removeAttribute("hidden");studio.style.display="block";studio.style.visibility="visible";
+  studio.scrollIntoView({behavior:"smooth",block:"center"});studio.querySelector(".st-main")?.focus();return true;
  };
  const observer=new MutationObserver(mount);observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","class","style"]});
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount,{once:true});mount();
