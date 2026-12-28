@@ -159,7 +159,7 @@ function addTeacherBank(root){
  panel.querySelector(".sirah-load-lesson").addEventListener("click",()=>{
   if(!lessonForm){key.hidden=false;key.textContent="Le formulaire d’ajout de leçon n’est pas disponible dans ce dossier.";return;}
   const x=L[Number(select.value)];
-  lessonForm.elements.namedItem("lesson_title").value="Sīrah — "+x[0];lessonForm.elements.namedItem("subject").value="Sīrah du Prophète";
+  lessonForm.elements.namedItem("lesson_title").value="Sīrah — "+x[0];const sirahSubject=lessonForm.elements.namedItem("subject");if(sirahSubject&&!Array.from(sirahSubject.options).some(o=>o.value==="Sīrah du Prophète")){const option=document.createElement("option");option.value="Sīrah du Prophète";option.textContent="Sīrah du Prophète";sirahSubject.appendChild(option);}if(sirahSubject)sirahSubject.value="Sīrah du Prophète";
   lessonForm.elements.lesson_notes.value="LEÇON · FRANÇAIS\n"+x[1]+"\n\nLESSON · ENGLISH\n"+x[2]+"\n\nJÀNG · WOLOF\n"+x[3]+"\n\nالدَّرْسُ · الْعَرَبِيَّةُ\n"+x[4];
   const dateField=lessonForm.elements.namedItem("lesson_date");if(dateField&&!dateField.value)dateField.value=new Date().toISOString().slice(0,10);
   audioStatus.textContent="Leçon préparée. Vous pouvez maintenant enregistrer votre explication au microphone.";
