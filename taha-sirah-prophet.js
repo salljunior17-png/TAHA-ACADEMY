@@ -343,11 +343,20 @@ installTahaGlobalStudentSearch();
  }
  window.tahaSirahMountTeacherStudio=mount;
  window.tahaSirahOpenTeacherStudio=()=>{
-  const root=document.querySelector("#tahaSirahSpecialLessonBox");if(!root)return false;
+  let root=document.querySelector("#tahaSirahSpecialLessonBox");
+  if(!root){
+   const target=document.querySelector("#student-box-lessons")||document.querySelector('.taha-student-content-panel[data-student-panel="lessons"]')||document.querySelector("#studentFolder")||document.querySelector("#studentDirectory");
+   if(!target)return false;
+   root=document.createElement("section");root.id="tahaSirahSpecialLessonBox";
+   root.style.cssText="display:block;margin:18px 0;padding:18px;border:2px solid #b8d7c2;border-radius:18px;background:#f4faf5;color:#173d2c";
+   root.innerHTML="<h3>السِّيرَةُ النَّبَوِيَّةُ ﷺ — Sīrah du Prophète</h3><p>Atelier professeur : choisissez une leçon, préparez sa page et enregistrez votre explication.</p><div class='sirah-box-topics' style='display:grid;gap:8px'></div><div class='sirah-box-teacher' style='display:block'></div>";
+   target.insertBefore(root,target.firstChild);
+  }
   root.hidden=false;root.removeAttribute("hidden");root.style.display="block";root.style.visibility="visible";
-  const teacher=root.querySelector(".sirah-box-teacher");
-  if(teacher){teacher.hidden=false;teacher.removeAttribute("hidden");teacher.style.display="block";teacher.style.visibility="visible";}
-  const topicList=root.querySelector(".sirah-box-topics");if(topicList){topicList.hidden=false;topicList.style.display="grid";}
+  let teacher=root.querySelector(".sirah-box-teacher");
+  if(!teacher){teacher=document.createElement("div");teacher.className="sirah-box-teacher";root.appendChild(teacher);}
+  teacher.hidden=false;teacher.removeAttribute("hidden");teacher.style.display="block";teacher.style.visibility="visible";
+  const topicList=root.querySelector(".sirah-box-topics");if(topicList){topicList.hidden=false;topicList.removeAttribute("hidden");topicList.style.display="grid";}
   mount();
   const studio=root.querySelector(".sirah-teacher-studio");if(!studio)return false;
   studio.hidden=false;studio.removeAttribute("hidden");studio.style.display="block";studio.style.visibility="visible";
