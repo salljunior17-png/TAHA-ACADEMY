@@ -138,11 +138,15 @@ function installSirahLessonBox(){
  if(already){
   if(already.parentElement!==target)target.appendChild(already);
   const form=folder.querySelector("#studentExerciseForm")||document.querySelector("#studentExerciseForm");
-  const teacher=already.querySelector(".sirah-box-teacher");
-  if(teacher){teacher.hidden=!isTahaSirahTeacher();}
   const teacherMode=isTahaSirahTeacher();
-  already.hidden=!teacherMode;already.style.display=teacherMode?"block":"none";already.style.visibility=teacherMode?"visible":"hidden";
-  const topics=already.querySelector(".sirah-box-topics");if(topics)topics.hidden=true;
+  const teacher=already.querySelector(".sirah-box-teacher");
+  if(teacher){teacher.hidden=!teacherMode;teacher.style.display=teacherMode?"block":"none";}
+  /* La boîte Sīrah doit rester visible dans le dossier élève. Le programme
+     préparé est consultable par l'élève; le microphone et l'envoi restent
+     réservés au professeur. Les leçons envoyées restent aussi dans sa liste
+     personnelle habituelle, avec leurs propres audios. */
+  already.hidden=false;already.style.display="block";already.style.visibility="visible";
+  const topics=already.querySelector(".sirah-box-topics");if(topics){topics.hidden=false;topics.style.display="grid";}
   return;
  }
  const box=document.createElement("section");
