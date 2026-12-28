@@ -187,7 +187,7 @@ function installSirahLessonBox(){
  const folder=document.querySelector("#studentFolder")||document;
  const library=folder.querySelector(".student-mastery-library")||document.querySelector(".student-mastery-library");
  const lessonsPanel=folder.querySelector('.taha-student-content-panel[data-student-panel="lessons"]')||document.querySelector('.taha-student-content-panel[data-student-panel="lessons"]');
- const target=lessonsPanel||library||document.querySelector("#student-box-lessons");
+ const target=lessonsPanel||document.querySelector("#student-box-lessons")||library;
  if(!target)return;
  const already=document.querySelector("#tahaSirahSpecialLessonBox");
  if(already){
@@ -241,7 +241,12 @@ function installSirahLessonBox(){
    setTimeout(()=>{if(status.isConnected)status.textContent="L’exercice a été lancé si le formulaire a confirmé son enregistrement. Vérifiez le message de statut du formulaire ci-dessous.";},1200);
   });
  }
- box.style.display="block";box.style.visibility="visible";box.setAttribute("aria-label","Boîte Sīrah du Prophète");
+ const role=window.tahaCallContext?.profile?.role;
+ const adminTools=document.querySelector("#adminTools");
+ const teacherMode=["admin","director"].includes(role)||!!(adminTools&&!adminTools.hidden);
+ const teacherPanel=box.querySelector(".sirah-box-teacher");
+ if(teacherPanel)teacherPanel.hidden=!teacherMode;
+ box.hidden=false;box.style.display="block";box.style.visibility="visible";box.setAttribute("aria-label","Boîte Sīrah du Prophète");
  target.insertBefore(box,target.firstChild);
 }
 const sirahLessonBoxObserver=new MutationObserver(installSirahLessonBox);
