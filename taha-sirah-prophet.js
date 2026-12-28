@@ -515,7 +515,7 @@ installTahaGlobalStudentSearch();
    card=document.createElement("section");
    card.id="tahaSirahPlannerLaunchCardV2";
    card.style.cssText="display:block;margin:12px 0;padding:16px;border:1px solid #d9c27e;border-radius:16px;background:linear-gradient(135deg,#fffdf5,#f1f8f2);color:#173d2c";
-   card.innerHTML="<div style='font-size:12px;letter-spacing:.1em;font-weight:800;color:#987b36'>COURS INDIVIDUEL · SĪRAH</div><h4 style='margin:8px 0;font-size:18px'>📚 Programmateur de cours de Sīrah du Prophète ﷺ</h4><p style='margin:0 0 12px;line-height:1.55'>Ouvrez les thèmes préparés, choisissez un chapitre, puis enregistrez votre explication audio pour l’élève.</p><button type='button' id='tahaSirahOpenPlannerBtnV2' style='display:block;width:100%;padding:15px 16px;border:0;border-radius:12px;background:#176347;color:#fff;font-size:16px;font-weight:800;cursor:pointer'>📚 Ouvrir le programmateur de cours de Sīrah</button><p style='margin:8px 0 0;font-size:12px;color:#607568'>35 thèmes préparés · Cours arabe/français · Microphone · Envoi à l’élève</p>";
+   card.innerHTML="<div style='font-size:12px;letter-spacing:.1em;font-weight:800;color:#987b36'>COURS INDIVIDUEL · SĪRAH</div><h4 style='margin:8px 0;font-size:18px'>📚 Programmateur de cours de Sīrah du Prophète ﷺ</h4><p style='margin:0 0 12px;line-height:1.55'>Ouvrez les thèmes préparés, choisissez un chapitre, puis enregistrez votre explication audio pour l’élève.</p><button type='button' id='tahaSirahOpenPlannerBtnV2' style='display:block;width:100%;padding:15px 16px;border:0;border-radius:12px;background:#176347;color:#fff;font-size:16px;font-weight:800;cursor:pointer'>📚 Ouvrir le programmateur de cours de Sīrah</button><p style='margin:8px 0 0;font-size:12px;color:#607568'>35 thèmes · 4 langues · Microphone pour chaque cours · Envoi à l’élève</p>";
    const topics=root.querySelector(".sirah-box-topics");
    if(topics)root.insertBefore(card,topics);else root.insertBefore(card,root.firstChild);
   }
@@ -700,10 +700,13 @@ installTahaGlobalStudentSearch();
  window.__tahaSirahReliableMountV6=true;
  const visible=el=>!!el&&!el.hidden&&getComputedStyle(el).display!=="none"&&getComputedStyle(el).visibility!=="hidden";
  const canTeach=()=>{
-  const p=window.tahaCallContext?.profile||window.currentTahaProfile||window.tahaCurrentProfile||{};
-  const role=String(p.role||"").toLowerCase();
-  if(["admin","administrator","administrateur","director","teacher","founder","superadmin","owner","staff"].includes(role))return true;
-  return ["#adminTools",".folder-admin-tools","#student-admin-courses",".student-box-manager","#studentLessonRecordForm"].some(sel=>[...document.querySelectorAll(sel)].some(visible));
+  const p=window.tahaCallContext?.profile||window.currentTahaProfile||window.tahaCurrentProfile||window.currentUser||{};
+  const role=String(p.role||p.user_role||p.account_role||p.type||"").toLowerCase().replace(/[\\s_-]+/g,"");
+  const allowed=["admin","administrator","administrateur","director","teacher","founder","superadmin","owner","staff"];
+  const flags=["is_admin","isAdmin","is_teacher","isTeacher","is_founder","isFounder","admin","teacher"].some(k=>p[k]===true||p[k]==="true");
+  const permissions=Array.isArray(p.permissions)?p.permissions.map(x=>String(x).toLowerCase()):[];
+  const privileged=permissions.some(x=>["admin","administrator","teacher","manage_students","manage_lessons"].includes(x));
+  return allowed.includes(role)||flags||privileged||["#adminTools",".folder-admin-tools","#student-admin-courses",".student-box-manager","#studentLessonRecordForm"].some(sel=>[...document.querySelectorAll(sel)].some(visible));
  };
  function ensure(){
   const lessons=document.querySelector("#student-box-lessons")||document.querySelector('.taha-student-content-panel[data-student-panel="lessons"]');
@@ -723,7 +726,7 @@ installTahaGlobalStudentSearch();
   if(!card){
    card=document.createElement("section");card.id="tahaSirahReliableOpenV6";
    card.style.cssText="margin:12px 0;padding:15px;border:2px solid #d5bf77;border-radius:14px;background:#fffdf3;color:#173d2c";
-   card.innerHTML="<h4 style='margin:0 0 8px'>📚 Programmateur des leçons de Sīrah</h4><p style='margin:0 0 10px;line-height:1.6'>Choisissez l’un des 35 thèmes, sélectionnez le français, l’arabe, le wolof ou l’anglais, puis enregistrez votre explication au microphone.</p><button type='button' style='width:100%;padding:14px;border:0;border-radius:10px;background:#176347;color:white;font-weight:800;font-size:16px'>📚 Ouvrir le programmateur des leçons de Sīrah du Prophète ﷺ</button><p class='taha-sirah-reliable-status' role='status' style='margin:8px 0 0'></p>";
+   card.innerHTML="<h4 style='margin:0 0 8px'>📚 Programmateur des leçons de Sīrah</h4><p style='margin:0 0 10px;line-height:1.6'>Choisissez l’un des 35 thèmes, sélectionnez le français, l’arabe, le wolof ou l’anglais, puis enregistrez votre explication au microphone pour le thème choisi.</p><button type='button' style='width:100%;padding:14px;border:0;border-radius:10px;background:#176347;color:white;font-weight:800;font-size:16px'>📚 Ouvrir le programmateur des leçons de Sīrah du Prophète ﷺ</button><p class='taha-sirah-reliable-status' role='status' style='margin:8px 0 0'></p>";
    root.insertBefore(card,teacher);
   }
   const button=card.querySelector("button");
