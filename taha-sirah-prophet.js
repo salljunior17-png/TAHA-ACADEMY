@@ -1051,7 +1051,7 @@ installTahaGlobalStudentSearch();
  if(window.__tahaSirahStandaloneBoxV12)return;window.__tahaSirahStandaloneBoxV12=true;
  const cardId="tahaSirahStandaloneDashboardCardV12", sectionId="tahaSirahStandaloneWorkspaceV12";
  function cleanOldEntries(){
-  ["tahaSirahVisibleLessonsV11","tahaSirahPlannerOpenV10","tahaSirahPlannerBoxButton","tahaSirahPlannerLessonButton0_0","tahaSirahPlannerSubjectButton"].forEach(id=>document.getElementById(id)?.remove());
+  ["tahaSirahVisibleLessonsV11","tahaSirahVisibleAdminV11","tahaSirahDashboardLaunch","tahaSirahPlannerOpenV8","tahaSirahPlannerOpenV10","tahaSirahPlannerBoxButton","tahaSirahPlannerLessonButton0_0","tahaSirahPlannerSubjectButton"].forEach(id=>document.getElementById(id)?.remove());
   document.querySelectorAll(".student-subject-folder #tahaSirahPlannerOpenV10, #student-box-lessons #tahaSirahPlannerOpenV10").forEach(el=>el.remove());
   document.querySelectorAll("#student-box-lessons #tahaSirahVisibleLessonsV11").forEach(el=>el.remove());
  }
@@ -1065,7 +1065,7 @@ installTahaGlobalStudentSearch();
    card=document.createElement("button");card.type="button";card.id=cardId;card.className="dashboard-action-card";
    card.style.cssText="text-align:left;cursor:pointer;font:inherit";
    card.innerHTML="<span>ﷺ</span><b>Sīrah du Prophète Muhammad ﷺ</b><small>Boîte indépendante · 35 thèmes · cours multilingues · préparation et microphone.</small><strong>Ouvrir la boîte Sīrah →</strong>";
-   actions.appendChild(card);
+   actions.prepend(card);
   }
   let section=document.getElementById(sectionId);
   if(!section){
