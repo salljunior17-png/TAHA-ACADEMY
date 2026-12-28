@@ -402,13 +402,28 @@ installTahaGlobalStudentSearch();
  document.addEventListener("click",event=>{
   const button=event.target.closest("button");
   if(!button||!/préparer les leçons de s[iī]rah/i.test(button.textContent||""))return;
+  event.preventDefault();
   window.__tahaSirahTeacherStudioRequested=true;
-  const root=document.querySelector("#tahaSirahSpecialLessonBox");
-  const teacher=root?.querySelector(".sirah-box-teacher");
-  if(root){root.hidden=false;root.removeAttribute("hidden");root.style.display="block";root.style.visibility="visible";}
-  if(teacher){teacher.hidden=false;teacher.removeAttribute("hidden");teacher.style.display="block";teacher.style.visibility="visible";}
-  const studio=teacher?.querySelector(".sirah-teacher-studio");
-  if(studio){studio.hidden=false;studio.removeAttribute("hidden");studio.style.display="block";studio.style.visibility="visible";studio.scrollIntoView({behavior:"smooth",block:"center"});studio.querySelector(".st-main")?.focus();}
-  else if(root){root.scrollIntoView({behavior:"smooth",block:"center"});}
+  /* Ouvrir explicitement l’atelier complet au clic. Le simple affichage de
+     l’ancien formulaire d’enregistrement ne suffit pas : il faut d’abord
+     monter les 35 thèmes, puis afficher le cours choisi et son microphone. */
+  const openStudio=()=>{
+   const opened=typeof window.tahaSirahOpenTeacherStudio==="function"&&window.tahaSirahOpenTeacherStudio();
+   const root=document.querySelector("#tahaSirahSpecialLessonBox");
+   const teacher=root?.querySelector(".sirah-box-teacher");
+   if(root){root.hidden=false;root.removeAttribute("hidden");root.style.display="block";root.style.visibility="visible";}
+   if(teacher){teacher.hidden=false;teacher.removeAttribute("hidden");teacher.style.display="block";teacher.style.visibility="visible";}
+   const studio=root?.querySelector(".sirah-teacher-studio");
+   if(studio){
+    studio.hidden=false;studio.removeAttribute("hidden");studio.style.display="block";studio.style.visibility="visible";
+    const list=studio.querySelector(".st-theme-list");
+    if(list){list.hidden=false;list.style.display="grid";list.style.visibility="visible";}
+    studio.scrollIntoView({behavior:"smooth",block:"start"});
+    studio.querySelector(".st-main")?.focus();
+    return true;
+   }
+   return !!opened;
+  };
+  if(!openStudio())setTimeout(openStudio,250);
  },true);
 })();
