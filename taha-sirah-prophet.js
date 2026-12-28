@@ -474,3 +474,60 @@ installTahaGlobalStudentSearch();
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
  window.addEventListener("taha-dashboard-ready",mount);
 })();
+
+
+/* TAHA SĪRAH — V2: bouton visible directement dans le cahier Sīrah.
+   Le bouton ne dépend plus de la visibilité du panneau enseignant caché. */
+(()=>{"use strict";
+ if(window.__tahaSirahPlannerLauncherV2)return;
+ window.__tahaSirahPlannerLauncherV2=true;
+ const canTeach=()=>{
+  const p=window.tahaCallContext?.profile||window.currentTahaProfile||window.tahaCurrentProfile||{};
+  const role=String(p.role||"").toLowerCase();
+  if(["admin","director","teacher","founder","super_admin","superadmin","owner"].includes(role))return true;
+  const admin=document.querySelector("#adminTools,.folder-admin-tools,#student-admin-courses,.student-box-manager");
+  const adminVisible=!!(admin&&!admin.hidden&&getComputedStyle(admin).display!=="none"&&getComputedStyle(admin).visibility!=="hidden");
+  return adminVisible||!!document.querySelector("#studentLessonRecordForm");
+ };
+ function mount(){
+  const root=document.querySelector("#tahaSirahSpecialLessonBox");
+  if(!root||root.hidden||getComputedStyle(root).display==="none"||!canTeach())return;
+  let card=root.querySelector("#tahaSirahPlannerLaunchCardV2");
+  if(!card){
+   card=document.createElement("section");
+   card.id="tahaSirahPlannerLaunchCardV2";
+   card.style.cssText="display:block;margin:12px 0;padding:16px;border:1px solid #d9c27e;border-radius:16px;background:linear-gradient(135deg,#fffdf5,#f1f8f2);color:#173d2c";
+   card.innerHTML="<div style='font-size:12px;letter-spacing:.1em;font-weight:800;color:#987b36'>COURS INDIVIDUEL · SĪRAH</div><h4 style='margin:8px 0;font-size:18px'>📚 Programmateur de cours de Sīrah du Prophète ﷺ</h4><p style='margin:0 0 12px;line-height:1.55'>Ouvrez les thèmes préparés, choisissez un chapitre, puis enregistrez votre explication audio pour l’élève.</p><button type='button' id='tahaSirahOpenPlannerBtnV2' style='display:block;width:100%;padding:15px 16px;border:0;border-radius:12px;background:#176347;color:#fff;font-size:16px;font-weight:800;cursor:pointer'>📚 Ouvrir le programmateur de cours de Sīrah</button><p style='margin:8px 0 0;font-size:12px;color:#607568'>35 thèmes préparés · Cours arabe/français · Microphone · Envoi à l’élève</p>";
+   const topics=root.querySelector(".sirah-box-topics");
+   if(topics)root.insertBefore(card,topics);else root.insertBefore(card,root.firstChild);
+  }
+  const btn=card.querySelector("#tahaSirahOpenPlannerBtnV2");
+  if(btn&&!btn.dataset.bound){
+   btn.dataset.bound="yes";
+   btn.addEventListener("click",()=>{
+    window.__tahaSirahTeacherStudioRequested=true;
+    const open=()=>{
+     const ok=typeof window.tahaSirahOpenTeacherStudio==="function"&&window.tahaSirahOpenTeacherStudio();
+     const studio=root.querySelector(".sirah-teacher-studio");
+     if(studio){
+      const teacher=root.querySelector(".sirah-box-teacher");
+      if(teacher){teacher.hidden=false;teacher.removeAttribute("hidden");teacher.style.display="block";teacher.style.visibility="visible";}
+      studio.hidden=false;studio.removeAttribute("hidden");studio.style.display="block";studio.style.visibility="visible";
+      const list=studio.querySelector(".st-theme-list");
+      if(list){list.hidden=false;list.removeAttribute("hidden");list.style.display="grid";list.style.visibility="visible";}
+      card.hidden=true;card.style.display="none";
+      studio.scrollIntoView({behavior:"smooth",block:"start"});
+      studio.querySelector(".st-main")?.focus();
+      return true;
+     }
+     return !!ok;
+    };
+    if(!open())setTimeout(open,300);
+   });
+  }
+ }
+ const observer=new MutationObserver(mount);
+ const start=()=>{observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","style","class"]});mount();};
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+ window.addEventListener("taha-dashboard-ready",mount);
+})();
