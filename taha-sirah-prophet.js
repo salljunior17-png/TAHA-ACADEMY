@@ -46,29 +46,29 @@ installStudentSirahDoor();
 
 /* Admin global quick search: matching a student name opens that student's own folder. */
 function installTahaGlobalStudentSearch(){
- const header=document.querySelector(".topbar"),adminTools=document.querySelector("#adminTools");
- if(!header||!adminTools||header.querySelector("#tahaGlobalStudentSearch"))return;
+ const header=document.querySelector(".topbar");
+ if(!header||header.querySelector("#tahaGlobalStudentSearch"))return;
  const wrap=document.createElement("div");wrap.id="tahaGlobalStudentSearch";wrap.style.cssText="position:relative;min-width:190px;max-width:290px;flex:1 1 210px;z-index:30";
  wrap.innerHTML="<label class='sr-only' for='tahaGlobalStudentSearchInput'>Rechercher un élève</label><input id='tahaGlobalStudentSearchInput' type='search' autocomplete='off' placeholder='🔎 Rechercher un élève…' style='width:100%;padding:10px 12px;border:1px solid #cbd9ce;border-radius:12px;background:#fff;color:#173d2c'><div id='tahaGlobalStudentSearchResults' hidden style='position:absolute;top:calc(100% + 6px);left:0;right:0;max-height:320px;overflow:auto;background:#fff;border:1px solid #d8e3da;border-radius:12px;box-shadow:0 12px 32px #1233;padding:6px'></div>";
  const controls=header.querySelector(".header-controls");(controls||header).prepend(wrap);
  const input=wrap.querySelector("input"),results=wrap.querySelector("#tahaGlobalStudentSearchResults");
- function refreshVisibility(){wrap.hidden=adminTools.hidden||document.querySelector("#dashboardPanel")?.hidden!==false;}
  function draw(){
   const query=input.value.trim().toLocaleLowerCase("fr");results.innerHTML="";
   if(query.length<1){results.hidden=true;return;}
-  const students=(window.tahaAdminStudents||[]).filter(s=>String(s.full_name||"").toLocaleLowerCase("fr").includes(query)).slice(0,12);
-  if(!students.length){results.innerHTML="<p style='padding:10px;margin:0'>Aucun élève trouvé.</p>";results.hidden=false;return;}
-  students.forEach(s=>{const button=document.createElement("button");button.type="button";button.style.cssText="display:block;width:100%;text-align:left;padding:10px;border:0;border-radius:8px;background:#fff;color:#174b39;cursor:pointer";button.textContent=s.full_name+" · ouvrir la boîte";button.addEventListener("click",()=>{
-   results.hidden=true;input.value=s.full_name;
-   const target=[...document.querySelectorAll("#studentList [data-student][data-student-section='info']")].find(el=>el.dataset.student===String(s.id));
-   if(target)target.click();else document.querySelector("#studentDirectory")?.scrollIntoView({behavior:"smooth",block:"start"});
-  });results.appendChild(button);});
+  const sections=[...document.querySelectorAll("main section[id],main article[id]")].filter(el=>!el.hidden);
+  const matches=sections.map(el=>({el,title:el.querySelector("h1,h2,h3,h4")?.textContent?.trim()||el.getAttribute("aria-label")||el.id})).filter(x=>(x.title+" "+x.el.textContent).toLocaleLowerCase("fr").includes(query)).slice(0,7);
+  matches.forEach(x=>{const button=document.createElement("button");button.type="button";button.style.cssText="display:block;width:100%;text-align:left;padding:10px;border:0;border-radius:8px;background:#fff;color:#174b39;cursor:pointer";button.textContent="📄 "+x.title+" · ouvrir";button.addEventListener("click",()=>{results.hidden=true;x.el.hidden=false;x.el.scrollIntoView({behavior:"smooth",block:"start"});});results.appendChild(button);});
+  const adminTools=document.querySelector("#adminTools"),dashboard=document.querySelector("#dashboardPanel");
+  if(adminTools&&!adminTools.hidden&&dashboard&&!dashboard.hidden){
+   const students=(window.tahaAdminStudents||[]).filter(s=>String(s.full_name||"").toLocaleLowerCase("fr").includes(query)).slice(0,8);
+   students.forEach(s=>{const button=document.createElement("button");button.type="button";button.style.cssText="display:block;width:100%;text-align:left;padding:10px;border:0;border-radius:8px;background:#fff;color:#174b39;cursor:pointer";button.textContent="👤 "+s.full_name+" · ouvrir la boîte";button.addEventListener("click",()=>{results.hidden=true;input.value=s.full_name;const target=[...document.querySelectorAll("#studentList [data-student][data-student-section='info']")].find(el=>el.dataset.student===String(s.id));if(target)target.click();else document.querySelector("#studentDirectory")?.scrollIntoView({behavior:"smooth",block:"start"});});results.appendChild(button);});
+  }
+  if(!results.children.length){results.textContent="Aucun résultat trouvé sur le site.";results.style.padding="10px";}
   results.hidden=false;
  }
  input.addEventListener("input",draw);
  input.addEventListener("keydown",e=>{if(e.key==="Escape"){results.hidden=true;input.blur();}if(e.key==="Enter"){const first=results.querySelector("button");if(first){e.preventDefault();first.click();}}});
  document.addEventListener("click",e=>{if(!wrap.contains(e.target))results.hidden=true;});
- const observer=new MutationObserver(refreshVisibility);observer.observe(adminTools,{attributes:true,attributeFilter:["hidden"]});observer.observe(document.querySelector("#dashboardPanel"),{attributes:true,attributeFilter:["hidden"]});refreshVisibility();
 }
 const globalSearchObserver=new MutationObserver(installTahaGlobalStudentSearch);
 globalSearchObserver.observe(document.body,{childList:true,subtree:true});
@@ -134,7 +134,15 @@ window.tahaSirahCurriculum=L;
 function installSirahLessonBox(){
  const folder=document.querySelector("#studentFolder");
  const library=folder?.querySelector(".student-mastery-library");
- if(!library||library.querySelector("#tahaSirahSpecialLessonBox"))return;
+ if(!library)return;
+ const already=library.querySelector("#tahaSirahSpecialLessonBox");
+ if(already){
+  const form=folder.querySelector("#studentExerciseForm");
+  const teacher=already.querySelector(".sirah-box-teacher");
+  if(form&&teacher)teacher.hidden=false;
+  already.style.display="block";already.style.visibility="visible";
+  return;
+ }
  const box=document.createElement("section");
  box.id="tahaSirahSpecialLessonBox";
  box.style.cssText="display:block;margin:18px 0;padding:18px;border:2px solid #b8d7c2;border-radius:20px;background:linear-gradient(145deg,#f0f8f1,#fff);color:#173d2c;box-shadow:0 8px 24px rgba(23,61,44,.08)";
@@ -175,8 +183,8 @@ function installSirahLessonBox(){
    setTimeout(()=>{if(status.isConnected)status.textContent="L’exercice a été lancé si le formulaire a confirmé son enregistrement. Vérifiez le message de statut du formulaire ci-dessous.";},1200);
   });
  }
- const subjectFolders=library.querySelector(".student-mastery-subjects");
- if(subjectFolders)library.insertBefore(box,subjectFolders);else library.appendChild(box);
+ box.style.display="block";box.style.visibility="visible";box.setAttribute("aria-label","Boîte Sīrah du Prophète");
+ library.appendChild(box);
 }
 const sirahLessonBoxObserver=new MutationObserver(installSirahLessonBox);
 const sirahLessonBoxRoot=document.querySelector("#studentFolder");
