@@ -132,7 +132,14 @@ function installSirahLessonBox(){
  const lessonsPanel=folder.querySelector('.taha-student-content-panel[data-student-panel="lessons"]')||document.querySelector('.taha-student-content-panel[data-student-panel="lessons"]');
  const library=folder.querySelector(".student-mastery-library")||document.querySelector(".student-mastery-library");
  const studentRoot=folder.querySelector("#studentFolder")||folder.querySelector("#student-box-lessons")||folder.querySelector("#student-box-courses")||folder.querySelector(".student-folder-content")||folder.querySelector(".student-box-grid")||folder;
- const sirahSubjectFolder=lessonsBox?.querySelector('.student-subject-folder[data-subject-folder="Sīrah du Prophète"]')||document.querySelector('.student-subject-folder[data-subject-folder="Sīrah du Prophète"]');
+ let sirahSubjectFolder=lessonsBox?.querySelector('.student-subject-folder[data-subject-folder="Sīrah du Prophète"]')||document.querySelector('.student-subject-folder[data-subject-folder="Sīrah du Prophète"]');
+ if(!sirahSubjectFolder&&lessonsBox){
+  let wrap=lessonsBox.querySelector(".student-subject-folders");
+  if(!wrap){wrap=document.createElement("div");wrap.className="student-subject-folders";const holder=lessonsBox.querySelector(".student-mastery-subjects")||lessonsBox;holder.appendChild(wrap);}
+  sirahSubjectFolder=document.createElement("details");sirahSubjectFolder.className="student-subject-folder";sirahSubjectFolder.dataset.subjectFolder="Sīrah du Prophète";
+  sirahSubjectFolder.innerHTML="<summary class='student-subject-folder-summary'><div class='student-subject-folder-title'><h5>Sīrah du Prophète Muhammad ﷺ</h5><span>35 thèmes préparés</span></div></summary>";
+  wrap.appendChild(sirahSubjectFolder);
+ }
  /* Installer les 35 leçons dans le dossier Sīrah lui-même, pas au-dessus de toutes les matières. */
  const target=sirahSubjectFolder||lessonsBox||lessonsPanel||library||studentRoot;
  if(!target||target===document)return;
