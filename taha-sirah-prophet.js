@@ -74,11 +74,25 @@ const globalSearchObserver=new MutationObserver(installTahaGlobalStudentSearch);
 globalSearchObserver.observe(document.body,{childList:true,subtree:true});
 installTahaGlobalStudentSearch();
 
+/* Always-visible teacher entry on the admin dashboard. */
+function installAdminSirahDashboardCard(){
+ const admin=document.querySelector("#adminTools"),dashboard=document.querySelector("#dashboardPanel");
+ if(!admin||!dashboard||admin.querySelector("#tahaAdminSirahDashboardCard"))return;
+ const card=document.createElement("section");card.id="tahaAdminSirahDashboardCard";
+ card.style.cssText="margin:16px 0;padding:18px;border:1px solid #c9dfcf;border-radius:16px;background:#eff7f0;color:#174b39";
+ card.innerHTML="<div style='font-size:12px;font-weight:700'>TAHA ACADEMY · COURS À PRÉPARER</div><h3 style='margin:6px 0'>السِّيرَةُ النَّبَوِيَّةُ ﷺ · Sīrah du Prophète</h3><p style='margin:0 0 10px'>Banque des 20 leçons : préparez et envoyez une leçon ou un exercice à l’élève sélectionné.</p><button type='button' style='padding:11px 15px;border:0;border-radius:9px;background:#176347;color:white;font-weight:700'>Ouvrir les boîtes des élèves →</button>";
+ card.querySelector("button").addEventListener("click",()=>document.querySelector("#studentDirectory")?.scrollIntoView({behavior:"smooth",block:"start"}));
+ admin.insertBefore(card,admin.querySelector("#studentDirectory")||admin.firstElementChild);
+}
+const adminSirahCardObserver=new MutationObserver(installAdminSirahDashboardCard);
+adminSirahCardObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
+installAdminSirahDashboardCard();
+
 const adminStyle=document.createElement("style");adminStyle.textContent=".taha-sirah-teacher-bank{border:1px solid #d7e4d9;border-radius:14px;background:#f3f8f3;padding:16px;margin:14px 0}.taha-sirah-teacher-bank select{display:block;width:100%;padding:10px;margin:8px 0;border:1px solid #cbd9ce;border-radius:9px}.taha-sirah-teacher-bank button{padding:10px 14px;border:0;border-radius:9px;background:#176347;color:white;cursor:pointer}.taha-sirah-teacher-bank .answer-key{margin-top:10px;padding:10px;background:#fff;border-radius:9px;line-height:1.6}";document.head.appendChild(adminStyle);
 
 function addTeacherBank(root){
  const exerciseForm=root.querySelector("#studentExerciseForm"),lessonForm=root.querySelector("#studentLessonRecordForm");
- if(!exerciseForm||root.querySelector(".taha-sirah-teacher-bank"))return;
+ if(!exerciseForm||!lessonForm||root.querySelector(".taha-sirah-teacher-bank"))return;
  const panel=document.createElement("section");panel.className="taha-sirah-teacher-bank";
  panel.innerHTML="<b>📚 Banque pédagogique · Sīrah du Prophète ﷺ</b><p>Choisissez une leçon pour la préparer et l’envoyer uniquement à l’élève dont le dossier est ouvert. L’élève ne verra que les éléments enregistrés dans sa boîte personnelle.</p><label>Leçon<select class='sirah-bank-select'></select></label><div style='display:flex;gap:8px;flex-wrap:wrap'><button type='button' class='sirah-load-lesson'>Préparer la leçon</button><button type='button' class='sirah-bank-load'>Préparer l’exercice</button></div><div class='answer-key' hidden></div>";
  const select=panel.querySelector("select");select.innerHTML=L.map((x,i)=>"<option value='"+i+"'>"+(i+1)+". "+x[0]+"</option>").join("");
@@ -87,10 +101,10 @@ function addTeacherBank(root){
  panel.querySelector(".sirah-load-lesson").addEventListener("click",()=>{
   if(!lessonForm){key.hidden=false;key.textContent="Le formulaire d’ajout de leçon n’est pas disponible dans ce dossier.";return;}
   const x=L[Number(select.value)];
-  lessonForm.elements.lesson_title.value="Sīrah — "+x[0];lessonForm.elements.subject.value="Sīrah du Prophète";
+  lessonForm.elements.namedItem("lesson_title").value="Sīrah — "+x[0];lessonForm.elements.namedItem("subject").value="Sīrah du Prophète";
   lessonForm.elements.lesson_notes.value="LEÇON · FRANÇAIS\n"+x[1]+"\n\nLESSON · ENGLISH\n"+x[2]+"\n\nJÀNG · WOLOF\n"+x[3]+"\n\nالدَّرْسُ · الْعَرَبِيَّةُ\n"+x[4];
   lessonForm.scrollIntoView({behavior:"smooth",block:"center"});
-  const status=root.querySelector("#studentLessonRecordStatus");if(status)status.textContent="Leçon Sīrah préparée pour cet élève. Vérifiez la date puis appuyez sur « Enregistrer et envoyer dans la boîte de cet élève ».";
+  const submit=lessonForm.querySelector("button[type=submit]");if(submit)submit.textContent="💾 Enregistrer et envoyer la leçon Sīrah à cet élève";const status=root.querySelector("#studentLessonRecordStatus");if(status)status.textContent="Leçon Sīrah remplie. Choisissez la date, puis appuyez sur le bouton vert pour l’enregistrer réellement dans le dossier de cet élève.";
   showKey();
  });
  panel.querySelector(".sirah-bank-load").addEventListener("click",()=>{
@@ -98,7 +112,7 @@ function addTeacherBank(root){
   exerciseForm.elements.title.value="Sīrah — "+x[0];const subjectSelect=exerciseForm.elements.subject;if(![...subjectSelect.options].some(option=>option.value==="Sīrah du Prophète")){const option=document.createElement("option");option.value="Sīrah du Prophète";option.textContent="Sīrah du Prophète";subjectSelect.appendChild(option);}subjectSelect.value="Sīrah du Prophète";exerciseForm.elements.exercise_type.value="written";
   exerciseForm.elements.instructions.value="Leçon : "+x[0]+"\n\nQuestion : "+x[5]+"\nA. "+x[6]+"\nB. "+x[7]+"\nC. "+x[8]+"\n\nConsigne : choisissez une seule réponse et expliquez brièvement votre choix.";
   exerciseForm.elements.max_score.value="20";exerciseForm.scrollIntoView({behavior:"smooth",block:"center"});
-  const status=root.querySelector("#studentExerciseStatus");if(status)status.textContent="Exercice préparé pour cet élève. Vérifiez la consigne puis appuyez sur « Envoyer l’exercice et notifier l’élève ».";
+  const status=root.querySelector("#studentExerciseStatus")||exerciseForm.querySelector("p[role=status]");if(status)status.textContent="Exercice Sīrah rempli. Vérifiez la consigne puis appuyez sur « Envoyer l’exercice et notifier l’élève » pour l’enregistrer.";
   showKey();
  });
  exerciseForm.insertAdjacentElement("beforebegin",panel);showKey();
