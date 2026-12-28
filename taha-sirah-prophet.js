@@ -225,6 +225,7 @@ function installSirahLessonBox(){
  if(subjectSummary&&target===sirahSubjectFolder)subjectSummary.insertAdjacentElement('afterend',box);else target.appendChild(box);
  if(sirahSubjectFolder)sirahSubjectFolder.open=true;
 }
+window.tahaSirahMountLessonBox=installSirahLessonBox;
 const sirahLessonBoxObserver=new MutationObserver(installSirahLessonBox);
 const sirahLessonBoxRoot=document.body;
 if(sirahLessonBoxRoot){/* Le dossier élève attribue parfois l’ID student-box-lessons après avoir inséré la rubrique. Observer aussi les changements d’ID/visibilité pour installer Sīra dès que la vraie boîte Leçons existe. */sirahLessonBoxObserver.observe(sirahLessonBoxRoot,{childList:true,subtree:true,attributes:true,attributeFilter:["id","hidden","class"]});installSirahLessonBox();}
