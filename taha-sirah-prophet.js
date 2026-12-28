@@ -23,17 +23,85 @@ const L=[
 ["مَاذَا تَرَكَ لِلْأُمَّةِ؟","Il a transmis le Coran et la Sunna, enseigné le tawḥīd, la prière, la miséricorde, la justice et la fraternité.","He conveyed the Qur’an and Sunnah, teaching tawḥīd, prayer, mercy, justice and brotherhood.","Mu jële na Al-Qur'aan ak Sunnah, jàngale tawhiid, julli, yërmande, jub ak mbokk.","بَلَّغَ الْقُرْآنَ وَالسُّنَّةَ، وَعَلَّمَ التَّوْحِيدَ وَالصَّلَاةَ وَالرَّحْمَةَ وَالْعَدْلَ وَالْأُخُوَّةَ.","Quels fondements a-t-il transmis ?","Le Coran et la Sunna","La poésie et le commerce","Les palais et les richesses",0,"Le Coran et la Sunna."],
 ["وَفَاتُهُ ﷺ","Il mourut à Médine en l’an 11 H (632), à l’âge de 63 ans selon l’avis le plus connu. Il fut enterré dans la chambre de ʿĀʾishah.","He died in Madinah in 11 AH (632), aged 63 according to the well-known view. He was buried in ʿĀʾishah’s room.","Mu dee na ci Madinah ci atum 11 Hijri (632), am na woon 63 at ci xalaat bi siiw. Ñu suul ko ca néegu Aishah.","تُوُفِّيَ بِالْمَدِينَةِ سَنَةَ ١١هـ (٦٣٢م)، وَكَانَ عُمْرُهُ ٦٣ سَنَةً عَلَى الْمَشْهُورِ، وَدُفِنَ فِي حُجْرَةِ عَائِشَةَ.","Où est-il décédé ?","À La Mecque","À Médine","À Ṭā’if",1,"À Médine, en l’an 11 H."]
 ];
-const style=document.createElement("style");style.textContent=".taha-sirah-card{display:flex;flex-direction:column;gap:10px;min-height:205px;padding:24px;border-radius:20px;border:1px solid #d7e4d9;background:linear-gradient(135deg,#f8f3e6,#eaf5ee);color:#174b39;text-decoration:none}.taha-sirah-card h3{margin:0}.taha-sirah-card p{line-height:1.6}.taha-sirah-card b{margin-top:auto}#tahaSirahBox{display:none;max-width:1180px;margin:24px auto;padding:clamp(16px,4vw,38px);background:#f7f7f0;border-radius:22px;color:#244334}#tahaSirahBox.open{display:block}.sirah-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.sirah-back,.sirah-item,.sirah-choice,.sirah-nav button{cursor:pointer;border-radius:10px;padding:10px 13px;border:1px solid #d3dfd5;background:white;color:#24523d}.sirah-lang{margin:18px 0}.sirah-lang select{padding:9px;border-radius:9px}.sirah-grid{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.8fr);gap:16px}.sirah-list,.sirah-detail{background:white;border:1px solid #e0e8df;border-radius:16px;padding:14px}.sirah-list{max-height:600px;overflow:auto}.sirah-item{display:block;width:100%;text-align:left;margin:3px 0}.sirah-item.active,.sirah-choice.good{background:#e2f3e8;border-color:#31855d}.sirah-detail h3{margin-top:0}.sirah-ar{font-family:'Noto Naskh Arabic',serif;direction:rtl;text-align:right;font-size:1.5rem;line-height:2;background:#faf7ef;padding:16px;border-radius:12px}.sirah-copy{line-height:1.8;padding:14px;background:#f8faf7;border-left:3px solid #b99b60;border-radius:8px}.sirah-ex{background:#edf5ef;padding:16px;border-radius:13px;margin-top:18px}.sirah-choice{display:block;width:100%;text-align:left;margin:7px 0}.sirah-feedback{font-weight:700;min-height:22px}.sirah-nav{display:flex;justify-content:space-between;margin-top:16px}.sirah-nav button{background:#176347;color:white;border:0}@media(max-width:700px){.sirah-grid{grid-template-columns:1fr}.sirah-list{max-height:240px}}";document.head.appendChild(style);
-const hub=document.querySelector("#cours .learning-hub-grid");if(!hub)return;
-const card=document.createElement("a");card.className="taha-sirah-card";card.href="#sirah-prophet";card.innerHTML="<span lang='ar' dir='rtl'>السِّيرَةُ النَّبَوِيَّةُ ﷺ</span><h3>Sīrah du Prophète Muhammad ﷺ</h3><p>Leçons et exercices en arabe, français, anglais et wolof.</p><b>Ouvrir cette matière →</b>";hub.appendChild(card);
-const box=document.createElement("section");box.id="tahaSirahBox";box.innerHTML="<div class='sirah-head'><div><span class='eyebrow'>MATIÈRE · SĪRAH AN-NABAWIYYAH</span><h2>La vie du Prophète Muhammad ﷺ</h2><small>20 leçons courtes · 20 exercices associés · 4 langues</small></div><button class='sirah-back' type='button'>← Retour aux matières</button></div><p>Choisissez un sujet, lisez la leçon puis répondez à la question correspondante. Les dates historiques discutées sont signalées avec prudence.</p><label class='sirah-lang'>Langue : <select><option value='1'>Français</option><option value='2'>English</option><option value='3'>Wolof</option><option value='4'>العربية</option></select></label><div class='sirah-grid'><nav class='sirah-list' aria-label='Liste des leçons'></nav><article class='sirah-detail' aria-live='polite'></article></div>";document.querySelector("#cours").insertAdjacentElement("afterend",box);
-let idx=0,lang=1,done=false;const nav=box.querySelector(".sirah-list"),detail=box.querySelector(".sirah-detail");
-function draw(){nav.innerHTML=L.map((x,i)=>"<button type='button' class='sirah-item "+(i===idx?"active":"")+"' data-i='"+i+"'>"+String(i+1).padStart(2,"0")+". "+x[0]+"</button>").join("");const x=L[idx],copy=x[lang],q=x[5],opts=x.slice(6,9);done=false;detail.innerHTML="<h3>"+x[0]+"</h3><p class='sirah-ar' lang='ar'>"+x[4]+"</p><p class='sirah-copy'>"+copy+"</p><div class='sirah-ex'><h3>✎ "+({1:"Exercice de la leçon",2:"Lesson exercise",3:"Natt bu jàng mi",4:"تَمْرِينُ الدَّرْسِ"}[lang])+"</h3><p>"+q+"</p>"+opts.map((o,i)=>"<button class='sirah-choice' type='button' data-a='"+i+"'>"+String.fromCharCode(65+i)+". "+o+"</button>").join("")+"<p class='sirah-feedback' role='status'></p><details><summary>"+({1:"Voir la réponse expliquée",2:"Show the answer",3:"Wone tontu bi",4:"إِظْهَارُ الْإِجَابَةِ"}[lang])+"</summary><p>"+x[10]+"</p></details></div><div class='sirah-nav'><button type='button' data-step='-1' "+(idx===0?"disabled":"")+">← Précédente</button><button type='button' data-step='1' "+(idx===L.length-1?"disabled":"")+">Suivante →</button></div>";}
-function open(){box.classList.add("open");box.scrollIntoView({behavior:"smooth",block:"start"});draw()}
-function close(){box.classList.remove("open");document.querySelector("#cours").scrollIntoView({behavior:"smooth",block:"start"})}
-card.addEventListener("click",e=>{e.preventDefault();history.pushState(null,"","#sirah-prophet");open()});box.querySelector(".sirah-back").addEventListener("click",()=>{history.pushState(null,"","#cours");close()});nav.addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b){idx=+b.dataset.i;draw()}});box.querySelector("select").addEventListener("change",e=>{lang=+e.target.value;draw()});detail.addEventListener("click",e=>{const a=e.target.closest("[data-a]"),step=e.target.closest("[data-step]");if(step){idx=Math.max(0,Math.min(L.length-1,idx+(+step.dataset.step)));draw()}if(a&&!done){done=true;const x=L[idx],choice=+a.dataset.a;detail.querySelectorAll("[data-a]").forEach(b=>{b.disabled=true;if(+b.dataset.a===x[9])b.classList.add("good")});detail.querySelector(".sirah-feedback").textContent=choice===x[9]?"✓ Bonne réponse !":"La bonne réponse est mise en évidence. Consultez l’explication."}});window.addEventListener("hashchange",()=>{if(location.hash==="#sirah-prophet")open();else box.classList.remove("open")});if(location.hash==="#sirah-prophet")open();
+
+/* Student-only entrance: the public course catalogue never exposes the Sīrah content. */
+function installStudentSirahDoor(){
+ const quick=document.querySelector("#studentPortalQuicklinks");
+ if(!quick||!document.body.classList.contains("taha-student-authenticated")||quick.querySelector("#tahaStudentSirahDoor"))return;
+ const card=document.createElement("button");card.type="button";card.id="tahaStudentSirahDoor";card.className="taha-home-box";
+ card.style.cssText="text-align:left;cursor:pointer;border:1px solid #d7e4d9;background:#edf5ef;color:#174b39;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px;width:100%";
+ card.innerHTML="<span class='eyebrow'>ESPACE PÉDAGOGIQUE PERSONNEL</span><h3 style='margin:0'>السِّيرَةُ النَّبَوِيَّةُ ﷺ</h3><b>Sīrah du Prophète Muhammad ﷺ</b><p style='margin:0'>Vos leçons envoyées par le professeur et vos exercices personnels.</p><span>Ouvrir mes leçons →</span>";
+ card.addEventListener("click",()=>{
+  const folder=document.querySelector("#studentFolder");
+  const door=[...(folder?.querySelectorAll("[data-subject-folder]")||[])].find(x=>/sirah|sīrah|sira|سيرة/i.test(x.dataset.subjectFolder||""));
+  if(door){door.open=true;door.scrollIntoView({behavior:"smooth",block:"center"});}
+  else{folder?.scrollIntoView({behavior:"smooth",block:"start"});let msg=folder?.querySelector("#tahaSirahEmptyNotice");if(!msg){msg=document.createElement("p");msg.id="tahaSirahEmptyNotice";msg.className="empty-state";msg.textContent="Aucune leçon de Sīrah ne vous a encore été envoyée. Votre professeur ajoutera vos leçons ici.";folder?.prepend(msg);}}
+ });
+ quick.prepend(card);
+}
+const studentDoorObserver=new MutationObserver(installStudentSirahDoor);
+studentDoorObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+
+installStudentSirahDoor();
+
+/* Admin global quick search: matching a student name opens that student's own folder. */
+function installTahaGlobalStudentSearch(){
+ const header=document.querySelector(".topbar"),adminTools=document.querySelector("#adminTools");
+ if(!header||!adminTools||header.querySelector("#tahaGlobalStudentSearch"))return;
+ const wrap=document.createElement("div");wrap.id="tahaGlobalStudentSearch";wrap.style.cssText="position:relative;min-width:190px;max-width:290px;flex:1 1 210px;z-index:30";
+ wrap.innerHTML="<label class='sr-only' for='tahaGlobalStudentSearchInput'>Rechercher un élève</label><input id='tahaGlobalStudentSearchInput' type='search' autocomplete='off' placeholder='🔎 Rechercher un élève…' style='width:100%;padding:10px 12px;border:1px solid #cbd9ce;border-radius:12px;background:#fff;color:#173d2c'><div id='tahaGlobalStudentSearchResults' hidden style='position:absolute;top:calc(100% + 6px);left:0;right:0;max-height:320px;overflow:auto;background:#fff;border:1px solid #d8e3da;border-radius:12px;box-shadow:0 12px 32px #1233;padding:6px'></div>";
+ const controls=header.querySelector(".header-controls");(controls||header).prepend(wrap);
+ const input=wrap.querySelector("input"),results=wrap.querySelector("#tahaGlobalStudentSearchResults");
+ function refreshVisibility(){wrap.hidden=adminTools.hidden||document.querySelector("#dashboardPanel")?.hidden!==false;}
+ function draw(){
+  const query=input.value.trim().toLocaleLowerCase("fr");results.innerHTML="";
+  if(query.length<1){results.hidden=true;return;}
+  const students=(window.tahaAdminStudents||[]).filter(s=>String(s.full_name||"").toLocaleLowerCase("fr").includes(query)).slice(0,12);
+  if(!students.length){results.innerHTML="<p style='padding:10px;margin:0'>Aucun élève trouvé.</p>";results.hidden=false;return;}
+  students.forEach(s=>{const button=document.createElement("button");button.type="button";button.style.cssText="display:block;width:100%;text-align:left;padding:10px;border:0;border-radius:8px;background:#fff;color:#174b39;cursor:pointer";button.textContent=s.full_name+" · ouvrir la boîte";button.addEventListener("click",()=>{
+   results.hidden=true;input.value=s.full_name;
+   const target=[...document.querySelectorAll("#studentList [data-student][data-student-section='info']")].find(el=>el.dataset.student===String(s.id));
+   if(target)target.click();else document.querySelector("#studentDirectory")?.scrollIntoView({behavior:"smooth",block:"start"});
+  });results.appendChild(button);});
+  results.hidden=false;
+ }
+ input.addEventListener("input",draw);
+ input.addEventListener("keydown",e=>{if(e.key==="Escape"){results.hidden=true;input.blur();}if(e.key==="Enter"){const first=results.querySelector("button");if(first){e.preventDefault();first.click();}}});
+ document.addEventListener("click",e=>{if(!wrap.contains(e.target))results.hidden=true;});
+ const observer=new MutationObserver(refreshVisibility);observer.observe(adminTools,{attributes:true,attributeFilter:["hidden"]});observer.observe(document.querySelector("#dashboardPanel"),{attributes:true,attributeFilter:["hidden"]});refreshVisibility();
+}
+const globalSearchObserver=new MutationObserver(installTahaGlobalStudentSearch);
+globalSearchObserver.observe(document.body,{childList:true,subtree:true});
+installTahaGlobalStudentSearch();
 
 const adminStyle=document.createElement("style");adminStyle.textContent=".taha-sirah-teacher-bank{border:1px solid #d7e4d9;border-radius:14px;background:#f3f8f3;padding:16px;margin:14px 0}.taha-sirah-teacher-bank select{display:block;width:100%;padding:10px;margin:8px 0;border:1px solid #cbd9ce;border-radius:9px}.taha-sirah-teacher-bank button{padding:10px 14px;border:0;border-radius:9px;background:#176347;color:white;cursor:pointer}.taha-sirah-teacher-bank .answer-key{margin-top:10px;padding:10px;background:#fff;border-radius:9px;line-height:1.6}";document.head.appendChild(adminStyle);
-function addTeacherBank(root){const form=root.querySelector("#studentExerciseForm");if(!form||root.querySelector(".taha-sirah-teacher-bank"))return;const panel=document.createElement("section");panel.className="taha-sirah-teacher-bank";panel.innerHTML="<b>📚 Banque d’exercices préparés · Sīrah du Prophète ﷺ</b><p>Choisissez une leçon pour charger automatiquement sa question dans le formulaire d’exercice de cet élève. La réponse correcte reste visible uniquement dans cet espace professeur.</p><label>Leçon à évaluer<select class='sirah-bank-select'></select></label><button type='button' class='sirah-bank-load'>Charger cet exercice dans le formulaire</button><div class='answer-key' hidden></div>";const select=panel.querySelector("select");select.innerHTML=L.map((x,i)=>"<option value='"+i+"'>"+(i+1)+". "+x[0]+"</option>").join("");const key=panel.querySelector(".answer-key");function showKey(){const x=L[Number(select.value)];key.hidden=false;key.innerHTML="<b>Corrigé réservé au professeur</b><p>"+x[5]+"</p><p><b>Réponse attendue :</b> "+x[6+x[9]]+"</p><p>"+x[10]+"</p>";}select.addEventListener("change",showKey);panel.querySelector(".sirah-bank-load").addEventListener("click",()=>{const x=L[Number(select.value)];form.elements.title.value="Sīrah — "+x[0];form.elements.subject.value="Sīrah du Prophète";form.elements.exercise_type.value="written";form.elements.instructions.value="Leçon : "+x[0]+"\n\nQuestion : "+x[5]+"\nA. "+x[6]+"\nB. "+x[7]+"\nC. "+x[8]+"\n\nConsigne : choisissez une seule réponse et expliquez brièvement votre choix.";form.elements.max_score.value="20";form.scrollIntoView({behavior:"smooth",block:"center"});const status=root.querySelector("#studentExerciseStatus");if(status)status.textContent="Exercice préparé. Vérifiez la consigne puis appuyez sur « Envoyer l’exercice et notifier l’élève ».";showKey();});form.insertAdjacentElement("beforebegin",panel);showKey();}
+
+function addTeacherBank(root){
+ const exerciseForm=root.querySelector("#studentExerciseForm"),lessonForm=root.querySelector("#studentLessonRecordForm");
+ if(!exerciseForm||root.querySelector(".taha-sirah-teacher-bank"))return;
+ const panel=document.createElement("section");panel.className="taha-sirah-teacher-bank";
+ panel.innerHTML="<b>📚 Banque pédagogique · Sīrah du Prophète ﷺ</b><p>Choisissez une leçon pour la préparer et l’envoyer uniquement à l’élève dont le dossier est ouvert. L’élève ne verra que les éléments enregistrés dans sa boîte personnelle.</p><label>Leçon<select class='sirah-bank-select'></select></label><div style='display:flex;gap:8px;flex-wrap:wrap'><button type='button' class='sirah-load-lesson'>Préparer la leçon</button><button type='button' class='sirah-bank-load'>Préparer l’exercice</button></div><div class='answer-key' hidden></div>";
+ const select=panel.querySelector("select");select.innerHTML=L.map((x,i)=>"<option value='"+i+"'>"+(i+1)+". "+x[0]+"</option>").join("");
+ const key=panel.querySelector(".answer-key");
+ function showKey(){const x=L[Number(select.value)];key.hidden=false;key.innerHTML="<b>Corrigé réservé au professeur</b><p>"+x[5]+"</p><p><b>Réponse attendue :</b> "+x[6+x[9]]+"</p><p>"+x[10]+"</p>";}
+ panel.querySelector(".sirah-load-lesson").addEventListener("click",()=>{
+  if(!lessonForm){key.hidden=false;key.textContent="Le formulaire d’ajout de leçon n’est pas disponible dans ce dossier.";return;}
+  const x=L[Number(select.value)];
+  lessonForm.elements.lesson_title.value="Sīrah — "+x[0];lessonForm.elements.subject.value="Sīrah du Prophète";
+  lessonForm.elements.lesson_notes.value="LEÇON · FRANÇAIS\n"+x[1]+"\n\nLESSON · ENGLISH\n"+x[2]+"\n\nJÀNG · WOLOF\n"+x[3]+"\n\nالدَّرْسُ · الْعَرَبِيَّةُ\n"+x[4];
+  lessonForm.scrollIntoView({behavior:"smooth",block:"center"});
+  const status=root.querySelector("#studentLessonRecordStatus");if(status)status.textContent="Leçon Sīrah préparée pour cet élève. Vérifiez la date puis appuyez sur « Enregistrer et envoyer dans la boîte de cet élève ».";
+  showKey();
+ });
+ panel.querySelector(".sirah-bank-load").addEventListener("click",()=>{
+  const x=L[Number(select.value)];
+  exerciseForm.elements.title.value="Sīrah — "+x[0];const subjectSelect=exerciseForm.elements.subject;if(![...subjectSelect.options].some(option=>option.value==="Sīrah du Prophète")){const option=document.createElement("option");option.value="Sīrah du Prophète";option.textContent="Sīrah du Prophète";subjectSelect.appendChild(option);}subjectSelect.value="Sīrah du Prophète";exerciseForm.elements.exercise_type.value="written";
+  exerciseForm.elements.instructions.value="Leçon : "+x[0]+"\n\nQuestion : "+x[5]+"\nA. "+x[6]+"\nB. "+x[7]+"\nC. "+x[8]+"\n\nConsigne : choisissez une seule réponse et expliquez brièvement votre choix.";
+  exerciseForm.elements.max_score.value="20";exerciseForm.scrollIntoView({behavior:"smooth",block:"center"});
+  const status=root.querySelector("#studentExerciseStatus");if(status)status.textContent="Exercice préparé pour cet élève. Vérifiez la consigne puis appuyez sur « Envoyer l’exercice et notifier l’élève ».";
+  showKey();
+ });
+ exerciseForm.insertAdjacentElement("beforebegin",panel);showKey();
+}
 const folder=document.querySelector("#studentFolder");if(folder){const mo=new MutationObserver(()=>addTeacherBank(folder));mo.observe(folder,{childList:true,subtree:true});addTeacherBank(folder);}
 })();
