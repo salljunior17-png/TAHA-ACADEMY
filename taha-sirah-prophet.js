@@ -428,3 +428,49 @@ installTahaGlobalStudentSearch();
   if(!openStudio())setTimeout(openStudio,250);
  },true);
 })();
+
+
+/* TAHA SĪRAH — launcher « Ouvrir le programmateur » dans la boîte Leçons.
+   Le studio existant (35 thèmes, page arabe/français, exercice et microphone)
+   est conservé et simplement présenté derrière un bouton explicite. */
+(()=>{"use strict";
+ if(window.__tahaSirahPlannerLauncherV1)return;
+ window.__tahaSirahPlannerLauncherV1=true;
+ const visible=el=>!!el&&!el.hidden&&getComputedStyle(el).display!=="none";
+ function mount(){
+  const root=document.querySelector("#tahaSirahSpecialLessonBox");
+  const teacher=root?.querySelector(".sirah-box-teacher");
+  if(!root||!teacher||!visible(root)||!visible(teacher))return;
+  let studio=teacher.querySelector(".sirah-teacher-studio");
+  if(!studio)return;
+  let card=teacher.querySelector("#tahaSirahPlannerLaunchCard");
+  if(!card){
+   card=document.createElement("section");
+   card.id="tahaSirahPlannerLaunchCard";
+   card.style.cssText="display:block;margin:12px 0;padding:18px;border:1px solid #e2cf91;border-radius:18px;background:linear-gradient(135deg,#fffdf6,#f5faf5);color:#173d2c";
+   card.innerHTML="<div style='font-size:12px;letter-spacing:.12em;font-weight:800;color:#a98b42'>COURS INDIVIDUEL · SĪRAH</div><h4 style='margin:9px 0 6px;font-size:19px'>📚 Programmateur des leçons de Sīrah du Prophète ﷺ</h4><p style='margin:0 0 14px;line-height:1.65'>Ouvrez le programmateur pour afficher tous les thèmes préparés. Choisissez un thème, consultez son cours en arabe et en français, puis préparez la leçon et enregistrez votre explication au microphone pour l’élève dont le dossier est ouvert.</p><button type='button' id='tahaSirahOpenPlannerBtn' style='display:block;width:100%;padding:15px 18px;border:0;border-radius:13px;background:#e9d18d;color:#173d2c;font-size:16px;font-weight:800;cursor:pointer'>Ouvrir le programmateur Sīrah →</button><p style='margin:9px 0 0;font-size:12px;color:#607568'>35 thèmes disponibles · Arabe · Français · Exercice · Microphone</p>";
+   teacher.insertBefore(card,studio);
+  }
+  if(!studio.dataset.plannerInitiallyHidden){
+   studio.dataset.plannerInitiallyHidden="yes";
+   studio.hidden=true;
+   studio.style.display="none";
+  }
+  const button=card.querySelector("#tahaSirahOpenPlannerBtn");
+  if(button&&!button.dataset.bound){
+   button.dataset.bound="yes";
+   button.addEventListener("click",()=>{
+    window.__tahaSirahTeacherStudioRequested=true;
+    studio.hidden=false;studio.removeAttribute("hidden");
+    studio.style.display="block";studio.style.visibility="visible";
+    card.hidden=true;card.style.display="none";
+    studio.scrollIntoView({behavior:"smooth",block:"start"});
+    studio.querySelector(".st-main")?.focus();
+   });
+  }
+ }
+ const observer=new MutationObserver(()=>mount());
+ const start=()=>{observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","style","class"]});mount();};
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+ window.addEventListener("taha-dashboard-ready",mount);
+})();
