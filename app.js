@@ -1761,7 +1761,7 @@ function bindTahaAdminRecitationNoticeButtons(items){
  items.querySelectorAll('[data-admin-open-recitation]').forEach(btn=>btn.addEventListener('click',async()=>{
   const id=btn.dataset.adminOpenRecitation,lessonId=btn.dataset.recitationLesson,folder=$('studentFolder');
   if(!id||!folder)return;folder.hidden=false;folder.innerHTML='<div class="folder-loading">Ouverture de la récitation…</div>';folder.scrollIntoView({behavior:'smooth',block:'start'});
-  try{await loadStudentFolder(id,true);const target=folder.querySelector('[data-subject-recitation-lesson="'+CSS.escape(String(lessonId))+'"]');const subject=target?.closest('[data-subject-recitation]');if(subject)subject.open=true;if(target){target.open=true;target.scrollIntoView({behavior:'smooth',block:'center'});}else folder.querySelector('#student-box-recitation')?.scrollIntoView({behavior:'smooth',block:'start'});}
+  try{await window.loadStudentFolder(id,true);const target=folder.querySelector('[data-subject-recitation-lesson="'+CSS.escape(String(lessonId))+'"]');const subject=target?.closest('[data-subject-recitation]');if(subject)subject.open=true;if(target){target.open=true;target.scrollIntoView({behavior:'smooth',block:'center'});}else folder.querySelector('#student-box-recitation')?.scrollIntoView({behavior:'smooth',block:'start'});}
   catch(err){folder.innerHTML='<div class="folder-error">Ouverture impossible : '+escapeTaha(err?.message||'Erreur')+'</div>';}
  }));
 }
@@ -1860,6 +1860,7 @@ function findExactArabicLetterRun(expectedLetters,spokenUnits,cursor=0,searchAhe
 
 let tahaStudentLessonInboxChannel=null;
 async function loadStudentFolder(studentId,adminView=false){
+ window.loadStudentFolder=loadStudentFolder;
  const quranSyncStyleId='taha-quran-sync-visual-styles';
  if(!document.getElementById(quranSyncStyleId)){
   const style=document.createElement('style');style.id=quranSyncStyleId;
@@ -4028,7 +4029,7 @@ async function loadTahaStudentStudioMedia(studentId){
  async function openBox(id,section){
   id=String(id||"").trim();
   section=String(section||"info").trim()||"info";
-  if(!id||typeof window.loadStudentFolder==="undefined"&&typeof loadStudentFolder!=="function")return;
+  if(!id||typeof window.loadStudentFolder!=="function")return;
   if(opening===id)return;
   opening=id;
   const folder=document.getElementById("studentFolder");
