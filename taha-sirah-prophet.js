@@ -741,3 +741,48 @@ installTahaGlobalStudentSearch();
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
  window.addEventListener("taha-dashboard-ready",ensure);
 })();
+
+
+/* Affichage garanti des 35 thèmes de Sīrah dans la rubrique Leçons de CHAQUE dossier élève.
+   Liste consultable par l'élève; aucun enregistrement existant n'est modifié. */
+(()=>{"use strict";
+ if(window.__tahaSirahAllTopicsInStudentBoxesV1)return;
+ window.__tahaSirahAllTopicsInStudentBoxesV1=true;
+ const titles=["Qui est le Prophète Muhammad ﷺ ?","Sa naissance et sa lignée","Ses parents et leur décès","Ceux qui l’ont élevé et protégé","Ses nourrices","Ses activités avant la prophétie","Son mariage avec Khadījah","Le début de la révélation","Son caractère et ses qualités","Ses épouses, les Mères des croyants","Ses enfants","L’Hégire vers Médine","La bataille de Badr","La bataille de Uḥud","La bataille du Fossé (al-Khandaq)","Le pacte d’al-Ḥudaybiyyah","La conquête de La Mecque","La bataille de Ḥunayn","L’expédition de Tabūk","Les miracles du Prophète ﷺ","Ce qu’il a transmis à la communauté","Son décès ﷺ","Ses parents : ʿAbd Allāh et Āminah","Son allaitement : sa mère et Thuwaybah","Ḥalīmah as-Saʿdiyyah et les bénédictions de l’allaitement","L’ouverture de sa poitrine pendant l’enfance","Sa lignée et sa famille","Sa naissance pendant l’année de l’Éléphant","Son enfance et la protection de son grand-père et de son oncle","La véracité et la loyauté avant la prophétie","Son mariage avec Khadījah et son soutien","La révélation et les premiers versets","La prédication secrète puis publique","L’Hégire et la construction de la communauté à Médine","Le pèlerinage d’adieu et ses grandes recommandations"];
+ function mount(){
+  const boxes=[...document.querySelectorAll("#student-box-lessons, .taha-student-content-panel[data-student-panel='lessons']")];
+  boxes.forEach(box=>{
+   if(box.querySelector("#tahaSirahAllPreparedTopicsV1"))return;
+   const card=document.createElement("section");
+   card.id="tahaSirahAllPreparedTopicsV1";
+   card.style.cssText="display:block!important;visibility:visible!important;width:100%;box-sizing:border-box;margin:22px 0 12px;padding:17px;border:2px solid #b8d7c2;border-radius:17px;background:#f4faf5;color:#173d2c";
+   const heading=document.createElement("div");
+   heading.innerHTML="<div style='font-size:11px;font-weight:800;letter-spacing:.07em'>TAHA ACADEMY · SĪRAH DU PROPHÈTE ﷺ</div><h3 style='margin:7px 0;font-family:Amiri,serif;font-size:24px'>السِّيرَةُ النَّبَوِيَّةُ ﷺ</h3><p style='margin:0 0 12px;line-height:1.6'>Les 35 thèmes déjà préparés. Appuyez sur un thème pour afficher son contenu de cours.</p><strong style='display:block;margin:0 0 10px;color:#176347'>35 thèmes disponibles</strong>";
+   const list=document.createElement("div");
+   list.style.cssText="display:grid;grid-template-columns:1fr;gap:7px";
+   const curriculum=window.tahaSirahCurriculum||[];
+   titles.forEach((title,index)=>{
+    const item=curriculum[index];
+    const detail=document.createElement("details");
+    detail.style.cssText="display:block;border:1px solid #d3e3d6;border-radius:11px;background:#fff;overflow:hidden";
+    const summary=document.createElement("summary");
+    summary.textContent=String(index+1).padStart(2,"0")+" · "+title;
+    summary.style.cssText="display:block;padding:12px;cursor:pointer;font-weight:750;line-height:1.55;color:#173d2c";
+    const body=document.createElement("div");
+    body.style.cssText="padding:12px;border-top:1px solid #e5eee6;line-height:1.8";
+    if(item){
+      if(item[4]){const ar=document.createElement("p");ar.lang="ar";ar.dir="rtl";ar.textContent=item[4];ar.style.cssText="font-family:Amiri,'Noto Naskh Arabic',serif;font-size:23px;line-height:2;text-align:right;margin:0 0 8px";body.append(ar);}
+      const fr=document.createElement("p");fr.textContent=item[1]||title;fr.style.margin="0";body.append(fr);
+    }else{
+      const p=document.createElement("p");p.textContent=title;p.style.margin="0";body.append(p);
+    }
+    detail.append(summary,body);list.append(detail);
+   });
+   card.append(heading,list);
+   box.appendChild(card);
+  });
+ }
+ function start(){mount();const observer=new MutationObserver(mount);observer.observe(document.body,{childList:true,subtree:true});}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+ window.addEventListener("taha-dashboard-ready",mount);
+})();
