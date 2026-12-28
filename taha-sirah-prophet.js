@@ -935,3 +935,62 @@ installTahaGlobalStudentSearch();
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
  new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});
 })();
+
+/* V10 — point d'entrée unique et robuste dans la matière Sīrah de chaque boîte élève. */
+(()=>{"use strict";
+ if(window.__tahaSirahSubjectEntryV10)return;window.__tahaSirahSubjectEntryV10=true;
+ const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+ function mount(){
+  const lessons=document.querySelector("#student-box-lessons")||document.querySelector('.taha-student-content-panel[data-student-panel="lessons"]');
+  if(!lessons)return;
+  let subject=lessons.querySelector('.student-subject-folder[data-subject-folder="Sīrah du Prophète"]');
+  if(!subject)subject=[...lessons.querySelectorAll(".student-subject-folder")].find(x=>norm(x.dataset.subjectFolder||x.textContent).includes("sirah du prophete"));
+  if(!subject){
+   const wrap=lessons.querySelector(".student-subject-folders")||lessons;
+   subject=document.createElement("details");subject.className="student-subject-folder";subject.dataset.subjectFolder="Sīrah du Prophète";
+   subject.innerHTML="<summary class='student-subject-folder-summary'><div class='student-subject-folder-title'><h5>السِّيرَةُ النَّبَوِيَّةُ ﷺ — Sīrah du Prophète Muhammad ﷺ</h5><span>35 thèmes · 4 langues · cours et exercices</span></div></summary>";
+   wrap.appendChild(subject);
+  }
+  subject.hidden=false;subject.removeAttribute("hidden");
+  let launch=subject.querySelector("#tahaSirahPlannerOpenV10");
+  if(!launch){
+   launch=document.createElement("button");launch.id="tahaSirahPlannerOpenV10";launch.type="button";
+   launch.textContent="📚 OUVRIR LE PROGRAMMATEUR DES 35 THÈMES DE SĪRAH ﷺ";
+   launch.style.cssText="display:block;width:100%;box-sizing:border-box;margin:12px 0;padding:15px;border:0;border-radius:12px;background:#176347;color:#fff;font-size:16px;font-weight:800;cursor:pointer";
+   subject.appendChild(launch);
+  }
+  let status=subject.querySelector("#tahaSirahPlannerStatusV10");
+  if(!status){status=document.createElement("p");status.id="tahaSirahPlannerStatusV10";status.setAttribute("role","status");status.style.cssText="font-size:13px;margin:8px 0;color:#496452";launch.insertAdjacentElement("afterend",status);}
+  if(!launch.dataset.bound){
+   launch.dataset.bound="yes";
+   launch.addEventListener("click",()=>{
+    subject.open=true;
+    if(typeof window.tahaSirahMountLessonBox==="function")window.tahaSirahMountLessonBox();
+    const root=document.querySelector("#tahaSirahSpecialLessonBox");
+    if(!root){status.textContent="Le contenu des 35 thèmes est en cours de chargement. Réessayez dans un instant.";return;}
+    root.hidden=false;root.removeAttribute("hidden");root.style.setProperty("display","block","important");
+    const topics=root.querySelector(".sirah-box-topics");if(topics){topics.hidden=false;topics.style.setProperty("display","grid","important");}
+    const teacher=root.querySelector(".sirah-box-teacher");
+    const profile=window.tahaCallContext?.profile||window.currentTahaProfile||window.tahaCurrentProfile||{};
+    const role=norm(profile.role||profile.user_role||profile.account_role||profile.type);
+    const admin=["admin","administrator","administrateur","founder","superadmin","owner","teacher","director","staff"].includes(role)||!!document.querySelector("#adminTools:not([hidden])");
+    if(admin){
+     window.__tahaSirahTeacherStudioRequested=true;
+     if(teacher){teacher.hidden=false;teacher.style.setProperty("display","block","important");}
+     if(typeof window.tahaSirahMountTeacherStudio==="function")window.tahaSirahMountTeacherStudio();
+     const studio=root.querySelector(".sirah-teacher-studio");
+     if(studio){studio.hidden=false;studio.style.setProperty("display","block","important");studio.scrollIntoView({behavior:"smooth",block:"start"});status.textContent="35 thèmes chargés. Choisissez un thème et l’une des quatre langues : arabe, français, anglais ou wolof.";}
+     else status.textContent="Le programmateur se charge. Réessayez dans un instant.";
+    }else{
+     root.scrollIntoView({behavior:"smooth",block:"start"});
+     status.textContent="Programme Sīrah ouvert : choisissez un thème pour consulter la leçon.";
+    }
+   });
+  }
+  const root=document.querySelector("#tahaSirahSpecialLessonBox");
+  if(root&&root.parentElement!==subject){const summary=subject.querySelector(":scope > summary");if(summary)summary.insertAdjacentElement("afterend",root);else subject.appendChild(root);}
+ }
+ const start=()=>{mount();new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});};
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+ window.addEventListener("taha-dashboard-ready",mount);
+})();
