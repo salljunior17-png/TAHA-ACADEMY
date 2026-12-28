@@ -2632,28 +2632,7 @@ async function loadStudentFolder(studentId,adminView=false){
    // Toutes les rubriques restent visibles dans la même boîte pédagogique.
    [...folderGrid.children].forEach(el=>{el.hidden=false;});
    lessonSection.id='student-box-lessons';exerciseSection.id='student-box-exercises';mediaSection.id='student-box-media';
-   /* Affichage direct et fiable des 35 thèmes : cette rubrique est la vraie boîte Leçons
-      construite pour le dossier élève. Ne dépend pas d'un observer ni d'un autre script. */
-   if(!lessonSection.querySelector('#tahaSirahTopicsDirect')){
-    const sirahCard=document.createElement('section');sirahCard.id='tahaSirahTopicsDirect';
-    sirahCard.style.cssText='display:block!important;visibility:visible!important;box-sizing:border-box;width:100%;margin:20px 0;padding:16px;border:2px solid #b8d7c2;border-radius:16px;background:#f3faf4;color:#173d2c';
-    const intro=document.createElement('div');intro.innerHTML="<strong style='font-size:11px;letter-spacing:.06em'>TAHA ACADEMY · SĪRAH DU PROPHÈTE ﷺ</strong><h3 style='font-family:Amiri,serif;font-size:24px;margin:8px 0'>السِّيرَةُ النَّبَوِيَّةُ ﷺ</h3><p style='margin:0 0 10px'>Tous les thèmes préparés sont affichés ici. Ouvrez un thème pour consulter son contenu.</p><b style='color:#176347'>35 thèmes préparés</b>";
-    const topicList=document.createElement('div');topicList.style.cssText='display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px';
-    const preparedTitles=["Qui est le Prophète Muhammad ﷺ ?","Sa naissance et sa lignée","Ses parents et leur décès","Ceux qui l’ont élevé et protégé","Ses nourrices","Ses activités avant la prophétie","Son mariage avec Khadījah","Le début de la révélation","Son caractère et ses qualités","Ses épouses, les Mères des croyants","Ses enfants","L’Hégire vers Médine","La bataille de Badr","La bataille de Uḥud","La bataille du Fossé (al-Khandaq)","Le pacte d’al-Ḥudaybiyyah","La conquête de La Mecque","La bataille de Ḥunayn","L’expédition de Tabūk","Les miracles du Prophète ﷺ","Ce qu’il a transmis à la communauté","Son décès ﷺ","Ses parents : ʿAbd Allāh et Āminah","Son allaitement : sa mère et Thuwaybah","Ḥalīmah as-Saʿdiyyah et les bénédictions de l’allaitement","L’ouverture de sa poitrine pendant l’enfance","Sa lignée et sa famille","Sa naissance pendant l’année de l’Éléphant","Son enfance et la protection de son grand-père et de son oncle","La véracité et la loyauté avant la prophétie","Son mariage avec Khadījah et son soutien","La révélation et les premiers versets","La prédication secrète puis publique","L’Hégire et la construction de la communauté à Médine","Le pèlerinage d’adieu et ses grandes recommandations"];
-    preparedTitles.forEach((title,index)=>{
-     const item=(window.tahaSirahCurriculum||[])[index];
-     const details=document.createElement('details');details.style.cssText='border:1px solid #d4e5d7;border-radius:10px;background:white;overflow:hidden';
-     const summary=document.createElement('summary');summary.textContent=String(index+1).padStart(2,'0')+' · '+title;summary.style.cssText='padding:12px;cursor:pointer;font-weight:750;line-height:1.5';
-     const content=document.createElement('div');content.style.cssText='padding:12px;border-top:1px solid #e4eee6;line-height:1.8';
-     if(item&&item[4]){const ar=document.createElement('p');ar.lang='ar';ar.dir='rtl';ar.textContent=item[4];ar.style.cssText='font-family:Amiri,serif;font-size:23px;line-height:2;text-align:right;margin:0 0 8px';content.append(ar);}
-     const desc=document.createElement('p');desc.textContent=(item&&item[1])||title;desc.style.margin='0';content.append(desc);
-     details.append(summary,content);topicList.append(details);
-    });
-    const plannerButton=document.createElement('button');plannerButton.type='button';plannerButton.textContent='📚 Ouvrir le programmateur et préparer une leçon';plannerButton.style.cssText='display:block;width:100%;margin:12px 0 4px;padding:13px;border:0;border-radius:10px;background:#176347;color:#fff;font-weight:800;font-size:15px;cursor:pointer';plannerButton.addEventListener('click',()=>{if(typeof window.tahaSirahOpenTeacherStudio==='function'){window.tahaSirahOpenTeacherStudio();}else{plannerButton.insertAdjacentHTML('afterend',"<p role='status'>Le programmateur de Sīrah n’est pas encore chargé. Actualisez la page puis réessayez.</p>");}});sirahCard.append(intro,plannerButton,topicList);lessonSection.prepend(sirahCard);
-   }
-   /* Point d'ancrage explicite : le dossier élève vient de construire et d'identifier sa vraie rubrique Leçons. Monter la Sīrah maintenant, sans attendre une mutation DOM incertaine. */
-   if(typeof window.tahaSirahMountTeacherStudio==='function')window.tahaSirahMountTeacherStudio();
-  const showStudentMedia=(url,type,title)=>{
+     const showStudentMedia=(url,type,title)=>{
    const previous=document.getElementById('tahaStudentMediaViewer');previous?.remove();
    const overlay=document.createElement('div');overlay.id='tahaStudentMediaViewer';overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:16px;';
    const panel=document.createElement('section');panel.style.cssText='position:relative;width:min(960px,100%);max-height:92vh;background:#101820;border-radius:14px;padding:14px;color:white;display:flex;flex-direction:column;gap:10px;';
