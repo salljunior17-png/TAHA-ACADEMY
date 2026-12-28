@@ -89,7 +89,7 @@ function installTahaGlobalStudentSearch(){
      const href=item.el.getAttribute("href");if(href&&href.startsWith("#")){const target=document.querySelector(href);if(target){target.hidden=false;target.scrollIntoView({behavior:"smooth",block:"start"});}}
     }else{
      const panel=item.el.closest(".taha-student-content-panel");
-     if(panel){const open=document.querySelector('#studentFolder [data-open-student-panel="'+panel.dataset.studentPanel+'"]');if(open)open.click();else{panel.hidden=false;panel.scrollIntoView({behavior:"smooth",block:"start");}}
+     if(panel){const open=document.querySelector('#studentFolder [data-open-student-panel="'+panel.dataset.studentPanel+'"]');if(open)open.click();else{panel.hidden=false;panel.scrollIntoView({behavior:"smooth",block:"start"});}}
      else{item.el.hidden=false;item.el.scrollIntoView({behavior:"smooth",block:"start"});}
     }
    });
