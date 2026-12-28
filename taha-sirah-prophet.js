@@ -221,7 +221,8 @@ function installSirahLessonBox(){
  if(topics){topics.hidden=false;topics.removeAttribute("hidden");topics.style.display="grid";topics.style.visibility="visible";}
  box.hidden=false;box.removeAttribute("hidden");box.style.display="block";box.style.visibility="visible";
  const intro=box.querySelector("p");if(intro)intro.textContent="Choisissez un thème de Sīrah pour ouvrir la leçon en arabe et dans la langue sélectionnée. Les outils de préparation et le microphone sont réservés au professeur.";box.setAttribute("aria-label","Boîte Sīrah du Prophète");
- target.insertBefore(box,target.firstChild);
+ const subjectSummary=target.matches('details.student-subject-folder')?target.querySelector(':scope > summary'):null;
+ if(subjectSummary)subjectSummary.insertAdjacentElement('afterend',box);else target.insertBefore(box,target.firstChild);
  if(sirahSubjectFolder)sirahSubjectFolder.open=true;
 }
 const sirahLessonBoxObserver=new MutationObserver(installSirahLessonBox);
