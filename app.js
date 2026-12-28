@@ -3926,7 +3926,7 @@ async function loadTahaStudentStudioMedia(studentId){
   let items=[];
   const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("fr").trim();
   function candidates(){
-   const selectors=["#studentList .student-card","#studentList [data-student-card]","#studentFolder .student-box-section","#studentFolder .taha-student-content-panel","#studentFolder .student-lesson-card","#studentFolder [id^='student-lesson-']","#studentFolder details","#adminTools section","#dashboardPanel section[id]","#dashboardPanel article[id]"];
+   const selectors=["#studentList .student-card","#studentList [data-student-card]","#studentFolder .student-box-section","#studentFolder .taha-student-content-panel","#studentFolder .student-box-record","#studentFolder .student-subject-folder","#studentFolder .student-mastery-library-item","#studentFolder .student-lesson-card","#studentFolder [id^='student-lesson-']","#studentFolder details","#adminTools section","#adminTools a[href]","#adminTools button","#dashboardPanel section[id]","#dashboardPanel article[id]","#dashboardPanel a[href]","#dashboardPanel h1,#dashboardPanel h2,#dashboardPanel h3,#dashboardPanel h4"];
    const found=new Set();
    selectors.forEach(sel=>document.querySelectorAll(sel).forEach(el=>{
     if(found.has(el)||el.closest(".taha-global-search")||el.closest("#tahaMessenger")||el.closest("#tahaBooksLibrary"))return;
