@@ -292,14 +292,28 @@ installTahaGlobalStudentSearch();
   });
   studio.querySelector(".st-stop").addEventListener("click",()=>{if(recorder&&recorder.state!=="inactive")recorder.stop()});
   studio.querySelector(".st-send").addEventListener("click",()=>{
-   const form=document.querySelector("#studentLessonRecordForm");if(!form){status.textContent="Ouvrez d’abord le dossier de l’élève et le formulaire d’ajout de leçon.";return}
-   if(!blob){status.textContent="Enregistrez d’abord votre explication au microphone avant l’envoi.";return}
-   try{const type=blob.type||"audio/webm",ext=type.includes("mp4")?"mp4":"webm",file=new File([blob],"explication-sirah."+ext,{type}),input=form.elements.namedItem("audio_file");
-    if(!input){status.textContent="Le champ audio du formulaire n’est pas disponible. Enregistrez d’abord la leçon, puis importez le vocal dans Audio / vocal.";return}
+   const form=document.querySelector("#studentLessonRecordForm");
+   if(!form){status.textContent="Ouvrez d’abord le dossier de l’élève dans la boîte professeur.";return}
+   if(!blob){status.textContent="Enregistrez d’abord votre explication au microphone, puis écoutez-la avant l’envoi.";return}
+   try{
+    const x=current(),set=(name,value)=>{const field=form.elements.namedItem(name);if(field)field.value=value;};
+    set("lesson_title","Sīrah — "+x[0]);
+    const subject=form.elements.namedItem("subject");
+    if(subject){
+     if(![...subject.options].some(option=>option.value==="Sīrah du Prophète")){const option=document.createElement("option");option.value="Sīrah du Prophète";option.textContent="Sīrah du Prophète";subject.appendChild(option);}
+     subject.value="Sīrah du Prophète";subject.dispatchEvent(new Event("change",{bubbles:true}));
+    }
+    set("lesson_notes","السِّيرَةُ النَّبَوِيَّةُ ﷺ\n"+x[0]+"\n\nالنَّصُّ الْعَرَبِيُّ\n"+x[4]+"\n\nLEÇON EN FRANÇAIS\n"+x[1]+"\n\nLESSON IN ENGLISH\n"+x[2]+"\n\nJÀNG CI WOLOF\n"+x[3]+"\n\nQUESTION DE RÉVISION\n"+x[5]+"\n\n"+x[10]);
+    const date=form.elements.namedItem("lesson_date");if(date&&!date.value)date.value=new Date().toISOString().slice(0,10);
+    const type=blob.type||"audio/webm",ext=type.includes("mp4")?"mp4":"webm",file=new File([blob],"explication-sirah."+ext,{type});
+    const input=form.elements.namedItem("audio_file");
+    if(!input){status.textContent="Le champ audio du formulaire n’est pas disponible. Le vocal reste dans l’aperçu ; réessayez depuis le formulaire de leçon.";return}
     const dt=new DataTransfer();dt.items.add(file);input.files=dt.files;
-    const submit=form.querySelector('button[type="submit"]');if(submit)submit.click();else if(form.requestSubmit)form.requestSubmit();
-    status.textContent="Le formulaire d’envoi a été soumis. Vérifiez le message de confirmation du dossier élève.";
-   }catch(e){status.textContent="Le navigateur n’a pas pu joindre automatiquement le vocal. Importez-le dans le champ Audio / vocal."}
+    status.textContent="Envoi de « "+x[0]+" » et du vocal dans la boîte Sīrah de l’élève sélectionné…";
+    const submit=form.querySelector('button[type="submit"]');
+    if(form.requestSubmit)form.requestSubmit(submit||undefined);else if(submit)submit.click();
+    form.scrollIntoView({behavior:"smooth",block:"center"});
+   }catch(e){status.textContent="Envoi impossible : "+(e.message||"vérifiez le microphone et le formulaire de l’élève sélectionné.");}
   });
   box.appendChild(studio);
  }
