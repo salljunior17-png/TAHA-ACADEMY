@@ -179,9 +179,12 @@ function installSirahLessonBox(){
     teacher's directory in some sessions. Resolve the visible lesson area
     globally as a fallback so the Sīrah box is mounted in both views. */
  const folder=document.querySelector("#studentFolder")||document;
- const library=folder.querySelector(".student-mastery-library")||document.querySelector(".student-mastery-library");
+ /* Always mount the prepared Sīrah curriculum directly inside the student's
+    existing Leçons box, not inside a transient mastery sub-list. */
+ const lessonsBox=folder.querySelector("#student-box-lessons")||document.querySelector("#student-box-lessons");
  const lessonsPanel=folder.querySelector('.taha-student-content-panel[data-student-panel="lessons"]')||document.querySelector('.taha-student-content-panel[data-student-panel="lessons"]');
- const target=lessonsPanel||document.querySelector("#student-box-lessons")||library;
+ const library=folder.querySelector(".student-mastery-library")||document.querySelector(".student-mastery-library");
+ const target=lessonsBox||lessonsPanel||library;
  if(!target)return;
  const already=document.querySelector("#tahaSirahSpecialLessonBox");
  if(already){
