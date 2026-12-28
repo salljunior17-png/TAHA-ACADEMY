@@ -2580,6 +2580,8 @@ async function loadStudentFolder(studentId,adminView=false){
    // Toutes les rubriques restent visibles dans la même boîte pédagogique.
    [...folderGrid.children].forEach(el=>{el.hidden=false;});
    lessonSection.id='student-box-lessons';exerciseSection.id='student-box-exercises';mediaSection.id='student-box-media';
+   /* Point d'ancrage explicite : le dossier élève vient de construire et d'identifier sa vraie rubrique Leçons. Monter la Sīrah maintenant, sans attendre une mutation DOM incertaine. */
+   if(typeof window.tahaSirahMountLessonBox==='function')window.tahaSirahMountLessonBox();
   const showStudentMedia=(url,type,title)=>{
    const previous=document.getElementById('tahaStudentMediaViewer');previous?.remove();
    const overlay=document.createElement('div');overlay.id='tahaStudentMediaViewer';overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:16px;';
