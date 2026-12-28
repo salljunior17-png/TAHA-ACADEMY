@@ -58,14 +58,15 @@ function installTahaGlobalStudentSearch(){
  const input=wrap.querySelector("#tahaGlobalStudentSearchInput"),results=wrap.querySelector("#tahaGlobalStudentSearchResults");
  if(wrap.dataset.bound==="yes")return;wrap.dataset.bound="yes";
  function draw(){
-  const q=input.value.trim().toLocaleLowerCase("fr");results.replaceChildren();
+  const normalize=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("fr").replace(/\\s+/g," ").trim();
+  const q=normalize(input.value);results.replaceChildren();
   if(!q){results.hidden=true;return;}
   const items=[],seen=new Set();
   const add=(el,title,kind)=>{
-   if(!el||seen.has(el)||!((title+" "+(el.textContent||"")).toLocaleLowerCase("fr").includes(q)))return;
+   if(!el||seen.has(el)||!normalize(title+" "+(el.textContent||"")).includes(q))return;
    seen.add(el);items.push({el,title,kind});
   };
-  document.querySelectorAll("main section[id],main article[id],#studentFolder .taha-student-content-panel,#tahaSirahSpecialLessonBox").forEach(el=>{
+  document.querySelectorAll("main section[id],main article[id],#studentFolder .taha-student-content-panel,#studentFolder [data-exercise-card],#studentFolder [data-subject-folder],#tahaSirahSpecialLessonBox,#tahaSirahSpecialLessonBox details").forEach(el=>{
    const title=el.querySelector("h1,h2,h3,h4,h5")?.textContent?.trim()||el.getAttribute("aria-label")||el.id;
    add(el,title,"section");
   });
@@ -88,6 +89,7 @@ function installTahaGlobalStudentSearch(){
      if(panel){panel.click();return;}
      const href=item.el.getAttribute("href");if(href&&href.startsWith("#")){const target=document.querySelector(href);if(target){target.hidden=false;target.scrollIntoView({behavior:"smooth",block:"start"});}}
     }else{
+     let ancestor=item.el;while(ancestor&&ancestor!==document.body){if(ancestor.tagName==="DETAILS")ancestor.open=true;ancestor=ancestor.parentElement;}
      const panel=item.el.closest(".taha-student-content-panel");
      if(panel){const open=document.querySelector('#studentFolder [data-open-student-panel="'+panel.dataset.studentPanel+'"]');if(open)open.click();else{panel.hidden=false;panel.scrollIntoView({behavior:"smooth",block:"start"});}}
      else{item.el.hidden=false;item.el.scrollIntoView({behavior:"smooth",block:"start"});}
