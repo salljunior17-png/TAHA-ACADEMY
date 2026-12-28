@@ -181,14 +181,14 @@ function installSirahLessonBox(){
  const folder=document.querySelector("#studentFolder")||document;
  const library=folder.querySelector(".student-mastery-library")||document.querySelector(".student-mastery-library");
  const lessonsPanel=folder.querySelector('.taha-student-content-panel[data-student-panel="lessons"]')||document.querySelector('.taha-student-content-panel[data-student-panel="lessons"]');
- const target=library||lessonsPanel||document.querySelector("#student-box-lessons");
+ const target=lessonsPanel||library||document.querySelector("#student-box-lessons");
  if(!target)return;
  const already=document.querySelector("#tahaSirahSpecialLessonBox");
  if(already){
   if(already.parentElement!==target)target.appendChild(already);
   const form=folder.querySelector("#studentExerciseForm")||document.querySelector("#studentExerciseForm");
   const teacher=already.querySelector(".sirah-box-teacher");
-  if(form&&teacher)teacher.hidden=false;
+  if(form&&teacher){const role=window.tahaCallContext?.profile?.role;teacher.hidden=!["admin","director"].includes(role);}
   already.hidden=false;already.style.display="block";already.style.visibility="visible";
   return;
  }
@@ -212,7 +212,8 @@ function installSirahLessonBox(){
  L.forEach((item,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent=String(index+1)+". "+item[0];exerciseTopic.appendChild(option);});
  const exerciseForm=folder.querySelector("#studentExerciseForm")||document.querySelector("#studentExerciseForm");
  if(exerciseForm){
-  teacher.hidden=false;
+  const role=window.tahaCallContext?.profile?.role;
+  teacher.hidden=!["admin","director"].includes(role);
   const subject=exerciseForm.elements.namedItem("subject");
   if(subject&&!Array.from(subject.options).some(o=>o.value==="Sīrah du Prophète")){const option=document.createElement("option");option.value="Sīrah du Prophète";option.textContent="Sīrah du Prophète";subject.appendChild(option);}
   function updateAnswer(){const item=L[Number(exerciseTopic.value)||0];answer.textContent="Réponse correcte : "+item[6+item[9]]+" — "+item[10];}
@@ -233,7 +234,7 @@ function installSirahLessonBox(){
   });
  }
  box.style.display="block";box.style.visibility="visible";box.setAttribute("aria-label","Boîte Sīrah du Prophète");
- target.appendChild(box);
+ target.insertBefore(box,target.firstChild);
 }
 const sirahLessonBoxObserver=new MutationObserver(installSirahLessonBox);
 const sirahLessonBoxRoot=document.body;
