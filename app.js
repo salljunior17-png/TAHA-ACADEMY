@@ -1482,6 +1482,20 @@ async function loadStudentDirectory(){
  box.querySelectorAll('.student-card').forEach(card=>{const pin=card.querySelector('[data-student-menu-pin]');if(pin&&pinnedIds.has(String(pin.dataset.studentMenuPin))){card.classList.add('is-pinned');pin.textContent='Désépingler';}});
  const openStudentBox=async(studentId,section='info')=>{
   const folder=$('studentFolder');
+ // Délégation au conteneur : les boutons de chaque boîte restent fonctionnels même après
+ // le rechargement dynamique de la liste des élèves ou le remplacement de ses cartes.
+ if(!box.dataset.tahaDelegatedBoxOpen){
+  box.dataset.tahaDelegatedBoxOpen='1';
+  box.addEventListener('click',event=>{
+   const trigger=event.target.closest('button[data-student][data-student-section]');
+   if(!trigger||!box.contains(trigger))return;
+   event.preventDefault();event.stopPropagation();
+   const id=String(trigger.dataset.student||'').trim();
+   const section=String(trigger.dataset.studentSection||'info').trim()||'info';
+   if(id)void openStudentBox(id,section);
+  },true);
+ }
+
   folder.hidden=false;
   folder.innerHTML='<div class="folder-loading" role="status">Ouverture de la boîte de l’élève…</div>';
   folder.scrollIntoView({behavior:'smooth',block:'start'});
