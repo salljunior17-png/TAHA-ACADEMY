@@ -4019,3 +4019,58 @@ async function loadTahaStudentStudioMedia(studentId){
  const observer=new MutationObserver(mount);observer.observe(document.body,{childList:true,subtree:true});
 })();
 
+
+/* TAHA — ouverture fiable des boîtes élèves depuis la liste dynamique. */
+(()=>{"use strict";
+ if(window.__tahaStudentBoxGlobalOpenV1)return;
+ window.__tahaStudentBoxGlobalOpenV1=true;
+ let opening=null;
+ async function openBox(id,section){
+  id=String(id||"").trim();
+  section=String(section||"info").trim()||"info";
+  if(!id||typeof window.loadStudentFolder==="undefined"&&typeof loadStudentFolder!=="function")return;
+  if(opening===id)return;
+  opening=id;
+  const folder=document.getElementById("studentFolder");
+  const dashboard=document.getElementById("dashboardPanel");
+  if(dashboard){dashboard.hidden=false;dashboard.style.removeProperty("display");}
+  if(folder){
+   folder.hidden=false;
+   folder.removeAttribute("hidden");
+   folder.style.setProperty("display","block","important");
+   folder.style.setProperty("visibility","visible","important");
+   folder.setAttribute("aria-busy","true");
+   folder.innerHTML='<div class="folder-loading" role="status">Ouverture de la boîte pédagogique…</div>';
+   folder.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  try{
+   await loadStudentFolder(id,true);
+   if(folder){
+    folder.hidden=false;folder.removeAttribute("hidden");
+    folder.style.setProperty("display","block","important");
+    folder.style.setProperty("visibility","visible","important");
+    folder.removeAttribute("aria-busy");
+    const target=folder.querySelector("#student-box-"+CSS.escape(section));
+    if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
+    else folder.scrollIntoView({behavior:"smooth",block:"start"});
+   }
+  }catch(error){
+   if(folder){
+    folder.hidden=false;folder.removeAttribute("hidden");
+    folder.style.setProperty("display","block","important");
+    folder.removeAttribute("aria-busy");
+    folder.innerHTML='<div class="folder-error" role="alert"><b>Impossible d’ouvrir cette boîte.</b><p></p><button type="button" class="secondary-btn" data-taha-retry-box>Réessayer</button></div>';
+    folder.querySelector(".folder-error p").textContent=error?.message||"Erreur de chargement.";
+    folder.querySelector("[data-taha-retry-box]")?.addEventListener("click",()=>openBox(id,section),{once:true});
+    folder.scrollIntoView({behavior:"smooth",block:"start"});
+   }
+  }finally{opening=null;}
+ }
+ document.addEventListener("click",event=>{
+  const trigger=event.target.closest("#studentList button[data-student][data-student-section], #studentList button.student-open-full[data-student]");
+  if(!trigger)return;
+  event.preventDefault();event.stopImmediatePropagation();
+  openBox(trigger.dataset.student,trigger.dataset.studentSection||"info");
+ },true);
+ window.tahaOpenStudentBox=openBox;
+})();
