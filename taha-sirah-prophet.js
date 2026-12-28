@@ -138,7 +138,7 @@ function installSirahLessonBox(){
  if(already){
   if(already.parentElement!==target)target.appendChild(already);
   const form=folder.querySelector("#studentExerciseForm")||document.querySelector("#studentExerciseForm");
-  const teacherMode=isTahaSirahTeacher();
+  const teacherMode=isTahaSirahTeacher()||window.__tahaSirahTeacherStudioRequested===true;
   const teacher=already.querySelector(".sirah-box-teacher");
   if(teacher){teacher.hidden=!teacherMode;teacher.style.display=teacherMode?"block":"none";}
   /* La boîte Sīrah doit rester visible dans le dossier élève. Le programme
@@ -172,7 +172,7 @@ function installSirahLessonBox(){
   listen.addEventListener("click",()=>{if(!("speechSynthesis" in window)){audioState.textContent="La lecture vocale n’est pas prise en charge par ce navigateur.";return;}speechSynthesis.cancel();utteranceIndex=0;const arabicSpeech=new SpeechSynthesisUtterance(item[4]);arabicSpeech.lang="ar-SA";const translationSpeech=new SpeechSynthesisUtterance(item[labels[language.value]]);translationSpeech.lang=language.value==="fr"?"fr-FR":language.value==="en"?"en-US":language.value==="wo"?"fr-FR":"ar-SA";utterances=[arabicSpeech,translationSpeech];audioState.textContent="Lecture en cours : arabe puis traduction.";speakNext();});
   pause.addEventListener("click",()=>{if("speechSynthesis" in window){speechSynthesis.pause();audioState.textContent="Lecture mise en pause.";}});stop.addEventListener("click",()=>{if("speechSynthesis" in window)speechSynthesis.cancel();utterances=[];utteranceIndex=0;audioState.textContent="Lecture arrêtée.";});
   content.append(arabic,translation,audioPanel);
-  const teacherMode=isTahaSirahTeacher();
+  const teacherMode=isTahaSirahTeacher()||window.__tahaSirahTeacherStudioRequested===true;
   if(teacherMode){
    const mic=document.createElement("div");mic.style.cssText="margin-top:10px;padding:12px;border:1px solid #c8dccd;border-radius:12px;background:#fff";
    mic.innerHTML="<b>🎙️ Microphone du professeur</b><p style='margin:6px 0;font-size:13px'>Enregistrez votre explication pour ce thème, écoutez-la, puis envoyez-la à l’élève sélectionné.</p><div style='display:flex;gap:8px;flex-wrap:wrap'><button type='button' class='sirah-mic-start' style='padding:10px;border:0;border-radius:9px;background:#8b3b36;color:white;font-weight:700'>🎙️ Enregistrer</button><button type='button' class='sirah-mic-stop' disabled style='padding:10px;border:0;border-radius:9px;background:#53665a;color:white'>⏹ Arrêter</button></div><audio controls hidden style='width:100%;margin-top:9px'></audio><button type='button' class='sirah-mic-send' disabled style='width:100%;margin-top:9px;padding:11px;border:0;border-radius:9px;background:#176347;color:white;font-weight:700'>📨 Envoyer cette leçon et son vocal à l’élève</button><p class='sirah-mic-status' role='status' style='font-size:13px;margin:7px 0 0'>Microphone prêt.</p>";
@@ -189,7 +189,7 @@ function installSirahLessonBox(){
  L.forEach((item,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent=String(index+1)+". "+item[0];exerciseTopic.appendChild(option);});
  const exerciseForm=folder.querySelector("#studentExerciseForm")||document.querySelector("#studentExerciseForm");
  if(exerciseForm){
-  const teacherMode=isTahaSirahTeacher();
+  const teacherMode=isTahaSirahTeacher()||window.__tahaSirahTeacherStudioRequested===true;
   teacher.hidden=!teacherMode;
   const subject=exerciseForm.elements.namedItem("subject");
   if(subject&&!Array.from(subject.options).some(o=>o.value==="Sīrah du Prophète")){const option=document.createElement("option");option.value="Sīrah du Prophète";option.textContent="Sīrah du Prophète";subject.appendChild(option);}
@@ -210,7 +210,7 @@ function installSirahLessonBox(){
    setTimeout(()=>{if(status.isConnected)status.textContent="L’exercice a été lancé si le formulaire a confirmé son enregistrement. Vérifiez le message de statut du formulaire ci-dessous.";},1200);
   });
  }
- const teacherMode=isTahaSirahTeacher();
+ const teacherMode=isTahaSirahTeacher()||window.__tahaSirahTeacherStudioRequested===true;
  const teacherPanel=box.querySelector(".sirah-box-teacher");
  if(teacherPanel)teacherPanel.hidden=!teacherMode;
  if(topics)topics.hidden=true;
@@ -380,4 +380,22 @@ installTahaGlobalStudentSearch();
   actions.appendChild(card);
  }
  const observer=new MutationObserver(mount);observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","class","style"]});mount();
+})();
+
+/* Ouverture directe et fiable de l'atelier depuis le bouton « Préparer les leçons de Sīrah ». */
+(()=>{
+ if(window.__tahaSirahPrepareClickFix)return;
+ window.__tahaSirahPrepareClickFix=true;
+ document.addEventListener("click",event=>{
+  const button=event.target.closest("button");
+  if(!button||!/préparer les leçons de s[iī]rah/i.test(button.textContent||""))return;
+  window.__tahaSirahTeacherStudioRequested=true;
+  const root=document.querySelector("#tahaSirahSpecialLessonBox");
+  const teacher=root?.querySelector(".sirah-box-teacher");
+  if(root){root.hidden=false;root.removeAttribute("hidden");root.style.display="block";root.style.visibility="visible";}
+  if(teacher){teacher.hidden=false;teacher.removeAttribute("hidden");teacher.style.display="block";teacher.style.visibility="visible";}
+  const studio=teacher?.querySelector(".sirah-teacher-studio");
+  if(studio){studio.hidden=false;studio.removeAttribute("hidden");studio.style.display="block";studio.style.visibility="visible";studio.scrollIntoView({behavior:"smooth",block:"center"});studio.querySelector(".st-main")?.focus();}
+  else if(root){root.scrollIntoView({behavior:"smooth",block:"center"});}
+ },true);
 })();
