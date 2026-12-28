@@ -131,8 +131,6 @@ function installSirahLessonBox(){
  const library=folder.querySelector(".student-mastery-library")||document.querySelector(".student-mastery-library");
  const target=lessonsBox||lessonsPanel||library;
  if(!target)return;
- /* Côté élève, ne pas afficher le catalogue pédagogique non publié : les vraies leçons publiées sont rendues par student_lesson_records dans la matière Sīrah. */
- if(!isTahaSirahTeacher()){document.querySelector('#tahaSirahSpecialLessonBox')?.remove();return;}
  const already=document.querySelector("#tahaSirahSpecialLessonBox");
  if(already){
   if(already.parentElement!==target)target.appendChild(already);
@@ -206,8 +204,8 @@ function installSirahLessonBox(){
  const teacherMode=isTahaSirahTeacher();
  const teacherPanel=box.querySelector(".sirah-box-teacher");
  if(teacherPanel)teacherPanel.hidden=!teacherMode;
- /* Le programme complet est réservé au professeur : l'élève ne voit que les leçons réellement préparées et publiées dans sa boîte Leçons. */
- if(!teacherMode){topics.hidden=true;const intro=box.querySelector("p");if(intro)intro.textContent="Les leçons préparées et publiées par votre professeur apparaîtront dans votre boîte Leçons.";}
+ /* Les thèmes L constituent le programme de Sīrah déjà préparé : ils sont visibles et lisibles par les élèves. Les outils de préparation, le microphone et l'envoi restent réservés au professeur. Les leçons enregistrées et personnalisées s'ajoutent aussi dans student_lesson_records. */
+ if(!teacherMode){topics.hidden=false;const intro=box.querySelector("p");if(intro)intro.textContent="Voici les leçons de Sīrah du Prophète Muhammad ﷺ déjà préparées. Ouvrez chaque thème pour lire le cours et écouter la lecture.";}
  box.hidden=false;box.style.display="block";box.style.visibility="visible";box.setAttribute("aria-label","Boîte Sīrah du Prophète");
  target.insertBefore(box,target.firstChild);
 }
