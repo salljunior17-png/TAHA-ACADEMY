@@ -134,11 +134,11 @@ function installSirahLessonBox(){
  const studentRoot=folder.querySelector("#studentFolder")||folder.querySelector("#student-box-lessons")||folder.querySelector("#student-box-courses")||folder.querySelector(".student-folder-content")||folder.querySelector(".student-box-grid")||folder;
  const sirahSubjectFolder=lessonsBox?.querySelector('.student-subject-folder[data-subject-folder="Sīrah du Prophète"]')||document.querySelector('.student-subject-folder[data-subject-folder="Sīrah du Prophète"]');
  /* Installer les 35 leçons dans le dossier Sīrah lui-même, pas au-dessus de toutes les matières. */
- const target=lessonsBox||lessonsPanel||sirahSubjectFolder||library||studentRoot;
+ const target=sirahSubjectFolder||lessonsBox||lessonsPanel||library||studentRoot;
  if(!target||target===document)return;
  const already=document.querySelector("#tahaSirahSpecialLessonBox");
  if(already){
-  if(already.parentElement!==target)target.appendChild(already);
+  if(sirahSubjectFolder&&already.parentElement!==sirahSubjectFolder){const summary=sirahSubjectFolder.querySelector(":scope > summary");if(summary)summary.insertAdjacentElement("afterend",already);else sirahSubjectFolder.appendChild(already);}else if(already.parentElement!==target)target.appendChild(already);
   if(sirahSubjectFolder)sirahSubjectFolder.open=true;
   const form=folder.querySelector("#studentExerciseForm")||document.querySelector("#studentExerciseForm");
   const teacherMode=isTahaSirahTeacher()||window.__tahaSirahTeacherStudioRequested===true;
@@ -222,7 +222,7 @@ function installSirahLessonBox(){
  box.hidden=false;box.removeAttribute("hidden");box.style.display="block";box.style.visibility="visible";
  const intro=box.querySelector("p");if(intro)intro.textContent="Choisissez un thème de Sīrah pour ouvrir la leçon en arabe et dans la langue sélectionnée. Les outils de préparation et le microphone sont réservés au professeur.";box.setAttribute("aria-label","Boîte Sīrah du Prophète");
  const subjectSummary=target.matches('details.student-subject-folder')?target.querySelector(':scope > summary'):null;
- if(subjectSummary&&target===sirahSubjectFolder)subjectSummary.insertAdjacentElement('afterend',box);else target.appendChild(box);
+ if(sirahSubjectFolder){const summary=sirahSubjectFolder.querySelector(":scope > summary");if(summary)summary.insertAdjacentElement("afterend",box);else sirahSubjectFolder.appendChild(box);}else target.appendChild(box);
  if(sirahSubjectFolder)sirahSubjectFolder.open=true;
 }
 window.tahaSirahMountLessonBox=installSirahLessonBox;
@@ -285,9 +285,9 @@ installTahaGlobalStudentSearch();
   if(studio)return;
   studio=document.createElement("section");studio.className="sirah-teacher-studio";
   studio.style.cssText="display:block;margin-top:14px;padding:16px;border:1px solid #c8dccd;border-radius:14px;background:#f7fbf7";
-  studio.innerHTML="<h4 style='margin:0 0 8px'>📚 Préparer une leçon de Sīrah</h4><p style='margin:0 0 12px;line-height:1.6'>Choisissez directement l’une des 35 leçons préparées. Chaque sélection ouvre sa page complète en arabe et en français.</p><label style='display:block;font-weight:700;margin:10px 0 6px'>🔎 Rechercher un thème parmi les 35 leçons<input class='st-search' type='search' placeholder='Ex. naissance, Hégire, Badr, parents…' autocomplete='off' style='display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border:1px solid #b8cdbd;border-radius:9px'></label><p class='st-search-count' aria-live='polite' style='font-size:12px;margin:0 0 7px;color:#53665a'>35 thèmes disponibles</p><div class='st-theme-list' style='display:grid;grid-template-columns:1fr;gap:7px;margin:10px 0 14px'></div><label style='display:block;font-weight:700;margin:8px 0'>Thème choisi<select class='st-main' style='width:100%;padding:11px;border:1px solid #b8cdbd;border-radius:9px'></select></label><label style='display:block;font-weight:700;margin:8px 0'>Sous-thème / leçon<select class='st-sub' style='width:100%;padding:11px;border:1px solid #b8cdbd;border-radius:9px'></select></label><div class='st-page' style='margin:12px 0;padding:16px;border:1px solid #dce8de;border-radius:12px;background:#fff'><div style='font-size:11px;letter-spacing:.08em;color:#53725f;font-weight:800'>PAGE DE COURS · TAHA ACADEMY</div><h3 class='st-title' style='margin:8px 0;font-family:Amiri,serif;color:#174b39'></h3><div class='st-ar' lang='ar' dir='rtl' style='font-family:Amiri,\"Noto Naskh Arabic\",serif;font-size:25px;line-height:2.1;text-align:right;margin:12px 0'></div><div class='st-fr' style='font-size:16px;line-height:1.85;color:#263d30'></div><div class='st-lesson-note' style='margin-top:12px;padding:10px;background:#f1f7f1;border-radius:8px;font-size:14px'></div></div><div style='display:flex;gap:8px;flex-wrap:wrap'><button type='button' class='st-prepare' style='flex:1;padding:12px;border:0;border-radius:9px;background:#176347;color:#fff;font-weight:800'>📄 Préparer la fiche du cours</button><button type='button' class='st-exercise' style='flex:1;padding:12px;border:0;border-radius:9px;background:#eaf2ec;color:#174b39;font-weight:800'>✍️ Préparer un exercice</button></div><div style='margin-top:12px;padding:12px;border:1px solid #d8e5da;border-radius:12px;background:#fff'><b>🎙️ Enregistrement de l’explication du professeur</b><p style='margin:6px 0;font-size:13px'>Enregistrez votre explication, arrêtez, écoutez-la, puis envoyez-la à l’élève dont le dossier est ouvert.</p><div style='display:flex;gap:8px;flex-wrap:wrap'><button type='button' class='st-record' style='padding:11px;border:0;border-radius:9px;background:#8b3b36;color:#fff;font-weight:800'>🎙️ Enregistrer</button><button type='button' class='st-stop' disabled style='padding:11px;border:0;border-radius:9px;background:#53665a;color:#fff;font-weight:800'>⏹ Arrêter</button></div><audio class='st-playback' controls hidden style='width:100%;margin-top:10px'></audio></div><p class='st-status' role='status' style='font-size:13px;line-height:1.6;margin:8px 0'>Choisissez une leçon parmi les 35 thèmes pour afficher sa page complète, puis utilisez le microphone.</p><button type='button' class='st-send' style='width:100%;padding:13px;border:0;border-radius:10px;background:#0c604c;color:#fff;font-weight:800'>📨 Envoyer cette leçon et son audio à cet élève</button>";
-  const main=studio.querySelector(".st-main"),sub=studio.querySelector(".st-sub"),themeList=studio.querySelector(".st-theme-list");
-  const title=studio.querySelector(".st-title"),ar=studio.querySelector(".st-ar"),fr=studio.querySelector(".st-fr"),note=studio.querySelector(".st-lesson-note"),status=studio.querySelector(".st-status");
+  studio.innerHTML="<h4 style='margin:0 0 8px'>📚 Préparer une leçon de Sīrah</h4><p style='margin:0 0 12px;line-height:1.6'>Choisissez un thème parmi les 35, sélectionnez la langue du cours, étudiez sa fiche puis enregistrez votre explication pour l’élève.</p><label style='display:block;font-weight:700;margin:10px 0 6px'>🌍 Langue du cours<select class='st-language' style='display:block;width:100%;padding:11px;border:1px solid #b8cdbd;border-radius:9px'><option value='fr'>🇫🇷 Français</option><option value='ar'>🇸🇦 العربية</option><option value='wo'>🇸🇳 Wolof</option><option value='en'>🇬🇧 English</option></select></label><label style='display:block;font-weight:700;margin:10px 0 6px'>🔎 Rechercher un thème parmi les 35<input class='st-search' type='search' placeholder='Naissance, Hégire, Badr, parents…' autocomplete='off' style='display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border:1px solid #b8cdbd;border-radius:9px'></label><p class='st-search-count' aria-live='polite' style='font-size:12px;margin:0 0 7px;color:#53665a'>35 thèmes disponibles</p><div class='st-theme-list' style='display:grid;grid-template-columns:1fr;gap:7px;margin:10px 0 14px'></div><label style='display:block;font-weight:700;margin:8px 0'>Thème choisi<select class='st-main' style='width:100%;padding:11px;border:1px solid #b8cdbd;border-radius:9px'></select></label><label style='display:block;font-weight:700;margin:8px 0'>Leçon sélectionnée<select class='st-sub' style='width:100%;padding:11px;border:1px solid #b8cdbd;border-radius:9px'></select></label><div class='st-page' style='margin:12px 0;padding:16px;border:1px solid #dce8de;border-radius:12px;background:#fff'><div style='font-size:11px;letter-spacing:.08em;color:#53725f;font-weight:800'>PAGE DE COURS · TAHA ACADEMY</div><h3 class='st-title' style='margin:8px 0;font-family:Amiri,serif;color:#174b39'></h3><div class='st-ar' lang='ar' dir='rtl' style='font-family:Amiri,serif;font-size:25px;line-height:2.1;text-align:right;margin:12px 0'></div><div class='st-fr' style='font-size:16px;line-height:1.85;color:#263d30'></div><div class='st-detail' style='margin-top:14px;padding:14px;background:#f5faf5;border:1px solid #dbe8dd;border-radius:10px;line-height:1.8'></div><div class='st-lesson-note' style='margin-top:12px;padding:10px;background:#f1f7f1;border-radius:8px;font-size:14px'></div></div>;
+  const main=studio.querySelector(".st-main"),sub=studio.querySelector(".st-sub"),themeList=studio.querySelector(".st-theme-list"),language=studio.querySelector(".st-language");
+  const title=studio.querySelector(".st-title"),ar=studio.querySelector(".st-ar"),fr=studio.querySelector(".st-fr"),detail=studio.querySelector(".st-detail"),note=studio.querySelector(".st-lesson-note"),status=studio.querySelector(".st-status");
   groups.forEach((g,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=String(i+1).padStart(2,"0")+" · "+g[0];main.appendChild(o);
    const b=document.createElement("button");b.type="button";b.textContent=String(i+1).padStart(2,"0")+" · "+g[0];b.style.cssText="width:100%;padding:10px 12px;text-align:left;border:1px solid #d5e3d8;border-radius:9px;background:#fff;color:#174b39;font-weight:700;cursor:pointer";b.addEventListener("click",()=>{main.value=String(i);main.dispatchEvent(new Event("change"));sub.focus();});themeList.appendChild(b);
   });
@@ -302,18 +302,26 @@ installTahaGlobalStudentSearch();
   }
   function render(){
    const x=curriculum[selectedIndex()];if(!x)return;
-   title.textContent=titles[selectedIndex()]||x[0];ar.textContent=x[4]||"";fr.textContent=x[1]||"";
-   note.textContent="Question de révision : "+(x[5]||"Relisez le cours et retenez les informations essentielles.")+" — "+(x[10]||"");
+   const lang=language.value,contentIndex={fr:1,en:2,wo:3,ar:4}[lang]||1;
+   title.textContent=lang==="ar"?(x[0]||titles[selectedIndex()]):(titles[selectedIndex()]||x[0]);title.lang=lang;title.dir=lang==="ar"?"rtl":"ltr";
+   ar.textContent=x[4]||"";fr.textContent=x[contentIndex]||x[1]||"";fr.lang=lang;fr.dir=lang==="ar"?"rtl":"ltr";fr.style.textAlign=lang==="ar"?"right":"left";fr.style.fontFamily=lang==="ar"?"Amiri,'Noto Naskh Arabic',serif":"inherit";
+   const labels={fr:["Question de compréhension","Réponse expliquée"],en:["Comprehension question","Explained answer"],wo:["Laaj ngir xam","Tontu ak leeral"],ar:["سُؤَالُ الْفَهْمِ","الْجَوَابُ وَالتَّوْضِيحُ"]}[lang];
+   detail.dir=lang==="ar"?"rtl":"ltr";detail.innerHTML="";
+   const qh=document.createElement("strong");qh.textContent=labels[0];detail.append(qh);
+   const q=document.createElement("p");q.textContent=x[5]||"";q.style.margin="5px 0 12px";detail.append(q);
+   const ah=document.createElement("strong");ah.textContent=labels[1];detail.append(ah);
+   const answer=document.createElement("p");answer.textContent=(x[6+Number(x[9]||0)]||"")+" — "+(x[10]||"");answer.style.margin="5px 0 0";detail.append(answer);
+   note.textContent=lang==="ar"?"خُلَاصَةُ الدَّرْسِ: "+(x[4]||""):lang==="en"?"Lesson summary: "+(x[2]||x[1]):lang==="wo"?"Tëŋk ci njàng mi: "+(x[3]||x[1]):"À retenir : "+(x[10]||x[1]);
    const player=studio.querySelector(".st-playback");player.pause?.();player.removeAttribute("src");player.load?.();player.hidden=true;blob=null;
-   status.textContent="Cours affiché en arabe et en français. Vous pouvez préparer la fiche, enregistrer votre explication ou préparer un exercice.";
+   status.textContent=lang==="ar"?"اِخْتَرِ الدَّرْسَ، ثُمَّ سَجِّلْ شَرْحَكَ وَأَرْسِلْهُ.":lang==="en"?"Course displayed. Record your explanation and send it to the selected student.":lang==="wo"?"Jàng bi feeñ na. Dëkkal sa leeral ci mikro te yónnee ko taalibe bi.":"Cours affiché. Vous pouvez enregistrer votre explication puis l’envoyer à l’élève sélectionné.";
   }
-  main.addEventListener("change",fillSubtopics);sub.addEventListener("change",render);main.value="0";fillSubtopics();
+  main.addEventListener("change",fillSubtopics);sub.addEventListener("change",render);language.addEventListener("change",render);main.value="0";fillSubtopics();
   const player=studio.querySelector(".st-playback"),record=studio.querySelector(".st-record"),stop=studio.querySelector(".st-stop");
   const setForm=(form,x)=>{
    const set=(name,value)=>{const field=form.elements.namedItem(name);if(field)field.value=value;};
    set("lesson_title","Sīrah — "+(titles[selectedIndex()]||x[0]));
    const subject=form.elements.namedItem("subject");if(subject){subject.value="Sīrah du Prophète";subject.dispatchEvent(new Event("input",{bubbles:true}));subject.dispatchEvent(new Event("change",{bubbles:true}));}
-   set("lesson_notes","SĪRAH DU PROPHÈTE ﷺ\nTHÈME : "+groups[Number(main.value)||0][0]+"\nSOUS-THÈME : "+(titles[selectedIndex()]||x[0])+"\n\nTEXTE ARABE\n"+x[4]+"\n\nCOURS EN FRANÇAIS\n"+x[1]+"\n\nQUESTION DE RÉVISION\n"+x[5]+"\n\n"+x[10]);
+   set("lesson_notes","SĪRAH DU PROPHÈTE ﷺ\nLANGUE CHOISIE : "+language.value+"\nTHÈME : "+(titles[selectedIndex()]||x[0])+"\n\nالنَّصُّ الْعَرَبِيُّ\n"+x[4]+"\n\nCOURS EN FRANÇAIS\n"+x[1]+"\n\nLESSON IN ENGLISH\n"+x[2]+"\n\nJÀNG CI WOLOF\n"+x[3]+"\n\nQUESTION DE RÉVISION\n"+x[5]+"\n\n"+x[10]);
    const date=form.elements.namedItem("lesson_date");if(date&&!date.value)date.value=new Date().toISOString().slice(0,10);
   };
   studio.querySelector(".st-prepare").addEventListener("click",()=>{
@@ -740,49 +748,4 @@ installTahaGlobalStudentSearch();
  const start=()=>{ensure();const mo=new MutationObserver(ensure);mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","style","class"]});};
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
  window.addEventListener("taha-dashboard-ready",ensure);
-})();
-
-
-/* Affichage garanti des 35 thèmes de Sīrah dans la rubrique Leçons de CHAQUE dossier élève.
-   Liste consultable par l'élève; aucun enregistrement existant n'est modifié. */
-(()=>{"use strict";
- if(window.__tahaSirahAllTopicsInStudentBoxesV1)return;
- window.__tahaSirahAllTopicsInStudentBoxesV1=true;
- const titles=["Qui est le Prophète Muhammad ﷺ ?","Sa naissance et sa lignée","Ses parents et leur décès","Ceux qui l’ont élevé et protégé","Ses nourrices","Ses activités avant la prophétie","Son mariage avec Khadījah","Le début de la révélation","Son caractère et ses qualités","Ses épouses, les Mères des croyants","Ses enfants","L’Hégire vers Médine","La bataille de Badr","La bataille de Uḥud","La bataille du Fossé (al-Khandaq)","Le pacte d’al-Ḥudaybiyyah","La conquête de La Mecque","La bataille de Ḥunayn","L’expédition de Tabūk","Les miracles du Prophète ﷺ","Ce qu’il a transmis à la communauté","Son décès ﷺ","Ses parents : ʿAbd Allāh et Āminah","Son allaitement : sa mère et Thuwaybah","Ḥalīmah as-Saʿdiyyah et les bénédictions de l’allaitement","L’ouverture de sa poitrine pendant l’enfance","Sa lignée et sa famille","Sa naissance pendant l’année de l’Éléphant","Son enfance et la protection de son grand-père et de son oncle","La véracité et la loyauté avant la prophétie","Son mariage avec Khadījah et son soutien","La révélation et les premiers versets","La prédication secrète puis publique","L’Hégire et la construction de la communauté à Médine","Le pèlerinage d’adieu et ses grandes recommandations"];
- function mount(){
-  const boxes=[...document.querySelectorAll("#student-box-lessons, .taha-student-content-panel[data-student-panel='lessons']")];
-  boxes.forEach(box=>{
-   if(box.querySelector("#tahaSirahAllPreparedTopicsV1"))return;
-   const card=document.createElement("section");
-   card.id="tahaSirahAllPreparedTopicsV1";
-   card.style.cssText="display:block!important;visibility:visible!important;width:100%;box-sizing:border-box;margin:22px 0 12px;padding:17px;border:2px solid #b8d7c2;border-radius:17px;background:#f4faf5;color:#173d2c";
-   const heading=document.createElement("div");
-   heading.innerHTML="<div style='font-size:11px;font-weight:800;letter-spacing:.07em'>TAHA ACADEMY · SĪRAH DU PROPHÈTE ﷺ</div><h3 style='margin:7px 0;font-family:Amiri,serif;font-size:24px'>السِّيرَةُ النَّبَوِيَّةُ ﷺ</h3><p style='margin:0 0 12px;line-height:1.6'>Les 35 thèmes déjà préparés. Appuyez sur un thème pour afficher son contenu de cours.</p><strong style='display:block;margin:0 0 10px;color:#176347'>35 thèmes disponibles</strong>";
-   const list=document.createElement("div");
-   list.style.cssText="display:grid;grid-template-columns:1fr;gap:7px";
-   const curriculum=window.tahaSirahCurriculum||[];
-   titles.forEach((title,index)=>{
-    const item=curriculum[index];
-    const detail=document.createElement("details");
-    detail.style.cssText="display:block;border:1px solid #d3e3d6;border-radius:11px;background:#fff;overflow:hidden";
-    const summary=document.createElement("summary");
-    summary.textContent=String(index+1).padStart(2,"0")+" · "+title;
-    summary.style.cssText="display:block;padding:12px;cursor:pointer;font-weight:750;line-height:1.55;color:#173d2c";
-    const body=document.createElement("div");
-    body.style.cssText="padding:12px;border-top:1px solid #e5eee6;line-height:1.8";
-    if(item){
-      if(item[4]){const ar=document.createElement("p");ar.lang="ar";ar.dir="rtl";ar.textContent=item[4];ar.style.cssText="font-family:Amiri,'Noto Naskh Arabic',serif;font-size:23px;line-height:2;text-align:right;margin:0 0 8px";body.append(ar);}
-      const fr=document.createElement("p");fr.textContent=item[1]||title;fr.style.margin="0";body.append(fr);
-    }else{
-      const p=document.createElement("p");p.textContent=title;p.style.margin="0";body.append(p);
-    }
-    detail.append(summary,body);list.append(detail);
-   });
-   card.append(heading,list);
-   box.appendChild(card);
-  });
- }
- function start(){mount();const observer=new MutationObserver(mount);observer.observe(document.body,{childList:true,subtree:true});}
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
- window.addEventListener("taha-dashboard-ready",mount);
 })();
