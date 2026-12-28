@@ -2610,7 +2610,7 @@ async function loadStudentFolder(studentId,adminView=false){
      const desc=document.createElement('p');desc.textContent=(item&&item[1])||title;desc.style.margin='0';content.append(desc);
      details.append(summary,content);topicList.append(details);
     });
-    sirahCard.append(intro,topicList);lessonSection.appendChild(sirahCard);
+    const plannerButton=document.createElement('button');plannerButton.type='button';plannerButton.textContent='📚 Ouvrir le programmateur et préparer une leçon';plannerButton.style.cssText='display:block;width:100%;margin:12px 0 4px;padding:13px;border:0;border-radius:10px;background:#176347;color:#fff;font-weight:800;font-size:15px;cursor:pointer';plannerButton.addEventListener('click',()=>{if(typeof window.tahaSirahMountLessonBox==='function')window.tahaSirahMountLessonBox();if(typeof window.tahaSirahOpenTeacherStudio==='function'){window.tahaSirahOpenTeacherStudio();}else{plannerButton.insertAdjacentHTML('afterend',"<p role='status'>Le programmateur n’est pas encore chargé. Rechargez la page puis réessayez.</p>");}});sirahCard.append(intro,plannerButton,topicList);lessonSection.prepend(sirahCard);
    }
    /* Point d'ancrage explicite : le dossier élève vient de construire et d'identifier sa vraie rubrique Leçons. Monter la Sīrah maintenant, sans attendre une mutation DOM incertaine. */
    if(typeof window.tahaSirahMountLessonBox==='function')window.tahaSirahMountLessonBox();
