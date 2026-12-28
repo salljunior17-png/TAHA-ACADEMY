@@ -256,7 +256,7 @@ installTahaGlobalStudentSearch();
    if(!form){status.textContent="Le formulaire d’envoi de leçon n’est pas ouvert. Ouvrez d’abord le dossier de l’élève et sa rubrique d’ajout de leçon.";return}
    const set=(name,value)=>{const el=form.elements.namedItem(name);if(el)el.value=value};
    set("lesson_title","Sīrah — "+x[0]);
-   const subject=form.elements.namedItem("subject");if(subject){if(![...subject.options].some(o=>o.value==="Sīrah du Prophète")){const o=document.createElement("option");o.value="Sīrah du Prophète";o.textContent="Sīrah du Prophète";subject.appendChild(o)}subject.value="Sīrah du Prophète"}
+   const subject=form.elements.namedItem("subject");if(subject){subject.value="Sīrah du Prophète";subject.dispatchEvent(new Event("input",{bubbles:true}));subject.dispatchEvent(new Event("change",{bubbles:true}));}
    set("lesson_notes","السِّيرَةُ النَّبَوِيَّةُ ﷺ\n"+x[0]+"\n\nالنَّصُّ الْعَرَبِيُّ\n"+x[4]+"\n\nLEÇON EN FRANÇAIS\n"+x[1]+"\n\nLESSON IN ENGLISH\n"+x[2]+"\n\nJÀNG CI WOLOF\n"+x[3]+"\n\nQUESTION DE RÉVISION\n"+x[5]+"\n\n"+x[10]);
    const date=form.elements.namedItem("lesson_date");if(date&&!date.value)date.value=new Date().toISOString().slice(0,10);
    form.scrollIntoView({behavior:"smooth",block:"center"});status.textContent="Leçon préparée dans le formulaire de l’élève. Enregistrez votre vocal, puis appuyez sur « Enregistrer et envoyer ».";
@@ -279,10 +279,7 @@ installTahaGlobalStudentSearch();
     const x=current(),set=(name,value)=>{const field=form.elements.namedItem(name);if(field)field.value=value;};
     set("lesson_title","Sīrah — "+x[0]);
     const subject=form.elements.namedItem("subject");
-    if(subject){
-     if(![...subject.options].some(option=>option.value==="Sīrah du Prophète")){const option=document.createElement("option");option.value="Sīrah du Prophète";option.textContent="Sīrah du Prophète";subject.appendChild(option);}
-     subject.value="Sīrah du Prophète";subject.dispatchEvent(new Event("change",{bubbles:true}));
-    }
+    if(subject){subject.value="Sīrah du Prophète";subject.dispatchEvent(new Event("input",{bubbles:true}));subject.dispatchEvent(new Event("change",{bubbles:true}));}
     set("lesson_notes","السِّيرَةُ النَّبَوِيَّةُ ﷺ\n"+x[0]+"\n\nالنَّصُّ الْعَرَبِيُّ\n"+x[4]+"\n\nLEÇON EN FRANÇAIS\n"+x[1]+"\n\nLESSON IN ENGLISH\n"+x[2]+"\n\nJÀNG CI WOLOF\n"+x[3]+"\n\nQUESTION DE RÉVISION\n"+x[5]+"\n\n"+x[10]);
     const date=form.elements.namedItem("lesson_date");if(date&&!date.value)date.value=new Date().toISOString().slice(0,10);
     const type=blob.type||"audio/webm",ext=type.includes("mp4")?"mp4":"webm",file=new File([blob],"explication-sirah."+ext,{type});
