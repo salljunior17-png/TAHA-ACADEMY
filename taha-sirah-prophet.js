@@ -141,8 +141,8 @@ function installSirahProgramButton(){
  if(!form||form.querySelector(".taha-sirah-inline-planner"))return;
  const subject=form.elements.namedItem("subject");
  if(!subject)return;
- const role=window.tahaCallContext?.profile?.role,adminTools=document.querySelector("#adminTools");
- const teacherMode=["admin","director","teacher"].includes(role)||!!(adminTools&&!adminTools.hidden);
+ const role=String(window.tahaCallContext?.profile?.role||"").toLowerCase(),adminTools=document.querySelector("#adminTools,.folder-admin-tools,#student-admin-courses,.student-box-manager");
+ const teacherMode=["admin","director","teacher","founder","super_admin","superadmin"].includes(role)||!!(adminTools&&!adminTools.hidden&&getComputedStyle(adminTools).display!=="none");
  if(!teacherMode)return;
  const panel=document.createElement("section");panel.className="taha-sirah-inline-planner";
  panel.style.cssText="margin:12px 0;padding:14px;border:1px solid #b8d7c2;border-radius:14px;background:#f4faf5";
@@ -181,7 +181,7 @@ function installSirahLessonBox(){
   if(already.parentElement!==target)target.appendChild(already);
   const form=folder.querySelector("#studentExerciseForm")||document.querySelector("#studentExerciseForm");
   const teacher=already.querySelector(".sirah-box-teacher");
-  if(form&&teacher){const role=window.tahaCallContext?.profile?.role;const adminTools=document.querySelector("#adminTools");teacher.hidden=!(["admin","director"].includes(role)||!!(adminTools&&!adminTools.hidden));}
+  if(teacher){const role=String(window.tahaCallContext?.profile?.role||"").toLowerCase();const adminTools=document.querySelector("#adminTools,.folder-admin-tools,#student-admin-courses,.student-box-manager");teacher.hidden=!(["admin","director","teacher","founder","super_admin","superadmin"].includes(role)||!!(adminTools&&!adminTools.hidden&&getComputedStyle(adminTools).display!=="none"));}
   already.hidden=false;already.style.display="block";already.style.visibility="visible";
   return;
  }
