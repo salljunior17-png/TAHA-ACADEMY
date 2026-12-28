@@ -129,8 +129,9 @@ function installSirahLessonBox(){
  const lessonsBox=folder.querySelector("#student-box-lessons")||document.querySelector("#student-box-lessons");
  const lessonsPanel=folder.querySelector('.taha-student-content-panel[data-student-panel="lessons"]')||document.querySelector('.taha-student-content-panel[data-student-panel="lessons"]');
  const library=folder.querySelector(".student-mastery-library")||document.querySelector(".student-mastery-library");
- const target=lessonsBox||lessonsPanel||library;
- if(!target)return;
+ const studentRoot=folder.querySelector("#studentFolder")||folder.querySelector("#student-box-lessons")||folder.querySelector("#student-box-courses")||folder.querySelector(".student-folder-content")||folder.querySelector(".student-box-grid")||folder;
+ const target=lessonsBox||lessonsPanel||library||studentRoot;
+ if(!target||target===document)return;
  const already=document.querySelector("#tahaSirahSpecialLessonBox");
  if(already){
   if(already.parentElement!==target)target.appendChild(already);
@@ -138,6 +139,8 @@ function installSirahLessonBox(){
   const teacher=already.querySelector(".sirah-box-teacher");
   if(teacher){teacher.hidden=!isTahaSirahTeacher();}
   already.hidden=false;already.style.display="block";already.style.visibility="visible";
+  const topics=already.querySelector(".sirah-box-topics");if(topics)topics.hidden=false;
+  const teacher=already.querySelector(".sirah-box-teacher");if(teacher)teacher.hidden=!isTahaSirahTeacher();
   return;
  }
  const box=document.createElement("section");
@@ -279,7 +282,7 @@ installTahaGlobalStudentSearch();
   });
   box.appendChild(studio);
  }
- const observer=new MutationObserver(mount);observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});mount();
+ const observer=new MutationObserver(mount);observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","class","style"]});if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount,{once:true});mount();
 })();
 
 
