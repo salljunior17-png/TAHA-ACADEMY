@@ -79,10 +79,21 @@ function installAdminSirahDashboardCard(){
  const admin=document.querySelector("#adminTools"),dashboard=document.querySelector("#dashboardPanel");
  if(!admin||!dashboard||admin.querySelector("#tahaAdminSirahDashboardCard"))return;
  const card=document.createElement("section");card.id="tahaAdminSirahDashboardCard";
- card.style.cssText="margin:16px 0;padding:18px;border:1px solid #c9dfcf;border-radius:16px;background:#eff7f0;color:#174b39";
- card.innerHTML="<div style='font-size:12px;font-weight:700'>TAHA ACADEMY · COURS À PRÉPARER</div><h3 style='margin:6px 0'>السِّيرَةُ النَّبَوِيَّةُ ﷺ · Sīrah du Prophète</h3><p style='margin:0 0 10px'>Banque des 20 leçons : préparez et envoyez une leçon ou un exercice à l’élève sélectionné.</p><button type='button' style='padding:11px 15px;border:0;border-radius:9px;background:#176347;color:white;font-weight:700'>Ouvrir les boîtes des élèves →</button>";
- card.querySelector("button").addEventListener("click",()=>document.querySelector("#studentDirectory")?.scrollIntoView({behavior:"smooth",block:"start"}));
- admin.insertBefore(card,admin.querySelector("#studentDirectory")||admin.firstElementChild);
+ card.style.cssText="display:block!important;visibility:visible!important;margin:16px 0;padding:18px;border:2px solid #b8d7c2;border-radius:16px;background:#eff7f0;color:#174b39;position:relative;z-index:2";
+ card.innerHTML="<div style='font-size:12px;font-weight:800;letter-spacing:.04em'>TAHA ACADEMY · ESPACE PROFESSEUR</div><h3 style='margin:7px 0'>السِّيرَةُ النَّبَوِيَّةُ ﷺ</h3><p style='margin:0 0 12px'>Sīrah du Prophète Muhammad ﷺ — banque de 20 leçons et exercices à envoyer dans le dossier de chaque élève.</p><label for='tahaSirahStudentSearch' style='display:block;font-weight:700;margin:10px 0 5px'>Rechercher un élève pour lui envoyer une leçon</label><div style='display:flex;gap:8px;flex-wrap:wrap'><input id='tahaSirahStudentSearch' type='search' placeholder='Nom de l’élève…' autocomplete='off' style='flex:1 1 190px;min-width:0;padding:12px;border:1px solid #9fbea8;border-radius:10px;background:white;color:#173d2c'><button type='button' id='tahaSirahSearchButton' style='padding:11px 15px;border:0;border-radius:9px;background:#176347;color:white;font-weight:700'>🔎 Rechercher</button></div><div id='tahaSirahSearchResults' hidden style='margin-top:8px;padding:6px;background:white;border:1px solid #d8e3da;border-radius:10px'></div><button type='button' id='tahaSirahOpenDirectory' style='margin-top:12px;padding:11px 15px;border:0;border-radius:9px;background:#176347;color:white;font-weight:700'>Ouvrir toutes les boîtes des élèves →</button>";
+ const input=card.querySelector("#tahaSirahStudentSearch"),results=card.querySelector("#tahaSirahSearchResults");
+ function searchStudent(){
+  const q=input.value.trim().toLocaleLowerCase("fr");results.innerHTML="";
+  if(!q){results.textContent="Saisissez le nom d’un élève pour lancer la recherche.";results.hidden=false;return;}
+  const students=(window.tahaAdminStudents||[]).filter(s=>String(s.full_name||"").toLocaleLowerCase("fr").includes(q)).slice(0,15);
+  if(!students.length){results.textContent="Aucun élève trouvé. Vous pouvez ouvrir la liste complète des boîtes ci-dessous.";results.hidden=false;return;}
+  students.forEach(s=>{const b=document.createElement("button");b.type="button";b.textContent=String(s.full_name||"Élève")+" · ouvrir sa boîte";b.style.cssText="display:block;width:100%;text-align:left;padding:11px;border:0;border-radius:8px;background:white;color:#174b39;cursor:pointer";b.addEventListener("click",()=>{const target=[...document.querySelectorAll("#studentList [data-student][data-student-section='info']")].find(el=>el.dataset.student===String(s.id));if(target){target.click();}else document.querySelector("#studentDirectory")?.scrollIntoView({behavior:"smooth",block:"start"});});results.appendChild(b);});
+  results.hidden=false;
+ }
+ card.querySelector("#tahaSirahSearchButton").addEventListener("click",searchStudent);
+ input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchStudent();}});
+ card.querySelector("#tahaSirahOpenDirectory").addEventListener("click",()=>document.querySelector("#studentDirectory")?.scrollIntoView({behavior:"smooth",block:"start"}));
+ admin.insertBefore(card,admin.firstElementChild);
 }
 const adminSirahCardObserver=new MutationObserver(installAdminSirahDashboardCard);
 adminSirahCardObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
