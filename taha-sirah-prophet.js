@@ -579,3 +579,48 @@ installTahaGlobalStudentSearch();
  const start=()=>{observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","style","class"]});mount();};
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
+
+
+/* TAHA SĪRAH — V4: unconditional visible planner button inside the Sīrah box.
+   Do not gate the button on teacher-panel visibility; that was the previous
+   circular condition that kept the button hidden for the administrator. */
+(()=>{"use strict";
+ if(window.__tahaSirahPlannerAlwaysVisibleV4)return;
+ window.__tahaSirahPlannerAlwaysVisibleV4=true;
+ function addButton(){
+  const root=document.querySelector("#tahaSirahSpecialLessonBox");
+  if(!root)return;
+  let card=root.querySelector("#tahaSirahPlannerAlwaysVisibleV4Card");
+  if(!card){
+   card=document.createElement("section");
+   card.id="tahaSirahPlannerAlwaysVisibleV4Card";
+   card.style.cssText="display:block!important;visibility:visible!important;opacity:1!important;margin:14px 0;padding:15px;border:2px solid #d5bf77;border-radius:15px;background:#fffdf3;color:#173d2c";
+   card.innerHTML="<h4 style='margin:0 0 8px;font-size:18px'>📚 Programmateur de cours de Sīrah du Prophète ﷺ</h4><p style='margin:0 0 12px;line-height:1.55'>Tous les thèmes déjà préparés sont disponibles ici. Choisissez un thème, consultez son cours et enregistrez votre explication audio.</p><button type='button' id='tahaSirahPlannerAlwaysVisibleV4Button' style='display:block!important;visibility:visible!important;width:100%;padding:15px 12px;border:0;border-radius:11px;background:#176347;color:#fff;font-size:16px;font-weight:800'>📚 Ouvrir le programmateur de cours de Sīrah</button>";
+   root.insertBefore(card,root.firstChild);
+  }
+  const btn=card.querySelector("#tahaSirahPlannerAlwaysVisibleV4Button");
+  if(btn&&!btn.dataset.bound){
+   btn.dataset.bound="yes";
+   btn.addEventListener("click",()=>{
+    window.__tahaSirahTeacherStudioRequested=true;
+    const teacher=root.querySelector(".sirah-box-teacher");
+    if(teacher){teacher.hidden=false;teacher.removeAttribute("hidden");teacher.style.setProperty("display","block","important");teacher.style.setProperty("visibility","visible","important");}
+    if(typeof window.tahaSirahOpenTeacherStudio==="function")window.tahaSirahOpenTeacherStudio();
+    if(typeof window.tahaSirahMountTeacherStudio==="function")window.tahaSirahMountTeacherStudio();
+    let n=0;
+    const reveal=()=>{
+     const studio=root.querySelector(".sirah-teacher-studio");
+     if(studio){
+      studio.hidden=false;studio.removeAttribute("hidden");studio.style.setProperty("display","block","important");studio.style.setProperty("visibility","visible","important");
+      const list=studio.querySelector(".st-theme-list");if(list){list.hidden=false;list.removeAttribute("hidden");list.style.setProperty("display","grid","important");}
+      studio.scrollIntoView({behavior:"smooth",block:"start"});
+     }else if(n++<15){setTimeout(reveal,200);}
+    };
+    reveal();
+   });
+  }
+ }
+ const mo=new MutationObserver(addButton);
+ const start=()=>{mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","style","class"]});addButton();};
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();
