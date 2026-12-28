@@ -62,7 +62,7 @@ function installTahaGlobalStudentSearch(){
  const input=wrap.querySelector("#tahaGlobalStudentSearchInput"),results=wrap.querySelector("#tahaGlobalStudentSearchResults");
  if(wrap.dataset.bound==="yes")return;wrap.dataset.bound="yes";
  function draw(){
-  const normalize=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("fr").replace(/\\s+/g," ").trim();
+  const normalize=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("fr").replace(/\s+/g," ").trim();
   const q=normalize(input.value);results.replaceChildren();
   if(!q){results.hidden=true;return;}
   const items=[],seen=new Set();
