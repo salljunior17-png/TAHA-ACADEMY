@@ -4070,8 +4070,12 @@ async function loadTahaStudentStudioMedia(studentId){
  document.addEventListener("click",event=>{
   const trigger=event.target.closest("#studentList button[data-student][data-student-section], #studentList button.student-open-full[data-student]");
   if(!trigger)return;
+  // La fonction loadStudentFolder vit dans la portée de l'initialisation du tableau
+  // de bord. Tant qu'elle n'a pas été exposée, laisser le gestionnaire local
+  // openStudentBox traiter le clic au lieu de bloquer l'événement.
+  if(typeof window.loadStudentFolder!=="function")return;
   event.preventDefault();event.stopImmediatePropagation();
-  openBox(trigger.dataset.student,trigger.dataset.studentSection||"info");
+  void openBox(trigger.dataset.student,trigger.dataset.studentSection||"info");
  },true);
  window.tahaOpenStudentBox=openBox;
 })();
