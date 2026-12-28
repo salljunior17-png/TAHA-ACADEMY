@@ -1616,6 +1616,7 @@ async function loadStudentDirectory(){
 }
 function tahaMasteryTrack(subject){
  const value=String(subject||'').toLocaleLowerCase('fr');
+ if(/sira|sirah|سيرة/.test(value))return 'sirah';
  if(/fiqh|akhdari|akhdary/.test(value))return 'akhdari';
  if(/coran|quran|hourane|alquran|tajw/.test(value))return 'quran';
  if(/laayant|laayante|tawhid|tawḥīd|hadith|aqida|ʿaqida|spirituel/.test(value))return 'spiritual';
@@ -1895,7 +1896,7 @@ async function loadStudentFolder(studentId,adminView=false){
  const reminders={fr:'Rappel TAHA ACADEMY : '+studentName+', cours '+reminderDate+(reminderTime?' à '+reminderTime:'')+(surahText?' · '+surahText:'')+'.'+(courseLink?'\nLien direct du cours : '+courseLink:'')+'\nEspace élève TAHA : '+studentPortal+'\nÀ bientôt !',wo:'TAHA ACADEMY: Ñu ngi lay fàttali coursu '+studentName+' '+reminderDate+(reminderTime?' ci '+reminderTime:'')+(surahText?' · '+surahText:'')+'.'+(courseLink?'\nLink bu dugg ci cours: '+courseLink:'')+'\nEspace élève: '+studentPortal+' Jërejëf, ba suba!',ar:'تذكير من أكاديمية طه: درس '+studentName+' يوم '+reminderDate+(reminderTime?'، الساعة '+reminderTime:'')+(surahText?'، '+surahText:'')+'.'+(courseLink?'\nرابط الدخول المباشر إلى الدرس: '+courseLink:'')+'\nفضاء الطالب: '+studentPortal+'\nنراكم على خير.'};
 
  const parentReminder=reminders.fr;
- const journeyTracks=[{key:'quran',label:'Coran'},{key:'akhdari',label:'Fiqh'},{key:'spiritual',label:'Laayanté biir'}];
+ const journeyTracks=[{key:'quran',label:'Coran'},{key:'akhdari',label:'Fiqh'},{key:'spiritual',label:'Laayanté biir'},{key:'sirah',label:'Sīrah du Prophète ﷺ'}];
  const journeyHtml='<section class="student-personal-journey"><div class="student-personal-journey-heading"><span class="eyebrow">SUIVI INDIVIDUEL</span><h4>'+(adminView?'Parcours de cet élève':'Mon parcours par matière')+'</h4><p>Chaque pourcentage est calculé uniquement avec les leçons et exercices de cette matière dans ce dossier.</p></div><div class="student-personal-journey-grid">'+journeyTracks.map(track=>{
   const total=new Set(),mastered=new Set();
   (lessonRecords.data||[]).filter(row=>tahaMasteryTrack(row.subject)===track.key).forEach(row=>total.add(String(row.id)));
@@ -2509,14 +2510,14 @@ async function loadStudentFolder(studentId,adminView=false){
     const selectedTrack=submission.mastery_track||tahaMasteryTrack(assignment?.subject||assignment?.lesson_title||assignment?.title);
     const masteryPanel=document.createElement('div');masteryPanel.className='lesson-mastery-panel';
     if(submission.mastery_validated_at){
-     masteryPanel.innerHTML='<p class="lesson-mastery-approved">✓ Récitation maîtrisée et validée · '+(submission.mastery_track==='quran'?'Parcours du Coran':'Parcours Al-Akhdari')+'</p>';
+     masteryPanel.innerHTML='<p class="lesson-mastery-approved">✓ Récitation maîtrisée et validée · '+(submission.mastery_track==='quran'?'Parcours du Coran':submission.mastery_track==='sirah'?'Parcours Sīrah du Prophète ﷺ':submission.mastery_track==='spiritual'?'Parcours Laayanté biir':'Parcours Al-Akhdari')+'</p>';
     }else{
-     const choices=selectedTrack?[selectedTrack]:['quran','akhdari'];
-     masteryPanel.innerHTML='<div class="lesson-mastery-actions">'+choices.map(track=>'<button type="button" class="secondary-btn" data-validate-submission="'+escapeTaha(submission.id)+'" data-mastery-track="'+track+'">Valider la maîtrise · '+(track==='quran'?'Coran':track==='akhdari'?'Al-Akhdari':'Laayanté biir')+' (+1%)</button>').join('')+'</div>';
+     const choices=selectedTrack?[selectedTrack]:['quran','akhdari','spiritual','sirah'];
+     masteryPanel.innerHTML='<div class="lesson-mastery-actions">'+choices.map(track=>'<button type="button" class="secondary-btn" data-validate-submission="'+escapeTaha(submission.id)+'" data-mastery-track="'+track+'">Valider la maîtrise · '+(track==='quran'?'Coran':track==='akhdari'?'Al-Akhdari':track==='sirah'?'Sīrah du Prophète ﷺ':'Laayanté biir')+' (+1%)</button>').join('')+'</div>';
     }
     card.appendChild(masteryPanel);
     masteryPanel.querySelectorAll('[data-validate-submission]').forEach(button=>button.addEventListener('click',async()=>{
-     const track=button.dataset.masteryTrack,label=track==='quran'?'Parcours du Coran':'Parcours du fiqh Al-Akhdari';
+     const track=button.dataset.masteryTrack,label=track==='quran'?'Parcours du Coran':track==='sirah'?'Parcours Sīrah du Prophète ﷺ':track==='spiritual'?'Parcours Laayanté biir':'Parcours du fiqh Al-Akhdari';
      if(!window.confirm('Confirmer que la récitation ou la réponse de '+(currentTahaStudent?.full_name||'cet élève')+' est bien maîtrisée ? Son pourcentage augmentera de 1 point dans '+label+'.'))return;
      button.disabled=true;button.textContent='Validation…';
      try{
@@ -2658,6 +2659,10 @@ async function loadStudentFolder(studentId,adminView=false){
     lessonSection.querySelectorAll('[data-add-subject-lesson]').forEach(addButton=>addButton.addEventListener('click',()=>{
      const subject=addButton.dataset.addSubjectLesson||'';
      const form=manager.querySelector('#studentLessonRecordForm');
+     if(subject==='Sīrah du Prophète'){
+      const studio=lessonSection.querySelector('#tahaSirahSpecialLessonBox .sirah-teacher-studio')||document.querySelector('#tahaSirahSpecialLessonBox .sirah-teacher-studio');
+      if(studio){studio.scrollIntoView({behavior:'smooth',block:'center'});studio.querySelector('.st-sub')?.focus();return;}
+     }
      if(!form)return;
      form.elements.subject.value=subject;form.elements.subject.dispatchEvent(new Event('change',{bubbles:true}));
      form.scrollIntoView({behavior:'smooth',block:'center'});
