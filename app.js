@@ -1505,8 +1505,18 @@ async function loadStudentDirectory(){
    if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
    else if(!folder.querySelector('.folder-header'))throw new Error('La boîte ne contient pas son en-tête.');
   }catch(err){
-   folder.innerHTML='<div class="folder-error" role="alert"><b>Impossible d’ouvrir cette boîte.</b><p>'+escapeTaha(err?.message||'Erreur de chargement')+'</p><button type="button" class="secondary-btn" id="retryStudentBox">Réessayer</button></div>';
-   folder.querySelector('#retryStudentBox')?.addEventListener('click',()=>openStudentBox(studentId,section));
+   console.error('TAHA student folder full render failed; loading safe admin fallback:',studentId,err,err?.stack);
+   try{
+    const {data:student,error:studentError}=await tahaClient.from('students').select('*').eq('id',studentId).maybeSingle();
+    if(studentError)throw studentError;
+    if(!student)throw new Error('Fiche élève introuvable ou accès refusé.');
+    const safe=value=>escapeTaha(value??'—');
+    folder.innerHTML='<div class="folder-header"><div class="folder-student-identity"><div class="folder-student-photo"><span>'+safe((student.full_name||'É').split(/\\s+/).map(part=>part.charAt(0)).slice(0,2).join('').toUpperCase())+'</span></div><div><span class="eyebrow">BOÎTE PÉDAGOGIQUE · MODE ADMINISTRATEUR</span><h3>'+safe(student.full_name)+'</h3><p>Fiche élève ouverte · '+safe(student.class_level||'TAHA ACADEMY')+'</p></div></div></div><section class="folder-query-warning" role="status"><b>La fiche élève est accessible.</b><p>Une rubrique avancée a rencontré une erreur pendant son affichage. Les données enregistrées ne sont pas supprimées. Détail technique : '+safe(err?.message||'Erreur de chargement')+'</p><button type="button" class="secondary-btn" id="retryStudentBox">Réessayer le chargement complet</button></section><div class="folder-grid"><article><h4>Informations de l’élève</h4><p>Nom : '+safe(student.full_name)+'</p><p>Classe : '+safe(student.class_level)+'</p><p>Code élève : '+safe(student.student_code)+'</p><p>Téléphone : '+safe(student.phone)+'</p><p>Parent : '+safe(student.guardian_name)+'</p><p>Téléphone parent : '+safe(student.guardian_phone)+'</p><p>Adresse de connexion : '+safe(student.login_email)+'</p><p>Inscription : '+safe(student.start_date)+'</p><p>Statut : '+safe(student.status)+'</p></article></div>';
+    folder.querySelector('#retryStudentBox')?.addEventListener('click',()=>openStudentBox(studentId,section));
+   }catch(fallbackError){
+    folder.innerHTML='<div class="folder-error" role="alert"><b>Impossible d’ouvrir cette boîte.</b><p>'+escapeTaha(fallbackError?.message||err?.message||'Erreur de chargement')+'</p><button type="button" class="secondary-btn" id="retryStudentBox">Réessayer</button></div>';
+    folder.querySelector('#retryStudentBox')?.addEventListener('click',()=>openStudentBox(studentId,section));
+   }
   }
  };
 
