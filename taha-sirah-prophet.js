@@ -107,68 +107,13 @@ function installTahaGlobalStudentSearch(){
 }
 const adminStyle=document.createElement("style");adminStyle.textContent=".taha-sirah-teacher-bank{border:1px solid #d7e4d9;border-radius:14px;background:#f3f8f3;padding:16px;margin:14px 0}.taha-sirah-teacher-bank select{display:block;width:100%;padding:10px;margin:8px 0;border:1px solid #cbd9ce;border-radius:9px}.taha-sirah-teacher-bank button{padding:10px 14px;border:0;border-radius:9px;background:#176347;color:white;cursor:pointer}.taha-sirah-teacher-bank .answer-key{margin-top:10px;padding:10px;background:#fff;border-radius:9px;line-height:1.6}";document.head.appendChild(adminStyle);
 
-function addTeacherBank(root){
- const exerciseForm=root.querySelector("#studentExerciseForm"),lessonForm=root.querySelector("#studentLessonRecordForm");
- if(!exerciseForm||!lessonForm||root.querySelector(".taha-sirah-teacher-bank"))return;
- const panel=document.createElement("section");panel.className="taha-sirah-teacher-bank";
- panel.innerHTML="<b>📚 Préparer et envoyer une leçon · Sīrah du Prophète ﷺ</b><p>Choisissez le thème, préparez le texte, puis enregistrez votre explication au microphone. La leçon et son audio seront envoyés ensemble dans la boîte Leçons de cet élève, comme une leçon de Coran.</p><label>Leçon<select class='sirah-bank-select'></select></label><div style='display:flex;gap:8px;flex-wrap:wrap'><button type='button' class='sirah-load-lesson'>Préparer la leçon</button><button type='button' class='sirah-bank-load'>Préparer un exercice</button></div><div class='sirah-mic-panel' style='margin-top:12px;padding:12px;border:1px solid #d7e4dc;border-radius:12px;background:white'><b>🎙️ Explication du professeur</b><p style='margin:6px 0'>Préparez le texte puis appuyez sur le microphone pour expliquer cette leçon avec votre voix.</p><div style='display:flex;gap:8px;flex-wrap:wrap'><button type='button' class='sirah-record-audio'>🎙️ Enregistrer mon explication</button><button type='button' class='sirah-stop-audio' disabled>⏹ Arrêter l’enregistrement</button></div><p class='sirah-audio-status' role='status'>Aucun vocal enregistré.</p></div><div class='answer-key' hidden></div>";
- const select=panel.querySelector("select");select.innerHTML=L.map((x,i)=>"<option value='"+i+"'>"+(i+1)+". "+x[0]+"</option>").join("");
- const key=panel.querySelector(".answer-key");
- let sirahRecorder=null,sirahStream=null,sirahChunks=[];
- const recordButton=panel.querySelector(".sirah-record-audio"),stopButton=panel.querySelector(".sirah-stop-audio"),audioStatus=panel.querySelector(".sirah-audio-status");
- recordButton.addEventListener("click",async()=>{try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error("Le microphone n’est pas disponible dans ce navigateur.");sirahStream=await navigator.mediaDevices.getUserMedia({audio:true});const mime=["audio/webm;codecs=opus","audio/webm","audio/mp4"].find(t=>MediaRecorder.isTypeSupported(t))||"";sirahRecorder=new MediaRecorder(sirahStream,mime?{mimeType:mime}:{});sirahChunks=[];sirahRecorder.ondataavailable=e=>{if(e.data?.size)sirahChunks.push(e.data)};sirahRecorder.onstop=()=>{const type=sirahRecorder.mimeType||"audio/webm",blob=new Blob(sirahChunks,{type}),ext=type.includes("mp4")?"mp4":"webm";try{const file=new File([blob],"explication-sirah."+ext,{type});const transfer=new DataTransfer();transfer.items.add(file);lessonForm.elements.namedItem("audio_file").files=transfer.files;audioStatus.textContent="Vocal prêt. Appuyez sur « Enregistrer et envoyer dans la boîte Sīrah de cet élève » pour envoyer la leçon avec votre explication.";audioStatus.style.color="#176347";}catch(err){audioStatus.textContent="Vocal enregistré, mais le navigateur ne permet pas de le joindre automatiquement. Importez-le dans le champ Audio / vocal.";audioStatus.style.color="#9a5b00";}sirahStream?.getTracks().forEach(t=>t.stop());sirahStream=null;recordButton.disabled=false;stopButton.disabled=true;};sirahRecorder.start(500);recordButton.disabled=true;stopButton.disabled=false;audioStatus.textContent="Enregistrement en cours… expliquez la leçon.";audioStatus.style.color="#9a5b00";}catch(err){audioStatus.textContent=err.message||"Impossible d’ouvrir le microphone.";}});
- stopButton.addEventListener("click",()=>{if(sirahRecorder&&sirahRecorder.state!=="inactive")sirahRecorder.stop();});
- function showKey(){const x=L[Number(select.value)];key.hidden=false;key.innerHTML="<b>Corrigé réservé au professeur</b><p>"+x[5]+"</p><p><b>Réponse attendue :</b> "+x[6+x[9]]+"</p><p>"+x[10]+"</p>";}
- panel.querySelector(".sirah-load-lesson").addEventListener("click",()=>{
-  if(!lessonForm){key.hidden=false;key.textContent="Le formulaire d’ajout de leçon n’est pas disponible dans ce dossier.";return;}
-  const x=L[Number(select.value)];
-  lessonForm.elements.namedItem("lesson_title").value="Sīrah — "+x[0];const sirahSubject=lessonForm.elements.namedItem("subject");if(sirahSubject&&!Array.from(sirahSubject.options).some(o=>o.value==="Sīrah du Prophète")){const option=document.createElement("option");option.value="Sīrah du Prophète";option.textContent="Sīrah du Prophète";sirahSubject.appendChild(option);}if(sirahSubject)sirahSubject.value="Sīrah du Prophète";
-  lessonForm.elements.lesson_notes.value="LEÇON · FRANÇAIS\n"+x[1]+"\n\nLESSON · ENGLISH\n"+x[2]+"\n\nJÀNG · WOLOF\n"+x[3]+"\n\nالدَّرْسُ · الْعَرَبِيَّةُ\n"+x[4];
-  const dateField=lessonForm.elements.namedItem("lesson_date");if(dateField&&!dateField.value)dateField.value=new Date().toISOString().slice(0,10);
-  audioStatus.textContent="Leçon préparée. Vous pouvez maintenant enregistrer votre explication au microphone.";
-  lessonForm.scrollIntoView({behavior:"smooth",block:"center"});
-  const submit=lessonForm.querySelector("button[type=submit]");if(submit)submit.textContent="💾 Enregistrer et envoyer la leçon Sīrah avec le vocal à cet élève";const status=root.querySelector("#studentLessonRecordStatus");if(status)status.textContent="Leçon Sīrah remplie. Choisissez la date, puis appuyez sur le bouton vert pour l’enregistrer réellement dans le dossier de cet élève.";
-  showKey();
- });
- panel.querySelector(".sirah-bank-load").addEventListener("click",()=>{
-  const x=L[Number(select.value)];
-  exerciseForm.elements.title.value="Sīrah — "+x[0];const subjectSelect=exerciseForm.elements.subject;if(![...subjectSelect.options].some(option=>option.value==="Sīrah du Prophète")){const option=document.createElement("option");option.value="Sīrah du Prophète";option.textContent="Sīrah du Prophète";subjectSelect.appendChild(option);}subjectSelect.value="Sīrah du Prophète";exerciseForm.elements.exercise_type.value="written";
-  exerciseForm.elements.instructions.value="Leçon : "+x[0]+"\n\nQuestion : "+x[5]+"\nA. "+x[6]+"\nB. "+x[7]+"\nC. "+x[8]+"\n\nConsigne : choisissez une seule réponse et expliquez brièvement votre choix.";
-  exerciseForm.elements.max_score.value="20";exerciseForm.scrollIntoView({behavior:"smooth",block:"center"});
-  const status=root.querySelector("#studentExerciseStatus")||exerciseForm.querySelector("p[role=status]");if(status)status.textContent="Exercice Sīrah rempli. Vérifiez la consigne puis appuyez sur « Envoyer l’exercice et notifier l’élève » pour l’enregistrer.";
-  showKey();
- });
- exerciseForm.insertAdjacentElement("beforebegin",panel);showKey();
-}
+function addTeacherBank(root){ /* Le studio Sīrah unique ci-dessous remplace les anciens panneaux en double. */ }
+
 const folder=document.querySelector("#studentFolder");if(folder){const mo=new MutationObserver(()=>addTeacherBank(folder));mo.observe(folder,{childList:true,subtree:true});addTeacherBank(folder);}
 
 /* Bouton de programmation Sīrah directement dans le formulaire Mes leçons du dossier élève. */
-function installSirahProgramButton(){
- const root=document.querySelector("#studentFolder")||document;
- const form=root.querySelector("#studentLessonRecordForm")||document.querySelector("#studentLessonRecordForm");
- if(!form||form.querySelector(".taha-sirah-inline-planner"))return;
- const subject=form.elements.namedItem("subject");
- if(!subject)return;
- const teacherMode=isTahaSirahTeacher();
- if(!teacherMode)return;
- const panel=document.createElement("section");panel.className="taha-sirah-inline-planner";
- panel.style.cssText="margin:12px 0;padding:14px;border:1px solid #b8d7c2;border-radius:14px;background:#f4faf5";
- panel.innerHTML="<button type='button' class='sirah-inline-open' style='width:100%;padding:13px;border:0;border-radius:10px;background:#176347;color:white;font-weight:800'>📖 Programmer une leçon Sīra du Prophète ﷺ</button><div class='sirah-inline-body' hidden style='margin-top:12px'><label style='display:block;font-weight:700'>Choisir un thème<select class='sirah-inline-topic' style='width:100%;padding:11px;margin-top:6px;border:1px solid #b8cdbd;border-radius:9px'></select></label><article class='sirah-inline-page' style='padding:13px;margin-top:10px;background:white;border:1px solid #dce8de;border-radius:10px'></article><div style='display:flex;gap:8px;flex-wrap:wrap;margin-top:10px'><button type='button' class='sirah-inline-record'>🎙️ Enregistrer</button><button type='button' class='sirah-inline-stop' disabled>⏹ Arrêter</button></div><audio class='sirah-inline-player' controls hidden style='width:100%;margin-top:9px'></audio><p class='sirah-inline-status' role='status'>Choisissez le thème, puis enregistrez votre explication.</p><button type='button' class='sirah-inline-send' style='width:100%;padding:12px;border:0;border-radius:10px;background:#176347;color:white;font-weight:800'>📨 Envoyer la leçon et le vocal à cet élève</button></div>";
- const open=panel.querySelector(".sirah-inline-open"),body=panel.querySelector(".sirah-inline-body"),select=panel.querySelector(".sirah-inline-topic"),page=panel.querySelector(".sirah-inline-page"),status=panel.querySelector(".sirah-inline-status"),player=panel.querySelector(".sirah-inline-player");
- L.forEach((item,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=String(i+1)+". "+item[0];select.appendChild(o);});
- const selected=()=>L[Number(select.value)||0];
- const safeText=value=>String(value??"").replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
- const render=()=>{const x=selected();page.innerHTML="<h4>"+safeText(x[0])+"</h4><div lang='ar' dir='rtl' style='font-family:Amiri,serif;font-size:24px;line-height:2;text-align:right'>"+safeText(x[4])+"</div><p style='line-height:1.8'>"+safeText(x[1])+"</p>";form.elements.namedItem("lesson_title").value="Sīrah — "+x[0];form.elements.namedItem("lesson_notes").value="السِّيرَةُ النَّبَوِيَّةُ ﷺ\n"+x[0]+"\n\nالنَّصُّ الْعَرَبِيُّ\n"+x[4]+"\n\nLEÇON EN FRANÇAIS\n"+x[1]+"\n\nLESSON IN ENGLISH\n"+x[2]+"\n\nJÀNG CI WOLOF\n"+x[3];subject.value="Sīrah du Prophète";subject.dispatchEvent(new Event("input",{bubbles:true}));subject.dispatchEvent(new Event("change",{bubbles:true}));};
- open.addEventListener("click",()=>{body.hidden=!body.hidden;if(!body.hidden){render();body.scrollIntoView({behavior:"smooth",block:"nearest"});}});
- select.addEventListener("change",render);
- let recorder=null,stream=null,chunks=[],blob=null;
- const start=panel.querySelector(".sirah-inline-record"),stop=panel.querySelector(".sirah-inline-stop");
- start.addEventListener("click",async()=>{try{stream=await navigator.mediaDevices.getUserMedia({audio:true});const mime=["audio/webm;codecs=opus","audio/webm","audio/mp4"].find(t=>MediaRecorder.isTypeSupported(t))||"";recorder=new MediaRecorder(stream,mime?{mimeType:mime}:{});chunks=[];recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};recorder.onstop=()=>{const type=recorder.mimeType||"audio/webm";blob=new Blob(chunks,{type});player.src=URL.createObjectURL(blob);player.hidden=false;stream?.getTracks().forEach(t=>t.stop());stream=null;start.disabled=false;stop.disabled=true;status.textContent="Vocal enregistré. Écoutez-le avant l’envoi.";};recorder.start(500);start.disabled=true;stop.disabled=false;status.textContent="Enregistrement en cours…";}catch(e){status.textContent=e.message||"Microphone indisponible. Autorisez le microphone sur le site."; }});
- stop.addEventListener("click",()=>{if(recorder&&recorder.state!=="inactive")recorder.stop();});
- panel.querySelector(".sirah-inline-send").addEventListener("click",()=>{if(!blob){status.textContent="Enregistrez d’abord votre explication au microphone.";return;}render();const input=form.elements.namedItem("audio_file");if(!input){status.textContent="Champ audio introuvable dans le formulaire.";return;}const type=blob.type||"audio/webm",file=new File([blob],"lecon-sirah."+(type.includes("mp4")?"mp4":"webm"),{type}),dt=new DataTransfer();dt.items.add(file);input.files=dt.files;const date=form.elements.namedItem("lesson_date");if(date&&!date.value)date.value=new Date().toISOString().slice(0,10);status.textContent="Envoi de la leçon Sīra et de son vocal…";const submit=form.querySelector('button[type="submit"]');if(form.requestSubmit)form.requestSubmit(submit||undefined);else submit?.click();});
- const saveActions=form.querySelector(".quran-lesson-save-actions")||form.querySelector('[type="submit"]')?.parentElement||form;
- saveActions.insertAdjacentElement("beforebegin",panel);
-}
+function installSirahProgramButton(){ /* Le bouton unique est fourni par le studio Sīrah dans la rubrique Leçons. */ }
+
 const sirahInlinePlannerObserver=new MutationObserver(installSirahProgramButton);
 if(document.body){sirahInlinePlannerObserver.observe(document.body,{childList:true,subtree:true});installSirahProgramButton();}
 
@@ -347,8 +292,8 @@ installTahaGlobalStudentSearch();
   const actions=admin.querySelector(".dashboard-action-launcher");
   if(!actions||actions.querySelector("#tahaSirahDashboardLaunch"))return;
   const card=document.createElement("button");card.type="button";card.id="tahaSirahDashboardLaunch";card.className="dashboard-action-card";card.style.cssText="text-align:left;cursor:pointer;font:inherit";
-  card.innerHTML="<span>📚</span><b>Préparer les leçons de Sīrah</b><small>Ouvrir les thèmes du Prophète Muhammad ﷺ, choisir une leçon et enregistrer votre explication au microphone.</small><strong>Préparer les leçons →</strong>";
-  card.addEventListener("click",()=>{const directory=document.querySelector("#studentDirectory");if(directory)directory.scrollIntoView({behavior:"smooth",block:"start"});const list=document.querySelector("#studentList");if(list)list.setAttribute("aria-label","Choisissez un élève, puis ouvrez sa rubrique Leçons pour préparer et envoyer une leçon de Sīrah.");});
+  card.innerHTML="<span>📚</span><b>Préparer les leçons de Sīrah</b><small>1. Choisissez un élève dans ses dossiers. 2. Ouvrez « Leçons ». 3. Sélectionnez un thème, préparez la page et enregistrez votre explication au microphone.</small><strong>Choisir un élève et préparer →</strong>";
+  card.addEventListener("click",()=>{const directory=document.querySelector("#studentDirectory");if(directory)directory.scrollIntoView({behavior:"smooth",block:"start"});const list=document.querySelector("#studentList");if(list){list.setAttribute("aria-label","Choisissez l’élève destinataire, ouvrez son dossier puis sa sous-boîte Leçons pour préparer et envoyer une leçon de Sīrah.");const hint=document.createElement("p");hint.className="taha-sirah-launch-hint";hint.textContent="Choisissez maintenant l’élève destinataire, puis appuyez sur « Leçons » dans sa boîte pédagogique. Le programme complet et le microphone du professeur s’y trouvent.";hint.style.cssText="margin:12px 0;padding:12px;border:1px solid #b8d7c2;border-radius:10px;background:#f3faf4;color:#174b39;font-weight:700";list.parentElement?.querySelector(".taha-sirah-launch-hint")?.remove();list.insertAdjacentElement("beforebegin",hint);}});
   actions.appendChild(card);
  }
  const observer=new MutationObserver(mount);observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","class","style"]});mount();
