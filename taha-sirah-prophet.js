@@ -37,26 +37,6 @@ const L=[
 ["حَجَّةُ الْوَدَاعِ وَالْوَصَايَا الْعَظِيمَةُ","Lors du pèlerinage d’adieu, le Prophète ﷺ rappela des principes essentiels : le caractère sacré de la vie, des biens et de l’honneur, le respect des droits, la responsabilité envers les femmes, l’abandon des injustices et l’attachement au Livre d’Allah. Il rappela que les croyants sont frères et que la supériorité ne repose pas sur l’origine, mais sur la piété. Les formulations détaillées de ses discours sont rapportées par plusieurs voies ; il faut étudier chaque version avec ses sources. Ce pèlerinage fut l’une des dernières grandes rencontres publiques de sa mission.","During the Farewell Pilgrimage, the Prophet ﷺ reminded Muslims of essential principles: the sanctity of life, property and honour; respect for rights; responsibility towards women; abandoning injustice; and holding firmly to Allah’s Book. He reminded them that believers are brothers and that superiority is not based on ancestry but on piety. The detailed wordings of his sermons come through several reports, so each version should be studied with its sources. This pilgrimage was one of the final major public gatherings of his mission.","Ci Hajj gu Muju, Yonnente ﷺ fàttali jullit yi teddal dund, alal ak màggug nit; sàmm sañ-sañ yi; toppatoo jigéen; bàyyi tooñ; ak jàpp Al-Qur'aan. Mu fàttali leen ne jullit yi ay mbokk lañu, te kenn ëppul moroomam ndax askanam, waaye ragal Yàlla moo am solo. Nettali yi ci waxam dañuy jóge ay yoon yu wuute, kon war nañu seet seen dalil. Hajj boobu bokkoon na ci ndaje yu mag yi mu mujje def ci liggéeyu Yonnente.","فِي حَجَّةِ الْوَدَاعِ، ذَكَّرَ النَّبِيُّ ﷺ الْمُسْلِمِينَ بِحُرْمَةِ الدِّمَاءِ وَالْأَمْوَالِ وَالْأَعْرَاضِ، وَبِأَدَاءِ الْحُقُوقِ وَالْإِحْسَانِ إِلَى النِّسَاءِ وَتَرْكِ الظُّلْمِ وَالِاعْتِصَامِ بِكِتَابِ اللَّهِ. وَبَيَّنَ أَنَّ الْمُؤْمِنِينَ إِخْوَةٌ، وَأَنَّ التَّفَاضُلَ لَيْسَ بِالنَّسَبِ، وَإِنَّمَا بِالتَّقْوَى. وَقَدْ رُوِيَتْ خُطَبُهُ بِأَلْفَاظٍ وَطُرُقٍ مُتَعَدِّدَةٍ، فَيَنْبَغِي دِرَاسَةُ كُلِّ رِوَايَةٍ مَعَ مَصْدَرِهَا.","مَا الْمِعْيَارُ الَّذِي بَيَّنَهُ النَّبِيُّ ﷺ لِلتَّفَاضُلِ؟","التَّقْوَى","الْمَالُ","النَّسَبُ وَحْدَهُ",0,"Le critère de valeur est la piété (at-taqwā)."]
 ];
 
-/* Student-only entrance: the public course catalogue never exposes the Sīrah content. */
-function installStudentSirahDoor(){
- const quick=document.querySelector("#studentPortalQuicklinks");
- if(!quick||!document.body.classList.contains("taha-student-authenticated")||quick.querySelector("#tahaStudentSirahDoor"))return;
- const card=document.createElement("button");card.type="button";card.id="tahaStudentSirahDoor";card.className="taha-home-box";
- card.style.cssText="text-align:left;cursor:pointer;border:1px solid #d7e4d9;background:#edf5ef;color:#174b39;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px;width:100%";
- card.innerHTML="<span class='eyebrow'>ESPACE PÉDAGOGIQUE PERSONNEL</span><h3 style='margin:0'>السِّيرَةُ النَّبَوِيَّةُ ﷺ</h3><b>Sīrah du Prophète Muhammad ﷺ</b><p style='margin:0'>Vos leçons envoyées par le professeur et vos exercices personnels.</p><span>Ouvrir mes leçons →</span>";
- card.addEventListener("click",()=>{
-  const folder=document.querySelector("#studentFolder");
-  const door=[...(folder?.querySelectorAll("[data-subject-folder]")||[])].find(x=>/sirah|sīrah|sira|سيرة/i.test(x.dataset.subjectFolder||""));
-  if(door){door.open=true;door.scrollIntoView({behavior:"smooth",block:"center"});}
-  else{folder?.scrollIntoView({behavior:"smooth",block:"start"});let msg=folder?.querySelector("#tahaSirahEmptyNotice");if(!msg){msg=document.createElement("p");msg.id="tahaSirahEmptyNotice";msg.className="empty-state";msg.textContent="Aucune leçon de Sīrah ne vous a encore été envoyée. Votre professeur ajoutera vos leçons ici.";folder?.prepend(msg);}}
- });
- quick.prepend(card);
-}
-const studentDoorObserver=new MutationObserver(installStudentSirahDoor);
-studentDoorObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
-
-installStudentSirahDoor();
-
 /* Recherche générale persistante : rubriques du site + dossiers accessibles. */
 function installTahaGlobalStudentSearch(){
  const header=document.querySelector(".topbar");
@@ -117,51 +97,6 @@ function installTahaGlobalStudentSearch(){
  input.addEventListener("keydown",e=>{if(e.key==="Escape"){results.hidden=true;input.blur();}if(e.key==="Enter"){const first=results.querySelector("button");if(first){e.preventDefault();first.click();}}});
  document.addEventListener("click",e=>{if(!wrap.contains(e.target))results.hidden=true;});
 }
-/* Always-visible teacher entry on the admin dashboard. */
-function installAdminSirahDashboardCard(){
- const admin=document.querySelector("#adminTools"),dashboard=document.querySelector("#dashboardPanel");
- if(!admin||!dashboard||admin.querySelector("#tahaAdminSirahDashboardCard"))return;
- const card=document.createElement("section");card.id="tahaAdminSirahDashboardCard";
- card.style.cssText="display:block!important;visibility:visible!important;margin:16px 0;padding:18px;border:2px solid #b8d7c2;border-radius:16px;background:#eff7f0;color:#174b39;position:relative;z-index:2";
- card.innerHTML="<div style='font-size:12px;font-weight:800;letter-spacing:.04em'>TAHA ACADEMY · ESPACE PROFESSEUR</div><h3 style='margin:7px 0'>السِّيرَةُ النَّبَوِيَّةُ ﷺ</h3><p style='margin:0 0 12px'>Sīrah du Prophète Muhammad ﷺ — banque de leçons détaillées et d’exercices à envoyer dans le dossier de chaque élève.</p><label for='tahaSirahStudentSearch' style='display:block;font-weight:700;margin:10px 0 5px'>Rechercher un élève pour lui envoyer une leçon</label><div style='display:flex;gap:8px;flex-wrap:wrap'><input id='tahaSirahStudentSearch' type='search' placeholder='Nom de l’élève…' autocomplete='off' style='flex:1 1 190px;min-width:0;padding:12px;border:1px solid #9fbea8;border-radius:10px;background:white;color:#173d2c'><button type='button' id='tahaSirahSearchButton' style='padding:11px 15px;border:0;border-radius:9px;background:#176347;color:white;font-weight:700'>🔎 Rechercher</button></div><div id='tahaSirahSearchResults' hidden style='margin-top:8px;padding:6px;background:white;border:1px solid #d8e3da;border-radius:10px'></div><button type='button' id='tahaSirahOpenDirectory' style='margin-top:12px;padding:11px 15px;border:0;border-radius:9px;background:#176347;color:white;font-weight:700'>📚 Programmer les leçons Sīrah →</button>";
- const input=card.querySelector("#tahaSirahStudentSearch"),results=card.querySelector("#tahaSirahSearchResults");
- function searchStudent(){
-  const q=input.value.trim().toLocaleLowerCase("fr");results.innerHTML="";
-  if(!q){results.textContent="Saisissez le nom d’un élève pour lancer la recherche.";results.hidden=false;return;}
-  const students=(window.tahaAdminStudents||[]).filter(s=>String(s.full_name||"").toLocaleLowerCase("fr").includes(q)).slice(0,15);
-  if(!students.length){results.textContent="Aucun élève trouvé. Vous pouvez ouvrir la liste complète des boîtes ci-dessous.";results.hidden=false;return;}
-  students.forEach(s=>{const b=document.createElement("button");b.type="button";b.textContent=String(s.full_name||"Élève")+" · ouvrir sa boîte";b.style.cssText="display:block;width:100%;text-align:left;padding:11px;border:0;border-radius:8px;background:white;color:#174b39;cursor:pointer";b.addEventListener("click",()=>{const target=[...document.querySelectorAll("#studentList [data-student-menu-add]")].find(el=>el.dataset.studentMenuAdd===String(s.id));if(target){target.click();}else document.querySelector("#studentDirectory")?.scrollIntoView({behavior:"smooth",block:"start"});});results.appendChild(b);});
-  results.hidden=false;
- }
- card.querySelector("#tahaSirahSearchButton").addEventListener("click",searchStudent);
- input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchStudent();}});
- card.querySelector("#tahaSirahOpenDirectory").addEventListener("click",()=>{
-  let studio=card.querySelector(".taha-sirah-planner");
-  if(!studio){
-   studio=document.createElement("section");studio.className="taha-sirah-planner";
-   studio.style.cssText="margin-top:14px;padding:14px;border:1px solid #c8dccd;border-radius:14px;background:#fff";
-   studio.innerHTML="<h3 style='margin:0 0 8px'>📖 Programmateur complet · السِّيرَةُ النَّبَوِيَّةُ ﷺ</h3><p style='margin:0 0 10px'>Choisissez un thème pour ouvrir sa page de cours complète. Les leçons existantes sont conservées.</p><label style='display:block;font-weight:700'>Thème / sous-thème<select class='sirah-plan-topic' style='width:100%;padding:11px;margin:7px 0;border:1px solid #b8cdbd;border-radius:9px'></select></label><article class='sirah-plan-page' style='padding:14px;border:1px solid #dce8de;border-radius:12px;background:#f8fbf8'><h3 class='sirah-plan-title' style='margin:0 0 10px'></h3><div class='sirah-plan-ar' lang='ar' dir='rtl' style='font-family:Amiri,serif;font-size:24px;line-height:2;text-align:right;margin:10px 0'></div><div class='sirah-plan-fr' style='font-size:16px;line-height:1.85'></div><p class='sirah-plan-question' style='margin:12px 0 0;padding:10px;background:#eef6ef;border-radius:8px'></p></article><div style='display:flex;gap:8px;flex-wrap:wrap;margin-top:12px'><button type='button' class='sirah-plan-record'>🎙️ Enregistrer l’explication</button><button type='button' class='sirah-plan-stop' disabled>⏹ Arrêter</button></div><audio class='sirah-plan-audio' controls hidden style='width:100%;margin-top:9px'></audio><p class='sirah-plan-status' role='status' style='font-size:13px'>Choisissez une leçon pour afficher son contenu.</p><button type='button' class='sirah-plan-send' style='width:100%;padding:12px;background:#0c604c;color:white;border:0;border-radius:10px;font-weight:800'>📨 Enregistrer et envoyer cette leçon et son vocal à l’élève</button><button type='button' class='sirah-plan-students' style='width:100%;margin-top:8px;padding:10px;background:#eef6ef;color:#174b39;border:1px solid #c8dccd;border-radius:9px'>Choisir / ouvrir le dossier de l’élève</button>";
-   const sel=studio.querySelector(".sirah-plan-topic"),title=studio.querySelector(".sirah-plan-title"),ar=studio.querySelector(".sirah-plan-ar"),fr=studio.querySelector(".sirah-plan-fr"),question=studio.querySelector(".sirah-plan-question"),status=studio.querySelector(".sirah-plan-status"),player=studio.querySelector(".sirah-plan-audio");
-   L.forEach((x,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=String(i+1).padStart(2,"0")+" · "+x[0];sel.appendChild(o)});
-   const current=()=>L[Number(sel.value)||0];
-   const render=()=>{const x=current();title.textContent=x[0];ar.textContent=x[4]||"";fr.textContent=x[1]||"";question.textContent="Question de révision : "+(x[5]||"")+" — "+(x[10]||"");player.hidden=true;status.textContent="Page de cours ouverte. Vous pouvez enregistrer votre explication au microphone.";};
-   sel.addEventListener("change",render);render();
-   let recorder=null,stream=null,chunks=[],blob=null;
-   const start=studio.querySelector(".sirah-plan-record"),stop=studio.querySelector(".sirah-plan-stop");
-   start.addEventListener("click",async()=>{try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error("Autorisez le microphone et ouvrez TAHA ACADEMY en HTTPS.");stream=await navigator.mediaDevices.getUserMedia({audio:true});const mime=["audio/webm;codecs=opus","audio/webm","audio/mp4"].find(t=>MediaRecorder.isTypeSupported(t))||"";recorder=new MediaRecorder(stream,mime?{mimeType:mime}:{});chunks=[];recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};recorder.onstop=()=>{const type=recorder.mimeType||"audio/webm";blob=new Blob(chunks,{type});player.src=URL.createObjectURL(blob);player.hidden=false;stream?.getTracks().forEach(t=>t.stop());stream=null;start.disabled=false;stop.disabled=true;status.textContent="Vocal enregistré. Écoutez-le puis envoyez la leçon.";};recorder.start(500);start.disabled=true;stop.disabled=false;status.textContent="Enregistrement en cours…";}catch(e){status.textContent=e.message||"Microphone indisponible.";}}); 
-   stop.addEventListener("click",()=>{if(recorder&&recorder.state!=="inactive")recorder.stop()});
-   studio.querySelector(".sirah-plan-send").addEventListener("click",()=>{const form=document.querySelector("#studentLessonRecordForm");if(!form){status.textContent="Ouvrez d’abord le dossier de l’élève, puis sa rubrique Leçons. Votre leçon reste sélectionnée ici.";document.querySelector("#studentDirectory")?.scrollIntoView({behavior:"smooth",block:"start"});return;}const x=current(),set=(name,value)=>{const el=form.elements.namedItem(name);if(el)el.value=value;};set("lesson_title","Sīrah — "+x[0]);const subject=form.elements.namedItem("subject");if(subject){if(![...subject.options].some(o=>o.value==="Sīrah du Prophète")){const o=document.createElement("option");o.value="Sīrah du Prophète";o.textContent="Sīrah du Prophète";subject.appendChild(o);}subject.value="Sīrah du Prophète";subject.dispatchEvent(new Event("change",{bubbles:true}));}set("lesson_notes","السِّيرَةُ النَّبَوِيَّةُ ﷺ\n"+x[0]+"\n\nالنَّصُّ الْعَرَبِيُّ\n"+x[4]+"\n\nLEÇON EN FRANÇAIS\n"+x[1]+"\n\nLESSON IN ENGLISH\n"+x[2]+"\n\nJÀNG CI WOLOF\n"+x[3]+"\n\nQUESTION\n"+x[5]+"\n"+x[10]);const date=form.elements.namedItem("lesson_date");if(date&&!date.value)date.value=new Date().toISOString().slice(0,10);if(blob){const input=form.elements.namedItem("audio_file");if(!input){status.textContent="Champ audio introuvable. Le vocal reste disponible dans l’aperçu.";return;}const type=blob.type||"audio/webm",file=new File([blob],"sira-"+(Number(sel.value)+1)+"."+(type.includes("mp4")?"mp4":"webm"),{type}),dt=new DataTransfer();dt.items.add(file);input.files=dt.files;}status.textContent="Enregistrement de la leçon dans le dossier de l’élève…";const submit=form.querySelector('button[type="submit"]');if(form.requestSubmit)form.requestSubmit(submit||undefined);else submit?.click();form.scrollIntoView({behavior:"smooth",block:"center"});});
-   studio.querySelector(".sirah-plan-students").addEventListener("click",()=>document.querySelector("#studentDirectory")?.scrollIntoView({behavior:"smooth",block:"start"}));
-   card.querySelector("#tahaSirahOpenDirectory").insertAdjacentElement("afterend",studio);
-  }
-  studio.hidden=false;studio.scrollIntoView({behavior:"smooth",block:"center"});
- });
- admin.insertBefore(card,admin.firstElementChild);
-}
-const adminSirahCardObserver=new MutationObserver(installAdminSirahDashboardCard);
-adminSirahCardObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
-installAdminSirahDashboardCard();
-
 const adminStyle=document.createElement("style");adminStyle.textContent=".taha-sirah-teacher-bank{border:1px solid #d7e4d9;border-radius:14px;background:#f3f8f3;padding:16px;margin:14px 0}.taha-sirah-teacher-bank select{display:block;width:100%;padding:10px;margin:8px 0;border:1px solid #cbd9ce;border-radius:9px}.taha-sirah-teacher-bank button{padding:10px 14px;border:0;border-radius:9px;background:#176347;color:white;cursor:pointer}.taha-sirah-teacher-bank .answer-key{margin-top:10px;padding:10px;background:#fff;border-radius:9px;line-height:1.6}";document.head.appendChild(adminStyle);
 
 function addTeacherBank(root){
