@@ -994,3 +994,53 @@ installTahaGlobalStudentSearch();
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
  window.addEventListener("taha-dashboard-ready",mount);
 })();
+
+/* V11 — entrée Sīrah toujours visible dans la boîte Leçons de l'administrateur.
+   Ne dépend ni d'une leçon déjà enregistrée ni de la présence préalable d'un dossier matière. */
+(()=>{
+ "use strict";
+ if(window.__tahaSirahVisibleEntryV11)return;
+ window.__tahaSirahVisibleEntryV11=true;
+ const css="display:block!important;width:100%;box-sizing:border-box;margin:12px 0;padding:15px;border:0;border-radius:12px;background:#176347;color:#fff;font-size:16px;font-weight:800;cursor:pointer";
+ function showPlanner(status){
+  let root=document.querySelector("#tahaSirahSpecialLessonBox");
+  if(!root){
+   root=document.createElement("section");root.id="tahaSirahSpecialLessonBox";
+   root.innerHTML='<h3>السِّيرَةُ النَّبَوِيَّةُ ﷺ — Sīrah du Prophète Muhammad ﷺ</h3><p>35 thèmes · arabe · français · anglais · wolof</p><div class="sirah-box-topics" style="display:grid;gap:8px"></div><div class="sirah-box-teacher" style="display:block!important;visibility:visible!important"></div>';
+  }
+  root.hidden=false;root.removeAttribute("hidden");
+  root.style.cssText="display:block!important;visibility:visible!important;margin:14px 0;padding:16px;border:2px solid #b8d7c2;border-radius:16px;background:#f4faf5;color:#173d2c";
+  const host=document.querySelector("#student-box-lessons")||document.querySelector("#adminTools .dashboard-action-launcher")||document.querySelector("#adminTools");
+  if(host&&!host.contains(root))host.appendChild(root);
+  const teacher=root.querySelector(".sirah-box-teacher");
+  if(teacher){teacher.hidden=false;teacher.removeAttribute("hidden");teacher.style.setProperty("display","block","important");}
+  window.__tahaSirahTeacherStudioRequested=true;
+  if(typeof window.tahaSirahMountTeacherStudio==="function")window.tahaSirahMountTeacherStudio();
+  const studio=root.querySelector(".sirah-teacher-studio");
+  if(studio){
+   studio.hidden=false;studio.removeAttribute("hidden");studio.style.setProperty("display","block","important");studio.style.setProperty("visibility","visible","important");
+   const list=studio.querySelector(".st-theme-list");if(list){list.hidden=false;list.removeAttribute("hidden");list.style.setProperty("display","grid","important");}
+   studio.scrollIntoView({behavior:"smooth",block:"start"});
+   if(status)status.textContent="Les 35 thèmes sont ouverts. Choisissez un thème et une langue.";
+  }else if(status)status.textContent="Le programmateur est en cours de chargement. Appuyez de nouveau dans quelques secondes.";
+ }
+ function add(host,id,label){
+  if(!host||host.querySelector("#"+id))return;
+  const card=document.createElement("section");card.id=id;
+  card.style.cssText="display:block!important;visibility:visible!important;margin:12px 0;padding:14px;border:1px solid #d8e5da;border-radius:14px;background:#f5faf5;color:#173d2c";
+  const h=document.createElement("h3");h.textContent="السِّيرَةُ النَّبَوِيَّةُ ﷺ — Sīrah du Prophète Muhammad ﷺ";
+  const p=document.createElement("p");p.textContent="35 thèmes préparés en arabe, français, anglais et wolof. Préparez votre cours au microphone et envoyez-le à l'élève.";
+  const b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText=css;
+  const st=document.createElement("p");st.setAttribute("role","status");st.style.cssText="font-size:13px;margin:8px 0 0";
+  b.addEventListener("click",()=>showPlanner(st));card.append(h,p,b,st);host.prepend(card);
+ }
+ function mount(){
+  const lessons=document.querySelector("#student-box-lessons");
+  if(lessons)add(lessons,"tahaSirahVisibleLessonsV11","📚 OUVRIR LE PROGRAMMATEUR DES 35 THÈMES DE SĪRAH ﷺ");
+  const admin=document.querySelector("#adminTools");
+  if(admin&&!admin.hidden)add(admin.querySelector(".dashboard-action-launcher")||admin,"tahaSirahVisibleAdminV11","📚 OUVRIR LE PROGRAMMATEUR DES 35 THÈMES DE SĪRAH ﷺ");
+ }
+ const start=()=>{mount();new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});};
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+ window.addEventListener("taha-dashboard-ready",mount);
+})();
