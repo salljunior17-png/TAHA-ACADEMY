@@ -2046,11 +2046,12 @@ async function loadStudentFolder(studentId,adminView=false){
   };
   lessonSection=document.createElement('article');lessonSection.className='student-box-section taha-learning-status-card taha-learning-pending-card';lessonSection.style.cssText='display:block;width:100%;box-sizing:border-box;margin:18px 0;padding:18px;border:2px solid #e6b64f;border-radius:22px;background:linear-gradient(145deg,#fffaf0 0%,#ffffff 82%);box-shadow:0 8px 24px rgba(31,70,52,.07);';
   // Les trois matières officielles uniquement. Aucun enregistrement n'est supprimé.
-  const subjectOrder=['Coran','Fiqh','Laayanté biir'];
+  const subjectOrder=['Coran','Fiqh','Laayanté biir','Sīrah du Prophète'];
   const normalizeLessonFolder=value=>{
    const v=String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').trim();
    if(/coran|quran|tajwid|tajw|sourate|surah|recitation|memorisation|hourane|alhourane/.test(v))return 'Coran';
    if(/fiqh|akhdari|akhdary|purification|ablution|priere|salat|jeune|zakat/.test(v))return 'Fiqh';
+   if(/sira|sirah|سيرة/.test(v))return 'Sīrah du Prophète';
    return 'Laayanté biir';
   };
   const lessonSubjects=new Map(subjectOrder.map(name=>[name,[]]));
