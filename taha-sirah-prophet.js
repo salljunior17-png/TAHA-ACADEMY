@@ -41,7 +41,39 @@ function installStudentSirahDoor(){
 }
 const studentDoorObserver=new MutationObserver(installStudentSirahDoor);
 studentDoorObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+
 installStudentSirahDoor();
+
+/* Admin global quick search: matching a student name opens that student's own folder. */
+function installTahaGlobalStudentSearch(){
+ const header=document.querySelector(".topbar"),adminTools=document.querySelector("#adminTools");
+ if(!header||!adminTools||header.querySelector("#tahaGlobalStudentSearch"))return;
+ const wrap=document.createElement("div");wrap.id="tahaGlobalStudentSearch";wrap.style.cssText="position:relative;min-width:190px;max-width:290px;flex:1 1 210px;z-index:30";
+ wrap.innerHTML="<label class='sr-only' for='tahaGlobalStudentSearchInput'>Rechercher un élève</label><input id='tahaGlobalStudentSearchInput' type='search' autocomplete='off' placeholder='🔎 Rechercher un élève…' style='width:100%;padding:10px 12px;border:1px solid #cbd9ce;border-radius:12px;background:#fff;color:#173d2c'><div id='tahaGlobalStudentSearchResults' hidden style='position:absolute;top:calc(100% + 6px);left:0;right:0;max-height:320px;overflow:auto;background:#fff;border:1px solid #d8e3da;border-radius:12px;box-shadow:0 12px 32px #1233;padding:6px'></div>";
+ const controls=header.querySelector(".header-controls");(controls||header).prepend(wrap);
+ const input=wrap.querySelector("input"),results=wrap.querySelector("#tahaGlobalStudentSearchResults");
+ function refreshVisibility(){wrap.hidden=adminTools.hidden||document.querySelector("#dashboardPanel")?.hidden!==false;}
+ function draw(){
+  const query=input.value.trim().toLocaleLowerCase("fr");results.innerHTML="";
+  if(query.length<1){results.hidden=true;return;}
+  const students=(window.tahaAdminStudents||[]).filter(s=>String(s.full_name||"").toLocaleLowerCase("fr").includes(query)).slice(0,12);
+  if(!students.length){results.innerHTML="<p style='padding:10px;margin:0'>Aucun élève trouvé.</p>";results.hidden=false;return;}
+  students.forEach(s=>{const button=document.createElement("button");button.type="button";button.style.cssText="display:block;width:100%;text-align:left;padding:10px;border:0;border-radius:8px;background:#fff;color:#174b39;cursor:pointer";button.textContent=s.full_name+" · ouvrir la boîte";button.addEventListener("click",()=>{
+   results.hidden=true;input.value=s.full_name;
+   const target=[...document.querySelectorAll("#studentList [data-student][data-student-section='info']")].find(el=>el.dataset.student===String(s.id));
+   if(target)target.click();else document.querySelector("#studentDirectory")?.scrollIntoView({behavior:"smooth",block:"start"});
+  });results.appendChild(button);});
+  results.hidden=false;
+ }
+ input.addEventListener("input",draw);
+ input.addEventListener("keydown",e=>{if(e.key==="Escape"){results.hidden=true;input.blur();}if(e.key==="Enter"){const first=results.querySelector("button");if(first){e.preventDefault();first.click();}}});
+ document.addEventListener("click",e=>{if(!wrap.contains(e.target))results.hidden=true;});
+ const observer=new MutationObserver(refreshVisibility);observer.observe(adminTools,{attributes:true,attributeFilter:["hidden"]});observer.observe(document.querySelector("#dashboardPanel"),{attributes:true,attributeFilter:["hidden"]});refreshVisibility();
+}
+const globalSearchObserver=new MutationObserver(installTahaGlobalStudentSearch);
+globalSearchObserver.observe(document.body,{childList:true,subtree:true});
+installTahaGlobalStudentSearch();
+
 const adminStyle=document.createElement("style");adminStyle.textContent=".taha-sirah-teacher-bank{border:1px solid #d7e4d9;border-radius:14px;background:#f3f8f3;padding:16px;margin:14px 0}.taha-sirah-teacher-bank select{display:block;width:100%;padding:10px;margin:8px 0;border:1px solid #cbd9ce;border-radius:9px}.taha-sirah-teacher-bank button{padding:10px 14px;border:0;border-radius:9px;background:#176347;color:white;cursor:pointer}.taha-sirah-teacher-bank .answer-key{margin-top:10px;padding:10px;background:#fff;border-radius:9px;line-height:1.6}";document.head.appendChild(adminStyle);
 
 function addTeacherBank(root){
