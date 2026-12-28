@@ -140,7 +140,6 @@ function installSirahLessonBox(){
   if(teacher){teacher.hidden=!isTahaSirahTeacher();}
   already.hidden=false;already.style.display="block";already.style.visibility="visible";
   const topics=already.querySelector(".sirah-box-topics");if(topics)topics.hidden=false;
-  const teacher=already.querySelector(".sirah-box-teacher");if(teacher)teacher.hidden=!isTahaSirahTeacher();
   return;
  }
  const box=document.createElement("section");
