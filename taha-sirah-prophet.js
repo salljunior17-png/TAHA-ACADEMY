@@ -531,3 +531,51 @@ installTahaGlobalStudentSearch();
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
  window.addEventListener("taha-dashboard-ready",mount);
 })();
+
+
+/* TAHA SĪRAH — V3: place the planner entry directly in the visible Sīrah lesson card.
+   It no longer depends on role/profile detection or on the hidden teacher subpanel. */
+(()=>{"use strict";
+ if(window.__tahaSirahPlannerLauncherV3)return;
+ window.__tahaSirahPlannerLauncherV3=true;
+ function mount(){
+  const root=document.querySelector("#tahaSirahSpecialLessonBox");
+  if(!root||root.hidden||getComputedStyle(root).display==="none")return;
+  const teacher=root.querySelector(".sirah-box-teacher");
+  const teacherVisible=!!(teacher&&!teacher.hidden&&getComputedStyle(teacher).display!=="none");
+  if(!teacherVisible)return;
+  let card=root.querySelector("#tahaSirahPlannerLaunchCardV3");
+  if(!card){
+   card=document.createElement("section");card.id="tahaSirahPlannerLaunchCardV3";
+   card.style.cssText="display:block;margin:14px 0;padding:16px;border:2px solid #d7c27e;border-radius:16px;background:#fffdf5;color:#173d2c";
+   card.innerHTML="<h4 style='margin:0 0 8px;font-size:18px'>📚 Programmateur des cours de Sīrah du Prophète ﷺ</h4><p style='margin:0 0 12px;line-height:1.55'>Retrouvez les 35 leçons déjà préparées. Choisissez un thème pour afficher son cours en arabe et en français, puis enregistrez votre explication au microphone.</p><button type='button' id='tahaSirahOpenPlannerBtnV3' style='display:block;width:100%;padding:15px;border:0;border-radius:12px;background:#176347;color:white;font-size:16px;font-weight:800'>📚 Ouvrir le programmateur de cours de Sīrah</button>";
+   root.insertBefore(card,root.firstChild);
+  }
+  const btn=card.querySelector("#tahaSirahOpenPlannerBtnV3");
+  if(btn&&!btn.dataset.bound){
+   btn.dataset.bound="yes";
+   btn.addEventListener("click",()=>{
+    window.__tahaSirahTeacherStudioRequested=true;
+    teacher.hidden=false;teacher.removeAttribute("hidden");teacher.style.display="block";teacher.style.visibility="visible";
+    if(typeof window.tahaSirahMountTeacherStudio==="function")window.tahaSirahMountTeacherStudio();
+    let tries=0;
+    const reveal=()=>{
+     const studio=root.querySelector(".sirah-teacher-studio");
+     if(studio){
+      studio.hidden=false;studio.removeAttribute("hidden");studio.style.display="block";studio.style.visibility="visible";
+      const list=studio.querySelector(".st-theme-list");
+      if(list){list.hidden=false;list.removeAttribute("hidden");list.style.display="grid";list.style.visibility="visible";}
+      card.hidden=true;card.style.display="none";
+      studio.scrollIntoView({behavior:"smooth",block:"start"});
+      studio.querySelector(".st-main")?.focus();
+     }else if(tries++<12){setTimeout(reveal,200);}
+     else {const p=card.querySelector("p");if(p)p.textContent="Le programmateur n’a pas pu se charger. Rechargez la page pour réessayer; les 35 thèmes existants sont conservés.";}
+    };
+    reveal();
+   });
+  }
+ }
+ const observer=new MutationObserver(mount);
+ const start=()=>{observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","style","class"]});mount();};
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();
