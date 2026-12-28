@@ -132,11 +132,14 @@ function installSirahLessonBox(){
  const lessonsPanel=folder.querySelector('.taha-student-content-panel[data-student-panel="lessons"]')||document.querySelector('.taha-student-content-panel[data-student-panel="lessons"]');
  const library=folder.querySelector(".student-mastery-library")||document.querySelector(".student-mastery-library");
  const studentRoot=folder.querySelector("#studentFolder")||folder.querySelector("#student-box-lessons")||folder.querySelector("#student-box-courses")||folder.querySelector(".student-folder-content")||folder.querySelector(".student-box-grid")||folder;
- const target=lessonsBox||lessonsPanel||library||studentRoot;
+ const sirahSubjectFolder=lessonsBox?.querySelector('.student-subject-folder[data-subject-folder="Sīrah du Prophète"]')||document.querySelector('.student-subject-folder[data-subject-folder="Sīrah du Prophète"]');
+ /* Installer les 35 leçons dans le dossier Sīrah lui-même, pas au-dessus de toutes les matières. */
+ const target=sirahSubjectFolder||lessonsBox||lessonsPanel||library||studentRoot;
  if(!target||target===document)return;
  const already=document.querySelector("#tahaSirahSpecialLessonBox");
  if(already){
   if(already.parentElement!==target)target.appendChild(already);
+  if(sirahSubjectFolder)sirahSubjectFolder.open=true;
   const form=folder.querySelector("#studentExerciseForm")||document.querySelector("#studentExerciseForm");
   const teacherMode=isTahaSirahTeacher()||window.__tahaSirahTeacherStudioRequested===true;
   const teacher=already.querySelector(".sirah-box-teacher");
@@ -219,6 +222,7 @@ function installSirahLessonBox(){
  box.hidden=false;box.removeAttribute("hidden");box.style.display="block";box.style.visibility="visible";
  const intro=box.querySelector("p");if(intro)intro.textContent="Choisissez un thème de Sīrah pour ouvrir la leçon en arabe et dans la langue sélectionnée. Les outils de préparation et le microphone sont réservés au professeur.";box.setAttribute("aria-label","Boîte Sīrah du Prophète");
  target.insertBefore(box,target.firstChild);
+ if(sirahSubjectFolder)sirahSubjectFolder.open=true;
 }
 const sirahLessonBoxObserver=new MutationObserver(installSirahLessonBox);
 const sirahLessonBoxRoot=document.body;
