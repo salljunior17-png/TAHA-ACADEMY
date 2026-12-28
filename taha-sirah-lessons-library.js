@@ -12,7 +12,7 @@
   button.addEventListener("click",()=>{
    button.disabled=true;status.textContent="Ouverture des 35 thèmes et des outils du professeur…";
    try{
-    if(typeof window.tahaSirahMountLessonBox==="function")window.tahaSirahMountLessonBox();
+    if(typeof window.tahaSirahMountTeacherStudio==="function")window.tahaSirahMountTeacherStudio();
     const opened=typeof window.tahaSirahOpenTeacherStudio==="function"&&window.tahaSirahOpenTeacherStudio();
     if(opened){status.textContent="Programmateur ouvert. Choisissez l’un des 35 thèmes.";return;}
     status.textContent="Le programmateur n’est pas encore prêt dans cette boîte. Actualisez la page une fois, puis réessayez.";
