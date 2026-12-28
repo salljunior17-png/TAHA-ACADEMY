@@ -3904,3 +3904,48 @@ async function loadTahaStudentStudioMedia(studentId){
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arm,{once:true});else arm();
 })();
+
+
+/* Recherche rapide dans le tableau de bord TAHA : élèves, leçons et rubriques accessibles. */
+(()=>{
+ "use strict";
+ if(window.__tahaGlobalSearchInstalled)return;window.__tahaGlobalSearchInstalled=true;
+ const style=document.createElement("style");
+ style.textContent=".taha-global-search{position:relative;z-index:30;margin:12px 0 18px;padding:12px;border:1px solid #d7e5db;border-radius:14px;background:#f5faf6}.taha-global-search form{display:flex;gap:8px;align-items:center}.taha-global-search input{flex:1;min-width:0;width:100%;padding:13px 14px;border:1px solid #bfd1c4;border-radius:10px;background:white;color:#173e30;font:inherit}.taha-global-search button{padding:12px 16px;border:0;border-radius:10px;background:#176347;color:white;font-weight:800;cursor:pointer}.taha-global-search-results{display:grid;gap:6px;margin-top:8px}.taha-global-search-results button{width:100%;text-align:left;background:white;color:#174b39;border:1px solid #dbe7de;padding:10px 12px;border-radius:9px;font-weight:600}.taha-global-search-results small{display:block;color:#65766b;font-weight:400;margin-top:3px}.taha-global-search-status{margin:7px 2px 0;color:#627469;font-size:13px}";
+ document.head.appendChild(style);
+ function mount(){
+  const dashboard=document.querySelector("#dashboardPanel"),top=dashboard?.querySelector(".dashboard-top");
+  if(!dashboard||!top||dashboard.querySelector(".taha-global-search"))return;
+  const wrap=document.createElement("section");wrap.className="taha-global-search";wrap.setAttribute("aria-label","Recherche TAHA Academy");
+  wrap.innerHTML="<form role='search'><input type='search' aria-label='Rechercher dans TAHA Academy' placeholder='Rechercher un élève, une leçon, un thème ou une rubrique…' autocomplete='off'><button type='submit'>🔎 Rechercher</button></form><div class='taha-global-search-results' hidden></div><p class='taha-global-search-status' role='status'>Recherchez rapidement dans les rubriques et les contenus auxquels vous avez accès.</p>";
+  top.insertAdjacentElement("afterend",wrap);
+  const form=wrap.querySelector("form"),input=wrap.querySelector("input"),results=wrap.querySelector(".taha-global-search-results"),status=wrap.querySelector(".taha-global-search-status");
+  let items=[];
+  const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("fr").trim();
+  function candidates(){
+   const selectors=["#studentList .student-card","#studentList [data-student-card]","#studentFolder .student-box-section","#studentFolder .taha-student-content-panel","#studentFolder .student-lesson-card","#studentFolder [id^='student-lesson-']","#studentFolder details","#adminTools section","#dashboardPanel section[id]","#dashboardPanel article[id]"];
+   const found=new Set();
+   selectors.forEach(sel=>document.querySelectorAll(sel).forEach(el=>{
+    if(found.has(el)||el.closest(".taha-global-search")||el.closest("#tahaMessenger")||el.closest("#tahaBooksLibrary"))return;
+    if(el.hidden||el.getAttribute("aria-hidden")==="true"||!el.getClientRects().length)return;
+    if(el.closest("[hidden]"))return;
+    const text=(el.innerText||el.textContent||"").replace(/\s+/g," ").trim();
+    if(text.length<5)return;
+    found.add(el);
+   }));
+   return [...found].map(el=>({el,text:(el.innerText||el.textContent||"").replace(/\s+/g," ").trim(),title:(el.querySelector("h1,h2,h3,h4,b,strong")?.textContent||el.getAttribute("aria-label")||"Contenu TAHA").trim()}));
+  }
+  function draw(){
+   const q=norm(input.value);results.replaceChildren();if(!q){results.hidden=true;status.textContent="Recherchez rapidement dans les rubriques et les contenus auxquels vous avez accès.";return;}
+   items=candidates().filter(x=>norm(x.text).includes(q)).slice(0,12);results.hidden=false;
+   if(!items.length){status.textContent="Aucun résultat trouvé. Essayez un autre mot.";return;}
+   status.textContent=items.length+" résultat(s) trouvé(s).";items.forEach((item,i)=>{const b=document.createElement("button");b.type="button";b.textContent=item.title||"Résultat";const small=document.createElement("small");small.textContent=item.text.slice(0,150)+(item.text.length>150?"…":"");b.appendChild(small);b.addEventListener("click",()=>{let el=item.el;for(let p=el;p&&p!==document.body;p=p.parentElement){if(p.tagName==="DETAILS")p.open=true;if(p.hidden)p.hidden=false;}if(el.closest("#studentList .student-card")||el.matches("[data-student-card]")){const open=el.querySelector("[data-student-section='lessons'],[data-student-section='info']");if(open)open.click();}el.scrollIntoView({behavior:"smooth",block:"center"});el.style.outline="3px solid #d6b64c";setTimeout(()=>el.style.outline="",1800);results.hidden=true;});results.appendChild(b);});
+  }
+  form.addEventListener("submit",e=>{e.preventDefault();draw();if(items[0])items[0].el.scrollIntoView({behavior:"smooth",block:"center"});});
+  input.addEventListener("input",draw);
+  input.addEventListener("keydown",e=>{if(e.key==="Escape"){input.value="";draw();}});
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount,{once:true});else mount();
+ const observer=new MutationObserver(mount);observer.observe(document.body,{childList:true,subtree:true});
+})();
+
