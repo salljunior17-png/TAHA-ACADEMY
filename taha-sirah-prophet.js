@@ -352,7 +352,8 @@ installTahaGlobalStudentSearch();
   /* L'ouverture depuis « Leçons > Sīrah » doit fonctionner même si la boîte
      spéciale n'a pas encore été créée par l'observateur du dossier. */
   window.__tahaSirahTeacherStudioRequested=true;
-  const subjectFolder=document.querySelector('.student-subject-folder[data-subject-folder="Sīrah du Prophète"]');
+  const subjectFolder=[...document.querySelectorAll(".student-subject-folder")].find(el=>String(el.dataset.subjectFolder||el.querySelector("h5")?.textContent||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().includes("sirah du prophete"));
+  if(subjectFolder){subjectFolder.open=true;subjectFolder.hidden=false;subjectFolder.removeAttribute("hidden");subjectFolder.style.display="block";subjectFolder.style.visibility="visible";}
   const target=subjectFolder||document.querySelector("#student-box-lessons")||document.querySelector('.taha-student-content-panel[data-student-panel="lessons"]')||document.querySelector("#studentFolder")||document.querySelector("#studentDirectory");
   let root=document.querySelector("#tahaSirahSpecialLessonBox");
   if(!root){
