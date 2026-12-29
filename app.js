@@ -2268,7 +2268,8 @@ async function loadStudentFolder(studentId,adminView=false){
     // Keep a whole Arabic word in one text run: per-character spans break contextual joining.
     const letterCount=splitArabicLetters(word).filter(ch=>ch!==' ').length;
     const start=readerLetterIndex,end=start+letterCount-1;readerLetterIndex=end+1;
-    return '<span class="quran-live-word" data-quran-word="'+(wordIndex+1)+'" data-quran-letter-start="'+start+'" data-quran-letter-end="'+end+'">'+escapeTaha(word.normalize('NFC'))+'</span>';
+    const letterMarkup=splitArabicLetters(word).filter(letter=>letter!==' ').map((letter,letterIndex)=>'<span class="quran-live-letter" data-quran-word-letter="'+letterIndex+'">'+escapeTaha(letter.normalize('NFC'))+'</span>').join('');
+    return '<span class="quran-live-word" data-quran-word="'+(wordIndex+1)+'" data-quran-letter-start="'+start+'" data-quran-letter-end="'+end+'">'+letterMarkup+'</span>';
    }).join(' ');
    const receipt=lessonReceipts.get(String(x.id));
    const isSirahLesson=normalizeLessonFolder(x.subject)==='Sīrah du Prophète';
@@ -2476,7 +2477,8 @@ async function loadStudentFolder(studentId,adminView=false){
      range.start=Math.min(range.start,startMs);range.end=Math.max(range.end,endMs);wordRanges.set(key,range);
      const verse=reader.querySelector('.quran-lesson-verse[data-quran-surah="'+group.surah+'"][data-quran-ayah="'+ayah+'"]');
      const wordNode=verse?.querySelector('.quran-live-word[data-quran-word="'+word+'"]');
-     const letterNode=wordNode?.querySelector('.quran-live-letter[data-quran-word-letter="'+letterIndex+'"]');
+     const firstLetterIndex=letterWordMinIndexes.get(ayah+':'+word)??0,indexBase=firstLetterIndex===0?0:1,localLetterIndex=letterIndex-indexBase;
+     const letterNode=wordNode?.querySelector('.quran-live-letter[data-quran-word-letter="'+localLetterIndex+'"]');
      if(letterNode){
       const spoken=t>=endMs,current=t>=startMs&&t<endMs;
       letterNode.classList.toggle('quran-reciter-letter-spoken',spoken);
@@ -2501,7 +2503,7 @@ async function loadStudentFolder(studentId,adminView=false){
    player.onseeking=clearMarks;
    player.onerror=()=>{active=false;button.textContent='Audio indisponible';};
    button.onclick=()=>{if(active){active=false;player.pause();clearMarks();button.textContent='▶ Reprendre la récitation';}else{active=true;groupIndex=0;playGroup().catch(error=>{active=false;button.textContent='Erreur de lecture';alert(error.message||'Erreur de lecture');});}};
-   active=true;groupIndex=0;try{await playGroup();}catch(error){active=false;button.textContent='▶ Réessayer';alert(error.message||'Impossible de charger la récitation.');}
+   active=true;groupIndex=0;try{await playGroup();}catch(error){active=false;delete button.dataset.quranReciterReady;button.textContent='▶ Réessayer';alert(error.message||'Impossible de charger la récitation.');}
   }));
   lessonSection.querySelectorAll('[data-play-quran-lesson]').forEach(button=>button.addEventListener('click',async()=>{const id=button.dataset.playQuranLesson,audio=lessonSection.querySelector('audio[data-lesson-audio="'+CSS.escape(id)+'"]'),status=lessonSection.querySelector('[data-lesson-audio-status="'+CSS.escape(id)+'"]');if(!audio){if(status)status.textContent='Aucun fichier audio n’est associé à cette leçon.';return;}try{audio.preload='auto';audio.playsInline=true;if(audio.readyState===0)audio.load();const reader=lessonSection.querySelector('#quran-reader-'+CSS.escape(id));reader?.scrollIntoView({behavior:'smooth',block:'center'});await audio.play();if(status)status.textContent='Lecture en cours · le texte se colore au fil de l’audio.';}catch(error){if(status)status.textContent='Lecture impossible : '+(error?.name==='NotAllowedError'?'touchez directement le bouton ▶ du lecteur pour autoriser le son.':error?.message||'fichier inaccessible');console.error('TAHA audio play failed',id,error);}}));
   folderGrid.appendChild(lessonSection);
@@ -3143,7 +3145,7 @@ async function loadStudentFolder(studentId,adminView=false){
     const loadQuranRecitations=async()=>{
      try{
       quranReciterStatus.textContent='Chargement du catalogue des réciteurs…';
-      const response=await fetch('https://api.mp3quran.net/v4/reciters?has=ayah_timings&all=true');
+      const response=await fetch('https://api.mp3quran.net/v4/reciters?all=true');
       if(!response.ok)throw new Error('Catalogue des réciteurs temporairement indisponible.');
       const json=await response.json();quranReciters=Array.isArray(json.data)?json.data:[];
       if(!quranReciters.some(item=>item.code==='mahmoud-husary'))quranReciters.unshift({code:'mahmoud-husary',name_latin:'Mahmoud Khalil Al-Hussary',name:'محمود خليل الحصري'});
