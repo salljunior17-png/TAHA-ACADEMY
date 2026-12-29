@@ -13,7 +13,8 @@ async function loadQuranRecitationSync(code,surah,startVerse,endVerse,reader,pre
  const api='https://api.mp3quran.net/v4';
  const asArray=value=>Array.isArray(value)?value:[];
  const read=async selectedCode=>{
-  const base=api+'/recitations/'+encodeURIComponent(selectedCode)+'/surahs/'+surah;
+  const recitationPath=String(selectedCode).split('/').map(part=>encodeURIComponent(part)).join('/');
+  const base=api+'/recitations/'+recitationPath+'/surahs/'+surah;
   const requests=await Promise.allSettled([fetch(base),fetch(base+'/letter-timings?ayah='+startVerse+'-'+endVerse),fetch(base+'/word-timings?ayah='+startVerse+'-'+endVerse),fetch(base+'/ayah-timings?ayah='+startVerse+'-'+endVerse)]);
   const json=async r=>r.status==='fulfilled'&&r.value.ok?await r.value.json().catch(()=>({data:{}})):{data:{}};
   const [audio,letters,words,ayahs]=await Promise.all(requests.map(json));
