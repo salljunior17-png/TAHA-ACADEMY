@@ -2166,28 +2166,35 @@ async function loadStudentFolder(studentId,adminView=false){
   tracker.querySelectorAll('.student-timetable-edit').forEach(bindScheduleAudioForm);
   tracker.querySelector('[data-taha-open-meet]')?.addEventListener('click',()=>{const meet=window.open('https://meet.new','_blank','noopener,noreferrer');if(!meet)window.location.href='https://meet.new';});
   createForm?.addEventListener('submit',async ev=>{
-   ev.preventDefault();const fd=new FormData(createForm),button=createForm.querySelector('button'),status=createForm.querySelector('[role=status]'),start=String(fd.get('start_at')||''),end=String(fd.get('end_at')||''),mins=t=>Number(t.slice(0,2))*60+Number(t.slice(3,5));
+   ev.preventDefault();const fd=new FormData(createForm),button=createForm.querySelector('button[type="submit"]'),status=createForm.querySelector('[role=status]'),start=String(fd.get('start_at')||''),end=String(fd.get('end_at')||''),mins=t=>Number(t.slice(0,2))*60+Number(t.slice(3,5));
    if(!start||!end||((mins(end)-mins(start)+1440)%1440)!==60){status.textContent='Chaque cours doit durer exactement une heure.';return}
-   button.disabled=true;status.textContent='Enregistrement du cours…';
+   button.disabled=true;status.textContent='Enregistrement du cours et synchronisation audio…';
    const recurring=fd.get('is_recurring')==='on',title=String(fd.get('title')||'').trim(),subject=String(fd.get('surah_name')||'').trim()||null,day=String(fd.get('lesson_day')||''),reminder=Number(fd.get('reminder_minutes')||15),date=fd.get('class_date')||null,meetingUrl=String(fd.get('meeting_url')||'').trim();if(!recurring&&!date){status.textContent='Choisissez la date du cours ponctuel.';button.disabled=false;return}if(meetingUrl&&!tahaValidCallInviteUrl(meetingUrl)){status.textContent='Le lien du cours est invalide.';button.disabled=false;return}
-   const personal={student_id:studentId,title,lesson_day:day,class_date:date,start_at:start,end_at:end,reminder_minutes:reminder,is_recurring:recurring,recurrence_end_date:recurring?(fd.get('recurrence_end_date')||null):null,surah_name:subject,ayah_start:null,ayah_end:null,meeting_url:meetingUrl||null,notes:String(fd.get('notes')||'').trim()||null,created_by:currentTahaUser.id};
+   const scheduleId=crypto.randomUUID();let uploadedScheduleAudio=null;
+   const personal={id:scheduleId,student_id:studentId,title,lesson_day:day,class_date:date,start_at:start,end_at:end,reminder_minutes:reminder,is_recurring:recurring,recurrence_end_date:recurring?(fd.get('recurrence_end_date')||null):null,surah_name:subject,ayah_start:null,ayah_end:null,meeting_url:meetingUrl||null,notes:String(fd.get('notes')||'').trim()||null,created_by:currentTahaUser.id};
    try{
-    const saved=await tahaClient.from('student_schedules').insert(personal).select('id').single();if(saved.error)throw saved.error;
+    uploadedScheduleAudio=await uploadScheduleAudio(createForm,scheduleId);
+    const saved=await tahaClient.from('student_schedules').insert({...personal,...(uploadedScheduleAudio||{})}).select('id').single();if(saved.error)throw saved.error;
     // Cet horaire appartient uniquement à cet élève; aucun doublon dans le planning général.
     let reminderMessage='';try{await refreshTahaCourseReminderJobs()}catch(pushError){reminderMessage=' Le cours est sauvegardé, mais le serveur n’a pas confirmé le recalcul des notifications : '+pushError.message}
     status.textContent='Cours enregistré dans la boîte de cet élève.'+(reminderMessage||' Les notifications avant le cours sont actualisées.');await loadStudentFolder(studentId,true);await loadStudentDirectory();
-   }catch(err){status.textContent='Erreur : '+(err.message||'enregistrement impossible');button.disabled=false}
+   }catch(err){if(uploadedScheduleAudio?.lesson_audio_path){const cleanup=await tahaClient.storage.from('taha-student-documents').remove([uploadedScheduleAudio.lesson_audio_path]);if(cleanup.error)console.warn('Nettoyage audio de cours non associé impossible:',cleanup.error.message);}status.textContent='Erreur : '+(err.message||'enregistrement impossible');button.disabled=false}
   });
   tracker.querySelectorAll('[data-schedule-delete]').forEach(btn=>btn.addEventListener('click',async()=>{if(!confirm('Retirer ce cours de l’emploi du temps de cet élève ?'))return;btn.disabled=true;const id=btn.dataset.scheduleDelete;try{const removed=await tahaClient.from('student_schedules').delete().eq('id',id).eq('student_id',studentId).select('id');if(removed.error)throw removed.error;if(!removed.data?.length)throw new Error('Aucun cours supprimé. Vérifiez les droits administrateur.');try{await refreshTahaCourseReminderJobs()}catch(e){console.warn('Horaire retiré, recalcul des rappels non confirmé',e)}await loadStudentFolder(studentId,true);await loadStudentDirectory();alert('Cours retiré de l’emploi du temps.')}catch(err){alert('Suppression impossible : '+(err.message||'erreur inconnue'));btn.disabled=false}}));
   tracker.querySelectorAll('.student-timetable-edit').forEach(form=>form.addEventListener('submit',async ev=>{
    ev.preventDefault();const fd=new FormData(form),button=form.querySelector('button'),status=form.querySelector('[role=status]'),start=String(fd.get('start_at')||''),end=String(fd.get('end_at')||''),minutes=t=>Number(t.slice(0,2))*60+Number(t.slice(3,5));
    if(!start||!end||((minutes(end)-minutes(start)+1440)%1440)!==60){status.textContent='Chaque cours doit durer exactement une heure.';return}
-   button.disabled=true;status.textContent='Enregistrement…';
+   button.disabled=true;status.textContent='Enregistrement et synchronisation audio…';
    const recurring=fd.get('is_recurring')==='on',date=fd.get('class_date')||null,meetingUrl=String(fd.get('meeting_url')||'').trim();if(!recurring&&!date){status.textContent='Choisissez la date du cours ponctuel.';button.disabled=false;return}if(meetingUrl&&!tahaValidCallInviteUrl(meetingUrl)){status.textContent='Le lien du cours est invalide.';button.disabled=false;return}const patch={title:String(fd.get('title')||'').trim(),surah_name:String(fd.get('surah_name')||'').trim()||null,lesson_day:String(fd.get('lesson_day')),class_date:date,start_at:start,end_at:end,reminder_minutes:Number(fd.get('reminder_minutes')||15),is_recurring:recurring,recurrence_end_date:recurring?(fd.get('recurrence_end_date')||null):null,meeting_url:meetingUrl||null,notes:String(fd.get('notes')||'').trim()||null};
-   try{const {error}=await tahaClient.from('student_schedules').update(patch).eq('id',form.dataset.scheduleId).eq('student_id',studentId);if(error)throw error;
+   let uploadedScheduleAudio=null,oldScheduleAudioPath=null;
+   try{
+    uploadedScheduleAudio=await uploadScheduleAudio(form,form.dataset.scheduleId);
+    if(uploadedScheduleAudio){oldScheduleAudioPath=(schedules.data||[]).find(row=>String(row.id)===String(form.dataset.scheduleId))?.lesson_audio_path||null;Object.assign(patch,uploadedScheduleAudio);}
+    const {error}=await tahaClient.from('student_schedules').update(patch).eq('id',form.dataset.scheduleId).eq('student_id',studentId);if(error)throw error;
+    if(oldScheduleAudioPath&&uploadedScheduleAudio?.lesson_audio_path){const removed=await tahaClient.storage.from('taha-student-documents').remove([oldScheduleAudioPath]);if(removed.error)console.warn('Ancien audio conservé après remplacement:',removed.error.message);}
     let reminderMessage='';try{await refreshTahaCourseReminderJobs()}catch(pushError){reminderMessage=' Le cours est sauvegardé, mais le recalcul des notifications n’a pas été confirmé : '+pushError.message}
     status.textContent='Modifications enregistrées.'+(reminderMessage||' Les notifications avant le cours sont actualisées.');await loadStudentFolder(studentId,true);await loadStudentDirectory();
-   }catch(err){status.textContent='Erreur : '+(err.message||'enregistrement impossible');button.disabled=false}
+   }catch(err){if(uploadedScheduleAudio?.lesson_audio_path){const cleanup=await tahaClient.storage.from('taha-student-documents').remove([uploadedScheduleAudio.lesson_audio_path]);if(cleanup.error)console.warn('Nettoyage audio de cours non associé impossible:',cleanup.error.message);}status.textContent='Erreur : '+(err.message||'enregistrement impossible');button.disabled=false}
   }));
  }
  // Shared reference between the lesson builder and the dashboard panel builder.
