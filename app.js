@@ -2119,8 +2119,8 @@ async function loadStudentFolder(studentId,adminView=false){
   const scheduleAudioStates=new WeakMap();
   const bindScheduleAudioForm=form=>{
    if(!form||scheduleAudioStates.has(form))return;
-   const state={blob:null,recorder:null,stream:null,chunks:[]};scheduleAudioStates.set(form,state);
-   const record=form.querySelector('[data-schedule-audio-record]'),stop=form.querySelector('[data-schedule-audio-stop]'),fileInput=form.querySelector('[name="schedule_audio_file"]'),preview=form.querySelector('[data-schedule-audio-preview]'),status=form.querySelector('[data-schedule-audio-status]');
+   const state={blob:null,recorder:null,stream:null,chunks:[],finalizing:false};scheduleAudioStates.set(form,state);
+   const record=form.querySelector('[data-schedule-audio-record]'),stop=form.querySelector('[data-schedule-audio-stop]'),fileInput=form.querySelector('[name="schedule_audio_file"]'),preview=form.querySelector('[data-schedule-audio-preview]'),status=form.querySelector('[data-schedule-audio-status]'),submitButton=form.querySelector('button[type="submit"]');
    const showFile=file=>{if(!preview||!file)return;preview.src=URL.createObjectURL(file);preview.hidden=false;};
    fileInput?.addEventListener('change',()=>{state.blob=null;const file=fileInput.files?.[0];if(file){showFile(file);if(status)status.textContent='Fichier audio sélectionné : '+file.name;}});
    record?.addEventListener('click',async()=>{
@@ -2133,6 +2133,7 @@ async function loadStudentFolder(studentId,adminView=false){
      state.recorder.ondataavailable=event=>{if(event.data?.size)state.chunks.push(event.data);};
      state.recorder.onerror=event=>{if(status)status.textContent='Erreur microphone : '+(event.error?.message||'enregistrement interrompu');};
      state.recorder.onstop=()=>{
+      state.finalizing=false;if(submitButton)submitButton.disabled=false;
       state.stream?.getTracks().forEach(track=>track.stop());state.stream=null;
       state.blob=new Blob(state.chunks,{type:state.recorder?.mimeType||'audio/webm'});
       if(!state.blob.size){if(status)status.textContent='Aucun son enregistré. Recommencez.';return;}
@@ -2143,8 +2144,8 @@ async function loadStudentFolder(studentId,adminView=false){
      state.recorder.start(500);record.disabled=true;record.textContent='🎙️ Micro actif…';if(stop)stop.disabled=false;if(status)status.textContent='Enregistrement en cours. Parlez clairement, puis appuyez sur Arrêter.';
     }catch(error){if(status)status.textContent=error.message||'Impossible de démarrer le microphone.';if(record)record.disabled=false;if(stop)stop.disabled=true;}
    });
-   stop?.addEventListener('click',()=>{if(state.recorder&&state.recorder.state!=='inactive'){stop.disabled=true;state.recorder.stop();}});
-   form.addEventListener('submit',event=>{if(state.recorder&&state.recorder.state!=='inactive'){event.preventDefault();event.stopImmediatePropagation();if(status)status.textContent='Arrêtez d’abord l’enregistrement, puis enregistrez le cours.';stop?.focus();}});
+   stop?.addEventListener('click',()=>{if(state.recorder&&state.recorder.state!=='inactive'){state.finalizing=true;stop.disabled=true;if(status)status.textContent='Finalisation du fichier audio… attendez la confirmation avant d’enregistrer le cours.';state.recorder.stop();}});
+   form.addEventListener('submit',event=>{if(state.finalizing||(state.recorder&&state.recorder.state!=='inactive')){event.preventDefault();event.stopImmediatePropagation();if(state.recorder&&state.recorder.state!=='inactive'){state.finalizing=true;state.recorder.stop();}if(status)status.textContent='Finalisation du fichier audio… attendez la confirmation, puis enregistrez le cours.';stop?.focus();}});
   };
   const getScheduleAudioFile=form=>{
    const state=scheduleAudioStates.get(form),selected=form.querySelector('[name="schedule_audio_file"]')?.files?.[0];
