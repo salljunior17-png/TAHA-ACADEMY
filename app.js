@@ -2146,16 +2146,23 @@ async function loadStudentFolder(studentId,adminView=false){
    const quranUrls=Array.isArray(x.quran_reference?.audio_urls)?x.quran_reference.audio_urls.filter(url=>typeof url==='string'&&/^https:\/\//i.test(url)):[];
    let quranLetterIndex=0;
    const renderQuranLetters=value=>{
-    const chars=Array.from(String(value||'').normalize('NFC')),parts=[];
+    // Keep each Arabic word in one shaping run so contextual letter forms join naturally.
+    // Timeline indices still count the same grapheme-like units as the former letter spans.
+    const chars=Array.from(String(value||'').normalize('NFC')),words=[],current=[];
+    const flushWord=()=>{if(current.length){words.push(current.splice(0));}};
     for(const ch of chars){
      const cp=ch.codePointAt(0);
      if((cp>=0x06D6&&cp<=0x06ED)||(cp>=0x06DD&&cp<=0x06DF))continue;
-     if(((cp>=0x0610&&cp<=0x061A)||(cp>=0x064B&&cp<=0x065F)||cp===0x0670)&&parts.length){parts[parts.length-1]+=ch;continue;}
+     if(((cp>=0x0610&&cp<=0x061A)||(cp>=0x064B&&cp<=0x065F)||cp===0x0670)&&current.length){current[current.length-1]+=ch;continue;}
      if(cp===0x0640)continue;
-     if(/\s/u.test(ch)){if(parts[parts.length-1]!==' ')parts.push(' ');continue;}
-     parts.push(ch);
+     if(/\s/u.test(ch)){flushWord();continue;}
+     current.push(ch);
     }
-    return parts.map(ch=>ch===' '?' ':'<span data-quran-letter="'+(quranLetterIndex++)+'">'+escapeTaha(ch)+'</span>').join('');
+    flushWord();
+    return words.map(word=>{
+     const start=quranLetterIndex,end=start+word.length-1;quranLetterIndex=end+1;
+     return '<span class="quran-lesson-word" data-quran-letter-start="'+start+'" data-quran-letter-end="'+end+'">'+escapeTaha(word.join(''))+'</span>';
+    }).join(' ');
    };
    const receipt=lessonReceipts.get(String(x.id));
    const photoMarkup=linked.photoUrl?'<img class="student-lesson-inline-photo" style="display:block;width:100%;max-width:100%;max-height:420px;object-fit:contain;border-radius:12px;margin:10px 0;background:#f4f4f4" src="'+escapeTaha(linked.photoUrl)+'" alt="Photo de la leçon '+escapeTaha(x.lesson_title||'')+'" loading="lazy">':'';
@@ -2182,21 +2189,29 @@ async function loadStudentFolder(studentId,adminView=false){
    const lesson=lessonRows.find(row=>String(row.id)===String(lessonId));
    const rawTimeline=lesson?.quran_reference?.letter_timeline;
    const timelineByIndex=new Map((Array.isArray(rawTimeline)?rawTimeline:[]).filter(item=>Number.isInteger(Number(item.index))&&Number.isFinite(Number(item.at_ms))&&Number(item.at_ms)>=0).map(item=>[Number(item.index),Number(item.at_ms)]));
-   const verseEndTimes=reader?[...reader.querySelectorAll('[data-quran-verse]')].map(verse=>{
-    const letters=[...verse.querySelectorAll('[data-quran-letter]')];
-    if(!letters.length)return null;
-    const times=letters.map(letter=>timelineByIndex.get(Number(letter.dataset.quranLetter)));
-    if(times.some(time=>!Number.isFinite(time)))return null;
-    return Math.max(...times);
+   const verseTimings=reader?[...reader.querySelectorAll('[data-quran-verse]')].map(verse=>{
+    const words=[...verse.querySelectorAll('.quran-lesson-word')];
+    if(!words.length)return null;
+    const timings=words.map(word=>{
+     const start=Number(word.dataset.quranLetterStart),end=Number(word.dataset.quranLetterEnd);
+     const values=Array.from({length:Math.max(0,end-start+1)},(_,offset)=>timelineByIndex.get(start+offset));
+     if(!values.length||values.some(time=>!Number.isFinite(time)))return null;
+     return {word,startAt:Math.min(...values),endAt:Math.max(...values)};
+    });
+    if(timings.some(item=>!item))return null;
+    return {words:timings,endAt:Math.max(...timings.map(item=>item.endAt))};
    }):[];
-   const hasReliableTimeline=verseEndTimes.length>0&&verseEndTimes.every(Number.isFinite);
+   const hasReliableTimeline=verseTimings.length>0&&verseTimings.every(Boolean);
    const syncVerses=()=>{
     if(!reader)return;
     const verses=[...reader.querySelectorAll('[data-quran-verse]')],elapsed=Math.max(0,Number(media.currentTime)||0)*1000;
     verses.forEach((verse,index)=>{
-     const endAt=verseEndTimes[index],spoken=hasReliableTimeline&&Number.isFinite(endAt)&&elapsed>=endAt;
-     verse.classList.toggle('quran-lesson-verse-spoken',spoken);
-     verse.querySelectorAll('[data-quran-letter]').forEach(letter=>letter.classList.remove('quran-lesson-letter-spoken'));
+     const timing=verseTimings[index],spoken=hasReliableTimeline&&timing&&elapsed>=timing.endAt;
+     verse.classList.toggle('quran-lesson-verse-spoken',Boolean(spoken));
+     verse.querySelectorAll('.quran-lesson-word').forEach(word=>word.classList.remove('quran-lesson-word-spoken'));
+     if(hasReliableTimeline&&timing){
+      timing.words.forEach(item=>{if(elapsed>=item.startAt&&elapsed<=item.endAt&&!spoken)item.word.classList.add('quran-lesson-word-spoken');});
+     }
      if(spoken&&media.paused===false)verse.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});
     });
    };
