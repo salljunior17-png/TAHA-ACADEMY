@@ -2922,3 +2922,11 @@ body.taha-student-authenticated #loginForm{display:none!important;}
 @media(max-width:480px){.taha-quran-reciter-controls{grid-template-columns:1fr}.taha-quran-reciter-actions>*{flex:1 1 44%;min-height:44px}.taha-quran-reciter-box{padding:16px;border-radius:16px}}
 
 .taha-quran-reciter-header-actions{display:flex;flex-direction:column;align-items:flex-end;gap:9px}.taha-quran-reciter-header-actions button{min-height:40px}@media(max-width:760px){.taha-quran-reciter-header-actions{align-items:stretch;margin-top:12px}.taha-quran-reciter-header-actions .taha-quran-reciter-count{text-align:center}}
+
+
+/* TAHA Quran student reader: preserve connected Arabic shaping and natural word spacing. */
+.student-quran-reciter-lesson .quran-lesson-ayah-text,.quran-lesson-ayah-text{letter-spacing:normal!important;word-spacing:normal!important;text-align:right!important;unicode-bidi:plaintext;font-kerning:normal}
+.student-quran-reciter-lesson .quran-live-word{white-space:nowrap;letter-spacing:normal!important;word-spacing:normal!important}
+.student-quran-reciter-lesson .quran-live-letter{display:inline!important;padding:0!important;letter-spacing:normal!important;word-spacing:normal!important}
+.quran-reciter-letter-current{background:#ffe08a!important;color:#8a4b00!important;border-radius:2px}
+.quran-reciter-letter-spoken{background:rgba(30,166,102,.20)!important;color:#087443!important;border-radius:2px}
