@@ -2152,7 +2152,7 @@ async function loadStudentFolder(studentId,adminView=false){
      if((cp>=0x06D6&&cp<=0x06ED)||(cp>=0x06DD&&cp<=0x06DF))continue;
      if(((cp>=0x0610&&cp<=0x061A)||(cp>=0x064B&&cp<=0x065F)||cp===0x0670)&&parts.length){parts[parts.length-1]+=ch;continue;}
      if(cp===0x0640)continue;
-     if(/\\s/u.test(ch)){if(parts[parts.length-1]!==' ')parts.push(' ');continue;}
+     if(/\s/u.test(ch)){if(parts[parts.length-1]!==' ')parts.push(' ');continue;}
      parts.push(ch);
     }
     return parts.map(ch=>ch===' '?' ':'<span data-quran-letter="'+(quranLetterIndex++)+'">'+escapeTaha(ch)+'</span>').join('');
