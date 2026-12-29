@@ -2115,12 +2115,13 @@ async function loadStudentFolder(studentId,adminView=false){
   const renderLessonCard=x=>{
    const linked=linkedLessonUrls.get(String(x.id))||{};
    let quranLetterIndex=0;
-   const renderQuranLetters=value=>String(value||'').trim().split(/\\s+/).map((word,wordIndex)=>{
+   const renderQuranLetters=value=>String(value||'').trim().split(/\s+/).map((word,wordIndex)=>{
     const chars=Array.from(word.normalize('NFC')),letters=[];
     for(const ch of chars){
-     if(/[\\u06D6-\\u06ED\\u06DD-\\u06DF]/.test(ch))continue;
-     if(/[\\u0610-\\u061A\\u064B-\\u065F\\u0670]/.test(ch)&&letters.length){letters[letters.length-1]+=ch;continue;}
-     if(ch==='\\u0640')continue;letters.push(ch);
+     const cp=ch.codePointAt(0);
+     if((cp>=0x06D6&&cp<=0x06ED)||(cp>=0x06DD&&cp<=0x06DF))continue;
+     if((cp>=0x0610&&cp<=0x061A)||(cp>=0x064B&&cp<=0x065F)||cp===0x0670){if(letters.length)letters[letters.length-1]+=ch;continue;}
+     if(cp===0x0640)continue;letters.push(ch);
     }
     return '<span class="quran-live-word" data-quran-word="'+(wordIndex+1)+'">'+letters.map((ch,letterIndex)=>'<span class="quran-live-letter" data-quran-letter="'+letterIndex+'">'+escapeTaha(ch)+'</span>').join('')+'</span>';
    }).join(' ');
@@ -2230,7 +2231,7 @@ async function loadStudentFolder(studentId,adminView=false){
     if(!active)return;
     if(groupIndex>=groups.length){active=false;clearMarks();button.textContent='✓ Récitation terminée';return;}
     const group=groups[groupIndex],start=Math.min(...group.items.map(v=>Number(v.ayah_number))),end=Math.max(...group.items.map(v=>Number(v.ayah_number)));
-    const base='https://api.mp3quran.net/v4/recitations/'+encodeURIComponent(code)+'/surahs/'+group.surah;
+    const base='https://api.mp3quran.net/v4/recitations/'+code+'/surahs/'+group.surah;
     button.textContent='Chargement de la récitation…';
     const [audioResponse,timingResponse]=await Promise.all([fetch(base),fetch(base+'/letter-timings?ayah='+start+'-'+end)]);
     if(!audioResponse.ok||!timingResponse.ok)throw new Error('Audio ou synchronisation des lettres indisponible pour la sourate '+group.surah+'.');
@@ -2882,7 +2883,7 @@ async function loadStudentFolder(studentId,adminView=false){
       const surah=Number(quranSurah.value),startVerse=Number(lessonForm.elements.quran_ayah_start.value),endVerse=Number(lessonForm.elements.quran_ayah_end.value);
       if(!surah||!startVerse||!endVerse||endVerse<startVerse||!quranSelectedVerses.length){quranReciterStatus.textContent='Choisissez une sourate et une plage de versets valide avant de lancer le lecteur.';return;}
       quranReciterPlay.disabled=true;quranReciterStatus.textContent='Chargement de la récitation Al-Hussary et des repères de lettres…';clearQuranReciterMarks();
-      const code=encodeURIComponent(quranReciterChoice.value),base='https://api.mp3quran.net/v4/recitations/'+code+'/surahs/'+surah;
+      const code=quranReciterChoice.value,base='https://api.mp3quran.net/v4/recitations/'+code+'/surahs/'+surah;
       const [audioResponse,timingResponse]=await Promise.all([
        fetch(base),
        fetch(base+'/letter-timings?ayah='+startVerse+'-'+endVerse)
