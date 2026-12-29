@@ -2233,7 +2233,7 @@ async function loadStudentFolder(studentId,adminView=false){
     const group=groups[groupIndex],start=Math.min(...group.items.map(v=>Number(v.ayah_number))),end=Math.max(...group.items.map(v=>Number(v.ayah_number)));
     const base='https://api.mp3quran.net/v4/recitations/'+code+'/surahs/'+group.surah;
     button.textContent='Chargement de la récitation…';
-    const [audioResponse,timingResponse]=await Promise.all([fetch(base),fetch(base+'/letter-timings?ayah='+start+'-'+end)]);
+    const [audioResponse,timingResponse]=await Promise.all([fetch(base),fetch(base+'/letter-timings?ayah='+start+'-'+end+'&all=true')]);
     if(!audioResponse.ok||!timingResponse.ok)throw new Error('Audio ou synchronisation des lettres indisponible pour la sourate '+group.surah+'.');
     const audioJson=await audioResponse.json(),timingJson=await timingResponse.json(),audioUrl=audioJson.data?.files?.original?.url;
     currentRows=(timingJson.data?.letters||[]).filter(row=>Number(row[0])>=start&&Number(row[0])<=end&&Number.isFinite(Number(row[3]))&&Number.isFinite(Number(row[4])));
@@ -2886,7 +2886,7 @@ async function loadStudentFolder(studentId,adminView=false){
       const code=quranReciterChoice.value,base='https://api.mp3quran.net/v4/recitations/'+code+'/surahs/'+surah;
       const [audioResponse,timingResponse]=await Promise.all([
        fetch(base),
-       fetch(base+'/letter-timings?ayah='+startVerse+'-'+endVerse)
+       fetch(base+'/letter-timings?ayah='+startVerse+'-'+endVerse+'&all=true')
       ]);
       if(!audioResponse.ok)throw new Error('Audio du récitateur indisponible pour cette sourate.');
       if(!timingResponse.ok)throw new Error('Les repères de lettres ne sont pas disponibles pour cette plage. Essayez une autre sourate.');
