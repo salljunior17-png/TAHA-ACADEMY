@@ -3,9 +3,9 @@ const isTahaSirahTeacher=()=>{
  const profile=window.tahaCallContext?.profile||window.currentTahaProfile||window.tahaCurrentProfile||{};
  const role=String(profile.role||profile.user_role||profile.account_role||profile.type||"").toLowerCase().replace(/[\\s_-]+/g,"");
  const allowed=["admin","administrator","administrateur","director","teacher","founder","superadmin","owner","staff"];
- const tools=document.querySelector("#adminTools,.folder-admin-tools,#student-admin-courses,.student-box-manager");
+ const tools=document.querySelector("#adminTools,.folder-admin-tools,#student-admin-courses");
  const visibleTools=!!(tools&&!tools.hidden&&getComputedStyle(tools).display!=="none"&&getComputedStyle(tools).visibility!=="hidden");
- return allowed.includes(role)||visibleTools||!!document.querySelector("#studentLessonRecordForm");
+ return allowed.includes(role)||visibleTools;
 };
 const L=[
 ["مَنْ هُوَ النَّبِيُّ مُحَمَّدٌ ﷺ؟","Muhammad ﷺ est le Messager d’Allah et le dernier prophète. Il a appelé à adorer Allah seul, à la justice et aux bonnes œuvres.","Muhammad ﷺ is Allah’s Messenger and the final prophet. He called people to worship Allah alone, uphold justice and do good.","Muhammad ﷺ mooy Yonnente Yàlla mujj. Mu woo nit ñi ñu jaamu Yàlla rekk, def jub ak jëf yu baax.","مُحَمَّدٌ ﷺ رَسُولُ اللَّهِ وَخَاتَمُ النَّبِيِّينَ، دَعَا إِلَى تَوْحِيدِ اللَّهِ وَالْعَدْلِ وَالْعَمَلِ الصَّالِحِ.","Quel est son message principal ?","Adorer Allah seul","Chercher la richesse","Dominer les peuples",0,"Il a appelé à adorer Allah seul."],
@@ -137,7 +137,7 @@ function installSirahLessonBox(){
   let wrap=lessonsBox.querySelector(".student-subject-folders");
   if(!wrap){wrap=document.createElement("div");wrap.className="student-subject-folders";const holder=lessonsBox.querySelector(".student-mastery-subjects")||lessonsBox;holder.appendChild(wrap);}
   sirahSubjectFolder=document.createElement("details");sirahSubjectFolder.className="student-subject-folder";sirahSubjectFolder.dataset.subjectFolder="Sīrah du Prophète";
-  sirahSubjectFolder.innerHTML="<summary class='student-subject-folder-summary'><div class='student-subject-folder-title'><h5>Sīrah du Prophète Muhammad ﷺ</h5><span>35 thèmes préparés</span></div></summary>";
+  sirahSubjectFolder.innerHTML="<summary class='student-subject-folder-summary'><div class='student-subject-folder-title'><h5>Sīrah du Prophète Muhammad ﷺ</h5><span>Leçons envoyées à cet élève</span></div></summary>";
   wrap.appendChild(sirahSubjectFolder);
  }
  /* Installer les 35 leçons dans le dossier Sīrah lui-même, pas au-dessus de toutes les matières. */
@@ -151,12 +151,15 @@ function installSirahLessonBox(){
   const teacherMode=isTahaSirahTeacher()||window.__tahaSirahTeacherStudioRequested===true;
   const teacher=already.querySelector(".sirah-box-teacher");
   if(teacher){teacher.hidden=!teacherMode;teacher.style.display=teacherMode?"block":"none";}
-  /* La boîte Sīrah doit rester visible dans le dossier élève. Le programme
-     préparé est consultable par l'élève; le microphone et l'envoi restent
-     réservés au professeur. Les leçons envoyées restent aussi dans sa liste
-     personnelle habituelle, avec leurs propres audios. */
-  already.hidden=false;already.style.display="block";already.style.visibility="visible";
-  const topics=already.querySelector(".sirah-box-topics");if(topics){topics.hidden=false;topics.style.display="grid";}
+  const topics=already.querySelector(".sirah-box-topics");
+  if(topics){topics.hidden=!teacherMode;topics.style.display=teacherMode?"grid":"none";}
+  /* Le catalogue des 35 thèmes est strictement réservé au professeur.
+     L'élève ne voit que les leçons publiées dans son propre dossier. */
+  already.hidden=!teacherMode;
+  already.style.display=teacherMode?"block":"none";
+  already.style.visibility=teacherMode?"visible":"hidden";
+  const summary=sirahSubjectFolder?.querySelector(":scope > summary .student-subject-folder-title span");
+  if(summary)summary.textContent=teacherMode?"35 thèmes disponibles":"Leçons envoyées à cet élève";
   return;
  }
  const box=document.createElement("section");
@@ -223,11 +226,11 @@ function installSirahLessonBox(){
  const teacherMode=isTahaSirahTeacher()||window.__tahaSirahTeacherStudioRequested===true;
  const teacherPanel=box.querySelector(".sirah-box-teacher");
  if(teacherPanel)teacherPanel.hidden=!teacherMode;
- /* Afficher systématiquement le programme des thèmes aux élèves et aux professeurs.
-    Seuls les outils de préparation, le microphone et l'envoi restent réservés au professeur. */
- if(topics){topics.hidden=false;topics.removeAttribute("hidden");topics.style.display="grid";topics.style.visibility="visible";}
- box.hidden=false;box.removeAttribute("hidden");box.style.display="block";box.style.visibility="visible";
- const intro=box.querySelector("p");if(intro)intro.textContent="Choisissez un thème de Sīrah pour ouvrir la leçon en arabe et dans la langue sélectionnée. Les outils de préparation et le microphone sont réservés au professeur.";box.setAttribute("aria-label","Boîte Sīrah du Prophète");
+ if(topics){topics.hidden=!teacherMode;topics.style.display=teacherMode?"grid":"none";topics.style.visibility=teacherMode?"visible":"hidden";}
+ box.hidden=!teacherMode;box.style.display=teacherMode?"block":"none";box.style.visibility=teacherMode?"visible":"hidden";
+ const intro=box.querySelector("p");if(intro)intro.textContent=teacherMode?"Choisissez un thème parmi les 35, préparez la leçon dans le dossier de l’élève ouvert, puis envoyez son audio.":"Les leçons publiées par votre professeur apparaissent ci-dessous, uniquement dans votre dossier personnel.";box.setAttribute("aria-label","Boîte Sīrah du Prophète");
+ const summary=sirahSubjectFolder?.querySelector(":scope > summary .student-subject-folder-title span");
+ if(summary)summary.textContent=teacherMode?"35 thèmes disponibles":"Leçons envoyées à cet élève";
  const subjectSummary=target.matches('details.student-subject-folder')?target.querySelector(':scope > summary'):null;
  if(sirahSubjectFolder){const summary=sirahSubjectFolder.querySelector(":scope > summary");if(summary)summary.insertAdjacentElement("afterend",box);else sirahSubjectFolder.appendChild(box);}else target.appendChild(box);
  if(sirahSubjectFolder)sirahSubjectFolder.open=true;
