@@ -2830,13 +2830,13 @@ body.taha-student-entry #studentInstallAppBtn{width:100%;min-height:46px}
 .quran-follow-letter.is-speaking{color:#087f45!important;background:#d9f7e7!important;border-radius:4px;outline:1px solid #087f45}
 
 /* Mushaf lisible : caractères agrandis, légèrement espacés visuellement sans séparer les lettres en HTML. */
-.quran-lesson-preview-text{font-size:34px;line-height:2.25;letter-spacing:.035em;word-spacing:.08em;font-kerning:normal}
-.quran-lesson-ayah-text{font-size:32px;line-height:2.25;letter-spacing:.035em;word-spacing:.08em;font-kerning:normal}
+.quran-lesson-preview-text{font-size:34px;line-height:2.25;letter-spacing:normal;word-spacing:normal;font-kerning:normal;unicode-bidi:plaintext}
+.quran-lesson-ayah-text{font-size:32px;line-height:2.25;letter-spacing:normal;word-spacing:normal;font-kerning:normal;unicode-bidi:plaintext}
 .quran-lesson-preview-text .quran-live-letter,
-.quran-lesson-ayah-text [data-quran-letter]{display:inline}
+.quran-lesson-ayah-text [data-quran-letter]{display:inline;letter-spacing:normal;word-spacing:normal}
 @media(max-width:600px){
- .quran-lesson-preview-text{font-size:29px;line-height:2.2;letter-spacing:.025em}
- .quran-lesson-ayah-text{font-size:28px;line-height:2.2;letter-spacing:.025em}
+ .quran-lesson-preview-text{font-size:29px;line-height:2.2;letter-spacing:normal}
+ .quran-lesson-ayah-text{font-size:28px;line-height:2.2;letter-spacing:normal;word-spacing:normal}
 }
 
 /* Portail élève : après validation du code, le formulaire de connexion ne doit plus pouvoir réapparaître au-dessus de la boîte. */
