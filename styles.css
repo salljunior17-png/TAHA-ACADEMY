@@ -2903,3 +2903,13 @@ body.taha-student-authenticated #loginForm{display:none!important;}
 .quran-student-reciter-audio{display:block;width:100%;margin:10px 0;min-height:42px}
 .quran-lesson-verse.quran-reciter-current{background:#d9f1df!important;color:#145b36!important;border-radius:8px;outline:2px solid #72b88a;outline-offset:2px;padding:4px}
 .quran-lesson-verse.quran-lesson-verse-spoken{background:#e8f2d5;color:#234b2b;border-radius:6px}
+
+/* Affichage du lecteur coranique dans la boîte de l'élève */
+.student-quran-reciter-lesson{display:grid;gap:12px;margin:12px 0;padding:14px;border:1px solid #c9d9cb;border-radius:14px;background:#f5faf6}
+.student-quran-reciter-lesson .quran-lesson-ayah-text{display:block;direction:rtl;text-align:justify;font-family:Amiri,serif;font-size:25px;line-height:2.25;padding:14px;background:#fffdf6;border-radius:10px;color:#153f30}
+.student-quran-reciter-lesson [data-play-quran-reciter-lesson]{width:100%;min-height:48px}
+.quran-live-word{white-space:nowrap}
+.quran-live-letter{display:inline;border-radius:3px;transition:background-color .08s,color .08s}
+.quran-live-ayah.quran-reciter-current,.quran-lesson-verse.quran-reciter-current{background:#e3f2d9!important;color:#145b36!important;border-radius:8px;outline:2px solid #72b88a;outline-offset:2px}
+.quran-live-letter.quran-reciter-letter-current{background:#f3c94f!important;color:#182e1e!important;border-radius:4px;box-shadow:0 0 0 2px #d6a91e}
+.quran-lesson-verse .quran-live-letter.quran-reciter-letter-current{background:#f3c94f!important;color:#182e1e!important}
