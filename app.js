@@ -1,32 +1,31 @@
 
-// Secours de synchronisation : lorsque l'API ne fournit pas les minutages individuels,
-// répartir les repères disponibles de chaque verset sur ses lettres affichées.
-function buildEstimatedQuranLetterTimings(reader,surah,ayahRows,startVerse,endVerse){
- const rows=[];
- const timingByAyah=new Map();
- (Array.isArray(ayahRows)?ayahRows:[]).forEach(item=>{
-  const ayah=Number(Array.isArray(item)?item[0]:(item.ayah??item.ayah_number??item.number));
-  const start=Number(Array.isArray(item)?item[1]:(item.start_ms??item.start??item.from));
-  const end=Number(Array.isArray(item)?item[2]:(item.end_ms??item.end??item.to));
-  if(Number.isFinite(ayah)&&Number.isFinite(start)&&Number.isFinite(end)&&end>start&&ayah>=startVerse&&ayah<=endVerse)timingByAyah.set(ayah,[start,end]);
- });
- for(const [ayah,[begin,finish]] of timingByAyah){
-  const verse=reader?.querySelector('[data-quran-surah="'+surah+'"][data-quran-ayah="'+ayah+'"]');
-  if(!verse)continue;
-  const words=[...verse.querySelectorAll('.quran-live-word')];
-  const lettersByWord=words.map(word=>[...word.querySelectorAll('.quran-live-letter')]);
-  const total=lettersByWord.reduce((n,list)=>n+list.length,0);
-  if(!total)continue;
-  const step=(finish-begin)/total;let cursor=0;
-  words.forEach((word,index)=>{
-   const wordNumber=Number(word.dataset.quranWord)||index+1;
-   lettersByWord[index].forEach((letter,letterIndex)=>{
-    const a=begin+step*cursor,b=begin+step*(cursor+1);
-    rows.push([ayah,wordNumber,letterIndex,a,b]);cursor++;
-   });
-  });
- }
+// Synchronisation Quran : minutages exacts des lettres, puis mots, puis versets.
+function buildEstimatedQuranLetterTimings(reader,surah,ayahRows,startVerse,endVerse,wordRows=[]){
+ const rows=[],ayahMap=new Map(),wordMap=new Map();
+ (Array.isArray(ayahRows)?ayahRows:[]).forEach(x=>{const n=Number(Array.isArray(x)?x[0]:(x.ayah??x.ayah_number??x.number)),s=Number(Array.isArray(x)?x[1]:(x.start_ms??x.start??x.from)),e=Number(Array.isArray(x)?x[2]:(x.end_ms??x.end??x.to));if(Number.isFinite(n)&&n>=startVerse&&n<=endVerse&&Number.isFinite(s)&&Number.isFinite(e)&&e>s)ayahMap.set(n,[s,e]);});
+ (Array.isArray(wordRows)?wordRows:[]).forEach(x=>{const n=Number(Array.isArray(x)?x[0]:(x.ayah??x.ayah_number)),w=Number(Array.isArray(x)?x[1]:(x.word_position??x.word)),s=Number(Array.isArray(x)?x[2]:(x.start_ms??x.start??x.from)),e=Number(Array.isArray(x)?x[3]:(x.end_ms??x.end??x.to));if(Number.isFinite(n)&&n>=startVerse&&n<=endVerse&&Number.isFinite(w)&&Number.isFinite(s)&&Number.isFinite(e)&&e>s)wordMap.set(n+':'+w,[s,e]);});
+ const nums=new Set([...ayahMap.keys(),...Array.from(wordMap.keys(),k=>Number(k.split(':')[0]))]);
+ for(const ayah of nums){const verse=reader?.querySelector('[data-quran-surah="'+surah+'"][data-quran-ayah="'+ayah+'"]');if(!verse)continue;[...verse.querySelectorAll('.quran-live-word')].forEach((node,i)=>{const w=Number(node.dataset.quranWord)||i+1,letters=[...node.querySelectorAll('.quran-live-letter')],range=wordMap.get(ayah+':'+w)||(!wordMap.size?ayahMap.get(ayah):null);if(!range||!letters.length)return;const step=(range[1]-range[0])/letters.length;letters.forEach((_,j)=>rows.push([ayah,w,j,range[0]+step*j,range[0]+step*(j+1)]));});}
  return rows;
+}
+async function loadQuranRecitationSync(code,surah,startVerse,endVerse,reader,preferredStyle){
+ const api='https://api.mp3quran.net/v4';
+ const read=async selectedCode=>{
+  const base=api+'/recitations/'+selectedCode+'/surahs/'+surah;
+  const results=await Promise.allSettled([fetch(base),fetch(base+'/letter-timings?ayah='+startVerse+'-'+endVerse+'&all=true'),fetch(base+'/word-timings?ayah='+startVerse+'-'+endVerse+'&all=true'),fetch(base+'/ayah-timings?ayah='+startVerse+'-'+endVerse+'&all=true')]);
+  const json=async r=>r.status==='fulfilled'&&r.value.ok?await r.value.json().catch(()=>({data:{}})):{data:{}};
+  const [audio,letters,words,ayahs]=await Promise.all(results.map(json));
+  let rows=(Array.isArray(letters.data?.letters)?letters.data.letters:[]).filter(x=>Number(x[0])>=startVerse&&Number(x[0])<=endVerse&&Number.isFinite(Number(x[3]))&&Number.isFinite(Number(x[4])));
+  if(!rows.length)rows=buildEstimatedQuranLetterTimings(reader,surah,ayahs.data?.ayahs||ayahs.data?.timings||[],startVerse,endVerse,words.data?.words||[]);
+  return {audioUrl:audio.data?.files?.original?.url||'',rows,code:selectedCode};
+ };
+ let result=await read(code);
+ if(result.audioUrl&&result.rows.length)return result;
+ try{
+  const person=String(code||'').split('/')[0],response=await fetch(api+'/recitations?reciter='+encodeURIComponent(person)+'&has=ayah_timings&all=true');
+  if(response.ok){const payload=await response.json(),items=Array.isArray(payload.data)?payload.data:[],candidates=items.filter(x=>Array.isArray(x.coverage?.surahs)&&x.coverage.surahs.map(Number).includes(Number(surah)));candidates.sort((x,y)=>Number(y.style===preferredStyle)-Number(x.style===preferredStyle));for(const item of candidates){if(item.code===code)continue;const alt=await read(item.code);if(alt.audioUrl&&alt.rows.length)return {...alt,autoSelected:true};}}
+ }catch(error){console.warn('Recherche de récitation synchronisée impossible',error);}
+ return result;
 }
 
 const letters = [
@@ -2303,17 +2302,12 @@ async function loadStudentFolder(studentId,adminView=false){
     if(!active)return;
     if(groupIndex>=groups.length){active=false;button.textContent='✓ Récitation terminée · lettres coloriées';return;}
     const group=groups[groupIndex],start=Math.min(...group.items.map(v=>Number(v.ayah_number))),end=Math.max(...group.items.map(v=>Number(v.ayah_number)));
-    const base='https://api.mp3quran.net/v4/recitations/'+code+'/surahs/'+group.surah;
-    button.textContent='Chargement de la récitation…';
-    const [audioResult,timingResult,ayahResult]=await Promise.allSettled([fetch(base),fetch(base+'/letter-timings?ayah='+start+'-'+end+'&all=true'),fetch(base+'/ayah-timings?ayah='+start+'-'+end+'&all=true')]);
-    if(audioResult.status!=='fulfilled'||!audioResult.value.ok)throw new Error('Audio indisponible pour la sourate '+group.surah+'.');
-    const audioJson=await audioResult.value.json(),audioUrl=audioJson.data?.files?.original?.url;
-    const timingJson=timingResult.status==='fulfilled'&&timingResult.value.ok?await timingResult.value.json().catch(()=>({data:{}})):{data:{}};
-    const ayahJson=ayahResult.status==='fulfilled'&&ayahResult.value.ok?await ayahResult.value.json().catch(()=>({data:{}})):{data:{}};
-    const ayahRows=ayahJson.data?.ayahs||ayahJson.data?.timings||[];
-    currentRows=(timingJson.data?.letters||[]).filter(row=>Number(row[0])>=start&&Number(row[0])<=end&&Number.isFinite(Number(row[3]))&&Number.isFinite(Number(row[4])));
-    if(!currentRows.length)currentRows=buildEstimatedQuranLetterTimings(reader,group.surah,ayahRows,start,end);
-    if(!currentRows.length)throw new Error('Les repères temporels des versets ne sont pas disponibles pour ce passage.');
+    button.textContent='Recherche des minutages de récitation…';
+    const synced=await loadQuranRecitationSync(code,group.surah,start,end,reader,ref.reciter_style);
+    const audioUrl=synced.audioUrl;currentRows=synced.rows;
+    if(!audioUrl)throw new Error('Aucun fichier audio disponible pour la sourate '+group.surah+'.');
+    if(!currentRows.length)throw new Error('Aucune récitation synchronisée disponible pour ce passage. Essayez un autre réciteur ou une autre sourate.');
+    if(synced.autoSelected)button.textContent='Version synchronisée trouvée · préparation…';
     letterWordMinIndexes=new Map();currentRows.forEach(row=>{const key=Number(row[0])+':'+Number(row[1]),idx=Number(row[2]);if(!letterWordMinIndexes.has(key)||idx<letterWordMinIndexes.get(key))letterWordMinIndexes.set(key,idx);});
     if(!audioUrl)throw new Error('Audio indisponible pour la sourate '+group.surah+'.');
     let first=Math.min(...currentRows.map(row=>Number(row[3])))/1000,last=Math.max(...currentRows.map(row=>Number(row[4])))/1000;
@@ -3042,19 +3036,11 @@ async function loadStudentFolder(studentId,adminView=false){
        const group=groups[groupIndex],surah=group.surah;
        const startVerse=Math.min(...group.items.map(v=>Number(v.ayah||v.ayah_number||v.numberInSurah))),endVerse=Math.max(...group.items.map(v=>Number(v.ayah||v.ayah_number||v.numberInSurah)));
        currentSurah=surah;quranReciterStatus.textContent='Chargement de la sourate '+surah+' pour '+(quranSelectedReciter?.name_latin||'le réciteur choisi')+'…';
-       const base='https://api.mp3quran.net/v4/recitations/'+code+'/surahs/'+surah;
-       const [audioResult,letterResult,ayahResult]=await Promise.allSettled([
-        fetch(base),fetch(base+'/letter-timings?ayah='+startVerse+'-'+endVerse+'&all=true'),fetch(base+'/ayah-timings?ayah='+startVerse+'-'+endVerse+'&all=true')
-       ]);
-       if(audioResult.status!=='fulfilled'||!audioResult.value.ok)throw new Error('Le fichier audio du réciteur choisi est indisponible pour la sourate '+surah+'.');
-       const audioJson=await audioResult.value.json(),audioUrl=audioJson.data?.files?.original?.url;
-       if(!audioUrl)throw new Error('Le serveur ne fournit pas de fichier audio pour la sourate '+surah+'.');
-       let letterRows=[];
-       if(letterResult.status==='fulfilled'&&letterResult.value.ok){try{const j=await letterResult.value.json();letterRows=Array.isArray(j.data?.letters)?j.data.letters:[];}catch{}}
-       let ayahRows=[];
-       if(ayahResult.status==='fulfilled'&&ayahResult.value.ok){try{const j=await ayahResult.value.json();ayahRows=Array.isArray(j.data?.ayahs)?j.data.ayahs:(Array.isArray(j.data?.timings)?j.data.timings:[]);}catch{}}
-       selected=letterRows.filter(row=>Number(row[0])>=startVerse&&Number(row[0])<=endVerse&&Number.isFinite(Number(row[3]))&&Number.isFinite(Number(row[4])));
-       if(!selected.length)selected=buildEstimatedQuranLetterTimings(quranPreview,surah,ayahRows,startVerse,endVerse);
+       const synced=await loadQuranRecitationSync(code,surah,startVerse,endVerse,quranPreview,quranReciterStyle?.value);
+       const audioUrl=synced.audioUrl;selected=synced.rows;
+       if(!audioUrl)throw new Error('Aucun fichier audio disponible pour la sourate '+surah+'.');
+       if(!selected.length)throw new Error('Aucune récitation synchronisée disponible pour ce passage. Essayez un autre réciteur ou une autre sourate.');
+       if(synced.autoSelected)quranReciterStatus.textContent='Version synchronisée compatible trouvée · lecture…';
        reciterWordMinIndexes=new Map();selected.forEach(row=>{const key=Number(row[0])+':'+Number(row[1]),idx=Number(row[2]);if(!reciterWordMinIndexes.has(key)||idx<reciterWordMinIndexes.get(key))reciterWordMinIndexes.set(key,idx);});
        let firstMs=null,lastMs=null;
        if(selected.length){firstMs=Math.min(...selected.map(row=>Number(row[3])));lastMs=Math.max(...selected.map(row=>Number(row[4])));}
