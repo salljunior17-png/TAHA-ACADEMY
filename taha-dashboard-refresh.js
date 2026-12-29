@@ -10,7 +10,7 @@ function install(){
  panel.addEventListener('click',event=>{if(event.target.closest('[data-taha-notification-action]')){panel.hidden=true;button.setAttribute('aria-expanded','false');}});
  document.addEventListener('click',event=>{if(!wrap.contains(event.target)){panel.hidden=true;button.setAttribute('aria-expanded','false');}});
  document.addEventListener('keydown',event=>{if(event.key==='Escape'){panel.hidden=true;button.setAttribute('aria-expanded','false');}});
- wrap.append(button,panel);top.appendChild(wrap);
+ const portraitSource=document.querySelector('#founderHomePhoto, #founderIntroPhoto');if(portraitSource){const portrait=document.createElement('img');portrait.className='taha-dashboard-founder-avatar';portrait.alt='El Hadji Malick Sall';portrait.src=portraitSource.currentSrc||portraitSource.src;portrait.style.cssText='width:44px;height:44px;object-fit:cover;border-radius:50%;border:2px solid #d8b76b;margin-left:auto;background:#eaf5ec';top.insertBefore(portrait,top.firstChild);const syncPortrait=()=>{if(portraitSource.currentSrc||portraitSource.src)portrait.src=portraitSource.currentSrc||portraitSource.src};new MutationObserver(syncPortrait).observe(portraitSource,{attributes:true,attributeFilter:['src']});}wrap.append(button,panel);top.appendChild(wrap);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
 const observer=new MutationObserver(()=>install());
