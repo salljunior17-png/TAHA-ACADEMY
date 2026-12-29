@@ -2233,6 +2233,10 @@ async function loadStudentFolder(studentId,adminView=false){
       const current=hasReliableTimeline&&timing&&elapsed>=timing.start&&elapsed<timing.end;
       word.classList.toggle('quran-lesson-word-spoken',!!spoken);
       word.classList.toggle('quran-lesson-word-current',!!current);
+      word.style.color=spoken?'#087443':current?'#8a4b00':'';
+      word.style.backgroundColor=spoken?'rgba(30,166,102,.13)':current?'#ffe08a':'';
+      word.style.borderRadius=spoken||current?'5px':'';
+      word.style.fontWeight=spoken||current?'800':'';
       anySpoken=anySpoken||!!spoken;allSpoken=allSpoken&&!!spoken;
      });
      verse.classList.toggle('quran-lesson-verse-spoken',hasReliableTimeline&&allSpoken);
