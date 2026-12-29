@@ -2353,10 +2353,10 @@ async function loadStudentFolder(studentId,adminView=false){
    let groupIndex=0,active=false,currentRows=[],stopAt=null,letterWordMinIndexes=new Map();
    const clearMarks=()=>{
     reader.querySelectorAll('.quran-reciter-current,.quran-reciter-letter-current,.quran-reciter-letter-spoken,.quran-reciter-word-current,.quran-reciter-word-spoken').forEach(el=>el.classList.remove('quran-reciter-current','quran-reciter-letter-current','quran-reciter-letter-spoken','quran-reciter-word-current','quran-reciter-word-spoken'));
-    reader.querySelectorAll('.quran-live-word').forEach(el=>{el.style.color='';el.style.backgroundColor='';el.style.borderRadius='';el.style.fontWeight='';el.style.textShadow='';el.style.outline='';});
+    reader.querySelectorAll('.quran-live-word,.quran-live-letter').forEach(el=>{el.style.color='';el.style.backgroundColor='';el.style.borderRadius='';el.style.fontWeight='';el.style.textShadow='';el.style.outline='';});
    };
    // Rendre le suivi lettre par lettre très visible dans la boîte de l'élève.
-   reader.querySelectorAll('.quran-live-letter').forEach(el=>{el.style.display='inline-block';el.style.padding='0 1px';el.style.transition='color .08s,background-color .08s';});
+   reader.querySelectorAll('.quran-live-letter').forEach(el=>{el.style.display='inline';el.style.padding='0';el.style.transition='color .08s,background-color .08s';});
    const playGroup=async()=>{
     if(!active)return;
     if(groupIndex>=groups.length){active=false;button.textContent='✓ Récitation terminée · lettres coloriées';return;}
@@ -2383,15 +2383,28 @@ async function loadStudentFolder(studentId,adminView=false){
     // Rejouer les repères sans effacer les lettres à chaque image : les lettres déjà prononcées restent vertes,
     // la lettre actuellement prononcée devient dorée, les suivantes restent neutres.
     const wordRanges=new Map();
-    currentRows.forEach(item=>{const key=Number(item[0])+':'+Number(item[1]),range=wordRanges.get(key)||{ayah:Number(item[0]),word:Number(item[1]),start:Infinity,end:-Infinity};range.start=Math.min(range.start,Number(item[3]));range.end=Math.max(range.end,Number(item[4]));wordRanges.set(key,range);});
+    currentRows.forEach(item=>{
+     const ayah=Number(item[0]),word=Number(item[1]),letterIndex=Number(item[2]),startMs=Number(item[3]),endMs=Number(item[4]);
+     const key=ayah+':'+word,range=wordRanges.get(key)||{ayah,word,start:Infinity,end:-Infinity};
+     range.start=Math.min(range.start,startMs);range.end=Math.max(range.end,endMs);wordRanges.set(key,range);
+     const verse=reader.querySelector('.quran-lesson-verse[data-quran-surah="'+group.surah+'"][data-quran-ayah="'+ayah+'"]');
+     const wordNode=verse?.querySelector('.quran-live-word[data-quran-word="'+word+'"]');
+     const letterNode=wordNode?.querySelector('.quran-live-letter[data-quran-word-letter="'+letterIndex+'"]');
+     if(letterNode){
+      const spoken=t>=endMs,current=t>=startMs&&t<endMs;
+      letterNode.classList.toggle('quran-reciter-letter-spoken',spoken);
+      letterNode.classList.toggle('quran-reciter-letter-current',current);
+      if(spoken){letterNode.style.color='#087443';letterNode.style.backgroundColor='rgba(30,166,102,.20)';letterNode.style.fontWeight='800';}
+      else if(current){verse?.classList.add('quran-reciter-current');letterNode.style.color='#8a4b00';letterNode.style.backgroundColor='#ffe08a';letterNode.style.fontWeight='900';}
+      else{letterNode.style.color='';letterNode.style.backgroundColor='';letterNode.style.fontWeight='';}
+     }
+    });
     wordRanges.forEach(range=>{
      const verse=reader.querySelector('.quran-lesson-verse[data-quran-surah="'+group.surah+'"][data-quran-ayah="'+range.ayah+'"]');
      const wordNode=verse?.querySelector('.quran-live-word[data-quran-word="'+range.word+'"]');if(!wordNode)return;
      const spoken=t>=range.end,current=t>=range.start&&t<range.end;
      wordNode.classList.toggle('quran-reciter-word-spoken',spoken);
      wordNode.classList.toggle('quran-reciter-word-current',current);
-     if(spoken){wordNode.style.color='#087443';wordNode.style.backgroundColor='rgba(30,166,102,.13)';wordNode.style.borderRadius='5px';wordNode.style.fontWeight='800';}
-     else if(current){verse?.classList.add('quran-reciter-current');wordNode.style.color='#8a4b00';wordNode.style.backgroundColor='#ffe08a';wordNode.style.borderRadius='5px';wordNode.style.fontWeight='900';}
     });
     if(row){const verse=reader.querySelector('.quran-lesson-verse[data-quran-surah="'+group.surah+'"][data-quran-ayah="'+Number(row[0])+'"]');verse?.scrollIntoView({behavior:'auto',block:'nearest'});}
    };
