@@ -2886,3 +2886,7 @@ body.taha-student-authenticated #loginForm{display:none!important;}
 .founder-call-alert-button:disabled{opacity:.7;cursor:wait}
 #tahaFounderCallAlertStatus{margin:0!important;color:#fff!important;font-size:12px!important}
 @media(max-width:640px){.founder-call-alert-card{grid-column:1/-1;margin-top:16px;padding:14px}.founder-call-alert-button{min-height:62px}}
+
+/* Audio du Coran : le verset actif est distinct et le verset ne devient terminé qu'après la fin de son audio. */
+.quran-live-ayah.quran-audio-ayah-active{background:#fff0b8;color:#493500;border-radius:8px;box-shadow:0 0 0 3px #fff0b8;}
+.quran-live-ayah.quran-audio-ayah-complete{background:#ccebd5;color:#145b37;border-radius:8px;box-shadow:0 0 0 2px #ccebd5;}
