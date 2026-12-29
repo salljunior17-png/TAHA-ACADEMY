@@ -3040,3 +3040,34 @@ body.taha-student-authenticated #loginForm{display:none!important;}
   .student-sirah-text-content{font-size:15px;line-height:1.85}
   .student-sirah-text-content[lang="ar"]{font-size:20px}
 }
+
+
+/* TAHA scheduled course audio: clear recording and reliable mobile playback. */
+.taha-schedule-audio-editor{
+  display:grid;
+  gap:10px;
+  margin:10px 0;
+  padding:13px;
+  border:1px solid #d7e5dc;
+  border-radius:12px;
+  background:#f8fbf8;
+}
+.taha-schedule-audio-editor input[type="file"]{width:100%;max-width:100%}
+.taha-schedule-audio-actions{display:flex;flex-wrap:wrap;gap:8px}
+.taha-schedule-audio-actions button{min-height:42px}
+.taha-schedule-audio-editor audio,.taha-scheduled-course-audio audio{width:100%;max-width:100%}
+.taha-scheduled-course-audio{
+  display:grid;
+  gap:6px;
+  margin:12px 0;
+  padding:12px;
+  border:1px solid #d7e5dc;
+  border-radius:12px;
+  background:#f7fbf8;
+}
+.taha-scheduled-course-audio small{color:#52675b}
+.student-quran-reciter-card-reader .quran-live-letter{
+  display:inline;
+  transition:color .08s,background-color .08s;
+}
+.student-quran-reciter-card-reader .quran-live-word{white-space:nowrap}
