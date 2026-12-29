@@ -2988,7 +2988,7 @@ async function loadStudentFolder(studentId,adminView=false){
       const verses=quranSelectedVerses||[];
       if(!verses.length)throw new Error('Choisissez d’abord une sourate et ses versets, ou une page du Mushaf.');
       const bySurah=new Map();
-      verses.forEach(v=>{const n=Number(v.surah_number||quranSurah.value);if(!n)return;if(!bySurah.has(n))bySurah.set(n,[]);bySurah.get(n).push(v);});
+      verses.forEach(v=>{const n=Number(v.surah||v.surah_number||v.surahNumber||quranSurah.value);if(!n)return;if(!bySurah.has(n))bySurah.set(n,[]);bySurah.get(n).push(v);});
       groups=[...bySurah.entries()].map(([surah,items])=>({surah,items}));
       if(!groups.length)throw new Error('Les versets sélectionnés ne contiennent pas de numéro de sourate.');
       const code=quranReciterChoice.value;if(!code)throw new Error('Choisissez un réciteur et une version de récitation.');
@@ -3003,7 +3003,7 @@ async function loadStudentFolder(studentId,adminView=false){
       const loadGroup=async()=>{
        if(groupIndex>=groups.length){finish();return;}
        const group=groups[groupIndex],surah=group.surah;
-       const startVerse=Math.min(...group.items.map(v=>Number(v.ayah_number))),endVerse=Math.max(...group.items.map(v=>Number(v.ayah_number)));
+       const startVerse=Math.min(...group.items.map(v=>Number(v.ayah||v.ayah_number||v.numberInSurah))),endVerse=Math.max(...group.items.map(v=>Number(v.ayah||v.ayah_number||v.numberInSurah)));
        currentSurah=surah;quranReciterStatus.textContent='Chargement de la sourate '+surah+' pour '+(quranSelectedReciter?.name_latin||'le réciteur choisi')+'…';
        const base='https://api.mp3quran.net/v4/recitations/'+code+'/surahs/'+surah;
        const [audioResult,letterResult,ayahResult]=await Promise.allSettled([
@@ -3024,11 +3024,16 @@ async function loadStudentFolder(studentId,adminView=false){
         if(rows.length){firstMs=Math.min(...rows.map(row=>Number(row[1])));lastMs=Math.max(...rows.map(row=>Number(row[2])));}
        }
        quranReciterTimingRows=selected;
-       quranReciterAudio.pause();quranReciterAudio.removeAttribute('src');quranReciterAudio.src=audioUrl;quranReciterAudio.playbackRate=Number(quranReciterSpeed.value)||0.85;
-       stopAt=Number.isFinite(lastMs)?lastMs/1000:null;
+       quranReciterAudio.pause();quranReciterAudio.removeAttribute('src');
+       // Si aucun minutage n'existe, demander directement à l'API un extrait exact des versets choisis.
+       // L'audio ne dépend jamais de la disponibilité des repères de coloration.
+       const hasExactTiming=Number.isFinite(firstMs)&&Number.isFinite(lastMs);
+       const audioSource=hasExactTiming?audioUrl:(startVerse===1&&endVerse>=1?audioUrl:base+'/clip?ayah='+startVerse+'-'+endVerse);
+       quranReciterAudio.src=audioSource;quranReciterAudio.playbackRate=Number(quranReciterSpeed.value)||0.85;
+       stopAt=hasExactTiming?lastMs/1000:null;
        quranReciterAudio.onloadedmetadata=async()=>{
         try{
-         if(Number.isFinite(firstMs)&&firstMs>20){
+         if(hasExactTiming&&Number.isFinite(firstMs)&&firstMs>20){
           await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Positionnement audio trop lent')),10000);quranReciterAudio.addEventListener('seeked',()=>{clearTimeout(timer);resolve();},{once:true});quranReciterAudio.currentTime=firstMs/1000;});
          }
          await quranReciterAudio.play();
