@@ -4399,9 +4399,9 @@ async function loadTahaStudentStudioMedia(studentId){
  const styleLabel=styleNames;
  const surahTitle=n=>{const item=surahs.find(x=>Number(x.number)===Number(n));return item?(item.englishName||item.name||"Sourate "+n)+" · "+(item.name||""):"Sourate "+n;};
  const updateProgress=()=>{if($.progress){const total=114,done=$.scope.value==="all"?currentSurahIndex/total:(currentAyahIndex/Math.max(1,activeRows.length));$.progress.style.width=Math.max(0,Math.min(100,done*100))+"%";}};
- const setButtons=()=>{if($.play)$.play.disabled=loading||!$.version.value;if($.pause)$.pause.disabled=!loaded||$.audio.paused;if($.stop)$.stop.disabled=!loaded&&!playing;if($.previous)$.previous.disabled=loading||$.scope.value!=="all"||currentSurahIndex<=0;if($.next)$.next.disabled=loading||$.scope.value!=="all"||currentSurahIndex>=113;};
+ const setButtons=()=>{if($.play)$.play.disabled=loading||!$.version.value;if($.pause)$.pause.disabled=!loaded||$.audio.paused;if($.stop)$.stop.disabled=!loaded&&!playing&&!loading;if($.previous)$.previous.disabled=loading||$.scope.value!=="all"||currentSurahIndex<=0;if($.next)$.next.disabled=loading||$.scope.value!=="all"||currentSurahIndex>=113;};
  const toggleRange=()=>{const single=$.scope.value==="surah";$.surahWrap.hidden=!single;$.startWrap.hidden=!single;$.endWrap.hidden=!single;};
- const resetPlayer=()=>{stopRequested=true;playing=false;loaded=false;loading=false;$.audio.pause();$.audio.removeAttribute("src");$.audio.load();activeRows=[];currentAyahIndex=0;repeatNumber=1;if($.progress)$.progress.style.width="0%";setButtons();};
+ const resetPlayer=()=>{stopRequested=true;requestToken++;playing=false;loaded=false;loading=false;$.audio.pause();$.audio.removeAttribute("src");$.audio.load();activeRows=[];currentAyahIndex=0;repeatNumber=1;if($.progress)$.progress.style.width="0%";setButtons();};
  const recitationOptions=()=>{
   const style=$.style.value,rows=recitations.filter(item=>item.style===style&&fullCoverage(item)&&item.has_ayah_timings===true);
   $.version.innerHTML=rows.map(item=>{const riwayah=(item.riwayahs||[]).map(r=>r.code||r.name||"").filter(Boolean).join(" · ");return '<option value="'+String(item.code||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'">'+(riwayah||"Riwāya disponible")+" · "+(item.code||"")+'</option>';}).join("");
@@ -4434,12 +4434,12 @@ async function loadTahaStudentStudioMedia(studentId){
   }catch(error){$.count.textContent="Catalogue non disponible";say(error.message||"Le catalogue des réciteurs n’a pas pu être chargé. Réessayez avec une connexion Internet.");}
  };
  const normalizeAyahRows=data=>{
-  const raw=data?.ayahs||data?.timings||data?.rows||[];
+  const raw=Array.isArray(data)?data:(data?.ayahs||data?.timings||data?.rows||data?.items||data?.data?.ayahs||[]);
   return (Array.isArray(raw)?raw:[]).map(row=>Array.isArray(row)?{ayah:Number(row[0]),start:Number(row[1]),end:Number(row[2])}:{ayah:Number(row.ayah??row.ayah_number??row.number),start:Number(row.start_ms??row.start),end:Number(row.end_ms??row.end)})
    .filter(row=>Number.isInteger(row.ayah)&&Number.isFinite(row.start)&&Number.isFinite(row.end)&&row.end>row.start).sort((a,b)=>a.ayah-b.ayah);
  };
  const startCurrentSurah=async()=>{
-  const token=++requestToken;loading=true;loaded=false;setButtons();
+  const token=++requestToken;$.audio.pause();loading=true;loaded=false;playing=false;setButtons();
   const number=$.scope.value==="all"?currentSurahIndex+1:Number($.surah.value);
   const selected=currentRecitation;if(!selected)throw new Error("Choisissez une version complète.");
   const code=selected.code;const path=String(code).split("/").map(encodeURIComponent).join("/");
@@ -4494,7 +4494,7 @@ async function loadTahaStudentStudioMedia(studentId){
   $.audio.pause();playing=false;loaded=false;$.now.textContent="Récitation terminée";say("La plage choisie est terminée. Vous pouvez choisir un autre réciteur ou recommencer.");if($.progress)$.progress.style.width="100%";setButtons();
  };
  const syncPlayback=()=>{
-  if(!loaded||stopRequested||!activeRows.length)return;
+  if(!loaded||stopRequested||$.audio.paused||!activeRows.length)return;
   const row=activeRows[currentAyahIndex];if(!row)return;
   const elapsed=$.audio.currentTime*1000;
   if(elapsed>=row.end-90)advanceAyah();
@@ -4502,7 +4502,8 @@ async function loadTahaStudentStudioMedia(studentId){
  $.audio.addEventListener("timeupdate",syncPlayback);
  $.audio.addEventListener("play",()=>{playing=true;say("Lecture en cours.");setButtons();});
  $.audio.addEventListener("pause",()=>{playing=false;setButtons();});
- $.audio.addEventListener("ended",()=>{if(loaded&&activeRows.length)advanceAyah();});
+ $.audio.addEventListener("ended",()=>{if(loaded&&!$.audio.paused&&activeRows.length)advanceAyah();});
+ $.audio.addEventListener("error",()=>{if(!stopRequested){loaded=false;playing=false;loading=false;setButtons();say("Erreur de lecture audio. Vérifiez votre connexion ou choisissez une autre version du réciteur.");}});
  $.play.addEventListener("click",()=>{
   if(loaded&&$.audio.paused){$.audio.play().then(()=>{playing=true;setButtons();}).catch(()=>say("Touchez Lecture sur le lecteur audio pour reprendre."));return;}
   if(loading)return;stopRequested=false;currentSurahIndex=$.scope.value==="all"?0:Math.max(0,Number($.surah.value)-1);void startCurrentSurah();
