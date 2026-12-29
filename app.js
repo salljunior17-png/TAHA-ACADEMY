@@ -1809,7 +1809,7 @@ function bindTahaAdminRecitationNoticeButtons(items){
  items.querySelectorAll('[data-admin-open-recitation]').forEach(btn=>btn.addEventListener('click',async()=>{
   const id=btn.dataset.adminOpenRecitation,lessonId=btn.dataset.recitationLesson,folder=$('studentFolder');
   if(!id||!folder)return;folder.hidden=false;folder.innerHTML='<div class="folder-loading">Ouverture de la récitation…</div>';folder.scrollIntoView({behavior:'smooth',block:'start'});
-  try{await window.loadStudentFolder(id,true);const target=folder.querySelector('[data-subject-recitation-lesson="'+CSS.escape(String(lessonId))+'"]');const subject=target?.closest('[data-subject-recitation]');if(subject)subject.open=true;if(target){target.open=true;target.scrollIntoView({behavior:'smooth',block:'center'});}else folder.querySelector('#student-box-recitation')?.scrollIntoView({behavior:'smooth',block:'start'});}
+  try{await folderLoader(id,true);const target=folder.querySelector('[data-subject-recitation-lesson="'+CSS.escape(String(lessonId))+'"]');const subject=target?.closest('[data-subject-recitation]');if(subject)subject.open=true;if(target){target.open=true;target.scrollIntoView({behavior:'smooth',block:'center'});}else folder.querySelector('#student-box-recitation')?.scrollIntoView({behavior:'smooth',block:'start'});}
   catch(err){folder.innerHTML='<div class="folder-error">Ouverture impossible : '+escapeTaha(err?.message||'Erreur')+'</div>';}
  }));
 }
@@ -4148,8 +4148,12 @@ async function loadTahaStudentStudioMedia(studentId){
   id=String(id||"").trim();
   section=String(section||"info").trim()||"info";
   if(!id)return;
-  if(typeof window.loadStudentFolder!=="function"){
-   const message="Le module des boîtes élèves n’est pas encore prêt. Actualisez la page puis réessayez.";
+  // Résoudre le chargeur depuis la portée globale classique OU depuis window.
+  // Selon le mode de chargement du script, une déclaration de fonction peut être
+  // accessible lexicalement sans être exposée comme propriété window.
+  const folderLoader = window.loadStudentFolder || (typeof loadStudentFolder === "function" ? loadStudentFolder : null);
+  if(typeof folderLoader!=="function"){
+   const message="Le module des boîtes élèves n’est pas encore prêt. Rechargez le tableau de bord puis réessayez.";
    const pending=document.getElementById("studentFolder");
    if(pending){pending.hidden=false;pending.removeAttribute("hidden");pending.style.setProperty("display","block","important");pending.innerHTML='<div class="folder-error" role="alert">'+message+'</div>';}
    return;
