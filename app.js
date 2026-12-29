@@ -4404,12 +4404,17 @@ async function loadTahaStudentStudioMedia(studentId){
  const toggleRange=()=>{const single=$.scope.value==="surah";$.surahWrap.hidden=!single;$.startWrap.hidden=!single;$.endWrap.hidden=!single;};
  const resetPlayer=()=>{stopRequested=true;requestToken++;playing=false;loaded=false;loading=false;$.audio.pause();$.audio.removeAttribute("src");$.audio.load();activeRows=[];currentAyahIndex=0;repeatNumber=1;if($.progress)$.progress.style.width="0%";setButtons();};
  const recitationOptions=()=>{
-  const style=$.style.value,rows=recitations.filter(item=>item.style===style&&fullCoverage(item));
+  const style=$.style.value;
+  const matchesStyle=item=>{const value=String(item.style||item.style_name||item.type||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");if(style==="muallim")return /mu.?allim|ta.?lim|atfal|children|teaching/.test(value);return value===style;};
+  const styleRows=recitations.filter(matchesStyle);
+  const rows=styleRows.filter(item=>fullCoverage(item)||style==="muallim");
   $.version.innerHTML=rows.map(item=>{const riwayah=(item.riwayahs||[]).map(r=>r.code||r.name||"").filter(Boolean).join(" · ");return '<option value="'+String(item.code||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'">'+(riwayah||"Riwāya disponible")+" · "+(item.code||"")+'</option>';}).join("");
   $.version.disabled=!rows.length;
-  if(!rows.length){$.version.innerHTML='<option value="">Aucune version complète pour ce style</option>';say("Ce réciteur ne possède pas de version complète dans ce style. Choisissez un autre style ou un autre réciteur.");}
-  else say(rows.length+" version(s) complète(s) disponibles · "+(styleLabel[style]||style)+".");
-  currentRecitation=rows[0]||null;setButtons();
+  if(!rows.length){$.version.innerHTML='<option value="">Aucune version disponible pour ce style</option>';say("Aucune récitation de ce style n’est répertoriée pour ce réciteur. Essayez Mahmoud Khalil Al-Hussary ou un autre style.");}
+  else {const complete=rows.filter(fullCoverage).length;const partial=rows.length-complete;say(complete+" version(s) Coran complet"+(partial?" · "+partial+" version(s) Mu’allim à écouter sourate par sourate":"")+" · "+(styleLabel[style]||style)+".");}
+  currentRecitation=rows[0]||null;
+  const allOption=$.scope.querySelector('option[value="all"]');if(allOption){const complete=!!currentRecitation&&fullCoverage(currentRecitation);allOption.disabled=!complete;if(!complete&&$.scope.value==="all")$.scope.value="surah";}
+  setButtons();
  };
  const loadRecitations=async code=>{
   const token=++reciterLoadToken;resetPlayer();$.version.disabled=true;$.version.innerHTML='<option>Chargement des versions…</option>';
@@ -4421,7 +4426,7 @@ async function loadTahaStudentStudioMedia(studentId){
   try{
    say("Chargement de la liste des récitateurs…");
    const [rjson,sjson]=await Promise.all([
-    request(api+"/reciters?has=ayah_timings&all=true"),
+    request(api+"/reciters?all=true"),
     request(api+"/surahs?all=true")
    ]);
    reciters=Array.isArray(rjson.data)?rjson.data:[];
@@ -4429,8 +4434,8 @@ async function loadTahaStudentStudioMedia(studentId){
    $.count.textContent=reciters.length+" réciteurs dans le catalogue";
    $.surah.innerHTML=surahs.map(s=>'<option value="'+Number(s.number)+'">'+Number(s.number)+". "+(s.name||s.englishName||"Sourate "+s.number)+"</option>").join("");
    $.person.innerHTML=reciters.map(r=>'<option value="'+String(r.code||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'">'+(r.name_latin||r.name||r.code)+" · "+(Number(r.recitation_count)||0)+" version(s)</option>").join("");
-   const husary=reciters.find(r=>r.code==="mahmoud-husary");if(husary)$.person.value=husary.code;
-   if(!reciters.length)throw new Error("Aucun réciteur avec minutage n’est actuellement répertorié.");
+   const husary=reciters.find(r=>/husary|husari|hussary/i.test(String(r.code||"")+" "+String(r.name_latin||r.name||"")));if(husary)$.person.value=husary.code;
+   if(!reciters.length)throw new Error("Aucun réciteur n’est actuellement répertorié dans le catalogue.");
    await loadRecitations($.person.value||reciters[0].code);
   }catch(error){$.count.textContent="Catalogue non disponible";say(error.message||"Le catalogue des réciteurs n’a pas pu être chargé. Réessayez avec une connexion Internet.");}
  };
@@ -4503,7 +4508,7 @@ async function loadTahaStudentStudioMedia(studentId){
    $.now.textContent=surahTitle($.scope.value==="all"?currentSurahIndex+1:$.surah.value)+" · verset "+next.ayah+" · répétition 1/"+repeatCount;
    updateProgress();return;
   }
-  if($.scope.value==="all"&&currentSurahIndex<113){currentSurahIndex++;void startCurrentSurah();return;}
+  if($.scope.value==="all"&&fullCoverage(currentRecitation)&&currentSurahIndex<113){currentSurahIndex++;void startCurrentSurah();return;}
   $.audio.pause();playing=false;loaded=false;$.now.textContent="Récitation terminée";say("La plage choisie est terminée. Vous pouvez choisir un autre réciteur ou recommencer.");if($.progress)$.progress.style.width="100%";setButtons();
  };
  const syncPlayback=()=>{
@@ -4515,7 +4520,7 @@ async function loadTahaStudentStudioMedia(studentId){
  $.audio.addEventListener("timeupdate",syncPlayback);
  $.audio.addEventListener("play",()=>{playing=true;say("Lecture en cours.");setButtons();});
  $.audio.addEventListener("pause",()=>{playing=false;setButtons();});
- $.audio.addEventListener("ended",()=>{if(!loaded||stopRequested)return;if(activeRows.length){advanceAyah();return;}if($.scope.value==="all"&&currentSurahIndex<113){currentSurahIndex++;void startCurrentSurah();return;}loaded=false;playing=false;$.now.textContent="Récitation terminée";say("La sourate est terminée.");setButtons();});
+ $.audio.addEventListener("ended",()=>{if(!loaded||stopRequested)return;if(activeRows.length){advanceAyah();return;}if($.scope.value==="all"&&fullCoverage(currentRecitation)&&currentSurahIndex<113){currentSurahIndex++;void startCurrentSurah();return;}loaded=false;playing=false;$.now.textContent="Récitation terminée";say("La sourate est terminée.");setButtons();});
  $.audio.addEventListener("error",()=>{if(!stopRequested){loaded=false;playing=false;loading=false;setButtons();say("Erreur de lecture audio. Vérifiez votre connexion ou choisissez une autre version du réciteur.");}});
  $.play.addEventListener("click",()=>{
   if(loaded&&$.audio.paused){$.audio.play().then(()=>{playing=true;setButtons();}).catch(()=>say("Touchez Lecture sur le lecteur audio pour reprendre."));return;}
