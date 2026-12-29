@@ -92,6 +92,8 @@
     show(row.status==='ringing'&&side==='caller'?'Appel sortant':'Appel accepté',row.status==='ringing'&&side==='caller'?'La salle est ouverte. Vous pouvez préparer votre caméra et votre microphone pendant que votre correspondant reçoit la sonnerie.':'La salle sécurisée se prépare. Appuyez sur « Rejoindre » et autorisez la caméra et le microphone.');
     const mount=ui().querySelector('#tmJitsiMount');
     mount.innerHTML='<div class="tm-call-placeholder">Connexion au service audio/vidéo…</div>';
+    const initialInfo=ui().querySelector('#tmCallInfo');
+    if(initialInfo)initialInfo.textContent='La salle TAHA se charge. Si la zone vidéo reste grise ou affiche une icône de fichier, utilisez « Ouvrir dans Safari / navigateur » pour rejoindre la même salle.';
     try{
       await loadJitsi();
       if(!call||call.id!==row.id)return;
@@ -100,7 +102,21 @@
       // The room identifier is shared through the call record so both sides join exactly the same room.
       const sharedRoom='taha-messenger-'+String(row.id).replace(/-/g,'');
       const standaloneButton=ui().querySelector('#tmOpenStandalone');
-      if(standaloneButton)standaloneButton.onclick=()=>{const url='https://meet.jit.si/'+encodeURIComponent(sharedRoom);const opened=window.open(url,'_blank');const info=ui().querySelector('#tmCallInfo');if(opened){try{opened.opener=null}catch(_){}if(info)info.textContent='Salle ouverte directement dans le navigateur. Autorisez le microphone et la caméra pour meet.jit.si, puis appuyez sur Rejoindre.'}else{if(info)info.textContent='Ouverture bloquée. Copiez ce lien et ouvrez-le directement dans Safari : '+url;try{navigator.clipboard.writeText(url)}catch(_){}}};
+      if(standaloneButton){
+        standaloneButton.textContent='↗ Si l’écran est gris : ouvrir l’appel dans Safari / navigateur';
+        standaloneButton.onclick=()=>{
+          const url='https://meet.jit.si/'+encodeURIComponent(sharedRoom);
+          const opened=window.open(url,'_blank');
+          const info=ui().querySelector('#tmCallInfo');
+          if(opened){
+            try{opened.opener=null}catch(_){}
+            if(info)info.textContent='Même salle TAHA ouverte dans le navigateur. Autorisez le microphone et la caméra, puis appuyez sur Rejoindre. Ne terminez pas l’appel TAHA.';
+          }else{
+            if(info)info.textContent='Le navigateur a bloqué l’ouverture. Copiez le lien et ouvrez-le dans Chrome ou Safari : '+url;
+            try{navigator.clipboard.writeText(url)}catch(_){}
+          }
+        };
+      }
       const iframePermissions="camera *; microphone *; autoplay *; display-capture *; fullscreen *; speaker-selection *";
       const nativeAppend=mount.appendChild.bind(mount),nativeInsert=mount.insertBefore.bind(mount);
       const prepareFrame=node=>{
@@ -207,11 +223,25 @@
       // Web Push alerts the callee even when TAHA is not currently open.
       void client.functions.invoke('taha-messenger-call-push',{body:{call_id:data.id}})
         .then(({data:pushData,error:pushError})=>{
+          // Une réponse Web Push tardive ne doit jamais remplacer l’état de la salle
+          // après que l’élève a accepté l’appel : Push et média sont deux services distincts.
+          if(call?.id!==data.id||call.status!=='ringing')return;
           const info=ui().querySelector('#tmCallInfo');
-          if(pushError){console.warn('TAHA Messenger background call notification failed:',pushError);if(info)info.textContent='Appel envoyé. Notification téléphone non confirmée ; gardez TAHA ouvert.';}
-          else if(Number(pushData?.delivered||0)>0){if(info)info.textContent='Appel envoyé. Notification acceptée par le service push sur '+pushData.delivered+' appareil(s).';}
-          else if(info){info.textContent='Appel envoyé. Le correspondant doit activer les notifications TAHA sur son téléphone.';}
-        }).catch(error=>console.warn('TAHA Messenger push:',error));
+          if(pushError){
+            console.warn('TAHA Messenger background call notification failed:',pushError);
+            if(info)info.textContent='Notification en arrière-plan non confirmée. Cela n’empêche pas l’appel si TAHA est ouvert.';
+          }else if(Number(pushData?.delivered||0)>0){
+            if(info)info.textContent='Notification en arrière-plan transmise à '+pushData.delivered+' appareil(s).';
+          }else if(info){
+            info.textContent='Notification en arrière-plan non activée sur le téléphone du correspondant. Il peut tout de même répondre si TAHA est ouvert.';
+          }
+        }).catch(error=>{
+          console.warn('TAHA Messenger push:',error);
+          if(call?.id===data.id&&call.status==='ringing'){
+            const info=ui().querySelector('#tmCallInfo');
+            if(info)info.textContent='Notification en arrière-plan indisponible. Gardez TAHA ouvert pour recevoir l’appel.';
+          }
+        });
       const info=ui().querySelector('#tmCallInfo');
       if(info)info.textContent='Appel envoyé. Préparation de votre caméra et de votre microphone pendant que votre correspondant reçoit la sonnerie.';
       // Ouvrir immédiatement la même salle partagée côté appelant : le professeur
