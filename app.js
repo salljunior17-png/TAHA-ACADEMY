@@ -4137,21 +4137,30 @@ async function loadTahaStudentStudioMedia(studentId){
 
 /* TAHA — ouverture fiable des boîtes élèves depuis la liste dynamique. */
 (()=>{"use strict";
- if(window.__tahaStudentBoxGlobalOpenV1)return;
- window.__tahaStudentBoxGlobalOpenV1=true;
- let opening=null;
+ if(window.__tahaStudentBoxGlobalOpenV2)return;
+ window.__tahaStudentBoxGlobalOpenV2=true;
+ // Exposer la fonction dès le premier affichage du tableau, pas seulement après
+ // une première ouverture. Ainsi le premier clic et les clics suivants suivent
+ // exactement le même chemin, sans concurrence entre plusieurs gestionnaires.
+ try{if(typeof loadStudentFolder==="function")window.loadStudentFolder=loadStudentFolder;}catch(_){}
+ let openingId=null;
  async function openBox(id,section){
   id=String(id||"").trim();
   section=String(section||"info").trim()||"info";
-  if(!id||typeof window.loadStudentFolder!=="function")return;
-  if(opening===id)return;
-  opening=id;
+  if(!id)return;
+  if(typeof window.loadStudentFolder!=="function"){
+   const message="Le module des boîtes élèves n’est pas encore prêt. Actualisez la page puis réessayez.";
+   const pending=document.getElementById("studentFolder");
+   if(pending){pending.hidden=false;pending.removeAttribute("hidden");pending.style.setProperty("display","block","important");pending.innerHTML='<div class="folder-error" role="alert">'+message+'</div>';}
+   return;
+  }
+  if(openingId===id)return;
+  openingId=id;
   const folder=document.getElementById("studentFolder");
   const dashboard=document.getElementById("dashboardPanel");
-  if(dashboard){dashboard.hidden=false;dashboard.style.removeProperty("display");}
+  if(dashboard){dashboard.hidden=false;dashboard.removeAttribute("hidden");dashboard.style.removeProperty("display");}
   if(folder){
-   folder.hidden=false;
-   folder.removeAttribute("hidden");
+   folder.hidden=false;folder.removeAttribute("hidden");
    folder.style.setProperty("display","block","important");
    folder.style.setProperty("visibility","visible","important");
    folder.setAttribute("aria-busy","true");
@@ -4165,29 +4174,28 @@ async function loadTahaStudentStudioMedia(studentId){
     folder.style.setProperty("display","block","important");
     folder.style.setProperty("visibility","visible","important");
     folder.removeAttribute("aria-busy");
-    const target=folder.querySelector("#student-box-"+CSS.escape(section));
+    let target=null;
+    try{target=folder.querySelector("#student-box-"+CSS.escape(section));}catch(_){}
     if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
     else folder.scrollIntoView({behavior:"smooth",block:"start"});
    }
   }catch(error){
+   console.error("TAHA: ouverture de la boîte élève impossible",id,error);
    if(folder){
     folder.hidden=false;folder.removeAttribute("hidden");
     folder.style.setProperty("display","block","important");
+    folder.style.setProperty("visibility","visible","important");
     folder.removeAttribute("aria-busy");
-    folder.innerHTML='<div class="folder-error" role="alert"><b>Impossible d’ouvrir cette boîte.</b><p></p><button type="button" class="secondary-btn" data-taha-retry-box>Réessayer</button></div>';
-    folder.querySelector(".folder-error p").textContent=error?.message||"Erreur de chargement.";
+    folder.innerHTML='<div class="folder-error" role="alert"><b>La boîte de cet élève n’a pas pu être chargée.</b><p></p><button type="button" class="secondary-btn" data-taha-retry-box>Réessayer</button></div>';
+    folder.querySelector(".folder-error p").textContent=error?.message||"Erreur de chargement. Vérifiez la connexion et réessayez.";
     folder.querySelector("[data-taha-retry-box]")?.addEventListener("click",()=>openBox(id,section),{once:true});
     folder.scrollIntoView({behavior:"smooth",block:"start"});
    }
-  }finally{opening=null;}
+  }finally{openingId=null;}
  }
  document.addEventListener("click",event=>{
   const trigger=event.target.closest("#studentList button[data-student][data-student-section], #studentList button.student-open-full[data-student]");
   if(!trigger)return;
-  // La fonction loadStudentFolder vit dans la portée de l'initialisation du tableau
-  // de bord. Tant qu'elle n'a pas été exposée, laisser le gestionnaire local
-  // openStudentBox traiter le clic au lieu de bloquer l'événement.
-  if(typeof window.loadStudentFolder!=="function")return;
   event.preventDefault();event.stopImmediatePropagation();
   void openBox(trigger.dataset.student,trigger.dataset.studentSection||"info");
  },true);
