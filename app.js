@@ -4375,3 +4375,149 @@ async function loadTahaStudentStudioMedia(studentId){
  },true);
  window.tahaOpenStudentBox=openBox;
 })();
+
+
+/* TAHA — boîte pédagogique des récitateurs : catalogue MP3Quran v4, Coran complet et répétition des ayat. */
+(()=>{"use strict";
+ if(window.__tahaQuranReciterLibraryV1)return;window.__tahaQuranReciterLibraryV1=true;
+ const api="https://api.mp3quran.net/v4";
+ const byId=id=>document.getElementById(id);
+ const styleNames={murattal:"Murattal · lecture posée",mujawwad:"Mujawwad · récitation mélodieuse",muallim:"Mu’allim · Ta’lim al-atfal",featured:"Sélection spéciale",archival:"Archives"};
+ const $={
+  person:byId("tahaQuranReciterPerson"),style:byId("tahaQuranReciterStyle"),version:byId("tahaQuranReciterVersion"),
+  scope:byId("tahaQuranReciterScope"),surahWrap:byId("tahaQuranReciterSurahWrap"),surah:byId("tahaQuranReciterSurah"),
+  startWrap:byId("tahaQuranReciterStartWrap"),endWrap:byId("tahaQuranReciterEndWrap"),start:byId("tahaQuranReciterStart"),end:byId("tahaQuranReciterEnd"),
+  repeat:byId("tahaQuranReciterRepeat"),play:byId("tahaQuranReciterPlay"),pause:byId("tahaQuranReciterPause"),stop:byId("tahaQuranReciterStop"),
+  previous:byId("tahaQuranReciterPrevious"),next:byId("tahaQuranReciterNext"),audio:byId("tahaQuranReciterAudio"),
+  now:byId("tahaQuranReciterNow"),status:byId("tahaQuranReciterStatus"),progress:byId("tahaQuranReciterProgress"),count:byId("tahaQuranReciterCount")
+ };
+ if(!$.person||!$.audio)return;
+ let reciters=[],recitations=[],surahs=[],currentSurahIndex=0,currentAyahIndex=0,repeatNumber=1,repeatCount=3,playing=false,loading=false,loaded=false,stopRequested=false,activeRows=[],currentRecitation=null,requestToken=0,cache=new Map();
+ const say=message=>{if($.status)$.status.textContent=message;};
+ const safeJson=async response=>{if(!response.ok){const body=await response.json().catch(()=>({}));throw new Error(body.error?.message||"Le catalogue audio a répondu "+response.status+".");}return response.json();};
+ const fullCoverage=item=>item?.coverage?.complete===true||(Array.isArray(item?.coverage?.surahs)&&item.coverage.surahs.length>=114);
+ const styleLabel=styleNames;
+ const surahTitle=n=>{const item=surahs.find(x=>Number(x.number)===Number(n));return item?(item.englishName||item.name||"Sourate "+n)+" · "+(item.name||""):"Sourate "+n;};
+ const updateProgress=()=>{if($.progress){const total=114,done=$.scope.value==="all"?currentSurahIndex/total:(currentAyahIndex/Math.max(1,activeRows.length));$.progress.style.width=Math.max(0,Math.min(100,done*100))+"%";}};
+ const setButtons=()=>{if($.play)$.play.disabled=loading||!$.version.value;if($.pause)$.pause.disabled=!loaded||$.audio.paused;if($.stop)$.stop.disabled=!loaded&&!playing;if($.previous)$.previous.disabled=loading||$.scope.value!=="all"||currentSurahIndex<=0;if($.next)$.next.disabled=loading||$.scope.value!=="all"||currentSurahIndex>=113;};
+ const toggleRange=()=>{const single=$.scope.value==="surah";$.surahWrap.hidden=!single;$.startWrap.hidden=!single;$.endWrap.hidden=!single;};
+ const resetPlayer=()=>{stopRequested=true;playing=false;loaded=false;loading=false;$.audio.pause();$.audio.removeAttribute("src");$.audio.load();activeRows=[];currentAyahIndex=0;repeatNumber=1;if($.progress)$.progress.style.width="0%";setButtons();};
+ const recitationOptions=()=>{
+  const style=$.style.value,rows=recitations.filter(item=>item.style===style&&fullCoverage(item)&&item.has_ayah_timings===true);
+  $.version.innerHTML=rows.map(item=>{const riwayah=(item.riwayahs||[]).map(r=>r.code||r.name||"").filter(Boolean).join(" · ");return '<option value="'+String(item.code||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'">'+(riwayah||"Riwāya disponible")+" · "+(item.code||"")+'</option>';}).join("");
+  $.version.disabled=!rows.length;
+  if(!rows.length){$.version.innerHTML='<option value="">Aucune version complète avec minutage pour ce style</option>';say("Ce réciteur ne possède pas de version complète avec minutage des versets dans ce style. Choisissez un autre style ou un autre réciteur.");}
+  else say(rows.length+" version(s) complète(s) disponibles · "+(styleLabel[style]||style)+".");
+  currentRecitation=rows[0]||null;setButtons();
+ };
+ const loadRecitations=async code=>{
+  resetPlayer();$.version.disabled=true;$.version.innerHTML='<option>Chargement des versions…</option>';
+  try{let rows=cache.get(code);if(!rows){const json=await safeJson(await fetch(api+"/recitations?reciter="+encodeURIComponent(code)+"&all=true"));rows=Array.isArray(json.data)?json.data:[];cache.set(code,rows);}
+   recitations=rows;recitationOptions();
+  }catch(error){$.version.innerHTML='<option value="">Catalogue indisponible</option>';say(error.message||"Impossible de charger les versions de ce réciteur.");}
+ };
+ const loadReciters=async()=>{
+  try{
+   say("Chargement de la liste des récitateurs…");
+   const [rjson,sjson]=await Promise.all([
+    safeJson(await fetch(api+"/reciters?has=ayah_timings&all=true")),
+    safeJson(await fetch(api+"/surahs?all=true"))
+   ]);
+   reciters=Array.isArray(rjson.data)?rjson.data:[];
+   surahs=Array.isArray(sjson.data)?sjson.data:[];
+   $.count.textContent=reciters.length+" réciteurs dans le catalogue";
+   $.surah.innerHTML=surahs.map(s=>'<option value="'+Number(s.number)+'">'+Number(s.number)+". "+(s.name||s.englishName||"Sourate "+s.number)+"</option>").join("");
+   $.person.innerHTML=reciters.map(r=>'<option value="'+String(r.code||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'">'+(r.name_latin||r.name||r.code)+" · "+(Number(r.recitation_count)||0)+" version(s)</option>").join("");
+   const husary=reciters.find(r=>r.code==="mahmoud-husary");if(husary)$.person.value=husary.code;
+   if(!reciters.length)throw new Error("Aucun réciteur avec minutage n’est actuellement répertorié.");
+   await loadRecitations($.person.value||reciters[0].code);
+  }catch(error){$.count.textContent="Catalogue non disponible";say(error.message||"Le catalogue des réciteurs n’a pas pu être chargé. Réessayez avec une connexion Internet.");}
+ };
+ const normalizeAyahRows=data=>{
+  const raw=data?.ayahs||data?.timings||data?.rows||[];
+  return (Array.isArray(raw)?raw:[]).map(row=>Array.isArray(row)?{ayah:Number(row[0]),start:Number(row[1]),end:Number(row[2])}:{ayah:Number(row.ayah??row.ayah_number??row.number),start:Number(row.start_ms??row.start),end:Number(row.end_ms??row.end)})
+   .filter(row=>Number.isInteger(row.ayah)&&Number.isFinite(row.start)&&Number.isFinite(row.end)&&row.end>row.start).sort((a,b)=>a.ayah-b.ayah);
+ };
+ const startCurrentSurah=async()=>{
+  const token=++requestToken;loading=true;loaded=false;setButtons();
+  const number=$.scope.value==="all"?currentSurahIndex+1:Number($.surah.value);
+  const selected=currentRecitation;if(!selected)throw new Error("Choisissez une version complète.");
+  const code=selected.code;const path=String(code).split("/").map(encodeURIComponent).join("/");
+  $.now.textContent=surahTitle(number);say("Chargement de "+surahTitle(number)+" et des repères de versets…");
+  try{
+   const [audioJson,timingJson]=await Promise.all([
+    safeJson(await fetch(api+"/recitations/"+path+"/surahs/"+number)),
+    safeJson(await fetch(api+"/recitations/"+path+"/surahs/"+number+"/ayah-timings?all=true"))
+   ]);
+   if(token!==requestToken||stopRequested)return;
+   const audioUrl=audioJson.data?.files?.original?.url||audioJson.data?.files?.mp3_64?.url||"";
+   if(!audioUrl)throw new Error("Le fichier audio de "+surahTitle(number)+" n’est pas disponible pour cette version.");
+   let rows=normalizeAyahRows(timingJson.data);
+   if($.scope.value==="surah"){
+    const from=Math.max(1,Number($.start.value)||1),to=Math.max(from,Number($.end.value)||from);
+    rows=rows.filter(r=>r.ayah>=from&&r.ayah<=to);
+   }
+   if(!rows.length)throw new Error("Le minutage des versets de "+surahTitle(number)+" n’est pas disponible. Choisissez une autre version.");
+   activeRows=rows;currentAyahIndex=0;repeatNumber=1;repeatCount=Math.max(1,Number($.repeat.value)||1);
+   $.audio.pause();$.audio.src=audioUrl;$.audio.load();
+   await new Promise((resolve,reject)=>{
+    if($.audio.readyState>=1){resolve();return;}
+    const timer=setTimeout(()=>reject(new Error("Le chargement du fichier audio prend trop de temps. Réessayez.")),20000);
+    $.audio.addEventListener("loadedmetadata",()=>{clearTimeout(timer);resolve();},{once:true});
+    $.audio.addEventListener("error",()=>{clearTimeout(timer);reject(new Error("Le fichier audio ne peut pas être chargé sur cet appareil ou cette connexion."));},{once:true});
+   });
+   if(token!==requestToken||stopRequested)return;
+   loaded=true;loading=false;setButtons();
+   $.audio.currentTime=activeRows[0].start/1000;
+   $.now.textContent=surahTitle(number)+" · verset "+activeRows[0].ayah+" · répétition 1/"+repeatCount;
+   say("Audio prêt. Démarrage de la récitation…");
+   try{await $.audio.play();playing=true;say("Lecture en cours · verset "+activeRows[0].ayah+".");}
+   catch(error){playing=false;say("Audio chargé. Touchez ▶ dans le lecteur audio ci-dessous pour démarrer sur votre téléphone.");}
+   setButtons();updateProgress();
+  }catch(error){if(token===requestToken){loading=false;loaded=false;setButtons();say(error.message||"Impossible de démarrer cette sourate.");}}
+ };
+ const advanceAyah=()=>{
+  if(stopRequested||!activeRows.length)return;
+  const row=activeRows[currentAyahIndex];if(!row)return;
+  if(repeatNumber<repeatCount){
+   repeatNumber++;$.audio.currentTime=row.start/1000;
+   $.now.textContent=surahTitle($.scope.value==="all"?currentSurahIndex+1:$.surah.value)+" · verset "+row.ayah+" · répétition "+repeatNumber+"/"+repeatCount;
+   say("Répétition du verset "+row.ayah+" · "+repeatNumber+"/"+repeatCount+".");return;
+  }
+  currentAyahIndex++;repeatNumber=1;
+  if(currentAyahIndex<activeRows.length){
+   const next=activeRows[currentAyahIndex];$.audio.currentTime=next.start/1000;
+   $.now.textContent=surahTitle($.scope.value==="all"?currentSurahIndex+1:$.surah.value)+" · verset "+next.ayah+" · répétition 1/"+repeatCount;
+   updateProgress();return;
+  }
+  if($.scope.value==="all"&&currentSurahIndex<113){currentSurahIndex++;void startCurrentSurah();return;}
+  $.audio.pause();playing=false;loaded=false;$.now.textContent="Récitation terminée";say("La plage choisie est terminée. Vous pouvez choisir un autre réciteur ou recommencer.");if($.progress)$.progress.style.width="100%";setButtons();
+ };
+ const syncPlayback=()=>{
+  if(!loaded||stopRequested||!activeRows.length)return;
+  const row=activeRows[currentAyahIndex];if(!row)return;
+  const elapsed=$.audio.currentTime*1000;
+  if(elapsed>=row.end-90)advanceAyah();
+ };
+ $.audio.addEventListener("timeupdate",syncPlayback);
+ $.audio.addEventListener("play",()=>{playing=true;say("Lecture en cours.");setButtons();});
+ $.audio.addEventListener("pause",()=>{playing=false;setButtons();});
+ $.audio.addEventListener("ended",()=>{if(loaded&&activeRows.length)advanceAyah();});
+ $.play.addEventListener("click",()=>{
+  if(loaded&&$.audio.paused){$.audio.play().then(()=>{playing=true;setButtons();}).catch(()=>say("Touchez Lecture sur le lecteur audio pour reprendre."));return;}
+  if(loading)return;stopRequested=false;currentSurahIndex=$.scope.value==="all"?0:Math.max(0,Number($.surah.value)-1);void startCurrentSurah();
+ });
+ $.pause.addEventListener("click",()=>{if(!$.audio.paused){$.audio.pause();say("Lecture mise en pause.");}});
+ $.stop.addEventListener("click",()=>{resetPlayer();$.now.textContent="Lecture arrêtée";say("Lecture arrêtée.");});
+ $.previous.addEventListener("click",()=>{if($.scope.value!=="all"||currentSurahIndex<=0)return;stopRequested=false;currentSurahIndex--;void startCurrentSurah();});
+ $.next.addEventListener("click",()=>{if($.scope.value!=="all"||currentSurahIndex>=113)return;stopRequested=false;currentSurahIndex++;void startCurrentSurah();});
+ $.person.addEventListener("change",()=>{void loadRecitations($.person.value);});
+ $.style.addEventListener("change",()=>{resetPlayer();recitationOptions();});
+ $.version.addEventListener("change",()=>{resetPlayer();currentRecitation=recitations.find(r=>r.code===$.version.value)||null;setButtons();});
+ $.scope.addEventListener("change",()=>{resetPlayer();toggleRange();});
+ $.surah.addEventListener("change",()=>{resetPlayer();const selected=surahs.find(s=>Number(s.number)===Number($.surah.value));if(selected){$.start.max=selected.ayah_count||selected.numberOfAyahs||286;$.end.max=$.start.max;$.start.value=1;$.end.value=$.start.max;}});
+ $.start.addEventListener("change",()=>{const n=Math.max(1,Number($.start.value)||1);$.start.value=n;if(Number($.end.value)<n)$.end.value=n;});
+ $.end.addEventListener("change",()=>{const n=Math.max(Number($.start.value)||1,Number($.end.value)||1);$.end.value=n;});
+ $.repeat.addEventListener("change",()=>{repeatCount=Math.max(1,Number($.repeat.value)||1);});
+ toggleRange();setButtons();void loadReciters();
+})();
