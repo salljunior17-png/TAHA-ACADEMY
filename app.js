@@ -2813,7 +2813,7 @@ async function loadStudentFolder(studentId,adminView=false){
      if(!response.ok)throw new Error('Audio indisponible pour le verset '+key+'.');
      const payload=await response.json(),file=(payload.audio_files||[]).find(item=>item.url)||payload.audio_file;
      let url=file?.url||file?.audio_url;
-     if(url&&!/^https?:///i.test(url))url='https://audio.qurancdn.com/'+url.replace(/^\//,'');
+     if(url&&!/^https?:\\/\\//i.test(url))url='https://audio.qurancdn.com/'+url.replace(/^\\/+/, '');
      if(!url)throw new Error('Aucun fichier audio reçu pour le verset '+key+'.');
      return {key,url};
     };
