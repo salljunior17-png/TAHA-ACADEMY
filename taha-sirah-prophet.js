@@ -329,6 +329,10 @@ installTahaGlobalStudentSearch();
   const player=studio.querySelector(".st-playback"),record=studio.querySelector(".st-record"),stop=studio.querySelector(".st-stop");
   const setForm=(form,x)=>{
    const set=(name,value)=>{const field=form.elements.namedItem(name);if(field)field.value=value;};
+   /* Keep the shared lesson form's Sīrah topic index in sync with the
+      teacher studio selection; the form submit hook reads this exact field. */
+   const topicField=form.elements.namedItem("sirah_topic_index");
+   if(topicField){topicField.value=String(selectedIndex());topicField.dispatchEvent(new Event("change",{bubbles:true}));}
    set("lesson_title","Sīrah — "+(titles[selectedIndex()]||x[0]));
    const subject=form.elements.namedItem("subject");if(subject){subject.value="Sīrah du Prophète";subject.dispatchEvent(new Event("input",{bubbles:true}));subject.dispatchEvent(new Event("change",{bubbles:true}));}
    set("lesson_notes","SĪRAH DU PROPHÈTE ﷺ\nLANGUE CHOISIE : "+language.value+"\nTHÈME : "+(titles[selectedIndex()]||x[0])+"\n\nالنَّصُّ الْعَرَبِيُّ\n"+x[4]+"\n\nCOURS EN FRANÇAIS\n"+x[1]+"\n\nLESSON IN ENGLISH\n"+x[2]+"\n\nJÀNG CI WOLOF\n"+x[3]+"\n\nQUESTION DE RÉVISION\n"+x[5]+"\n\n"+x[10]);
