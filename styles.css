@@ -2886,3 +2886,15 @@ body.taha-student-authenticated #loginForm{display:none!important;}
 .founder-call-alert-button:disabled{opacity:.7;cursor:wait}
 #tahaFounderCallAlertStatus{margin:0!important;color:#fff!important;font-size:12px!important}
 @media(max-width:640px){.founder-call-alert-card{grid-column:1/-1;margin-top:16px;padding:14px}.founder-call-alert-button{min-height:62px}}
+
+/* Lecteur de récitation coranique pédagogique */
+.quran-reciter-player{display:grid;gap:10px;margin:14px 0;padding:15px;border:1px solid #c9d9cb;border-radius:15px;background:#f5f9f2;color:#173d2e}
+.quran-reciter-player h5{margin:0;font-size:1.05rem;color:#174f3d}
+.quran-reciter-player label{display:grid;gap:5px;font-weight:650}
+.quran-reciter-player select{width:100%;min-height:44px;padding:9px;border:1px solid #b8cbbd;border-radius:9px;background:white;color:#183c30}
+.quran-reciter-player audio{width:100%;min-height:42px}
+.quran-reciter-player .form-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.quran-reciter-player button{min-width:0;min-height:44px}
+.quran-reciter-player small{line-height:1.6;color:#52675b}
+.quran-live-ayah.quran-reciter-current{background:#d9f1df!important;color:#145b36!important;border-radius:8px;outline:2px solid #72b88a;outline-offset:2px}
+@media(max-width:520px){.quran-reciter-player .form-pair{grid-template-columns:1fr}}
