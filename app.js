@@ -4384,7 +4384,7 @@ async function loadTahaStudentStudioMedia(studentId){
  const byId=id=>document.getElementById(id);
  const styleNames={murattal:"Murattal · lecture posée",mujawwad:"Mujawwad · récitation mélodieuse",muallim:"Mu’allim · Ta’lim al-atfal",featured:"Sélection spéciale",archival:"Archives"};
  const $={
-  person:byId("tahaQuranReciterPerson"),style:byId("tahaQuranReciterStyle"),version:byId("tahaQuranReciterVersion"),
+  reload:byId("tahaQuranReciterReload"),person:byId("tahaQuranReciterPerson"),style:byId("tahaQuranReciterStyle"),version:byId("tahaQuranReciterVersion"),
   scope:byId("tahaQuranReciterScope"),surahWrap:byId("tahaQuranReciterSurahWrap"),surah:byId("tahaQuranReciterSurah"),
   startWrap:byId("tahaQuranReciterStartWrap"),endWrap:byId("tahaQuranReciterEndWrap"),start:byId("tahaQuranReciterStart"),end:byId("tahaQuranReciterEnd"),
   repeat:byId("tahaQuranReciterRepeat"),play:byId("tahaQuranReciterPlay"),pause:byId("tahaQuranReciterPause"),stop:byId("tahaQuranReciterStop"),
@@ -4392,9 +4392,10 @@ async function loadTahaStudentStudioMedia(studentId){
   now:byId("tahaQuranReciterNow"),status:byId("tahaQuranReciterStatus"),progress:byId("tahaQuranReciterProgress"),count:byId("tahaQuranReciterCount")
  };
  if(!$.person||!$.audio)return;
- let reciters=[],recitations=[],surahs=[],currentSurahIndex=0,currentAyahIndex=0,repeatNumber=1,repeatCount=3,playing=false,loading=false,loaded=false,stopRequested=false,activeRows=[],currentRecitation=null,requestToken=0,cache=new Map();
+ let reciters=[],recitations=[],surahs=[],reciterLoadToken=0,currentSurahIndex=0,currentAyahIndex=0,repeatNumber=1,repeatCount=3,playing=false,loading=false,loaded=false,stopRequested=false,activeRows=[],currentRecitation=null,requestToken=0,cache=new Map();
  const say=message=>{if($.status)$.status.textContent=message;};
- const safeJson=async response=>{if(!response.ok){const body=await response.json().catch(()=>({}));throw new Error(body.error?.message||"Le catalogue audio a répondu "+response.status+".");}return response.json();};
+ const safeJson=async response=>{if(!response.ok){const body=await response.json().catch(()=>({}));const error=new Error(body.error?.message||"Le catalogue audio a répondu "+response.status+".");error.status=response.status;error.retryAfter=Number(response.headers.get("Retry-After"))||0;throw error;}return response.json();};
+ const request=async url=>{let last;for(let attempt=0;attempt<3;attempt++){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),18000);try{const response=await fetch(url,{signal:controller.signal,headers:{Accept:"application/json"}});return await safeJson(response);}catch(error){last=error;if(attempt===2||[400,401,403,404].includes(error.status))break;const wait=Math.max(error.retryAfter*1000,600*(attempt+1));await new Promise(resolve=>setTimeout(resolve,Math.min(wait,5000)));}finally{clearTimeout(timer);}}throw new Error(last&&last.name==="AbortError"?"Le catalogue met trop de temps à répondre. Vérifiez Internet puis réessayez.":(last&&last.message)||"Le service audio est momentanément indisponible.");};
  const fullCoverage=item=>item?.coverage?.complete===true||(Array.isArray(item?.coverage?.surahs)&&item.coverage.surahs.length>=114);
  const styleLabel=styleNames;
  const surahTitle=n=>{const item=surahs.find(x=>Number(x.number)===Number(n));return item?(item.englishName||item.name||"Sourate "+n)+" · "+(item.name||""):"Sourate "+n;};
@@ -4411,17 +4412,17 @@ async function loadTahaStudentStudioMedia(studentId){
   currentRecitation=rows[0]||null;setButtons();
  };
  const loadRecitations=async code=>{
-  resetPlayer();$.version.disabled=true;$.version.innerHTML='<option>Chargement des versions…</option>';
-  try{let rows=cache.get(code);if(!rows){const json=await safeJson(await fetch(api+"/recitations?reciter="+encodeURIComponent(code)+"&all=true"));rows=Array.isArray(json.data)?json.data:[];cache.set(code,rows);}
+  const token=++reciterLoadToken;resetPlayer();$.version.disabled=true;$.version.innerHTML='<option>Chargement des versions…</option>';
+  try{let rows=cache.get(code);if(!rows){const json=await request(api+"/recitations?reciter="+encodeURIComponent(code)+"&all=true");rows=Array.isArray(json.data)?json.data:[];cache.set(code,rows);}if(token!==reciterLoadToken)return;
    recitations=rows;recitationOptions();
-  }catch(error){$.version.innerHTML='<option value="">Catalogue indisponible</option>';say(error.message||"Impossible de charger les versions de ce réciteur.");}
+  }catch(error){if(token!==reciterLoadToken)return;$.version.innerHTML='<option value="">Catalogue indisponible</option>';say(error.message||"Impossible de charger les versions de ce réciteur.");}
  };
  const loadReciters=async()=>{
   try{
    say("Chargement de la liste des récitateurs…");
    const [rjson,sjson]=await Promise.all([
-    safeJson(await fetch(api+"/reciters?has=ayah_timings&all=true")),
-    safeJson(await fetch(api+"/surahs?all=true"))
+    request(api+"/reciters?has=ayah_timings&all=true"),
+    request(api+"/surahs?all=true")
    ]);
    reciters=Array.isArray(rjson.data)?rjson.data:[];
    surahs=Array.isArray(sjson.data)?sjson.data:[];
@@ -4446,8 +4447,8 @@ async function loadTahaStudentStudioMedia(studentId){
   $.now.textContent=surahTitle(number);say("Chargement de "+surahTitle(number)+" et des repères de versets…");
   try{
    const [audioJson,timingJson]=await Promise.all([
-    safeJson(await fetch(api+"/recitations/"+path+"/surahs/"+number)),
-    safeJson(await fetch(api+"/recitations/"+path+"/surahs/"+number+"/ayah-timings?all=true"))
+    request(api+"/recitations/"+path+"/surahs/"+number),
+    request(api+"/recitations/"+path+"/surahs/"+number+"/ayah-timings?all=true")
    ]);
    if(token!==requestToken||stopRequested)return;
    const audioUrl=audioJson.data?.files?.original?.url||audioJson.data?.files?.mp3_64?.url||"";
@@ -4520,5 +4521,6 @@ async function loadTahaStudentStudioMedia(studentId){
  $.start.addEventListener("change",()=>{const n=Math.max(1,Number($.start.value)||1);$.start.value=n;if(Number($.end.value)<n)$.end.value=n;});
  $.end.addEventListener("change",()=>{const n=Math.max(Number($.start.value)||1,Number($.end.value)||1);$.end.value=n;});
  $.repeat.addEventListener("change",()=>{repeatCount=Math.max(1,Number($.repeat.value)||1);});
+ if($.reload)$.reload.addEventListener("click",()=>{cache.clear();void loadReciters();});
  toggleRange();setButtons();void loadReciters();
 })();
