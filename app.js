@@ -3026,6 +3026,12 @@ async function loadStudentFolder(studentId,adminView=false){
     };
     quranReciterPlay?.addEventListener('click',()=>{quranReciterAutoSend=false;void playQuranReciter();});
     quranReciterSendAfterPlay?.addEventListener('click',()=>{if(!quranReciterChoice.value){quranReciterStatus.textContent='Choisissez d’abord une récitation disponible.';return;}quranReciterAutoSend=true;quranReciterFinished=false;void playQuranReciter();});
+    // Après validation de la plage, lancer automatiquement le réciteur sur les versets choisis.
+    lessonForm.elements.quran_ayah_end.addEventListener('change',()=>{
+     if(quranMode.value!=='surah'||!quranSurah.value||!quranReciterChoice.value)return;
+     const start=Number(lessonForm.elements.quran_ayah_start.value),end=Number(lessonForm.elements.quran_ayah_end.value);
+     if(start>0&&end>=start)setTimeout(()=>{if(quranPreview?.querySelector('.quran-live-ayah')){quranReciterAutoSend=false;void playQuranReciter();}},300);
+    });
     quranReciterStop?.addEventListener('click',()=>{quranReciterAutoSend=false;quranReciterAudio.pause();quranReciterAudio.currentTime=0;quranReciterStopAt=null;clearQuranReciterMarks();quranReciterStatus.textContent='Récitation arrêtée. Aucun envoi automatique ne sera effectué.';});
     quranReciterSpeed?.addEventListener('change',()=>{quranReciterAudio.playbackRate=Number(quranReciterSpeed.value)||0.85;});
     quranReciterStyle?.addEventListener('change',()=>{quranReciterTimingRows=[];quranReciterAutoSend=false;clearQuranReciterMarks();});
