@@ -6,7 +6,7 @@ function buildEstimatedQuranLetterTimings(reader,surah,ayahRows,startVerse,endVe
  (Array.isArray(ayahRows)?ayahRows:[]).forEach(x=>{const a=values(x,'ayah'),n=Number(a[0]),s=Number(a[1]),e=Number(a[2]);if(Number.isInteger(n)&&n>=startVerse&&n<=endVerse&&Number.isFinite(s)&&Number.isFinite(e)&&e>s)ayahMap.set(n,[s,e]);});
  (Array.isArray(wordRows)?wordRows:[]).forEach(x=>{const a=values(x,'word'),n=Number(a[0]),w=Number(a[1]),s=Number(a[2]),e=Number(a[3]);if(Number.isInteger(n)&&n>=startVerse&&n<=endVerse&&Number.isInteger(w)&&Number.isFinite(s)&&Number.isFinite(e)&&e>s)wordMap.set(n+':'+w,[s,e]);});
  const nums=new Set([...ayahMap.keys(),...Array.from(wordMap.keys(),k=>Number(k.split(':')[0]))]);
- for(const ayah of nums){const verse=reader?.querySelector('[data-quran-surah="'+surah+'"][data-quran-ayah="'+ayah+'"]');if(!verse)continue;const words=[...verse.querySelectorAll('.quran-live-word')];words.forEach((node,i)=>{const w=Number(node.dataset.quranWord)||i+1;let range=wordMap.get(ayah+':'+w);if(!range&&ayahMap.has(ayah)){const whole=ayahMap.get(ayah),count=Math.max(1,words.length);range=[whole[0]+(whole[1]-whole[0])*i/count,whole[0]+(whole[1]-whole[0])*(i+1)/count];}if(!range)return;rows.push([ayah,w,0,range[0],range[1]]);});}
+ for(const ayah of nums){const verse=reader?.querySelector('[data-quran-surah="'+surah+'"][data-quran-ayah="'+ayah+'"]');if(!verse)continue;const words=[...verse.querySelectorAll('.quran-live-word')];words.forEach((node,i)=>{const w=Number(node.dataset.quranWord)||i+1;let range=wordMap.get(ayah+':'+w);if(!range&&ayahMap.has(ayah)){const whole=ayahMap.get(ayah),count=Math.max(1,words.length);range=[whole[0]+(whole[1]-whole[0])*i/count,whole[0]+(whole[1]-whole[0])*(i+1)/count];}if(!range)return;const letters=[...node.querySelectorAll('.quran-live-letter')],letterCount=Math.max(1,letters.length||splitTahaArabicGraphemes(node.textContent).length),duration=range[1]-range[0];for(let letter=0;letter<letterCount;letter++)rows.push([ayah,w,letter,range[0]+duration*letter/letterCount,range[0]+duration*(letter+1)/letterCount]);});}
  return rows;
 }
 async function loadQuranRecitationSync(code,surah,startVerse,endVerse,reader,preferredStyle,reciterCode){
@@ -3005,7 +3005,7 @@ async function loadStudentFolder(studentId,adminView=false){
       if(request!==quranPreviewRequest)return;if(!selected.length)throw new Error('Aucun verset trouvé');
       quranSelectedVerses=selected.map(a=>({surah:Number(a.surah?.number||a.surahNumber||quranSurah.value),ayah:Number(a.numberInSurah),text:a.text||''}));
       const pages=[...new Set(selected.map(a=>Number(a.page||a._selectedPage)).filter(Boolean))];
-      quranPreview.innerHTML='<b>📖 '+escapeTaha(heading)+'</b><p><strong>Page'+(pages.length>1?'s':'')+' du Mushaf : '+pages.join(', ')+'</strong></p><div class="quran-lesson-preview-text" lang="ar" dir="rtl">'+selected.map(a=>'<span class="quran-live-ayah" data-quran-surah="'+Number(a.surah?.number||a.surahNumber||quranSurah.value)+'" data-quran-ayah="'+Number(a.numberInSurah)+'"><span class="quran-live-ayah-text">'+String(a.text||'').trim().split(/\s+/).map((word,wi)=>'<span class="quran-live-word" data-quran-word="'+(wi+1)+'">'+escapeTaha(word)+'</span>').join(' ')+'</span> <small>﴿'+Number(a.numberInSurah)+'﴾</small></span>').join(' ')+'</div>';
+      let previewLetterIndex=0;quranPreview.innerHTML='<b>📖 '+escapeTaha(heading)+'</b><p><strong>Page'+(pages.length>1?'s':'')+' du Mushaf : '+pages.join(', ')+'</strong></p><div class="quran-lesson-preview-text" lang="ar" dir="rtl">'+selected.map(a=>'<span class="quran-live-ayah" data-quran-surah="'+Number(a.surah?.number||a.surahNumber||quranSurah.value)+'" data-quran-ayah="'+Number(a.numberInSurah)+'"><span class="quran-live-ayah-text">'+String(a.text||'').trim().split(/\s+/).map((word,wi)=>'<span class="quran-live-word" data-quran-word="'+(wi+1)+'">'+splitTahaArabicGraphemes(word).map((letter,li)=>'<span class="quran-live-letter" data-quran-word-letter="'+li+'" data-quran-letter-index="'+(previewLetterIndex++)+'">'+escapeTaha(letter)+'</span>').join('')+'</span>').join(' ')+'</span> <small>﴿'+Number(a.numberInSurah)+'﴾</small></span>').join(' ')+'</div>';
      }catch(error){if(request===quranPreviewRequest&&quranPreview)quranPreview.innerHTML='<b>📖 Aperçu du passage</b><p>'+escapeTaha(error.message||'Le passage n’a pas pu être chargé.')+'. Vérifiez la connexion puis réessayez.</p>';}
     };
     quranSurah.addEventListener('change',()=>{const meta=(window.tahaSurahMeta||[]).find(x=>Number(x.number)===Number(quranSurah.value));if(meta){lessonForm.elements.quran_ayah_end.value=meta.numberOfAyahs||1;lessonForm.elements.quran_ayah_end.max=meta.numberOfAyahs||286;}void updateQuranLessonPreview();});
@@ -3065,7 +3065,7 @@ async function loadStudentFolder(studentId,adminView=false){
     void loadQuranRecitations();
     const clearQuranReciterMarks=()=>{
      quranPreview?.querySelectorAll('.quran-reciter-current,.quran-reciter-letter-current,.quran-reciter-letter-spoken,.quran-reciter-word-current,.quran-reciter-word-spoken').forEach(el=>el.classList.remove('quran-reciter-current','quran-reciter-letter-current','quran-reciter-letter-spoken','quran-reciter-word-current','quran-reciter-word-spoken'));
-     quranPreview?.querySelectorAll('.quran-live-word').forEach(el=>{el.style.color='';el.style.backgroundColor='';el.style.borderRadius='';el.style.fontWeight='';el.style.textShadow='';});
+     quranPreview?.querySelectorAll('.quran-live-word,.quran-live-letter').forEach(el=>{el.style.color='';el.style.backgroundColor='';el.style.borderRadius='';el.style.fontWeight='';el.style.textShadow='';});
     };
     const playQuranReciter=async()=>{
      let groups=[];
@@ -3128,10 +3128,15 @@ async function loadStudentFolder(studentId,adminView=false){
          const verseNode=quranPreview?.querySelector('.quran-live-ayah[data-quran-surah="'+currentSurah+'"][data-quran-ayah="'+ayah+'"]');
          const wordNode=verseNode?.querySelector('.quran-live-word[data-quran-word="'+word+'"]');
          if(!wordNode)return;
-         const wordRows=selected.filter(row=>Number(row[0])===ayah&&Number(row[1])===word);
-         const wordStart=Math.min(...wordRows.map(row=>Number(row[3]))),wordEnd=Math.max(...wordRows.map(row=>Number(row[4])));
-         if(t>=wordEnd){wordNode.classList.add('quran-reciter-word-spoken');wordNode.style.color='#087443';wordNode.style.backgroundColor='rgba(30,166,102,.13)';wordNode.style.borderRadius='5px';wordNode.style.fontWeight='800';}
-         else if(t>=wordStart&&t<wordEnd){verseNode?.classList.add('quran-reciter-current');wordNode.classList.add('quran-reciter-word-current');wordNode.style.color='#8a4b00';wordNode.style.backgroundColor='#ffe08a';wordNode.style.borderRadius='5px';wordNode.style.fontWeight='900';}
+         const wordRows=selected.filter(row=>Number(row[0])===ayah&&Number(row[1])===word),firstLetterIndex=Math.min(...wordRows.map(row=>Number(row[2]))),indexBase=firstLetterIndex===0?0:1,localLetterIndex=letterIndex-indexBase;
+         const letterNode=wordNode.querySelector('.quran-live-letter[data-quran-word-letter="'+localLetterIndex+'"]');
+         if(!letterNode)return;
+         const spoken=t>=endMs,current=t>=startMs&&t<endMs;
+         letterNode.classList.toggle('quran-reciter-letter-spoken',spoken);letterNode.classList.toggle('quran-reciter-letter-current',current);
+         letterNode.style.color=spoken?'#087443':current?'#8a4b00':'';
+         letterNode.style.backgroundColor=spoken?'rgba(30,166,102,.13)':current?'#ffe08a':'';
+         letterNode.style.borderRadius=spoken||current?'4px':'';
+         letterNode.style.fontWeight=spoken||current?'900':'';
         });
         if(active){const verseNode=quranPreview?.querySelector('.quran-live-ayah[data-quran-surah="'+currentSurah+'"][data-quran-ayah="'+Number(active[0])+'"]');verseNode?.scrollIntoView({behavior:'auto',block:'nearest'});}
        };
