@@ -2219,6 +2219,7 @@ async function loadStudentFolder(studentId,adminView=false){
   }));
   lessonSection.querySelectorAll('[data-open-quran-lesson]').forEach(button=>button.addEventListener('click',()=>{const card=button.closest('details[data-lesson-detail]');if(card)card.open=true;const reader=lessonSection.querySelector('#quran-reader-'+CSS.escape(button.dataset.openQuranLesson));reader?.scrollIntoView({behavior:'smooth',block:'center'});reader?.classList.add('quran-reader-focused');const audio=lessonSection.querySelector('audio[data-lesson-audio="'+CSS.escape(button.dataset.openQuranLesson)+'"]');if(audio)audio.scrollIntoView({behavior:'smooth',block:'center'});}));
   lessonSection.querySelectorAll('[data-play-quran-reciter-lesson]').forEach(button=>button.addEventListener('click',async()=>{
+   if(button.dataset.quranReciterReady)return;button.dataset.quranReciterReady='1';
    const id=button.dataset.playQuranReciterLesson,lesson=lessonRows.find(row=>String(row.id)===String(id)),ref=lesson?.quran_reference,reader=lessonSection.querySelector('#quran-reader-'+CSS.escape(id));
    const verses=ref?.selected_ayahs||[],code=ref?.reciter_code||'mahmoud-husary/r1';
    if(!verses.length||!reader){alert('Le texte de la leçon coranique est indisponible.');return;}
