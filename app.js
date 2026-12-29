@@ -2214,15 +2214,15 @@ async function loadStudentFolder(studentId,adminView=false){
    const isSirahLesson=normalizeLessonFolder(x.subject)==='Sīrah du Prophète';
    const sirahTextMarkup=(!adminView&&isSirahLesson)?(()=>{
     const raw=String(x.lesson_notes||x.teacher_notes||'');
-    const lines=raw.split(/\\r?\\n/),sections={fr:'',en:'',wo:'',ar:''};
+    const lines=raw.split(/\r?\n/),sections={fr:'',en:'',wo:'',ar:''};
     const markers=[
-     {key:'ar',re:/^(?:النَّصُّ الْعَرَبِيُّ|النص العربي|العَرَبِيَّة|ARABE)\\s*$/i},
-     {key:'fr',re:/^(?:COURS EN FRANÇAIS|LEÇON EN FRANÇAIS|LECON EN FRANCAIS|FRANÇAIS)\\s*:?$/i},
-     {key:'en',re:/^(?:LESSON IN ENGLISH|COURSE IN ENGLISH|ENGLISH)\\s*:?$/i},
-     {key:'wo',re:/^(?:JÀNG CI WOLOF|JANG CI WOLOF|WOLOF)\\s*:?$/i}
+     {key:'ar',re:/^(?:النَّصُّ الْعَرَبِيُّ|النص العربي|العَرَبِيَّة|ARABE)\s*$/i},
+     {key:'fr',re:/^(?:COURS EN FRANÇAIS|LEÇON EN FRANÇAIS|LECON EN FRANCAIS|FRANÇAIS)\s*:?$/i},
+     {key:'en',re:/^(?:LESSON IN ENGLISH|COURSE IN ENGLISH|ENGLISH)\s*:?$/i},
+     {key:'wo',re:/^(?:JÀNG CI WOLOF|JANG CI WOLOF|WOLOF)\s*:?$/i}
     ];
     let active=null;
-    lines.forEach(line=>{const marker=markers.find(item=>item.re.test(line.trim()));if(marker){active=marker.key;return;}if(active)sections[active]+=(sections[active]?'\\n':'')+line;});
+    lines.forEach(line=>{const marker=markers.find(item=>item.re.test(line.trim()));if(marker){active=marker.key;return;}if(active)sections[active]+=(sections[active]?'\n':'')+line;});
     Object.keys(sections).forEach(key=>sections[key]=sections[key].trim());
     if(!Object.values(sections).some(Boolean))sections.fr=raw.trim();
     const safe=(key)=>escapeTaha(sections[key]||sections.fr||raw);
