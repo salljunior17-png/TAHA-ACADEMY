@@ -2261,7 +2261,7 @@ async function loadStudentFolder(studentId,adminView=false){
    let player=lessonSection.querySelector('audio[data-reciter-audio="'+CSS.escape(id)+'"]');
    if(!player){player=document.createElement('audio');player.controls=true;player.playsInline=true;player.preload='none';player.dataset.reciterAudio=id;player.className='quran-student-reciter-audio';button.insertAdjacentElement('afterend',player);}
    let groups=[...new Set(verses.map(v=>Number(v.surah_number||ref.surah_number)))].map(surah=>({surah,items:verses.filter(v=>Number(v.surah_number||ref.surah_number)===surah)}));
-   let groupIndex=0,active=false,currentRows=[],stopAt=null;
+   let groupIndex=0,active=false,currentRows=[],stopAt=null,letterWordMinIndexes=new Map();
    const clearMarks=()=>{
     reader.querySelectorAll('.quran-reciter-current,.quran-reciter-letter-current,.quran-reciter-letter-spoken').forEach(el=>el.classList.remove('quran-reciter-current','quran-reciter-letter-current','quran-reciter-letter-spoken'));
     reader.querySelectorAll('.quran-live-letter').forEach(el=>{el.style.color='';el.style.backgroundColor='';el.style.borderRadius='';el.style.fontWeight='';el.style.textShadow='';el.style.outline='';});
@@ -2278,7 +2278,7 @@ async function loadStudentFolder(studentId,adminView=false){
     if(audioResult.status!=='fulfilled'||!audioResult.value.ok)throw new Error('Audio indisponible pour la sourate '+group.surah+'.');
     const audioJson=await audioResult.value.json(),audioUrl=audioJson.data?.files?.original?.url;
     const timingJson=timingResult.status==='fulfilled'&&timingResult.value.ok?await timingResult.value.json().catch(()=>({data:{}})):{data:{}};
-    currentRows=(timingJson.data?.letters||[]).filter(row=>Number(row[0])>=start&&Number(row[0])<=end&&Number.isFinite(Number(row[3]))&&Number.isFinite(Number(row[4])));
+    currentRows=(timingJson.data?.letters||[]).filter(row=>Number(row[0])>=start&&Number(row[0])<=end&&Number.isFinite(Number(row[3]))&&Number.isFinite(Number(row[4])));letterWordMinIndexes=new Map();currentRows.forEach(row=>{const key=Number(row[0])+':'+Number(row[1]),idx=Number(row[2]);if(!letterWordMinIndexes.has(key)||idx<letterWordMinIndexes.get(key))letterWordMinIndexes.set(key,idx);});
     if(!audioUrl)throw new Error('Audio indisponible pour la sourate '+group.surah+'.');
     let first=null,last=null;
     if(currentRows.length){first=Math.min(...currentRows.map(row=>Number(row[3])))/1000;last=Math.max(...currentRows.map(row=>Number(row[4])))/1000;}
@@ -2293,17 +2293,15 @@ async function loadStudentFolder(studentId,adminView=false){
     if(!active)return;
     if(stopAt!==null&&player.currentTime>=stopAt+0.08){player.pause();groupIndex++;playGroup().catch(error=>{active=false;button.textContent='Erreur de lecture';console.warn(error);});return;}
     const t=player.currentTime*1000,row=currentRows.find(item=>Number(item[3])<=t&&t<Number(item[4]));
-    clearMarks();
-    // Rejouer les repères dans l'ordre temporel : les lettres déjà prononcées restent vertes,
+    // Rejouer les repères sans effacer les lettres à chaque image : les lettres déjà prononcées restent vertes,
     // la lettre actuellement prononcée devient dorée, les suivantes restent neutres.
     currentRows.forEach(item=>{
      const ayah=Number(item[0]),word=Number(item[1]),letterIndex=Number(item[2]),startMs=Number(item[3]),endMs=Number(item[4]);
      const verse=reader.querySelector('.quran-lesson-verse[data-quran-surah="'+group.surah+'"][data-quran-ayah="'+ayah+'"]');
      const wordNode=verse?.querySelector('.quran-live-word[data-quran-word="'+word+'"]');
      const letters=wordNode?[...wordNode.querySelectorAll('.quran-live-letter')]:[];
-     const wordRows=currentRows.filter(candidate=>Number(candidate[0])===ayah&&Number(candidate[1])===word);
-     const minLetterIndex=Math.min(...wordRows.map(candidate=>Number(candidate[2])));
-     const letterNode=letters[letterIndex-minLetterIndex];
+     const minLetterIndex=letterWordMinIndexes.get(ayah+':'+word);
+     const letterNode=Number.isFinite(minLetterIndex)?letters[letterIndex-minLetterIndex]:null;
      if(!letterNode)return;
      if(t>=endMs){
       letterNode.classList.add('quran-reciter-letter-spoken');
@@ -2318,6 +2316,7 @@ async function loadStudentFolder(studentId,adminView=false){
    player.ontimeupdate=syncPlayback;
    player.onplay=()=>{cancelAnimationFrame(syncFrame);const frame=()=>{if(player.paused||player.ended)return;syncPlayback();syncFrame=requestAnimationFrame(frame);};syncFrame=requestAnimationFrame(frame);};
    player.onpause=()=>cancelAnimationFrame(syncFrame);
+   player.onseeking=clearMarks;
    player.onerror=()=>{active=false;button.textContent='Audio indisponible';};
    button.onclick=()=>{if(active){active=false;player.pause();clearMarks();button.textContent='▶ Reprendre la récitation';}else{active=true;groupIndex=0;playGroup().catch(error=>{active=false;button.textContent='Erreur de lecture';alert(error.message||'Erreur de lecture');});}};
    active=true;groupIndex=0;try{await playGroup();}catch(error){active=false;button.textContent='▶ Réessayer';alert(error.message||'Impossible de charger la récitation.');}
@@ -2999,7 +2998,7 @@ async function loadStudentFolder(studentId,adminView=false){
       quranReciterPlay.disabled=true;quranReciterAutoSend=quranReciterAutoSend===true;
       quranReciterStatus.textContent='Chargement de l’audio du réciteur choisi…';clearQuranReciterMarks();
       quranReciterAudio.pause();quranReciterTimingRows=[];quranReciterFinished=false;
-      let groupIndex=0,selected=[],currentSurah=0,stopAt=null;
+      let groupIndex=0,selected=[],currentSurah=0,stopAt=null,reciterWordMinIndexes=new Map();
       const finish=()=>{
        quranReciterAudio.pause();quranReciterStatus.textContent='Récitation terminée. Les lettres prononcées restent coloriées.';
        if(quranReciterAutoSend&&!quranReciterFinished){quranReciterFinished=true;quranReciterAutoSend=false;quranReciterStatus.textContent='Récitation terminée. Envoi de la leçon à l’élève…';if(lessonForm.requestSubmit)lessonForm.requestSubmit();else lessonForm.querySelector('button[type="submit"]')?.click();}
@@ -3018,7 +3017,7 @@ async function loadStudentFolder(studentId,adminView=false){
        if(!audioUrl)throw new Error('Le serveur ne fournit pas de fichier audio pour la sourate '+surah+'.');
        let letterRows=[];
        if(letterResult.status==='fulfilled'&&letterResult.value.ok){try{const j=await letterResult.value.json();letterRows=Array.isArray(j.data?.letters)?j.data.letters:[];}catch{}}
-       selected=letterRows.filter(row=>Number(row[0])>=startVerse&&Number(row[0])<=endVerse&&Number.isFinite(Number(row[3]))&&Number.isFinite(Number(row[4])));
+       selected=letterRows.filter(row=>Number(row[0])>=startVerse&&Number(row[0])<=endVerse&&Number.isFinite(Number(row[3]))&&Number.isFinite(Number(row[4])));reciterWordMinIndexes=new Map();selected.forEach(row=>{const key=Number(row[0])+':'+Number(row[1]),idx=Number(row[2]);if(!reciterWordMinIndexes.has(key)||idx<reciterWordMinIndexes.get(key))reciterWordMinIndexes.set(key,idx);});
        let ayahRows=[];
        if(ayahResult.status==='fulfilled'&&ayahResult.value.ok){try{const j=await ayahResult.value.json();ayahRows=Array.isArray(j.data?.ayahs)?j.data.ayahs:(Array.isArray(j.data?.timings)?j.data.timings:[]);}catch{}}
        let firstMs=null,lastMs=null;
@@ -3055,9 +3054,8 @@ async function loadStudentFolder(studentId,adminView=false){
          const verseNode=quranPreview?.querySelector('.quran-live-ayah[data-quran-surah="'+currentSurah+'"][data-quran-ayah="'+ayah+'"]');
          const wordNode=verseNode?.querySelector('.quran-live-word[data-quran-word="'+word+'"]');
          const letters=wordNode?[...wordNode.querySelectorAll('.quran-live-letter')]:[];
-         const wordRows=selected.filter(candidate=>Number(candidate[0])===ayah&&Number(candidate[1])===word);
-         const firstIndex=Math.min(...wordRows.map(candidate=>Number(candidate[2])));
-         const letterNode=letters[letterIndex-firstIndex];if(!letterNode)return;
+         const firstIndex=reciterWordMinIndexes.get(ayah+':'+word);
+         const letterNode=Number.isFinite(firstIndex)?letters[letterIndex-firstIndex]:null;if(!letterNode)return;
          if(t>=endMs){letterNode.classList.add('quran-reciter-letter-spoken');letterNode.style.color='#087443';letterNode.style.backgroundColor='rgba(30,166,102,.13)';letterNode.style.borderRadius='5px';letterNode.style.fontWeight='800';}
          else if(t>=startMs&&t<endMs){verseNode?.classList.add('quran-reciter-current');letterNode.classList.add('quran-reciter-letter-current');letterNode.style.color='#8a4b00';letterNode.style.backgroundColor='#ffe08a';letterNode.style.borderRadius='5px';letterNode.style.fontWeight='900';}
         });
@@ -3066,6 +3064,7 @@ async function loadStudentFolder(studentId,adminView=false){
        quranReciterAudio.ontimeupdate=syncReciterLetters;
        quranReciterAudio.onplay=()=>{cancelAnimationFrame(reciterSyncFrame);const frame=()=>{if(quranReciterAudio.paused||quranReciterAudio.ended)return;syncReciterLetters();reciterSyncFrame=requestAnimationFrame(frame);};reciterSyncFrame=requestAnimationFrame(frame);};
        quranReciterAudio.onpause=()=>cancelAnimationFrame(reciterSyncFrame);
+       quranReciterAudio.onseeking=clearQuranReciterMarks;
        quranReciterAudio.onerror=()=>{quranReciterAutoSend=false;quranReciterStatus.textContent='Le fichier audio du réciteur ne peut pas être lu sur cet appareil ou cette connexion.';};
        quranReciterAudio.onended=()=>{if(groupIndex<groups.length-1){groupIndex++;void loadGroup().catch(error=>{quranReciterAutoSend=false;quranReciterStatus.textContent=error.message||'Impossible de charger la suite.';});}else finish();};
        quranReciterAudio.load();
