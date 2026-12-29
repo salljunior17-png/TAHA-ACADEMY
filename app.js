@@ -2144,7 +2144,7 @@ async function loadStudentFolder(studentId,adminView=false){
     }catch(error){if(status)status.textContent=error.message||'Impossible de démarrer le microphone.';if(record)record.disabled=false;if(stop)stop.disabled=true;}
    });
    stop?.addEventListener('click',()=>{if(state.recorder&&state.recorder.state!=='inactive'){stop.disabled=true;state.recorder.stop();}});
-   form.addEventListener('submit',event=>{if(state.recorder&&state.recorder.state!=='inactive'){event.preventDefault();if(status)status.textContent='Arrêtez d’abord l’enregistrement, puis enregistrez le cours.';stop?.focus();}});
+   form.addEventListener('submit',event=>{if(state.recorder&&state.recorder.state!=='inactive'){event.preventDefault();event.stopImmediatePropagation();if(status)status.textContent='Arrêtez d’abord l’enregistrement, puis enregistrez le cours.';stop?.focus();}});
   };
   const getScheduleAudioFile=form=>{
    const state=scheduleAudioStates.get(form),selected=form.querySelector('[name="schedule_audio_file"]')?.files?.[0];
@@ -2268,7 +2268,7 @@ async function loadStudentFolder(studentId,adminView=false){
     // Keep a whole Arabic word in one text run: per-character spans break contextual joining.
     const letterCount=splitArabicLetters(word).filter(ch=>ch!==' ').length;
     const start=readerLetterIndex,end=start+letterCount-1;readerLetterIndex=end+1;
-    const letterMarkup=splitArabicLetters(word).filter(letter=>letter!==' ').map((letter,letterIndex)=>'<span class="quran-live-letter" data-quran-word-letter="'+letterIndex+'">'+escapeTaha(letter.normalize('NFC'))+'</span>').join('');
+    const letterMarkup=splitArabicLetters(word).filter(letter=>letter!==' ').map((letter,letterIndex)=>'<span class="quran-live-letter" data-quran-word-letter="'+letterIndex+'" data-quran-letter="'+(start+letterIndex)+'" data-quran-letter-index="'+(start+letterIndex)+'">'+escapeTaha(letter.normalize('NFC'))+'</span>').join('');
     return '<span class="quran-live-word" data-quran-word="'+(wordIndex+1)+'" data-quran-letter-start="'+start+'" data-quran-letter-end="'+end+'">'+letterMarkup+'</span>';
    }).join(' ');
    const receipt=lessonReceipts.get(String(x.id));
