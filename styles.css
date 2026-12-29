@@ -2890,3 +2890,7 @@ body.taha-student-authenticated #loginForm{display:none!important;}
 /* Audio du Coran : le verset actif est distinct et le verset ne devient terminé qu'après la fin de son audio. */
 .quran-live-ayah.quran-audio-ayah-active{background:#fff0b8;color:#493500;border-radius:8px;box-shadow:0 0 0 3px #fff0b8;}
 .quran-live-ayah.quran-audio-ayah-complete{background:#ccebd5;color:#145b37;border-radius:8px;box-shadow:0 0 0 2px #ccebd5;}
+
+/* Repérage progressif des lettres pendant la récitation audio sélectionnée. */
+.quran-live-letter.quran-audio-letter-complete{color:#145b37!important;background:#ccebd5!important;border-radius:3px;}
+.quran-live-letter.quran-audio-letter-active{color:#493500!important;background:#ffe39a!important;border-radius:3px;box-shadow:0 0 0 1px #e6bd4b;}
