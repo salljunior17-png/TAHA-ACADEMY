@@ -2277,8 +2277,9 @@ async function loadStudentFolder(studentId,adminView=false){
     const [audioResult,timingResult,ayahResult]=await Promise.allSettled([fetch(base),fetch(base+'/letter-timings?ayah='+start+'-'+end+'&all=true'),fetch(base+'/ayah-timings?ayah='+start+'-'+end+'&all=true')]);
     if(audioResult.status!=='fulfilled'||!audioResult.value.ok)throw new Error('Audio indisponible pour la sourate '+group.surah+'.');
     const audioJson=await audioResult.value.json(),audioUrl=audioJson.data?.files?.original?.url;
+    if(!Array.isArray(audioJson.data?.timings)||!audioJson.data.timings.includes('letter'))throw new Error('Cette version du réciteur ne fournit pas de minutage lettre par lettre. Choisissez une version compatible pour garder le son et la coloration parfaitement synchronisés.');
     const timingJson=timingResult.status==='fulfilled'&&timingResult.value.ok?await timingResult.value.json().catch(()=>({data:{}})):{data:{}};
-    currentRows=(timingJson.data?.letters||[]).filter(row=>Number(row[0])>=start&&Number(row[0])<=end&&Number.isFinite(Number(row[3]))&&Number.isFinite(Number(row[4])));letterWordMinIndexes=new Map();currentRows.forEach(row=>{const key=Number(row[0])+':'+Number(row[1]),idx=Number(row[2]);if(!letterWordMinIndexes.has(key)||idx<letterWordMinIndexes.get(key))letterWordMinIndexes.set(key,idx);});
+    currentRows=(timingJson.data?.letters||[]).filter(row=>Number(row[0])>=start&&Number(row[0])<=end&&Number.isFinite(Number(row[3]))&&Number.isFinite(Number(row[4])));if(!currentRows.length)throw new Error('Les repères de lettres de ce réciteur ne sont pas disponibles pour ce passage. Aucun audio désynchronisé ne sera lancé.');letterWordMinIndexes=new Map();currentRows.forEach(row=>{const key=Number(row[0])+':'+Number(row[1]),idx=Number(row[2]);if(!letterWordMinIndexes.has(key)||idx<letterWordMinIndexes.get(key))letterWordMinIndexes.set(key,idx);});
     if(!audioUrl)throw new Error('Audio indisponible pour la sourate '+group.surah+'.');
     let first=null,last=null;
     if(currentRows.length){first=Math.min(...currentRows.map(row=>Number(row[3])))/1000;last=Math.max(...currentRows.map(row=>Number(row[4])))/1000;}
@@ -3015,6 +3016,7 @@ async function loadStudentFolder(studentId,adminView=false){
        if(audioResult.status!=='fulfilled'||!audioResult.value.ok)throw new Error('Le fichier audio du réciteur choisi est indisponible pour la sourate '+surah+'.');
        const audioJson=await audioResult.value.json(),audioUrl=audioJson.data?.files?.original?.url;
        if(!audioUrl)throw new Error('Le serveur ne fournit pas de fichier audio pour la sourate '+surah+'.');
+       if(!Array.isArray(audioJson.data?.timings)||!audioJson.data.timings.includes('letter'))throw new Error('Cette version du réciteur ne possède pas de minutage lettre par lettre pour cette sourate. Choisissez une version compatible pour synchroniser le son et chaque lettre.');
        let letterRows=[];
        if(letterResult.status==='fulfilled'&&letterResult.value.ok){try{const j=await letterResult.value.json();letterRows=Array.isArray(j.data?.letters)?j.data.letters:[];}catch{}}
        selected=letterRows.filter(row=>Number(row[0])>=startVerse&&Number(row[0])<=endVerse&&Number.isFinite(Number(row[3]))&&Number.isFinite(Number(row[4])));reciterWordMinIndexes=new Map();selected.forEach(row=>{const key=Number(row[0])+':'+Number(row[1]),idx=Number(row[2]);if(!reciterWordMinIndexes.has(key)||idx<reciterWordMinIndexes.get(key))reciterWordMinIndexes.set(key,idx);});
@@ -3026,6 +3028,7 @@ async function loadStudentFolder(studentId,adminView=false){
         const rows=ayahRows.filter(row=>Number(row[0])>=startVerse&&Number(row[0])<=endVerse);
         if(rows.length){firstMs=Math.min(...rows.map(row=>Number(row[1])));lastMs=Math.max(...rows.map(row=>Number(row[2])));}
        }
+       if(!selected.length)throw new Error('Les minutages lettre par lettre de ce réciteur ne sont pas disponibles pour ce passage. Aucun audio sans coloration synchronisée ne sera lancé.');
        quranReciterTimingRows=selected;
        quranReciterAudio.pause();quranReciterAudio.removeAttribute('src');
        // Si aucun minutage n'existe, demander directement à l'API un extrait exact des versets choisis.
