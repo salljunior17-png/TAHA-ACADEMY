@@ -2905,10 +2905,10 @@ async function loadStudentFolder(studentId,adminView=false){
     const clearQuranReciterMarks=()=>quranPreview?.querySelectorAll('.quran-reciter-current,.quran-reciter-letter-current').forEach(el=>el.classList.remove('quran-reciter-current','quran-reciter-letter-current'));
     const playQuranReciter=async()=>{
      try{
-      if(quranMode.value==='page'){quranReciterStatus.textContent='Pour la récitation synchronisée, choisissez une sourate et ses versets (pas une plage de pages).';return;}
+      if(quranMode.value==='page'){quranReciterAutoSend=false;quranReciterStatus.textContent='Pour la récitation synchronisée, choisissez une sourate et ses versets (pas une plage de pages).';return;}
       const surah=Number(quranSurah.value),startVerse=Number(lessonForm.elements.quran_ayah_start.value),endVerse=Number(lessonForm.elements.quran_ayah_end.value);
-      if(!surah||!startVerse||!endVerse||endVerse<startVerse||!quranSelectedVerses.length){quranReciterStatus.textContent='Choisissez une sourate et une plage de versets valide avant de lancer le lecteur.';return;}
-      quranReciterPlay.disabled=true;quranReciterStatus.textContent='Chargement de la récitation Al-Hussary et des repères de lettres…';clearQuranReciterMarks();
+      if(!surah||!startVerse||!endVerse||endVerse<startVerse||!quranSelectedVerses.length){quranReciterAutoSend=false;quranReciterStatus.textContent='Choisissez une sourate et une plage de versets valide avant de lancer le lecteur.';return;}
+      quranReciterTimingRows=[];quranReciterPlay.disabled=true;quranReciterStatus.textContent='Chargement de la récitation Al-Hussary et des repères de lettres…';clearQuranReciterMarks();
       const code=quranReciterChoice.value;if(!code)throw new Error('Choisissez un style et une version de récitation disponibles.');
       const base='https://api.mp3quran.net/v4/recitations/'+code+'/surahs/'+surah;
       const [audioResponse,timingResponse]=await Promise.all([
@@ -2954,6 +2954,7 @@ async function loadStudentFolder(studentId,adminView=false){
     quranReciterStop?.addEventListener('click',()=>{quranReciterAutoSend=false;quranReciterAudio.pause();quranReciterAudio.currentTime=0;quranReciterStopAt=null;clearQuranReciterMarks();quranReciterStatus.textContent='Récitation arrêtée. Aucun envoi automatique ne sera effectué.';});
     quranReciterSpeed?.addEventListener('change',()=>{quranReciterAudio.playbackRate=Number(quranReciterSpeed.value)||0.85;});
     quranReciterStyle?.addEventListener('change',()=>{quranReciterTimingRows=[];quranReciterAutoSend=false;clearQuranReciterMarks();});
+    quranReciterChoice?.addEventListener('change',()=>{quranReciterTimingRows=[];quranReciterAutoSend=false;clearQuranReciterMarks();});
     quranSurah.addEventListener('change',()=>{quranReciterTimingRows=[];quranReciterAutoSend=false;});
     // Suivi de récitation en direct : reconnaissance vocale arabe et surlignage progressif.
     const startQuranLiveFollow=manager.querySelector('#startQuranLiveFollow'),stopQuranLiveFollow=manager.querySelector('#stopQuranLiveFollow'),quranLiveFollowStatus=manager.querySelector('#quranLiveFollowStatus')||manager.querySelector('#quranLessonVoiceStatus');
