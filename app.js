@@ -4444,36 +4444,48 @@ async function loadTahaStudentStudioMedia(studentId){
   const number=$.scope.value==="all"?currentSurahIndex+1:Number($.surah.value);
   const selected=currentRecitation;if(!selected)throw new Error("Choisissez une version complète.");
   const code=selected.code;const path=String(code).split("/").map(encodeURIComponent).join("/");
-  $.now.textContent=surahTitle(number);say("Chargement de "+surahTitle(number)+" et des repères de versets…");
+  $.now.textContent=surahTitle(number);say("Chargement de l’audio de "+surahTitle(number)+"…");
   try{
-   const [audioJson,timingJson]=await Promise.all([
-    request(api+"/recitations/"+path+"/surahs/"+number),
-    request(api+"/recitations/"+path+"/surahs/"+number+"/ayah-timings?all=true")
-   ]);
+   // L’audio ne doit jamais dépendre du service de minutage : même si les repères échouent, l’élève peut écouter la sourate.
+   const audioJson=await request(api+"/recitations/"+path+"/surahs/"+number);
    if(token!==requestToken||stopRequested)return;
    const audioUrl=audioJson.data?.files?.original?.url||audioJson.data?.files?.mp3_64?.url||"";
    if(!audioUrl)throw new Error("Le fichier audio de "+surahTitle(number)+" n’est pas disponible pour cette version.");
-   let rows=normalizeAyahRows(timingJson.data);
+   let rows=[];
+   try{
+    const timingJson=await request(api+"/recitations/"+path+"/surahs/"+number+"/ayah-timings?all=true");
+    if(token!==requestToken||stopRequested)return;
+    rows=normalizeAyahRows(timingJson.data);
+   }catch(timingError){
+    rows=[];
+   }
    if($.scope.value==="surah"){
     const from=Math.max(1,Number($.start.value)||1),to=Math.max(from,Number($.end.value)||from);
-    rows=rows.filter(r=>r.ayah>=from&&r.ayah<=to);
+    if(rows.length)rows=rows.filter(r=>r.ayah>=from&&r.ayah<=to);
    }
-   if(!rows.length)throw new Error("Le minutage des versets de "+surahTitle(number)+" n’est pas disponible. Choisissez une autre version.");
    activeRows=rows;currentAyahIndex=0;repeatNumber=1;repeatCount=Math.max(1,Number($.repeat.value)||1);
    $.audio.pause();$.audio.src=audioUrl;$.audio.load();
    await new Promise((resolve,reject)=>{
     if($.audio.readyState>=1){resolve();return;}
-    const timer=setTimeout(()=>reject(new Error("Le chargement du fichier audio prend trop de temps. Réessayez.")),20000);
-    $.audio.addEventListener("loadedmetadata",()=>{clearTimeout(timer);resolve();},{once:true});
-    $.audio.addEventListener("error",()=>{clearTimeout(timer);reject(new Error("Le fichier audio ne peut pas être chargé sur cet appareil ou cette connexion."));},{once:true});
+    let settled=false;const finish=(fn,value)=>{if(settled)return;settled=true;clearTimeout(timer);$.audio.removeEventListener("loadedmetadata",onReady);$.audio.removeEventListener("error",onError);fn(value);};
+    const onReady=()=>finish(resolve);const onError=()=>finish(reject,new Error("Le fichier audio ne peut pas être chargé. Vérifiez Internet ou choisissez une autre version."));
+    const timer=setTimeout(()=>finish(reject,new Error("Le chargement audio est trop long. Vérifiez votre connexion puis réessayez.")),25000);
+    $.audio.addEventListener("loadedmetadata",onReady,{once:true});$.audio.addEventListener("error",onError,{once:true});
    });
    if(token!==requestToken||stopRequested)return;
    loaded=true;loading=false;setButtons();
-   $.audio.currentTime=activeRows[0].start/1000;
-   $.now.textContent=surahTitle(number)+" · verset "+activeRows[0].ayah+" · répétition 1/"+repeatCount;
-   say("Audio prêt. Démarrage de la récitation…");
-   try{await $.audio.play();playing=true;say("Lecture en cours · verset "+activeRows[0].ayah+".");}
-   catch(error){playing=false;say("Audio chargé. Touchez ▶ dans le lecteur audio ci-dessous pour démarrer sur votre téléphone.");}
+   if(activeRows.length){
+    $.audio.currentTime=activeRows[0].start/1000;
+    $.now.textContent=surahTitle(number)+" · verset "+activeRows[0].ayah;
+   }else{
+    $.audio.currentTime=0;
+    $.now.textContent=surahTitle(number)+" · audio complet";
+   }
+   say("Audio chargé. Appuyez sur ▶ Écouter dans le lecteur ci-dessous si la lecture ne démarre pas automatiquement.");
+   // La lecture est déclenchée depuis le clic initial ; si le navigateur mobile bloque l’autoplay,
+   // les commandes natives restent disponibles et le bouton principal permet de relancer par geste utilisateur.
+   try{await $.audio.play();playing=true;say(activeRows.length?"Lecture en cours · verset "+activeRows[0].ayah+".":"Lecture audio en cours.");}
+   catch(error){playing=false;say("Audio prêt. Appuyez sur ▶ dans le lecteur audio ci-dessous pour écouter.");}
    setButtons();updateProgress();
   }catch(error){if(token===requestToken){loading=false;loaded=false;setButtons();say(error.message||"Impossible de démarrer cette sourate.");}}
  };
@@ -4503,7 +4515,7 @@ async function loadTahaStudentStudioMedia(studentId){
  $.audio.addEventListener("timeupdate",syncPlayback);
  $.audio.addEventListener("play",()=>{playing=true;say("Lecture en cours.");setButtons();});
  $.audio.addEventListener("pause",()=>{playing=false;setButtons();});
- $.audio.addEventListener("ended",()=>{if(loaded&&!$.audio.paused&&activeRows.length)advanceAyah();});
+ $.audio.addEventListener("ended",()=>{if(!loaded||stopRequested)return;if(activeRows.length){advanceAyah();return;}if($.scope.value==="all"&&currentSurahIndex<113){currentSurahIndex++;void startCurrentSurah();return;}loaded=false;playing=false;$.now.textContent="Récitation terminée";say("La sourate est terminée.");setButtons();});
  $.audio.addEventListener("error",()=>{if(!stopRequested){loaded=false;playing=false;loading=false;setButtons();say("Erreur de lecture audio. Vérifiez votre connexion ou choisissez une autre version du réciteur.");}});
  $.play.addEventListener("click",()=>{
   if(loaded&&$.audio.paused){$.audio.play().then(()=>{playing=true;setButtons();}).catch(()=>say("Touchez Lecture sur le lecteur audio pour reprendre."));return;}
