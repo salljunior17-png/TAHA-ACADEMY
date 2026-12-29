@@ -2274,20 +2274,23 @@ async function loadStudentFolder(studentId,adminView=false){
     const group=groups[groupIndex],start=Math.min(...group.items.map(v=>Number(v.ayah_number))),end=Math.max(...group.items.map(v=>Number(v.ayah_number)));
     const base='https://api.mp3quran.net/v4/recitations/'+code+'/surahs/'+group.surah;
     button.textContent='Chargement de la récitation…';
-    const [audioResponse,timingResponse]=await Promise.all([fetch(base),fetch(base+'/letter-timings?ayah='+start+'-'+end+'&all=true')]);
-    if(!audioResponse.ok||!timingResponse.ok)throw new Error('Audio ou synchronisation des lettres indisponible pour la sourate '+group.surah+'.');
-    const audioJson=await audioResponse.json(),timingJson=await timingResponse.json(),audioUrl=audioJson.data?.files?.original?.url;
+    const [audioResult,timingResult,ayahResult]=await Promise.allSettled([fetch(base),fetch(base+'/letter-timings?ayah='+start+'-'+end+'&all=true'),fetch(base+'/ayah-timings?ayah='+start+'-'+end+'&all=true')]);
+    if(audioResult.status!=='fulfilled'||!audioResult.value.ok)throw new Error('Audio indisponible pour la sourate '+group.surah+'.');
+    const audioJson=await audioResult.value.json(),audioUrl=audioJson.data?.files?.original?.url;
+    const timingJson=timingResult.status==='fulfilled'&&timingResult.value.ok?await timingResult.value.json().catch(()=>({data:{}})):{data:{}};
     currentRows=(timingJson.data?.letters||[]).filter(row=>Number(row[0])>=start&&Number(row[0])<=end&&Number.isFinite(Number(row[3]))&&Number.isFinite(Number(row[4])));
     if(!audioUrl)throw new Error('Audio indisponible pour la sourate '+group.surah+'.');
-    if(!currentRows.length)throw new Error('Les repères de lettres ne sont pas disponibles pour la sourate '+group.surah+'.');
+    let first=null,last=null;
+    if(currentRows.length){first=Math.min(...currentRows.map(row=>Number(row[3])))/1000;last=Math.max(...currentRows.map(row=>Number(row[4])))/1000;}
+    else if(ayahResult.status==='fulfilled'&&ayahResult.value.ok){const aj=await ayahResult.value.json().catch(()=>({data:{}})),ar=aj.data?.ayahs||aj.data?.timings||[];const chosen=ar.filter(row=>Number(row[0])>=start&&Number(row[0])<=end);if(chosen.length){first=Math.min(...chosen.map(row=>Number(row[1])))/1000;last=Math.max(...chosen.map(row=>Number(row[2])))/1000;}}
     player.pause();player.removeAttribute('src');player.src=audioUrl;player.playbackRate=Number(ref.reciter_speed)||0.85;
-    const first=Math.min(...currentRows.map(row=>Number(row[3])))/1000;stopAt=Math.max(...currentRows.map(row=>Number(row[4])))/1000;
-    player.onloadedmetadata=async()=>{try{if(first>0.02){await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Le début du passage n’a pas pu être atteint.')),8000);player.addEventListener('seeked',()=>{clearTimeout(timer);resolve();},{once:true});player.currentTime=first;});}await player.play();button.textContent='⏹ Arrêter la récitation';}catch(error){button.textContent='▶ Reprendre la récitation';console.warn(error);}};
+    stopAt=last;
+    player.onloadedmetadata=async()=>{try{if(first!==null&&first>0.02){await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Le début du passage n’a pas pu être atteint.')),8000);player.addEventListener('seeked',()=>{clearTimeout(timer);resolve();},{once:true});player.currentTime=first;});}await player.play();button.textContent='⏹ Arrêter la récitation';}catch(error){button.textContent='▶ Reprendre la récitation';console.warn(error);}};
     player.load();
    };
    player.ontimeupdate=()=>{
     if(!active)return;
-    if(stopAt!==null&&player.currentTime>=stopAt+0.06){player.pause();groupIndex++;playGroup().catch(error=>{active=false;button.textContent='Erreur de lecture';console.warn(error);});return;}
+    if(stopAt!==null&&player.currentTime>=stopAt+0.08){player.pause();groupIndex++;playGroup().catch(error=>{active=false;button.textContent='Erreur de lecture';console.warn(error);});return;}
     const t=player.currentTime*1000,row=currentRows.find(item=>Number(item[3])<=t&&t<Number(item[4]));
     clearMarks();
     // Rejouer les repères dans l'ordre temporel : les lettres déjà prononcées restent vertes,
@@ -3034,7 +3037,7 @@ async function loadStudentFolder(studentId,adminView=false){
        };
        quranReciterAudio.ontimeupdate=()=>{
         const t=quranReciterAudio.currentTime*1000;
-        if(stopAt!==null&&quranReciterAudio.currentTime>=stopAt/1000+0.08){quranReciterAudio.pause();groupIndex++;void loadGroup().catch(error=>{quranReciterAutoSend=false;quranReciterStatus.textContent=error.message||'Impossible de charger la suite.';});return;}
+        if(stopAt!==null&&quranReciterAudio.currentTime>=stopAt+0.08){quranReciterAudio.pause();groupIndex++;void loadGroup().catch(error=>{quranReciterAutoSend=false;quranReciterStatus.textContent=error.message||'Impossible de charger la suite.';});return;}
         if(!selected.length)return;
         const active=selected.find(item=>Number(item[3])<=t&&t<Number(item[4]));
         selected.forEach(item=>{
