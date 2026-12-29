@@ -1950,8 +1950,20 @@ function findExactArabicLetterRun(expectedLetters,spokenUnits,cursor=0,searchAhe
  const target=expectedLetters.join(''),heard=spokenUnits.join('');
  if(!target||!heard)return [];
  const from=Math.max(0,cursor),found=target.indexOf(heard,from),allowedAhead=heard.length===1?64:searchAhead;
- if(found<0||found>from+allowedAhead)return [];
- return Array.from({length:heard.length},(_,i)=>found+i);
+ if(found>=0&&found<=from+allowedAhead)return Array.from({length:heard.length},(_,i)=>found+i);
+ // Reconnaissance vocale : tolérer les lettres omises ou confondues sans décaler
+ // toute la suite de la récitation. On conserve l'ordre et la progression du texte.
+ const matches=[];let pos=from;
+ const windowSize=heard.length===1?64:Math.max(12,Math.min(28,Math.ceil(heard.length*1.8)));
+ for(const unit of Array.from(heard)){
+  let at=-1;
+  for(let i=pos;i<Math.min(expectedLetters.length,pos+windowSize);i++){
+   if(expectedLetters[i]===unit){at=i;break;}
+  }
+  if(at>=0){matches.push(at);pos=at+1;}
+ }
+ const minimum=Math.min(3,Math.max(1,Math.ceil(Array.from(heard).length*.45)));
+ return matches.length>=minimum?matches:[];
 }
 
 let tahaStudentLessonInboxChannel=null;
@@ -2231,14 +2243,32 @@ async function loadStudentFolder(studentId,adminView=false){
    const letterTimes=new Map(letterTimeline.map(item=>[Number(item.index),Number(item.at_ms)]));
    const hasReliableLetterTimeline=letterTimeline.length>0&&letterTimeline.every(item=>Number.isInteger(Number(item.index))&&Number.isFinite(Number(item.at_ms))&&Number(item.at_ms)>=0);
    const hasReliableWordTimeline=wordTimeline.length>0&&wordTimeline.every(item=>Number.isFinite(Number(item.start_ms))&&Number.isFinite(Number(item.end_ms))&&Number(item.end_ms)>Number(item.start_ms));
-   const hasReliableTimeline=hasReliableLetterTimeline||hasReliableWordTimeline;
+   // Si le minutage disponible est par mots (récitations du catalogue), répartir
+   // chaque mot sur ses lettres pour conserver un suivi lettre par lettre à l'écoute.
+   if(!hasReliableLetterTimeline&&hasReliableWordTimeline&&reader){
+    reader.querySelectorAll('[data-quran-verse]').forEach(verse=>{
+     const ayah=Number(verse.dataset.quranAyah);
+     verse.querySelectorAll('[data-quran-word]').forEach(word=>{
+      const timing=wordTimes.get(ayah+':'+Number(word.dataset.quranWord));
+      if(!timing)return;
+      const chars=[...word.querySelectorAll('[data-quran-letter-index]')];
+      chars.forEach((letter,index)=>{
+       const at=timing.start+(timing.end-timing.start)*(index+1)/Math.max(1,chars.length);
+       if(!letterTimes.has(Number(letter.dataset.quranLetterIndex)))letterTimes.set(Number(letter.dataset.quranLetterIndex),at);
+      });
+     });
+    });
+   }
+   const hasEstimatedLetterTimeline=!hasReliableLetterTimeline&&hasReliableWordTimeline&&letterTimes.size>0;
+   const hasLetterPlaybackTimeline=letterTimes.size>0;
+   const hasReliableTimeline=hasLetterPlaybackTimeline||hasReliableWordTimeline;
    const syncVerses=()=>{
     if(!reader)return;
     const verses=[...reader.querySelectorAll('[data-quran-verse]')],elapsed=Math.max(0,Number(media.currentTime)||0)*1000;
     verses.forEach(verse=>{
      const ayah=Number(verse.dataset.quranAyah),words=[...verse.querySelectorAll('[data-quran-word]')],letters=[...verse.querySelectorAll('[data-quran-letter-index]')];
      let anySpoken=false,allSpoken=letters.length>0;
-     if(hasReliableLetterTimeline&&letters.length){
+     if(hasLetterPlaybackTimeline&&letters.length){
       letters.forEach(letter=>{
        const at=letterTimes.get(Number(letter.dataset.quranLetterIndex));
        const spoken=Number.isFinite(at)&&elapsed>=at;
@@ -2268,10 +2298,10 @@ async function loadStudentFolder(studentId,adminView=false){
      if(hasReliableTimeline&&media.paused===false&&anySpoken)verse.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});
     });
    };
-   media.addEventListener('loadedmetadata',()=>{if(status)status.textContent=hasReliableLetterTimeline?'Repères lettre par lettre chargés. Appuyez sur Lecture : chaque lettre suivra l’audio.':hasReliableWordTimeline?'Repères de mots chargés. Les lettres seront suivies par groupes de mots.':'Audio chargé, mais aucun repère fiable n’est enregistré : aucun coloriage automatique ne sera affiché.';syncVerses();});
-   media.addEventListener('canplay',()=>{if(status)status.textContent=hasReliableTimeline?'Prêt : chaque lettre se colorera au fil de la récitation.':'Prêt à écouter. Aucun coloriage automatique sans repères de récitation fiables.';});
+   media.addEventListener('loadedmetadata',()=>{if(status)status.textContent=hasReliableLetterTimeline?'Repères lettre par lettre du professeur chargés. Chaque lettre suivra l’audio.':hasEstimatedLetterTimeline?'Minutage des mots disponible : les lettres sont réparties progressivement à l’intérieur de chaque mot.':'Audio chargé, mais aucun repère de récitation n’est enregistré : le coloriage automatique est indisponible.';syncVerses();});
+   media.addEventListener('canplay',()=>{if(status)status.textContent=hasReliableTimeline?'Prêt : les lettres se coloreront progressivement pendant l’audio.':'Prêt à écouter. Aucun repère de synchronisation n’est disponible pour cette leçon.';});
    media.addEventListener('error',()=>{const code=media.error?.code;const message=code===2?'problème réseau':code===3?'fichier audio/vidéo illisible':code===4?'format ou adresse du média non pris en charge':'erreur de chargement';if(status)status.textContent='Impossible de lire ce média : '+message+'. Réessayez avec une connexion stable ou demandez au professeur de renvoyer le fichier.';console.error('TAHA media error',lessonId,code,media.currentSrc);});
-   media.addEventListener('timeupdate',syncVerses);media.addEventListener('seeked',syncVerses);media.addEventListener('play',()=>{if(reader){reader.classList.add('quran-audio-following');reader.scrollIntoView({behavior:'smooth',block:'center'});}if(status)status.textContent=hasReliableTimeline?'Lecture en cours · les lettres se colorent automatiquement selon les repères enregistrés.':'Lecture en cours · pas de coloration sans repères de récitation fiables.';syncVerses();});media.addEventListener('pause',()=>{if(reader)reader.classList.remove('quran-audio-following');syncVerses();});
+   media.addEventListener('timeupdate',syncVerses);media.addEventListener('seeked',syncVerses);media.addEventListener('play',()=>{if(reader){reader.classList.add('quran-audio-following');reader.scrollIntoView({behavior:'smooth',block:'center'});}if(status)status.textContent=hasReliableLetterTimeline?'Lecture en cours · coloration lettre par lettre selon la récitation enregistrée.':hasEstimatedLetterTimeline?'Lecture en cours · coloration lettre par lettre estimée à partir des minutages des mots.':'Lecture en cours · aucun repère de synchronisation disponible.';syncVerses();});media.addEventListener('pause',()=>{if(reader)reader.classList.remove('quran-audio-following');syncVerses();});
    media.addEventListener('ended',()=>{syncVerses();if(reader)reader.classList.remove('quran-audio-following');
     if(media.tagName==='AUDIO'){const button=lessonSection.querySelector('[data-confirm-lesson-listened="'+CSS.escape(lessonId)+'"]');if(button){button.disabled=false;button.textContent='J’ai écouté entièrement cette leçon';}const feedback=button?.parentElement?.querySelector('.lesson-listen-feedback');if(feedback)feedback.textContent='Audio terminé. Vous pouvez confirmer votre écoute.';}
    });
