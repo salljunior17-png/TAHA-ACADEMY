@@ -2270,7 +2270,7 @@ async function loadStudentFolder(studentId,adminView=false){
    reader.querySelectorAll('.quran-live-letter').forEach(el=>{el.style.display='inline-block';el.style.padding='0 1px';el.style.transition='color .08s,background-color .08s';});
    const playGroup=async()=>{
     if(!active)return;
-    if(groupIndex>=groups.length){active=false;clearMarks();button.textContent='✓ Récitation terminée';return;}
+    if(groupIndex>=groups.length){active=false;button.textContent='✓ Récitation terminée · lettres coloriées';return;}
     const group=groups[groupIndex],start=Math.min(...group.items.map(v=>Number(v.ayah_number))),end=Math.max(...group.items.map(v=>Number(v.ayah_number)));
     const base='https://api.mp3quran.net/v4/recitations/'+code+'/surahs/'+group.surah;
     button.textContent='Chargement de la récitation…';
@@ -2280,13 +2280,14 @@ async function loadStudentFolder(studentId,adminView=false){
     currentRows=(timingJson.data?.letters||[]).filter(row=>Number(row[0])>=start&&Number(row[0])<=end&&Number.isFinite(Number(row[3]))&&Number.isFinite(Number(row[4])));
     if(!audioUrl)throw new Error('Audio indisponible pour la sourate '+group.surah+'.');
     if(!currentRows.length)throw new Error('Les repères de lettres ne sont pas disponibles pour la sourate '+group.surah+'.');
-    player.pause();player.src=audioUrl;player.playbackRate=Number(ref.reciter_speed)||0.85;player.load();
+    player.pause();player.removeAttribute('src');player.src=audioUrl;player.playbackRate=Number(ref.reciter_speed)||0.85;
     const first=Math.min(...currentRows.map(row=>Number(row[3])))/1000;stopAt=Math.max(...currentRows.map(row=>Number(row[4])))/1000;
-    player.onloadedmetadata=async()=>{player.currentTime=first;try{await player.play();button.textContent='⏹ Arrêter la récitation';}catch(error){button.textContent='▶ Reprendre la récitation';console.warn(error);}};
+    player.onloadedmetadata=async()=>{try{if(first>0.02){await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Le début du passage n’a pas pu être atteint.')),8000);player.addEventListener('seeked',()=>{clearTimeout(timer);resolve();},{once:true});player.currentTime=first;});}await player.play();button.textContent='⏹ Arrêter la récitation';}catch(error){button.textContent='▶ Reprendre la récitation';console.warn(error);}};
+    player.load();
    };
    player.ontimeupdate=()=>{
     if(!active)return;
-    if(stopAt!==null&&player.currentTime>=stopAt){player.pause();groupIndex++;playGroup().catch(error=>{active=false;button.textContent='Erreur de lecture';console.warn(error);});return;}
+    if(stopAt!==null&&player.currentTime>=stopAt+0.06){player.pause();groupIndex++;playGroup().catch(error=>{active=false;button.textContent='Erreur de lecture';console.warn(error);});return;}
     const t=player.currentTime*1000,row=currentRows.find(item=>Number(item[3])<=t&&t<Number(item[4]));
     clearMarks();
     // Rejouer les repères dans l'ordre temporel : les lettres déjà prononcées restent vertes,
