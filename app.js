@@ -4196,3 +4196,16 @@ async function loadTahaStudentStudioMedia(studentId){
  },true);
  window.tahaOpenStudentBox=openBox;
 })();
+
+
+/* TAHA Quran recitation fallback: continue ayah-by-ayah audio on mobile when CDN downloads are blocked by CORS. */
+(()=>{
+ if(window.__tahaQuranPlaylistFallback)return;window.__tahaQuranPlaylistFallback=true;
+ const bind=()=>document.querySelectorAll('audio[data-quran-playlist]:not([data-quran-playlist-bound])').forEach(audio=>{
+  audio.dataset.quranPlaylistBound='1';let urls=[];try{urls=JSON.parse(audio.dataset.quranUrls||'[]').filter(url=>typeof url==='string'&&/^https:\/\//i.test(url));}catch(error){console.warn('TAHA playlist audio invalide',error);}
+  if(!urls.length)return;let index=Math.max(0,urls.indexOf(audio.currentSrc||audio.src));
+  audio.addEventListener('ended',()=>{index++;if(index>=urls.length)return;audio.src=urls[index];audio.load();const play=audio.play();if(play?.catch)play.catch(()=>{const status=audio.parentElement?.querySelector('[role="status"]');if(status)status.textContent='Appuyez sur Lecture pour continuer la récitation.';});});
+  audio.addEventListener('error',()=>{const status=audio.parentElement?.querySelector('[role="status"]');if(status)status.textContent='Ce verset ne peut pas être chargé. Vérifiez la connexion Internet.';});
+ });
+ const observer=new MutationObserver(bind);if(document.body)observer.observe(document.body,{childList:true,subtree:true});bind();
+})();
