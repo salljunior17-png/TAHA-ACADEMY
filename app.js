@@ -401,6 +401,11 @@ function startTahaStudentLessonAlerts(studentId){
    if(String(lesson.student_id)!==String(studentId))return;
    const title='TAHA ACADEMY — Nouvelle leçon enregistrée';
    const body=(lesson.lesson_title||lesson.subject||'Une nouvelle leçon')+' est disponible dans votre boîte personnelle.';
+   // Actualise immédiatement la boîte de l'élève : le nouvel enregistrement apparaît sans rechargement manuel.
+   void loadStudentFolder(studentId).then(()=>{
+    const target=document.getElementById('student-lesson-'+String(lesson.id));
+    if(target){const detail=target.closest('details');if(detail)detail.open=true;target.scrollIntoView({behavior:'smooth',block:'center'});}
+   }).catch(error=>console.warn('Actualisation de la nouvelle leçon impossible :',error));
    playTahaAlarm();
    const url='/'+ '?lesson_id='+encodeURIComponent(lesson.id)+'#espace-eleves';
    try{
