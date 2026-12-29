@@ -2783,7 +2783,7 @@ async function loadStudentFolder(studentId,adminView=false){
     const quranFields=lessonForm.querySelector('#quranLessonFields'),quranMode=lessonForm.elements.quran_reference_type,quranSurah=lessonForm.elements.quran_surah_number;
     // Lecteur audio indépendant des repères de lettres : il lit exactement les versets sélectionnés.
     const selectedQuranAudio=lessonForm.querySelector('#quranLessonSelectedAudio'),selectedQuranPlay=lessonForm.querySelector('#playSelectedQuranVerses'),selectedQuranStop=lessonForm.querySelector('#stopSelectedQuranVerses'),selectedQuranStatus=lessonForm.querySelector('#quranLessonPlaybackStatus'),selectedQuranReciter=lessonForm.querySelector('#quranLessonReciter'),selectedQuranStyle=lessonForm.querySelector('#quranLessonRecitationStyle'),selectedQuranRate=lessonForm.querySelector('#quranLessonPlaybackRate');
-    let selectedQuranQueue=[],selectedQuranIndex=0,selectedQuranPlaying=false,selectedQuranRecitationsLoaded=false;
+    let selectedQuranQueue=[],selectedQuranIndex=0,selectedQuranPlaying=false,selectedQuranRecitationsLoaded=false,selectedQuranRecitationItems=[];
     const setSelectedQuranStatus=message=>{if(selectedQuranStatus)selectedQuranStatus.textContent=message;};
     const loadSelectedQuranReciters=async()=>{
      if(selectedQuranRecitationsLoaded||!selectedQuranReciter)return;
@@ -2792,6 +2792,7 @@ async function loadStudentFolder(studentId,adminView=false){
       if(!response.ok)throw new Error('Liste indisponible');
       const payload=await response.json(),items=payload.recitations||payload.data||[];
       if(items.length){
+       selectedQuranRecitationItems=items;
        selectedQuranReciter.innerHTML=items.map(item=>'<option value="'+Number(item.id)+'">'+escapeTaha(item.reciter_name||item.name||('Récitateur '+item.id))+(item.style?' · '+escapeTaha(item.style):'')+'</option>').join('');
        const husary=items.find(item=>/husary|husari|الحصري/i.test(item.reciter_name||item.name||''));
        if(husary)selectedQuranReciter.value=String(husary.id);
@@ -2848,7 +2849,19 @@ async function loadStudentFolder(studentId,adminView=false){
     });
     selectedQuranStop?.addEventListener('click',()=>{stopSelectedQuranPlayback();setSelectedQuranStatus('Lecture arrêtée.');});
     selectedQuranRate?.addEventListener('change',()=>{if(selectedQuranAudio)selectedQuranAudio.playbackRate=Number(selectedQuranRate.value||1);});
-    selectedQuranStyle?.addEventListener('change',()=>{const style=selectedQuranStyle.value;setSelectedQuranStatus(style==='murattal'?'Style Murattal sélectionné.':'Style '+selectedQuranStyle.options[selectedQuranStyle.selectedIndex].text+' sélectionné. La disponibilité dépend des enregistrements fournis par le réciteur.');});
+    selectedQuranStyle?.addEventListener('change',()=>{
+     const style=selectedQuranStyle.value,needle=style==='children'?'child':style;
+     const matching=selectedQuranRecitationItems.filter(item=>String(item.style||'').toLowerCase().includes(needle)||String(item.reciter_name||'').toLowerCase().includes(needle));
+     if(matching.length){
+      selectedQuranReciter.innerHTML=matching.map(item=>'<option value="'+Number(item.id)+'">'+escapeTaha(item.reciter_name||item.name||('Récitateur '+item.id))+(item.style?' · '+escapeTaha(item.style):'')+'</option>').join('');
+      const husary=matching.find(item=>/husary|husari|الحصري/i.test(item.reciter_name||item.name||''));
+      if(husary)selectedQuranReciter.value=String(husary.id);
+      setSelectedQuranStatus('Style '+selectedQuranStyle.options[selectedQuranStyle.selectedIndex].text+' : choisissez le réciteur puis écoutez le passage.');
+     }else{
+      selectedQuranReciter.innerHTML=selectedQuranRecitationItems.map(item=>'<option value="'+Number(item.id)+'">'+escapeTaha(item.reciter_name||item.name||('Récitateur '+item.id))+(item.style?' · '+escapeTaha(item.style):'')+'</option>').join('');
+      setSelectedQuranStatus('Aucun enregistrement de ce style n’est signalé par le catalogue audio actuellement. Choisissez Murattal ou Mujawwad.');
+     }
+    });
 
     const toggleQuranFields=async()=>{const isQuran=normalizeLessonFolder(lessonForm.elements.subject.value)==='Coran';quranFields.hidden=!isQuran;if(isQuran){try{await loadSurahList();const metas=window.tahaSurahMeta||[];if(quranSurah.options.length<=1)quranSurah.innerHTML='<option value="">Choisir une sourate</option>'+metas.map(x=>'<option value="'+x.number+'">'+x.number+' · '+escapeTaha(x.name)+' — '+escapeTaha(x.englishName||'')+'</option>').join('');}catch(error){console.warn('Liste des sourates indisponible',error);}}};
     const sirahFields=lessonForm.querySelector('#sirahLessonFields'),sirahTopic=lessonForm.elements.sirah_topic_index,sirahPreview=lessonForm.querySelector('#sirahLessonLivePreview');
