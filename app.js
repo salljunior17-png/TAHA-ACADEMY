@@ -2827,16 +2827,17 @@ async function loadStudentFolder(studentId,adminView=false){
      if(!selectedQuranPlaying)return;
      const item=selectedQuranQueue[selectedQuranIndex];
      if(!item){stopSelectedQuranPlayback();setSelectedQuranStatus('Lecture terminée : tous les versets sélectionnés ont été lus.');return;}
+     const previewAyahs=quranPreview?.querySelectorAll('.quran-live-ayah');previewAyahs?.forEach((node,index)=>{node.classList.toggle('quran-audio-ayah-active',index===selectedQuranIndex);if(index<selectedQuranIndex)node.classList.add('quran-audio-ayah-complete');else node.classList.remove('quran-audio-ayah-complete');});
      selectedQuranAudio.playbackRate=Number(selectedQuranRate?.value||1);
      selectedQuranAudio.src=item.url;selectedQuranAudio.load();
-     selectedQuranAudio.onended=()=>{selectedQuranIndex++;void playNextSelectedQuranAyah();};
+     selectedQuranAudio.onended=()=>{const completed=quranPreview?.querySelectorAll('.quran-live-ayah')[selectedQuranIndex];completed?.classList.remove('quran-audio-ayah-active');completed?.classList.add('quran-audio-ayah-complete');selectedQuranIndex++;void playNextSelectedQuranAyah();};
      selectedQuranAudio.onerror=()=>{stopSelectedQuranPlayback();setSelectedQuranStatus('Impossible de lire le fichier audio du verset '+item.key+'. Vérifiez la connexion ou choisissez un autre réciteur.');};
      setSelectedQuranStatus('Lecture du verset '+item.key+' · '+(selectedQuranIndex+1)+'/'+selectedQuranQueue.length);
      try{await selectedQuranAudio.play();}catch(error){stopSelectedQuranPlayback();setSelectedQuranStatus('La lecture a été bloquée par le navigateur. Appuyez de nouveau sur Écouter.');}
     };
     selectedQuranPlay?.addEventListener('click',async()=>{
      if(selectedQuranPlaying)return;
-     selectedQuranPlay.disabled=true;setSelectedQuranStatus('Chargement de l’audio du passage choisi…');
+     selectedQuranPlay.disabled=true;selectedQuranIndex=0;quranPreview?.querySelectorAll('.quran-live-ayah').forEach(node=>node.classList.remove('quran-audio-ayah-active','quran-audio-ayah-complete'));setSelectedQuranStatus('Chargement de l’audio du passage choisi…');
      try{
       await loadSelectedQuranReciters();
       const ayahs=await getSelectedQuranAyahs(),reciterId=selectedQuranReciter?.value||'7';
