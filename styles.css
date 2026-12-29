@@ -2898,3 +2898,8 @@ body.taha-student-authenticated #loginForm{display:none!important;}
 .quran-reciter-player small{line-height:1.6;color:#52675b}
 .quran-live-ayah.quran-reciter-current{background:#d9f1df!important;color:#145b36!important;border-radius:8px;outline:2px solid #72b88a;outline-offset:2px}
 @media(max-width:520px){.quran-reciter-player .form-pair{grid-template-columns:1fr}}
+
+/* Lecteur de récitation assigné à la leçon élève */
+.quran-student-reciter-audio{display:block;width:100%;margin:10px 0;min-height:42px}
+.quran-lesson-verse.quran-reciter-current{background:#d9f1df!important;color:#145b36!important;border-radius:8px;outline:2px solid #72b88a;outline-offset:2px;padding:4px}
+.quran-lesson-verse.quran-lesson-verse-spoken{background:#e8f2d5;color:#234b2b;border-radius:6px}
