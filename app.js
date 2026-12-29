@@ -2974,7 +2974,10 @@ async function loadStudentFolder(studentId,adminView=false){
      }catch(error){quranReciterChoice.innerHTML='<option value="">Récitations indisponibles</option>';quranReciterChoice.disabled=true;quranReciterStatus.textContent=error.message||'Impossible de charger le catalogue.';}
     };
     void loadQuranRecitations();
-    const clearQuranReciterMarks=()=>quranPreview?.querySelectorAll('.quran-reciter-current,.quran-reciter-letter-current').forEach(el=>el.classList.remove('quran-reciter-current','quran-reciter-letter-current'));
+    const clearQuranReciterMarks=()=>{
+     quranPreview?.querySelectorAll('.quran-reciter-current,.quran-reciter-letter-current,.quran-reciter-letter-spoken').forEach(el=>el.classList.remove('quran-reciter-current','quran-reciter-letter-current','quran-reciter-letter-spoken'));
+     quranPreview?.querySelectorAll('.quran-live-letter').forEach(el=>{el.style.color='';el.style.backgroundColor='';el.style.borderRadius='';el.style.fontWeight='';el.style.textShadow='';});
+    };
     const playQuranReciter=async()=>{
      try{
       if(quranMode.value==='page'){quranReciterAutoSend=false;quranReciterStatus.textContent='Pour la récitation synchronisée, choisissez une sourate et ses versets (pas une plage de pages).';return;}
@@ -3009,15 +3012,19 @@ async function loadStudentFolder(studentId,adminView=false){
        if(quranReciterStopAt!==null&&quranReciterAudio.currentTime>=quranReciterStopAt){quranReciterAudio.pause();clearQuranReciterMarks();quranReciterStatus.textContent='Lecture des versets sélectionnés terminée.';if(quranReciterAutoSend&&!quranReciterFinished){quranReciterFinished=true;quranReciterAutoSend=false;quranReciterStatus.textContent='Récitation terminée. Envoi de la leçon et notification de l’élève…';if(lessonForm.requestSubmit)lessonForm.requestSubmit();else lessonForm.querySelector('button[type="submit"]')?.click();}return;}
        const row=selected.find(item=>Number(item[3])<=t&&t<Number(item[4]));
        clearQuranReciterMarks();
-       if(!row)return;
-       const ayah=Number(row[0]),word=Number(row[1]),letter=Number(row[2]);
-       const verseNode=quranPreview?.querySelector('.quran-live-ayah[data-quran-ayah="'+ayah+'"]');
-       verseNode?.classList.add('quran-reciter-current');
-       const wordNode=verseNode?.querySelector('.quran-live-word[data-quran-word="'+word+'"]');
-       const letters=wordNode?.querySelectorAll('.quran-live-letter')||[];
-       const firstLetterIndex=Number(selected.find(item=>Number(item[0])===ayah&&Number(item[1])===word)?.[2])||0;
-       const offset=firstLetterIndex===0?0:1;
-       letters[letter-offset]?.classList.add('quran-reciter-letter-current');
+       selected.forEach(item=>{
+        const ayah=Number(item[0]),word=Number(item[1]),letterIndex=Number(item[2]),startMs=Number(item[3]),endMs=Number(item[4]);
+        const verseNode=quranPreview?.querySelector('.quran-live-ayah[data-quran-ayah="'+ayah+'"]');
+        const wordNode=verseNode?.querySelector('.quran-live-word[data-quran-word="'+word+'"]');
+        const letters=wordNode?[...wordNode.querySelectorAll('.quran-live-letter')]:[];
+        const wordRows=selected.filter(candidate=>Number(candidate[0])===ayah&&Number(candidate[1])===word);
+        const firstLetterIndex=Math.min(...wordRows.map(candidate=>Number(candidate[2])));
+        const letterNode=letters[letterIndex-firstLetterIndex];
+        if(!letterNode)return;
+        if(t>=endMs){letterNode.classList.add('quran-reciter-letter-spoken');letterNode.style.color='#087443';letterNode.style.backgroundColor='rgba(30,166,102,.13)';letterNode.style.borderRadius='5px';letterNode.style.fontWeight='800';}
+        else if(t>=startMs&&t<endMs){verseNode?.classList.add('quran-reciter-current');letterNode.classList.add('quran-reciter-letter-current');letterNode.style.color='#8a4b00';letterNode.style.backgroundColor='#ffe08a';letterNode.style.borderRadius='5px';letterNode.style.fontWeight='900';}
+       });
+       if(row){const verseNode=quranPreview?.querySelector('.quran-live-ayah[data-quran-ayah="'+Number(row[0])+'"]');verseNode?.scrollIntoView({behavior:'auto',block:'nearest'});}
       };
       quranReciterAudio.onerror=()=>{quranReciterAutoSend=false;quranReciterStatus.textContent='Le fichier audio n’a pas pu être lu. Vérifiez la connexion.';};
       quranReciterAudio.onended=()=>{if(quranReciterAutoSend&&!quranReciterFinished){quranReciterFinished=true;quranReciterAutoSend=false;clearQuranReciterMarks();quranReciterStatus.textContent='Récitation terminée. Envoi de la leçon à l’élève…';if(lessonForm.requestSubmit)lessonForm.requestSubmit();else lessonForm.querySelector('button[type="submit"]')?.click();}};
