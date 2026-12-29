@@ -2186,17 +2186,7 @@ async function loadStudentFolder(studentId,adminView=false){
   }));
   const renderLessonCard=x=>{
    const linked=linkedLessonUrls.get(String(x.id))||{};
-   let quranLetterIndex=0;
-   const renderQuranLetters=value=>String(value||'').trim().split(/\s+/).map((word,wordIndex)=>{
-    const chars=Array.from(word.normalize('NFC')),letters=[];
-    for(const ch of chars){
-     const cp=ch.codePointAt(0);
-     if((cp>=0x06D6&&cp<=0x06ED)||(cp>=0x06DD&&cp<=0x06DF))continue;
-     if((cp>=0x0610&&cp<=0x061A)||(cp>=0x064B&&cp<=0x065F)||cp===0x0670){if(letters.length)letters[letters.length-1]+=ch;continue;}
-     if(cp===0x0640)continue;letters.push(ch);
-    }
-    return '<span class="quran-live-word" data-quran-word="'+(wordIndex+1)+'">'+letters.map(ch=>'<span class="quran-live-letter" data-quran-letter="'+(quranLetterIndex++)+'">'+escapeTaha(ch)+'</span>').join('')+'</span>';
-   }).join(' ');
+   const renderQuranLetters=value=>String(value||'').trim().split(/\s+/).filter(Boolean).map((word,wordIndex)=>'<span class="quran-live-word" data-quran-word="'+(wordIndex+1)+'">'+escapeTaha(word.normalize('NFC'))+'</span>').join(' ');
    const receipt=lessonReceipts.get(String(x.id));
    if(!adminView){
     const ref=x.quran_reference,verses=Array.isArray(ref?.selected_ayahs)?ref.selected_ayahs:[];
@@ -2306,8 +2296,8 @@ async function loadStudentFolder(studentId,adminView=false){
    let groups=[...new Set(verses.map(v=>Number(v.surah_number||ref.surah_number)))].map(surah=>({surah,items:verses.filter(v=>Number(v.surah_number||ref.surah_number)===surah)}));
    let groupIndex=0,active=false,currentRows=[],stopAt=null,letterWordMinIndexes=new Map();
    const clearMarks=()=>{
-    reader.querySelectorAll('.quran-reciter-current,.quran-reciter-letter-current,.quran-reciter-letter-spoken').forEach(el=>el.classList.remove('quran-reciter-current','quran-reciter-letter-current','quran-reciter-letter-spoken'));
-    reader.querySelectorAll('.quran-live-letter').forEach(el=>{el.style.color='';el.style.backgroundColor='';el.style.borderRadius='';el.style.fontWeight='';el.style.textShadow='';el.style.outline='';});
+    reader.querySelectorAll('.quran-reciter-current,.quran-reciter-letter-current,.quran-reciter-letter-spoken,.quran-reciter-word-current,.quran-reciter-word-spoken').forEach(el=>el.classList.remove('quran-reciter-current','quran-reciter-letter-current','quran-reciter-letter-spoken','quran-reciter-word-current','quran-reciter-word-spoken'));
+    reader.querySelectorAll('.quran-live-word').forEach(el=>{el.style.color='';el.style.backgroundColor='';el.style.borderRadius='';el.style.fontWeight='';el.style.textShadow='';el.style.outline='';});
    };
    // Rendre le suivi lettre par lettre très visible dans la boîte de l'élève.
    reader.querySelectorAll('.quran-live-letter').forEach(el=>{el.style.display='inline-block';el.style.padding='0 1px';el.style.transition='color .08s,background-color .08s';});
@@ -3023,8 +3013,8 @@ async function loadStudentFolder(studentId,adminView=false){
     };
     void loadQuranRecitations();
     const clearQuranReciterMarks=()=>{
-     quranPreview?.querySelectorAll('.quran-reciter-current,.quran-reciter-letter-current,.quran-reciter-letter-spoken').forEach(el=>el.classList.remove('quran-reciter-current','quran-reciter-letter-current','quran-reciter-letter-spoken'));
-     quranPreview?.querySelectorAll('.quran-live-letter').forEach(el=>{el.style.color='';el.style.backgroundColor='';el.style.borderRadius='';el.style.fontWeight='';el.style.textShadow='';});
+     quranPreview?.querySelectorAll('.quran-reciter-current,.quran-reciter-letter-current,.quran-reciter-letter-spoken,.quran-reciter-word-current,.quran-reciter-word-spoken').forEach(el=>el.classList.remove('quran-reciter-current','quran-reciter-letter-current','quran-reciter-letter-spoken','quran-reciter-word-current','quran-reciter-word-spoken'));
+     quranPreview?.querySelectorAll('.quran-live-word').forEach(el=>{el.style.color='';el.style.backgroundColor='';el.style.borderRadius='';el.style.fontWeight='';el.style.textShadow='';});
     };
     const playQuranReciter=async()=>{
      let groups=[];
