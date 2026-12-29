@@ -2204,7 +2204,12 @@ async function loadStudentFolder(studentId,adminView=false){
   const renderLessonCard=x=>{
    const linked=linkedLessonUrls.get(String(x.id))||{};
    let readerLetterIndex=0;
-   const renderQuranLetters=value=>String(value||'').trim().split(/\s+/).filter(Boolean).map((word,wordIndex)=>'<span class="quran-live-word" data-quran-word="'+(wordIndex+1)+'">'+splitArabicLetters(word).filter(ch=>ch!==' ').map((ch,letterIndex)=>'<span class="quran-live-letter" data-quran-letter data-quran-letter-index="'+(readerLetterIndex++)+'" data-quran-word-letter="'+letterIndex+'">'+escapeTaha(ch.normalize('NFC'))+'</span>').join('')+'</span>').join(' ');
+   const renderQuranLetters=value=>String(value||'').trim().split(/\s+/).filter(Boolean).map((word,wordIndex)=>{
+    // Keep a whole Arabic word in one text run: per-character spans break contextual joining.
+    const letterCount=splitArabicLetters(word).filter(ch=>ch!==' ').length;
+    const start=readerLetterIndex,end=start+letterCount-1;readerLetterIndex=end+1;
+    return '<span class="quran-live-word" data-quran-word="'+(wordIndex+1)+'" data-quran-letter-start="'+start+'" data-quran-letter-end="'+end+'">'+escapeTaha(word.normalize('NFC'))+'</span>';
+   }).join(' ');
    const receipt=lessonReceipts.get(String(x.id));
    if(!adminView){
     const ref=x.quran_reference,verses=Array.isArray(ref?.selected_ayahs)?ref.selected_ayahs:[];
@@ -2251,11 +2256,11 @@ async function loadStudentFolder(studentId,adminView=false){
      verse.querySelectorAll('[data-quran-word]').forEach(word=>{
       const timing=wordTimes.get(ayah+':'+Number(word.dataset.quranWord));
       if(!timing)return;
-      const chars=[...word.querySelectorAll('[data-quran-letter-index]')];
-      chars.forEach((letter,index)=>{
-       const at=timing.start+(timing.end-timing.start)*(index+1)/Math.max(1,chars.length);
-       if(!letterTimes.has(Number(letter.dataset.quranLetterIndex)))letterTimes.set(Number(letter.dataset.quranLetterIndex),at);
-      });
+      const start=Number(word.dataset.quranLetterStart),end=Number(word.dataset.quranLetterEnd),count=Math.max(0,end-start+1);
+      for(let index=0;index<count;index++){
+       const at=timing.start+(timing.end-timing.start)*(index+1)/Math.max(1,count);
+       if(!letterTimes.has(start+index))letterTimes.set(start+index,at);
+      }
      });
     });
    }
@@ -2266,34 +2271,30 @@ async function loadStudentFolder(studentId,adminView=false){
     if(!reader)return;
     const verses=[...reader.querySelectorAll('[data-quran-verse]')],elapsed=Math.max(0,Number(media.currentTime)||0)*1000;
     verses.forEach(verse=>{
-     const ayah=Number(verse.dataset.quranAyah),words=[...verse.querySelectorAll('[data-quran-word]')],letters=[...verse.querySelectorAll('[data-quran-letter-index]')];
-     let anySpoken=false,allSpoken=letters.length>0;
-     if(hasLetterPlaybackTimeline&&letters.length){
-      letters.forEach(letter=>{
-       const at=letterTimes.get(Number(letter.dataset.quranLetterIndex));
-       const spoken=Number.isFinite(at)&&elapsed>=at;
-       letter.classList.toggle('quran-lesson-letter-spoken',!!spoken);
-       letter.style.color=spoken?'#087443':'';
-       letter.style.backgroundColor=spoken?'rgba(30,166,102,.13)':'';
-       letter.style.borderRadius=spoken?'4px':'';
-       letter.style.fontWeight=spoken?'800':'';
-       anySpoken=anySpoken||!!spoken;allSpoken=allSpoken&&!!spoken;
-      });
-     }else{
-      allSpoken=words.length>0;
-      words.forEach(word=>{
+     const ayah=Number(verse.dataset.quranAyah),words=[...verse.querySelectorAll('[data-quran-word]')];
+     let anySpoken=false,allSpoken=words.length>0;
+     words.forEach(word=>{
+      let spoken=false,current=false;
+      if(hasLetterPlaybackTimeline){
+       const start=Number(word.dataset.quranLetterStart),end=Number(word.dataset.quranLetterEnd);
+       const times=Array.from({length:Math.max(0,end-start+1)},(_,offset)=>letterTimes.get(start+offset));
+       const complete=times.length>0&&times.every(Number.isFinite);
+       const firstAt=complete?Math.min(...times):NaN,lastAt=complete?Math.max(...times):NaN;
+       spoken=complete&&elapsed>=lastAt;
+       current=complete&&elapsed>=firstAt&&elapsed<lastAt;
+      }else{
        const timing=wordTimes.get(ayah+':'+Number(word.dataset.quranWord));
-       const spoken=hasReliableWordTimeline&&timing&&elapsed>=timing.end;
-       const current=hasReliableWordTimeline&&timing&&elapsed>=timing.start&&elapsed<timing.end;
-       word.classList.toggle('quran-lesson-word-spoken',!!spoken);
-       word.classList.toggle('quran-lesson-word-current',!!current);
-       word.style.color=spoken?'#087443':current?'#8a4b00':'';
-       word.style.backgroundColor=spoken?'rgba(30,166,102,.13)':current?'#ffe08a':'';
-       word.style.borderRadius=spoken||current?'5px':'';
-       word.style.fontWeight=spoken||current?'800':'';
-       anySpoken=anySpoken||!!spoken;allSpoken=allSpoken&&!!spoken;
-      });
-     }
+       spoken=!!(hasReliableWordTimeline&&timing&&elapsed>=timing.end);
+       current=!!(hasReliableWordTimeline&&timing&&elapsed>=timing.start&&elapsed<timing.end);
+      }
+      word.classList.toggle('quran-lesson-word-spoken',spoken);
+      word.classList.toggle('quran-lesson-word-current',current);
+      word.style.color=spoken?'#087443':current?'#8a4b00':'';
+      word.style.backgroundColor=spoken?'rgba(30,166,102,.13)':current?'#ffe08a':'';
+      word.style.borderRadius=spoken||current?'5px':'';
+      word.style.fontWeight=spoken||current?'800':'';
+      anySpoken=anySpoken||spoken||current;allSpoken=allSpoken&&spoken;
+     });
      verse.classList.toggle('quran-lesson-verse-spoken',hasReliableTimeline&&allSpoken);
      if(hasReliableTimeline&&media.paused===false&&anySpoken)verse.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});
     });
