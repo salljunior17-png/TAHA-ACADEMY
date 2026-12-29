@@ -2435,7 +2435,7 @@ async function loadStudentFolder(studentId,adminView=false){
    if(button.dataset.quranReciterReady)return;button.dataset.quranReciterReady='1';
    const id=button.dataset.playQuranReciterLesson,lesson=lessonRows.find(row=>String(row.id)===String(id)),ref=lesson?.quran_reference,reader=lessonSection.querySelector('#quran-reader-'+CSS.escape(id));
    const verses=ref?.selected_ayahs||[],code=ref?.reciter_code||'mahmoud-husary/r1';
-   if(!verses.length||!reader){alert('Le texte de la leçon coranique est indisponible.');return;}
+   if(!verses.length||!reader){delete button.dataset.quranReciterReady;alert('Le texte de la leçon coranique est indisponible.');return;}
    let player=lessonSection.querySelector('audio[data-reciter-audio="'+CSS.escape(id)+'"]');
    if(!player){player=document.createElement('audio');player.controls=true;player.playsInline=true;player.preload='none';player.dataset.reciterAudio=id;player.className='quran-student-reciter-audio';button.insertAdjacentElement('afterend',player);}
    let groups=[...new Set(verses.map(v=>Number(v.surah_number||ref.surah_number)))].map(surah=>({surah,items:verses.filter(v=>Number(v.surah_number||ref.surah_number)===surah)}));
@@ -2467,7 +2467,7 @@ async function loadStudentFolder(studentId,adminView=false){
    let syncFrame=0;
    const syncPlayback=()=>{
     if(!active)return;
-    if(stopAt!==null&&player.currentTime>=stopAt+0.08){player.pause();groupIndex++;playGroup().catch(error=>{active=false;button.textContent='Erreur de lecture';console.warn(error);});return;}
+    if(stopAt!==null&&player.currentTime>=stopAt+0.08){player.pause();groupIndex++;playGroup().catch(error=>{active=false;delete button.dataset.quranReciterReady;button.textContent='Erreur de lecture · Réessayer';console.warn(error);});return;}
     const t=player.currentTime*1000,row=currentRows.find(item=>Number(item[3])<=t&&t<Number(item[4]));
     // Rejouer les repères sans effacer les lettres à chaque image : les lettres déjà prononcées restent vertes,
     // la lettre actuellement prononcée devient dorée, les suivantes restent neutres.
@@ -2502,8 +2502,8 @@ async function loadStudentFolder(studentId,adminView=false){
    player.onplay=()=>{cancelAnimationFrame(syncFrame);const frame=()=>{if(player.paused||player.ended)return;syncPlayback();syncFrame=requestAnimationFrame(frame);};syncFrame=requestAnimationFrame(frame);};
    player.onpause=()=>cancelAnimationFrame(syncFrame);
    player.onseeking=clearMarks;
-   player.onerror=()=>{active=false;button.textContent='Audio indisponible';};
-   button.onclick=()=>{if(active){active=false;player.pause();clearMarks();button.textContent='▶ Reprendre la récitation';}else{active=true;groupIndex=0;playGroup().catch(error=>{active=false;button.textContent='Erreur de lecture';alert(error.message||'Erreur de lecture');});}};
+   player.onerror=()=>{active=false;delete button.dataset.quranReciterReady;button.textContent='Audio indisponible · Réessayer';};
+   button.onclick=()=>{if(active){active=false;player.pause();clearMarks();button.textContent='▶ Reprendre la récitation';}else{active=true;groupIndex=0;playGroup().catch(error=>{active=false;delete button.dataset.quranReciterReady;button.textContent='Erreur de lecture · Réessayer';alert(error.message||'Erreur de lecture');});}};
    active=true;groupIndex=0;try{await playGroup();}catch(error){active=false;delete button.dataset.quranReciterReady;button.textContent='▶ Réessayer';alert(error.message||'Impossible de charger la récitation.');}
   }));
   lessonSection.querySelectorAll('[data-play-quran-lesson]').forEach(button=>button.addEventListener('click',async()=>{const id=button.dataset.playQuranLesson,audio=lessonSection.querySelector('audio[data-lesson-audio="'+CSS.escape(id)+'"]'),status=lessonSection.querySelector('[data-lesson-audio-status="'+CSS.escape(id)+'"]');if(!audio){if(status)status.textContent='Aucun fichier audio n’est associé à cette leçon.';return;}try{audio.preload='auto';audio.playsInline=true;if(audio.readyState===0)audio.load();const reader=lessonSection.querySelector('#quran-reader-'+CSS.escape(id));reader?.scrollIntoView({behavior:'smooth',block:'center'});await audio.play();if(status)status.textContent='Lecture en cours · le texte se colore au fil de l’audio.';}catch(error){if(status)status.textContent='Lecture impossible : '+(error?.name==='NotAllowedError'?'touchez directement le bouton ▶ du lecteur pour autoriser le son.':error?.message||'fichier inaccessible');console.error('TAHA audio play failed',id,error);}}));
