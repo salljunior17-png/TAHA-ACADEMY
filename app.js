@@ -2136,7 +2136,7 @@ async function loadStudentFolder(studentId,adminView=false){
       state.finalizing=false;if(submitButton)submitButton.disabled=false;
       state.stream?.getTracks().forEach(track=>track.stop());state.stream=null;
       state.blob=new Blob(state.chunks,{type:state.recorder?.mimeType||'audio/webm'});
-      if(!state.blob.size){if(status)status.textContent='Aucun son enregistré. Recommencez.';return;}
+      if(!state.blob.size){if(status)status.textContent='Aucun son enregistré. Recommencez.';if(record){record.disabled=false;record.textContent='🎙️ Réessayer l’enregistrement';}if(stop)stop.disabled=true;return;}
       if(fileInput)fileInput.value='';
       showFile(state.blob);if(status)status.textContent='✓ Audio enregistré sur cet appareil. Il sera envoyé avec le cours lorsque vous enregistrerez le formulaire.';
       if(record){record.disabled=false;record.textContent='↻ Refaire l’enregistrement';}if(stop)stop.disabled=true;
