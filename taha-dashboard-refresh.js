@@ -4,7 +4,7 @@
  function ensureSidebar(panel){
   if(panel.querySelector(':scope > .taha-dashboard-sidebar'))return;
   const nav=document.createElement('aside');nav.className='taha-dashboard-sidebar';nav.setAttribute('aria-label','Navigation du tableau de bord');
-  nav.innerHTML='<a class="taha-sidebar-brand" href="#dashboardOverview"><span class="taha-sidebar-logo">ط</span><span><b>TAHA</b><strong>ACADEMY</strong><small>Apprendre · Partager · Réussir</small></span></a><nav><a href="#dashboardOverview">⌂ Accueil</a><a href="#studentDirectory">♙ Élèves</a><a href="#courseInquiryInbox">✉ Messages</a><a href="#courseAlerts">🔔 Alertes et rappels</a><a href="#tahaCallModule">▣ Cours / Appels</a><a href="#tahaMessenger">● TAHA Messenger</a><a href="#tahaBooksLibrary">◧ Bibliothèque</a></nav>';
+  nav.innerHTML='<a class="taha-sidebar-brand" href="#dashboardOverview"><span class="taha-sidebar-logo">ط</span><span><b>TAHA</b><strong>ACADEMY</strong><small>Apprendre · Partager · Réussir</small></span></a><nav aria-label="Accès rapides"><a href="#dashboardOverview">⌂ Accueil</a><a href="#studentDirectory">♙ Élèves</a><a href="#courseInquiryInbox">✉ Messages</a><a href="#courseAlerts">🔔 Alertes et rappels</a><a href="#tahaCallModule">▣ Cours / Appels</a><a href="#tahaMessenger" data-taha-messenger-home="chats">● TAHA Messenger</a><a href="#tahaBooksLibrary">◧ Bibliothèque</a></nav>';
   const top=panel.querySelector('.dashboard-top');if(top)top.insertAdjacentElement('afterend',nav);else panel.prepend(nav);
  }
  function ensure(){
