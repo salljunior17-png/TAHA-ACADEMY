@@ -2942,3 +2942,55 @@ body.taha-student-authenticated #loginForm{display:none!important;}
     padding:12px!important;
   }
 }
+
+
+/* TAHA ACADEMY — affichage des versets complets, lisibles sur téléphone */
+.quran-lesson-ayah-text {
+  direction: rtl !important;
+  unicode-bidi: plaintext !important;
+  text-align: right !important;
+  font-family: "Amiri Quran", "Noto Naskh Arabic", "Traditional Arabic", serif !important;
+  font-size: 32px !important;
+  line-height: 2.15 !important;
+  letter-spacing: 0 !important;
+  word-spacing: .12em !important;
+  white-space: normal !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+.quran-lesson-ayah-text .quran-lesson-verse {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 0 18px !important;
+  padding: 8px 4px 14px !important;
+  direction: rtl !important;
+  unicode-bidi: plaintext !important;
+  text-align: right !important;
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+}
+.quran-lesson-ayah-text .quran-lesson-word {
+  display: inline !important;
+  white-space: normal !important;
+  letter-spacing: 0 !important;
+  word-spacing: normal !important;
+  unicode-bidi: isolate !important;
+}
+.quran-lesson-ayah-text .quran-lesson-verse small {
+  display: inline-block !important;
+  white-space: nowrap !important;
+  font-size: .62em !important;
+  margin-inline: .25em !important;
+}
+@media (max-width: 600px) {
+  .quran-lesson-ayah-text {
+    font-size: 29px !important;
+    line-height: 2.2 !important;
+    padding: 18px 14px !important;
+  }
+  .quran-lesson-ayah-text .quran-lesson-verse {
+    margin-bottom: 16px !important;
+    padding-bottom: 12px !important;
+  }
+}
