@@ -2454,14 +2454,18 @@ async function loadStudentFolder(studentId,adminView=false){
     const synced=await loadQuranRecitationSync(code,group.surah,start,end,reader,ref.reciter_style,ref.reciter_person_code||String(code).split('/')[0]);
     const audioUrl=synced.audioUrl;currentRows=synced.rows;
     if(!audioUrl)throw new Error('Aucun fichier audio disponible pour la sourate '+group.surah+'.');
-    if(!currentRows.length)throw new Error('Aucune récitation synchronisée disponible pour ce passage. Essayez un autre réciteur ou une autre sourate.');
     if(synced.autoSelected)button.textContent='Version synchronisée trouvée · préparation…';
     letterWordMinIndexes=new Map();currentRows.forEach(row=>{const key=Number(row[0])+':'+Number(row[1]),idx=Number(row[2]);if(!letterWordMinIndexes.has(key)||idx<letterWordMinIndexes.get(key))letterWordMinIndexes.set(key,idx);});
     if(!audioUrl)throw new Error('Audio indisponible pour la sourate '+group.surah+'.');
-    let first=Math.min(...currentRows.map(row=>Number(row[3])))/1000,last=Math.max(...currentRows.map(row=>Number(row[4])))/1000;
-    player.pause();player.removeAttribute('src');player.src=audioUrl;player.playbackRate=Number(ref.reciter_speed)||0.85;
+    const hasLetterTiming=currentRows.length>0;
+    const first=hasLetterTiming?Math.min(...currentRows.map(row=>Number(row[3])))/1000:0;
+    const last=hasLetterTiming?Math.max(...currentRows.map(row=>Number(row[4])))/1000:null;
+    const recitationPath=String(synced.code||code).split('/').map(part=>encodeURIComponent(part)).join('/');
+    const audioSource=hasLetterTiming?audioUrl:'https://api.mp3quran.net/v4/recitations/'+recitationPath+'/surahs/'+group.surah+'/clip?ayah='+start+'-'+end;
+    player.pause();player.removeAttribute('src');player.src=audioSource;player.controls=true;player.playbackRate=Number(ref.reciter_speed)||0.85;
     stopAt=last;
-    player.onloadedmetadata=async()=>{try{if(first!==null&&first>0.02){await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Le début du passage n’a pas pu être atteint.')),8000);player.addEventListener('seeked',()=>{clearTimeout(timer);resolve();},{once:true});player.currentTime=first;});}await player.play();button.textContent='⏹ Arrêter la récitation';}catch(error){button.textContent='▶ Reprendre la récitation';console.warn(error);}};
+    player.onloadedmetadata=async()=>{try{if(hasLetterTiming&&first>0.02){await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Le début du passage n’a pas pu être atteint.')),8000);player.addEventListener('seeked',()=>{clearTimeout(timer);resolve();},{once:true});player.currentTime=first;});}await player.play();button.textContent='⏹ Arrêter la récitation';}catch(error){button.textContent='▶ Appuyez sur Lecture dans le lecteur audio';console.warn(error);}};
+    player.onended=()=>{if(!active)return;groupIndex++;playGroup().catch(error=>{active=false;delete button.dataset.quranReciterReady;button.textContent='Erreur de lecture · Réessayer';console.warn(error);});};
     player.load();
    };
    let syncFrame=0;
@@ -3202,7 +3206,6 @@ async function loadStudentFolder(studentId,adminView=false){
        let firstMs=null,lastMs=null;
        if(selected.length){firstMs=Math.min(...selected.map(row=>Number(row[3])));lastMs=Math.max(...selected.map(row=>Number(row[4])));}
        else {const rows=ayahRows.filter(row=>Number(Array.isArray(row)?row[0]:(row.ayah??row.ayah_number))>=startVerse&&Number(Array.isArray(row)?row[0]:(row.ayah??row.ayah_number))<=endVerse);if(rows.length){firstMs=Math.min(...rows.map(row=>Number(Array.isArray(row)?row[1]:(row.start_ms??row.start))));lastMs=Math.max(...rows.map(row=>Number(Array.isArray(row)?row[2]:(row.end_ms??row.end))));}}
-       if(!selected.length)throw new Error('Les repères temporels des versets ne sont pas disponibles pour ce passage.');
        quranReciterTimingRows=selected;
        quranReciterAudio.pause();quranReciterAudio.removeAttribute('src');
        // Si aucun minutage n'existe, demander directement à l'API un extrait exact des versets choisis.
