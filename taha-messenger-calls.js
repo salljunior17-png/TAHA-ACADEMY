@@ -196,6 +196,9 @@
     if(!navigator.onLine)throw new Error('Aucune connexion Internet. Vérifiez le réseau puis réessayez.');
     try{
       side='caller';
+      // Show immediate feedback before waiting for the database request. On slow
+      // mobile networks the previous flow appeared to do nothing until INSERT returned.
+      show('Appel sortant','Envoi de la demande d’appel…');
       const {data,error}=await client.from('taha_messenger_calls').insert({
         conversation_id:ctx.conversationId,caller_id:user.id,callee_id:ctx.contact.user_id,
         mode:mode==='audio'?'audio':'video',status:'ringing',
@@ -219,7 +222,12 @@
       // que l’élève réponde. Le correspondant rejoint cette salle après acceptation.
       void joinConference({...data,status:'accepted'});
       setTimeout(()=>{if(call?.id===data.id&&call.status==='ringing')end()},45000);
-    }catch(e){close();throw e}
+    }catch(e){
+      show('Appel impossible',String(e?.message||'La demande d’appel n’a pas pu être envoyée.'));
+      const info=ui().querySelector('#tmCallInfo');
+      if(info)info.textContent=String(e?.message||'Vérifiez la connexion puis réessayez.');
+      throw e;
+    }
   }
   async function listen(ctx){
     client=ctx.client;user=ctx.user;
