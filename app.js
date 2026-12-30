@@ -69,6 +69,21 @@ const $=id=>document.getElementById(id);
 const tahaStudentEntryParams=new URLSearchParams(window.location.search);
 // Une validation du code élève n'est valable que pour le chargement courant de la page.
 let tahaStudentCodeVerifiedThisLoad=false;
+
+// Sur la page d'accueil, un code élève doit pouvoir être validé sans mot de passe.
+// Le champ est rendu facultatif dès la saisie, avant la validation native du formulaire.
+function syncTahaStudentCodeLogin(){
+ const identifier=$('loginEmail'),password=$('loginPassword');
+ if(!identifier||!password)return;
+ const value=identifier.value.trim();
+ const studentCodeMode=tahaStudentEntryParams.get('espace')==='eleve'||/^\d{6}$/.test(value)||/^TAHA-[A-Z0-9]{8}$/i.test(value);
+ const passwordLabel=password.closest('label');
+ if(passwordLabel)passwordLabel.hidden=studentCodeMode;
+ password.required=!studentCodeMode;
+ if(studentCodeMode)password.value='';
+}
+$('loginEmail')?.addEventListener('input',syncTahaStudentCodeLogin);
+syncTahaStudentCodeLogin();
 if(tahaStudentEntryParams.has('student_code')||tahaStudentEntryParams.has('call')||tahaStudentEntryParams.get('espace')==='eleve'){
  document.body.classList.add('taha-student-entry');
  if(tahaStudentEntryParams.has('call'))document.body.classList.add('taha-call-entry');
