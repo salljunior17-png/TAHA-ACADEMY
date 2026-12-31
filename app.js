@@ -4211,7 +4211,8 @@ async function loadTahaStudentStudioMedia(studentId){
     else folder.scrollIntoView({behavior:"smooth",block:"start"});
    }
   }catch(error){
-   console.error("TAHA: ouverture de la boîte élève impossible",id,error,error?.stack);
+   window.__tahaFolderLoadError={studentId:id,phase:window.__tahaFolderLoadPhase||"étape inconnue",name:error?.name||"Error",message:error?.message||String(error),stack:error?.stack||""};
+   console.error("TAHA: erreur précise du chargement secondaire",window.__tahaFolderLoadError,error);
    if(folder){
     folder.hidden=false;folder.removeAttribute("hidden");
     folder.style.setProperty("display","block","important");
@@ -4224,7 +4225,8 @@ async function loadTahaStudentStudioMedia(studentId){
      let warning=folder.querySelector("[data-taha-folder-load-warning]");
      if(!warning){warning=document.createElement("div");warning.dataset.tahaFolderLoadWarning="1";warning.className="folder-query-warning";warning.setAttribute("role","status");folder.prepend(warning);}
      warning.innerHTML='<b>La boîte est ouverte, mais une fonction secondaire n’a pas pu démarrer.</b><p></p><button type="button" class="secondary-btn" data-taha-retry-box>Réessayer les fonctions</button>';
-     warning.querySelector("p").textContent=error?.message||"Erreur secondaire. Les informations déjà affichées restent disponibles.";
+     const phase=window.__tahaFolderLoadError?.phase||window.__tahaFolderLoadPhase||"étape inconnue";
+     warning.querySelector("p").textContent="Étape : "+phase+" · "+(error?.name||"Erreur")+" : "+(error?.message||"Erreur secondaire. Les informations déjà affichées restent disponibles.");
      warning.querySelector("[data-taha-retry-box]")?.addEventListener("click",()=>openBox(id,section),{once:true});
     }else{
      folder.innerHTML='<div class="folder-error" role="alert"><b>La boîte de cet élève n’a pas pu être chargée.</b><p></p><button type="button" class="secondary-btn" data-taha-retry-box>Réessayer</button></div>';
