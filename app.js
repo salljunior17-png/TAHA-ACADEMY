@@ -3331,60 +3331,72 @@ async function loadStudentFolder(studentId,adminView=false){
  // Navigation simple : chaque rubrique du dossier possède sa propre boîte.
  // Les contenus et leurs gestionnaires existants sont conservés dans le DOM.
  if(folderGrid){
+  // Recréer un menu à partir de TOUS les panneaux de premier niveau.
+  // Certains panneaux sont des <div> et non des <article>/<section> :
+  // l'ancien filtre les ignorait et rendait certaines boîtes inaccessibles.
   folderGrid.querySelector(':scope > .taha-folder-box-menu')?.remove();
-  const panels=[...folderGrid.children].filter(el=>!el.classList.contains('student-access-admin-card') && (el.classList.contains('student-box-section') || ((el.matches('article,section')) && el.querySelector('h4,h5'))));
+  const panels=[...folderGrid.children].filter(el=>
+   el instanceof HTMLElement &&
+   !el.classList.contains('student-access-admin-card') &&
+   !el.classList.contains('taha-folder-box-menu') &&
+   !['SCRIPT','STYLE'].includes(el.tagName) &&
+   (el.matches('article,section,div,[data-taha-box]') &&
+    (el.matches('[data-taha-box],.student-box-section,.student-timetable-tracker,.folder-admin-tools') ||
+     !!el.querySelector('h2,h3,h4,h5,legend,[data-box-title]')))
+  );
   const menu=document.createElement('section');
   menu.className='taha-folder-box-menu';
   menu.setAttribute('aria-label','Rubriques du dossier élève');
   menu.innerHTML='<div class="taha-folder-box-menu-heading"><span class="eyebrow">DOSSIER PÉDAGOGIQUE</span><h4>Choisissez une rubrique</h4><p>Chaque fonction possède sa propre boîte. Appuyez sur une boîte pour afficher son contenu.</p></div><div class="taha-folder-box-menu-grid"></div>';
   const menuGrid=menu.querySelector('.taha-folder-box-menu-grid');
+  const titleOf=el=>(el.querySelector(':scope > h2,:scope > h3,:scope > h4,:scope > h5,:scope > [data-box-title],h2,h3,h4,h5,legend')?.textContent||el.getAttribute('aria-label')||el.dataset.boxTitle||'Autre rubrique').trim();
   const iconFor=title=>{const t=String(title||'').toLocaleLowerCase('fr');if(/information|profil/.test(t))return '👤';if(/sourate|coran|progression/.test(t))return '📖';if(/fiqh/.test(t))return '⚖️';if(/leçon|observation|maîtris|récitation/.test(t))return '📚';if(/exercice|évaluation/.test(t))return '✍️';if(/emploi|horaire|cours en ligne|planning/.test(t))return '🗓️';if(/paiement|facture/.test(t))return '💳';if(/document|fichier/.test(t))return '📁';if(/présence|retard/.test(t))return '☑️';if(/média|audio|vidéo|photo/.test(t))return '🎧';if(/message/.test(t))return '💬';return '📦';};
+  const topPanelFor=el=>{let node=el;while(node&&node.parentElement!==folderGrid)node=node.parentElement;return node&&node.parentElement===folderGrid?node:null;};
+  const revealPath=(node,stop)=>{for(let el=node;el&&el!==stop;el=el.parentElement){if(el instanceof HTMLElement){el.hidden=false;if(el.tagName==='DETAILS')el.open=true;}}};
+  const openPanel=(panel,focusTarget=panel)=>{
+   panels.forEach(item=>{item.hidden=true;});
+   menu.hidden=true;
+   panel.hidden=false;
+   if(focusTarget&&focusTarget!==panel)revealPath(focusTarget,panel);
+   let back=panel.querySelector(':scope > .taha-folder-box-back');
+   if(!back){
+    back=document.createElement('button');back.type='button';back.className='taha-folder-box-back';back.textContent='← Retour aux boîtes';
+    back.addEventListener('click',()=>{panel.hidden=true;menu.hidden=false;menu.scrollIntoView({behavior:'smooth',block:'start'});});
+    panel.insertBefore(back,panel.firstChild);
+   }
+   (focusTarget||panel).scrollIntoView({behavior:'smooth',block:focusTarget===panel?'start':'center'});
+  };
   panels.forEach((panel,index)=>{
-   const title=panel.querySelector('h4,h5')?.textContent?.trim()||'Rubrique élève';
-   panel.dataset.tahaFolderPanel=panel.id||'taha-folder-section-'+index;
+   const title=titleOf(panel);
+   panel.dataset.tahaFolderPanel=panel.id||panel.dataset.tahaFolderPanel||'taha-folder-section-'+index;
    panel.hidden=true;
    const button=document.createElement('button');button.type='button';button.className='taha-folder-box-card';
-   button.innerHTML='<span class="taha-folder-box-icon" aria-hidden="true">'+iconFor(title)+'</span><span class="taha-folder-box-title"></span><span class="taha-folder-box-open">Ouvrir la boîte →</span>';
-   button.querySelector('.taha-folder-box-title').textContent=title;button.setAttribute('aria-label','Ouvrir la boîte '+title);
-   button.addEventListener('click',()=>{
-    panels.forEach(item=>item.hidden=true);menu.hidden=true;panel.hidden=false;
-    let back=panel.querySelector(':scope > .taha-folder-box-back');
-    if(!back){back=document.createElement('button');back.type='button';back.className='taha-folder-box-back';back.textContent='← Retour aux boîtes';back.addEventListener('click',()=>{panel.hidden=true;menu.hidden=false;menu.scrollIntoView({behavior:'smooth',block:'start'});});panel.insertBefore(back,panel.firstChild);}
-    panel.scrollIntoView({behavior:'smooth',block:'start'});
-   });
+   const icon=document.createElement('span');icon.className='taha-folder-box-icon';icon.setAttribute('aria-hidden','true');icon.textContent=iconFor(title);
+   const label=document.createElement('span');label.className='taha-folder-box-title';label.textContent=title;
+   const open=document.createElement('span');open.className='taha-folder-box-open';open.textContent='Ouvrir la boîte →';
+   button.append(icon,label,open);button.setAttribute('aria-label','Ouvrir la boîte '+title);
+   button.addEventListener('click',()=>openPanel(panel));
    menuGrid.appendChild(button);
   });
-  // Les matières sont imbriquées dans « Leçons à apprendre » :
-  // ajouter aussi un accès direct à chaque matière sans déplacer ni recréer son contenu.
+  // Les sous-boîtes de matière restent dans leur panneau parent; on révèle
+  // toute la chaîne d'éléments cachés au lieu de n'ouvrir qu'un enfant invisible.
   const nestedSubjectFolders=[...folderGrid.querySelectorAll('.student-subject-folder[data-subject-folder]')];
-  nestedSubjectFolders.forEach((subjectFolder,index)=>{
-   const subject=subjectFolder.dataset.subjectFolder||subjectFolder.querySelector('h5')?.textContent?.trim()||'Matière';
-   const parentPanel=subjectFolder.closest('.student-box-section')||subjectFolder.closest('article,section');
+  nestedSubjectFolders.forEach(subjectFolder=>{
+   const parentPanel=topPanelFor(subjectFolder);
    if(!parentPanel)return;
-   const button=document.createElement('button');
-   button.type='button';button.className='taha-folder-box-card taha-folder-box-subject-card';
-   button.innerHTML='<span class="taha-folder-box-icon" aria-hidden="true">📖</span><span class="taha-folder-box-title"></span><span class="taha-folder-box-open">Ouvrir les leçons de cette matière →</span>';
-   button.querySelector('.taha-folder-box-title').textContent=subject;
-   button.setAttribute('aria-label','Ouvrir la boîte '+subject);
-   button.addEventListener('click',()=>{
-    panels.forEach(item=>item.hidden=true);
-    menu.hidden=true;
-    parentPanel.hidden=false;
-    subjectFolder.open=true;
-    let back=parentPanel.querySelector(':scope > .taha-folder-box-back');
-    if(!back){
-     back=document.createElement('button');back.type='button';back.className='taha-folder-box-back';back.textContent='← Retour aux boîtes';
-     back.addEventListener('click',()=>{parentPanel.hidden=true;menu.hidden=false;menu.scrollIntoView({behavior:'smooth',block:'start'});});
-     parentPanel.insertBefore(back,parentPanel.firstChild);
-    }
-    subjectFolder.scrollIntoView({behavior:'smooth',block:'center'});
-   });
+   const subject=subjectFolder.dataset.subjectFolder||subjectFolder.querySelector('h5')?.textContent?.trim()||'Matière';
+   const button=document.createElement('button');button.type='button';button.className='taha-folder-box-card taha-folder-box-subject-card';
+   const icon=document.createElement('span');icon.className='taha-folder-box-icon';icon.setAttribute('aria-hidden','true');icon.textContent='📖';
+   const label=document.createElement('span');label.className='taha-folder-box-title';label.textContent=subject;
+   const open=document.createElement('span');open.className='taha-folder-box-open';open.textContent='Ouvrir les leçons de cette matière →';
+   button.append(icon,label,open);button.setAttribute('aria-label','Ouvrir la boîte '+subject);
+   button.addEventListener('click',()=>openPanel(parentPanel,subjectFolder));
    menuGrid.appendChild(button);
   });
   if(panels.length||nestedSubjectFolders.length){folderGrid.insertBefore(menu,folderGrid.firstChild);menu.hidden=false;}
  }
  window.__tahaFolderLoadPhase='chargement terminé';
-}
+
 function listTaha(rows,fn){return rows?.length?'<ul>'+rows.map(x=>'<li>'+escapeTaha(fn(x))+'</li>').join('')+'</ul>':'<p class="empty-state">Aucune information enregistrée pour le moment.</p>'}
 $('studentForm')?.addEventListener('submit',async e=>{
  e.preventDefault();
