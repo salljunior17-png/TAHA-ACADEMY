@@ -3287,63 +3287,35 @@ async function loadStudentFolder(studentId,adminView=false){
  $('studentFolder').querySelector('#backStudentList')?.addEventListener('click',()=>loadStudentDirectory());
  $('studentFolder').querySelector('#enableClassReminders')?.addEventListener('click',async()=>{const status=$('reminderStatus');localStorage.setItem('tahaStudentReminders_'+studentId,'yes');const pushReady=await activateTahaBackgroundPush(status);if(pushReady){if(adminView)localStorage.setItem('tahaAdminRemindersEnabled','yes');const localItems=adminView?(window.tahaAdminSchedules||[]):(schedules.data||[]),localStudents=adminView?(window.tahaAdminStudents||[]):[{id:studentId,full_name:s.full_name}];const count=await activateTahaNotifications(localItems,localStudents,status);status.textContent='Notifications en arrière-plan activées. '+count+' rappel(s) sonore(s) local(aux) programmé(s) lorsque TAHA reste ouvert. Le téléphone utilisera aussi le son et la vibration configurés pour ses notifications.';}});
  if(!adminView&&localStorage.getItem('tahaStudentReminders_'+studentId)==='yes'&&typeof Notification!=='undefined'&&Notification.permission==='granted')scheduleTahaCourseAlerts(schedules.data||[],[{id:studentId,full_name:s.full_name}]);
- // Tableau de bord unifié : les rubriques sont rangées en espaces dédiés, pour le professeur et l'élève.
+ // Restaurer la présentation classique : chaque rubrique reste sa propre boîte visible.
+ // Ne pas déplacer les articles ni masquer la grille contenant les données de l'élève.
  if(folderGrid){
-  const all=[...folderGrid.children];
-  const pick=titles=>all.filter(node=>titles.includes(node.querySelector('h4')?.textContent?.trim()));
-  const messagesPanel=folderRoot.querySelector('#student-box-messages');
-  const accessCard=folderGrid.querySelector('.student-access-admin-card');
-  const toolsPanel=folderRoot.querySelector('.folder-admin-tools');
-  const timetableTracker=folderRoot.querySelector('.student-timetable-tracker');
-  const messengerPanel=document.createElement('section');messengerPanel.className='student-box-section taha-student-messenger-entry';
-  messengerPanel.innerHTML='<div class="taha-messages-heading"><span class="eyebrow">MESSAGERIE PRIVÉE · ÉLÈVES · FORUM · VOCAL</span><h4>TAHA Messenger</h4><p>'+(adminView?'Ouvrez la conversation privée avec cet élève pour répondre à ses questions et écouter ses messages vocaux.':'Accédez à toutes vos discussions privées, retrouvez les élèves TAHA, consultez vos messages et participez au forum collectif.')+'</p></div><button type="button" class="primary-btn" data-student-box-messenger>'+(adminView?'💬 Ouvrir la conversation de cet élève':'💬 Ouvrir TAHA Messenger · toutes mes discussions')+'</button><p class="taha-message-status" data-messenger-status role="status">Vos discussions privées, contacts, statuts et forum seront accessibles dans TAHA Messenger.</p>';
-  const definitions=[
-   {key:'profile',title:'Inscription et profil',description:'Identité, coordonnées, informations d’inscription et accès personnel.',icon:'👤',match:['Informations'],extra:[accessCard,toolsPanel]},
-   {key:'subjects',title:'Matières et progression',description:'Matières étudiées, sourates, bilans mensuels et observations.',icon:'📚',match:['Sourates et progression','Suivi mensuel des études','Leçons et observations']},
-   {key:'schedule',title:'Emploi du temps',description:'Cours programmés, jours, horaires et rappels.',icon:'🗓️',match:['Emploi du temps et cours en ligne'],extra:[timetableTracker]},
-   {key:'lessons',title:'Leçons',description:'Toutes les leçons classées par matière et par date.',icon:'📖',match:[],extra:[lessonSection]},
-   {key:'exercises',title:'Exercices et évaluations',description:'Consignes, vocaux du professeur, réponses et corrections.',icon:'✍️',match:['Exercices et évaluations']},
-   {key:'media',title:'Audios, vidéos et photos',description:'Bibliothèque des enregistrements et supports multimédias.',icon:'🎧',match:['Bibliothèque des médias de cet élève']},
-   {key:'payments',title:'Paiements mensuels',description:'Historique des mois payés, en attente ou à régulariser.',icon:'💳',match:['Suivi des paiements']},
-   {key:'attendance',title:'Présences',description:'Présences, absences, retards et justificatifs.',icon:'✓',match:['Présences et retards']},
-   {key:'documents',title:'Documents',description:'Fichiers et supports transmis pour cet élève.',icon:'📁',match:['Documents']},
-   {key:'messages',title:'Messages privés',description:'Conversation individuelle entre le professeur et l’élève.',icon:'✉️',extra:[messagesPanel]},
-   {key:'messenger',title:'TAHA Messenger',description:'Messages privés, réponses de l’administration et messages vocaux.',icon:'💬',extra:[messengerPanel]}
-  ];
-  const home=document.createElement('section');home.className='taha-student-home';home.id='tahaStudentHome';
-  home.innerHTML='<div class="taha-student-home-heading"><span class="eyebrow">'+(adminView?'GESTION INDIVIDUELLE · TAHA ACADEMY':'ESPACE PERSONNEL · TAHA ACADEMY')+'</span><h3>'+(adminView?'Dossier pédagogique de '+escapeTaha(s.full_name):'Bienvenue dans votre boîte pédagogique')+'</h3><p>'+(adminView?'Chaque rubrique possède son espace dédié. Les données et historiques de cet élève restent conservés.':'Choisissez une rubrique pour consulter vos informations, vos cours et votre suivi.')+'</p></div><div class="taha-student-home-grid">'+definitions.map(d=>'<button type="button" class="taha-student-home-card" data-open-student-panel="'+d.key+'"><span class="taha-student-home-icon" aria-hidden="true">'+d.icon+'</span><span class="taha-student-home-card-title">'+d.title+'</span><span class="taha-student-home-card-description">'+d.description+'</span>'+'<span class="taha-student-home-card-open">Ouvrir la rubrique →</span></button>').join('')+'</div>';
-  const panels=new Map();
-  definitions.forEach(d=>{
-   const panel=document.createElement('section');panel.className='taha-student-content-panel';panel.dataset.studentPanel=d.key;panel.hidden=true;
-   panel.innerHTML='<div class="taha-student-panel-heading"><button type="button" class="taha-student-back" data-student-home>← Retour au tableau de bord</button><span class="eyebrow">DOSSIER · '+(adminView?'GESTION PROFESSEUR':'ESPACE ÉLÈVE')+'</span><h3>'+d.icon+' '+d.title+'</h3><p>'+d.description+'</p></div>';
-   [...pick(d.match||[]),...(d.extra||[])].filter(Boolean).forEach(node=>{if(node!==panel&&!panel.contains(node))panel.appendChild(node);});
-   folderGrid.appendChild(panel);panels.set(d.key,panel);
+  folderGrid.hidden=false;
+  folderGrid.removeAttribute('hidden');
+  folderGrid.style.removeProperty('display');
+  const messengerPanel=document.createElement('section');
+  messengerPanel.className='student-box-section taha-student-messenger-entry';
+  messengerPanel.innerHTML='<h4>TAHA Messenger</h4><p>Messages privés, réponses de l’administration et messages vocaux.</p><button type="button" class="primary-btn" data-student-box-messenger>💬 Ouvrir TAHA Messenger</button><p class="taha-message-status" data-messenger-status role="status">Vos discussions sont accessibles dans TAHA Messenger.</p>';
+  folderGrid.appendChild(messengerPanel);
+  const messengerAction=messengerPanel.querySelector('[data-student-box-messenger]');
+  messengerAction?.addEventListener('click',async()=>{
+   const feedback=messengerPanel.querySelector('[data-messenger-status]');
+   messengerAction.disabled=true;
+   if(feedback)feedback.textContent='Ouverture de TAHA Messenger…';
+   try{
+    if(adminView){
+     if(!s.auth_user_id)throw new Error('Ce dossier ne possède pas encore de compte élève lié.');
+     if(typeof window.tahaMessengerOpenUser!=='function')throw new Error('TAHA Messenger n’est pas encore chargé. Actualisez la page.');
+     await window.tahaMessengerOpenUser(s.auth_user_id);
+    }else{
+     if(typeof window.tahaMessengerOpenInbox!=='function')throw new Error('TAHA Messenger n’est pas encore chargé. Actualisez la page.');
+     await window.tahaMessengerOpenInbox();
+    }
+    if(feedback)feedback.textContent='TAHA Messenger est ouvert.';
+   }catch(err){
+    if(feedback)feedback.textContent='Ouverture impossible : '+(err?.message||'réessayez.');
+   }finally{messengerAction.disabled=false;}
   });
-  // Les contenus secondaires restants ne sont jamais laissés en vrac sous le tableau de bord.
-  const assigned=new Set([...panels.values()].flatMap(panel=>[...panel.children]));
-  const leftovers=[...folderGrid.children].filter(node=>!node.matches('.taha-student-content-panel')&&!assigned.has(node));
-  leftovers.forEach(node=>panels.get('subjects')?.appendChild(node));
-  const nav=folderRoot.querySelector('.folder-section-nav');if(nav)nav.hidden=true;
-  folderGrid.hidden=true;folderRoot.insertBefore(home,folderGrid);
-  const openPanel=(key,target)=>{
-   const panel=panels.get(key);if(!panel)return;
-   home.hidden=true;folderGrid.hidden=false;panels.forEach((item,k)=>{item.hidden=k!==key;});
-   if(target){const node=panel.querySelector(target);if(node)setTimeout(()=>node.scrollIntoView({behavior:'smooth',block:'center'}),100);}
-   else panel.scrollIntoView({behavior:'smooth',block:'start'});
-  };
-  home.querySelectorAll('[data-open-student-panel]').forEach(button=>button.addEventListener('click',()=>openPanel(button.dataset.openStudentPanel)));
-  const messengerAction=folderGrid.querySelector('[data-student-box-messenger]');
-  messengerAction?.addEventListener('click',async()=>{const feedback=messengerPanel.querySelector('[data-messenger-status]');messengerAction.disabled=true;if(feedback)feedback.textContent='Ouverture de TAHA Messenger…';try{if(adminView){if(!s.auth_user_id)throw new Error('Ce dossier ne possède pas encore de compte élève lié.');if(typeof window.tahaMessengerOpenUser!=='function')throw new Error('TAHA Messenger n’est pas encore chargé. Actualisez la page.');await window.tahaMessengerOpenUser(s.auth_user_id);}else{if(typeof window.tahaMessengerOpenInbox!=='function')throw new Error('TAHA Messenger n’est pas encore chargé. Actualisez la page.');await window.tahaMessengerOpenInbox();}if(feedback)feedback.textContent=adminView?'Conversation de cet élève ouverte.':'TAHA Messenger est ouvert : vos discussions et les espaces de communication sont disponibles.';}catch(err){if(feedback)feedback.textContent='Ouverture impossible : '+(err?.message||'réessayez.');}finally{messengerAction.disabled=false;}});
-  folderGrid.querySelectorAll('[data-student-home]').forEach(button=>button.addEventListener('click',()=>{folderGrid.hidden=true;panels.forEach(panel=>panel.hidden=true);home.hidden=false;home.scrollIntoView({behavior:'smooth',block:'start'});}));
-  const query=new URLSearchParams(window.location.search),exerciseId=query.get('exercise'),lessonId=query.get('lesson_id');
-  if(exerciseId)openPanel('exercises','#student-exercise-'+CSS.escape(exerciseId));
-  else if(lessonId)openPanel('lessons','#student-lesson-'+CSS.escape(lessonId));
-  else if(previousPanelKey&&panels.has(previousPanelKey)){
-   // Après un enregistrement, un envoi ou une suppression, conserver la rubrique ouverte.
-   // Le retour à l'accueil reste réservé au bouton « Retour au tableau de bord ».
-   openPanel(previousPanelKey);
-   requestAnimationFrame(()=>window.scrollTo({top:previousScrollY,behavior:'instant'}));
-  }
  }
 
 }
