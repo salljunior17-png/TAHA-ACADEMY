@@ -3287,6 +3287,36 @@ async function loadStudentFolder(studentId,adminView=false){
  $('studentFolder').querySelector('#backStudentList')?.addEventListener('click',()=>loadStudentDirectory());
  $('studentFolder').querySelector('#enableClassReminders')?.addEventListener('click',async()=>{const status=$('reminderStatus');localStorage.setItem('tahaStudentReminders_'+studentId,'yes');const pushReady=await activateTahaBackgroundPush(status);if(pushReady){if(adminView)localStorage.setItem('tahaAdminRemindersEnabled','yes');const localItems=adminView?(window.tahaAdminSchedules||[]):(schedules.data||[]),localStudents=adminView?(window.tahaAdminStudents||[]):[{id:studentId,full_name:s.full_name}];const count=await activateTahaNotifications(localItems,localStudents,status);status.textContent='Notifications en arrière-plan activées. '+count+' rappel(s) sonore(s) local(aux) programmé(s) lorsque TAHA reste ouvert. Le téléphone utilisera aussi le son et la vibration configurés pour ses notifications.';}});
  if(!adminView&&localStorage.getItem('tahaStudentReminders_'+studentId)==='yes'&&typeof Notification!=='undefined'&&Notification.permission==='granted')scheduleTahaCourseAlerts(schedules.data||[],[{id:studentId,full_name:s.full_name}]);
+
+ // Navigation simple : chaque rubrique du dossier possède sa propre boîte.
+ // Les contenus et leurs gestionnaires existants sont conservés dans le DOM.
+ if(folderGrid){
+  folderGrid.querySelector(':scope > .taha-folder-box-menu')?.remove();
+  const panels=[...folderGrid.children].filter(el=>!el.classList.contains('student-access-admin-card')&&(el.matches('article,section')&&el.querySelector('h4,h5')));
+  const menu=document.createElement('section');
+  menu.className='taha-folder-box-menu';
+  menu.setAttribute('aria-label','Rubriques du dossier élève');
+  menu.innerHTML='<div class="taha-folder-box-menu-heading"><span class="eyebrow">DOSSIER PÉDAGOGIQUE</span><h4>Choisissez une rubrique</h4><p>Chaque fonction possède sa propre boîte. Appuyez sur une boîte pour afficher son contenu.</p></div><div class="taha-folder-box-menu-grid"></div>';
+  const menuGrid=menu.querySelector('.taha-folder-box-menu-grid');
+  const iconFor=title=>{const t=String(title||'').toLocaleLowerCase('fr');if(/information|profil/.test(t))return '👤';if(/sourate|coran|progression/.test(t))return '📖';if(/fiqh/.test(t))return '⚖️';if(/leçon|observation|maîtris|récitation/.test(t))return '📚';if(/exercice|évaluation/.test(t))return '✍️';if(/emploi|horaire|cours en ligne|planning/.test(t))return '🗓️';if(/paiement|facture/.test(t))return '💳';if(/document|fichier/.test(t))return '📁';if(/présence|retard/.test(t))return '☑️';if(/média|audio|vidéo|photo/.test(t))return '🎧';if(/message/.test(t))return '💬';return '📦';};
+  panels.forEach((panel,index)=>{
+   const title=panel.querySelector('h4,h5')?.textContent?.trim()||'Rubrique élève';
+   panel.dataset.tahaFolderPanel=panel.id||'taha-folder-section-'+index;
+   panel.hidden=true;
+   const button=document.createElement('button');button.type='button';button.className='taha-folder-box-card';
+   button.innerHTML='<span class="taha-folder-box-icon" aria-hidden="true">'+iconFor(title)+'</span><span class="taha-folder-box-title"></span><span class="taha-folder-box-open">Ouvrir la boîte →</span>';
+   button.querySelector('.taha-folder-box-title').textContent=title;button.setAttribute('aria-label','Ouvrir la boîte '+title);
+   button.addEventListener('click',()=>{
+    panels.forEach(item=>item.hidden=true);menu.hidden=true;panel.hidden=false;
+    let back=panel.querySelector(':scope > .taha-folder-box-back');
+    if(!back){back=document.createElement('button');back.type='button';back.className='taha-folder-box-back';back.textContent='← Retour aux boîtes';back.addEventListener('click',()=>{panel.hidden=true;menu.hidden=false;menu.scrollIntoView({behavior:'smooth',block:'start'});});panel.insertBefore(back,panel.firstChild);}
+    panel.scrollIntoView({behavior:'smooth',block:'start'});
+   });
+   menuGrid.appendChild(button);
+  });
+  if(panels.length){folderGrid.insertBefore(menu,folderGrid.firstChild);menu.hidden=false;}
+ }
+
  // Restaurer la présentation classique : chaque rubrique reste sa propre boîte visible.
  // Ne pas déplacer les articles ni masquer la grille contenant les données de l'élève.
  if(folderGrid){
