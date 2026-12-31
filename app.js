@@ -4173,15 +4173,26 @@ async function loadTahaStudentStudioMedia(studentId){
     else folder.scrollIntoView({behavior:"smooth",block:"start"});
    }
   }catch(error){
-   console.error("TAHA: ouverture de la boîte élève impossible",id,error);
+   console.error("TAHA: ouverture de la boîte élève impossible",id,error,error?.stack);
    if(folder){
     folder.hidden=false;folder.removeAttribute("hidden");
     folder.style.setProperty("display","block","important");
     folder.style.setProperty("visibility","visible","important");
     folder.removeAttribute("aria-busy");
-    folder.innerHTML='<div class="folder-error" role="alert"><b>La boîte de cet élève n’a pas pu être chargée.</b><p></p><button type="button" class="secondary-btn" data-taha-retry-box>Réessayer</button></div>';
-    folder.querySelector(".folder-error p").textContent=error?.message||"Erreur de chargement. Vérifiez la connexion et réessayez.";
-    folder.querySelector("[data-taha-retry-box]")?.addEventListener("click",()=>openBox(id,section),{once:true});
+    const alreadyRendered=!!folder.querySelector(".folder-header, .student-box-section, .folder-grid");
+    if(alreadyRendered){
+     // Ne jamais effacer une boîte déjà rendue à cause d'une erreur secondaire
+     // pendant l'initialisation d'un bouton, d'une notification ou d'un module facultatif.
+     let warning=folder.querySelector("[data-taha-folder-load-warning]");
+     if(!warning){warning=document.createElement("div");warning.dataset.tahaFolderLoadWarning="1";warning.className="folder-query-warning";warning.setAttribute("role","status");folder.prepend(warning);}
+     warning.innerHTML='<b>La boîte est ouverte, mais une fonction secondaire n’a pas pu démarrer.</b><p></p><button type="button" class="secondary-btn" data-taha-retry-box>Réessayer les fonctions</button>';
+     warning.querySelector("p").textContent=error?.message||"Erreur secondaire. Les informations déjà affichées restent disponibles.";
+     warning.querySelector("[data-taha-retry-box]")?.addEventListener("click",()=>openBox(id,section),{once:true});
+    }else{
+     folder.innerHTML='<div class="folder-error" role="alert"><b>La boîte de cet élève n’a pas pu être chargée.</b><p></p><button type="button" class="secondary-btn" data-taha-retry-box>Réessayer</button></div>';
+     folder.querySelector(".folder-error p").textContent=error?.message||"Erreur de chargement. Vérifiez la connexion et réessayez.";
+     folder.querySelector("[data-taha-retry-box]")?.addEventListener("click",()=>openBox(id,section),{once:true});
+    }
     folder.scrollIntoView({behavior:"smooth",block:"start"});
    }
   }finally{openingId=null;}
