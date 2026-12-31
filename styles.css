@@ -2995,3 +2995,18 @@ body.taha-student-authenticated #loginForm{display:none!important;}
     padding-bottom: 12px !important;
   }
 }
+
+/* Navigation des boîtes individuelles dans le dossier élève TAHA */
+.taha-folder-box-menu{grid-column:1/-1;margin:0 0 14px;padding:18px;border:1px solid #dce8df;border-radius:18px;background:linear-gradient(145deg,#f4f9f4,#fffdf7)}
+.taha-folder-box-menu-heading h4{margin:5px 0 6px;color:#174638;font-size:18px}
+.taha-folder-box-menu-heading p{margin:0 0 14px;color:#607166;font-size:13px;line-height:1.5}
+.taha-folder-box-menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.taha-folder-box-card{display:flex;min-width:0;min-height:112px;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;padding:14px;border:1px solid #dce7dd;border-radius:15px;background:#fff;color:#174638;text-align:left;box-shadow:0 4px 13px rgba(15,55,35,.05);cursor:pointer}
+.taha-folder-box-card:hover,.taha-folder-box-card:focus-visible{border-color:#9dbda4;background:#f7fbf7;outline:2px solid #c7ddca}
+.taha-folder-box-icon{font-size:23px;line-height:1}
+.taha-folder-box-title{font-size:13px;font-weight:850;line-height:1.35;overflow-wrap:anywhere}
+.taha-folder-box-open{color:#8a6a22;font-size:11px;font-weight:750}
+.taha-folder-box-back{display:inline-flex;align-items:center;min-height:40px;margin:0 0 14px;padding:9px 13px;border:1px solid #d7e4d9;border-radius:11px;background:#f5faf5;color:#174638;font-weight:800;cursor:pointer}
+.taha-folder-box-menu[hidden],.folder-grid>[hidden]{display:none!important}
+@media(max-width:760px){.taha-folder-box-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.taha-folder-box-card{min-height:100px;padding:12px}}
+@media(max-width:360px){.taha-folder-box-menu-grid{grid-template-columns:1fr}}
