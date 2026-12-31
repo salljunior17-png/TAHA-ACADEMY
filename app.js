@@ -3323,7 +3323,7 @@ async function loadStudentFolder(studentId,adminView=false){
  // Les contenus et leurs gestionnaires existants sont conservés dans le DOM.
  if(folderGrid){
   folderGrid.querySelector(':scope > .taha-folder-box-menu')?.remove();
-  const panels=[...folderGrid.children].filter(el=>el!==menu && !el.classList.contains('student-access-admin-card') && (el.classList.contains('student-box-section') || ((el.matches('article,section')) && el.querySelector('h4,h5'))));
+  const panels=[...folderGrid.children].filter(el=>!el.classList.contains('student-access-admin-card') && (el.classList.contains('student-box-section') || ((el.matches('article,section')) && el.querySelector('h4,h5'))));
   const menu=document.createElement('section');
   menu.className='taha-folder-box-menu';
   menu.setAttribute('aria-label','Rubriques du dossier élève');
