@@ -91,8 +91,9 @@ $('loginForm')?.addEventListener('submit',async e=>{
 
 function tahaWhatsAppNumber(value){let n=String(value||'').replace(/[^0-9]/g,'');if(n.startsWith('00'))n=n.slice(2);if(n.length===9&&/^[37]/.test(n))n='221'+n;return n.length>=11&&n.startsWith('221')?n:n;}
 function buildTahaStudentAccessUrl(studentCode){
- // Lien d'accès sans code dans l'URL : l'élève saisit lui-même son code puis le vérifie.
- return 'https://taha-academy-sigma.vercel.app/?espace=eleve#espace-eleves';
+ // Toujours pointer vers le domaine qui sert réellement l'application, y compris après un changement d'alias Vercel.
+ // Le code n'est jamais placé dans l'URL : l'élève le saisit dans le formulaire sécurisé.
+ return window.location.origin+'/?espace=eleve#espace-eleves';
 }
 (function configureStudentLogin(){
  const studentEntry=tahaStudentEntryParams.get('espace')==='eleve';
