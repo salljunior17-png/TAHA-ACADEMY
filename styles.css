@@ -392,6 +392,7 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}b
 .folder-wa-actions .primary-btn,.folder-wa-actions .secondary-btn{font-size:11px;padding:10px 12px}
 .reminder-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 15px;margin:0 0 18px;border:1px solid #dce8df;border-radius:14px;background:#f1f7f0}
 .reminder-row span{color:#5c7063;font-size:12px;line-height:1.5}
+.folder-grid[hidden]{display:none!important}
 .folder-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
 .folder-grid>article,.folder-grid>.student-box-section{min-width:0;padding:17px;border:1px solid #e0e9df;border-radius:17px;background:#fff;box-shadow:0 5px 18px rgba(10,49,39,.035)}
 .folder-grid>article h4,.folder-grid>.student-box-section h4{margin:0 0 12px;padding-bottom:9px;border-bottom:1px solid #edf1e9;color:#174638;font-size:15px;line-height:1.4}
