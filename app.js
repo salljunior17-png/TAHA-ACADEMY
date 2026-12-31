@@ -3345,7 +3345,34 @@ async function loadStudentFolder(studentId,adminView=false){
    });
    menuGrid.appendChild(button);
   });
-  if(panels.length){folderGrid.insertBefore(menu,folderGrid.firstChild);menu.hidden=false;}
+  // Les matières sont imbriquées dans « Leçons à apprendre » :
+  // ajouter aussi un accès direct à chaque matière sans déplacer ni recréer son contenu.
+  const nestedSubjectFolders=[...folderGrid.querySelectorAll('.student-subject-folder[data-subject-folder]')];
+  nestedSubjectFolders.forEach((subjectFolder,index)=>{
+   const subject=subjectFolder.dataset.subjectFolder||subjectFolder.querySelector('h5')?.textContent?.trim()||'Matière';
+   const parentPanel=subjectFolder.closest('.student-box-section')||subjectFolder.closest('article,section');
+   if(!parentPanel)return;
+   const button=document.createElement('button');
+   button.type='button';button.className='taha-folder-box-card taha-folder-box-subject-card';
+   button.innerHTML='<span class="taha-folder-box-icon" aria-hidden="true">📖</span><span class="taha-folder-box-title"></span><span class="taha-folder-box-open">Ouvrir les leçons de cette matière →</span>';
+   button.querySelector('.taha-folder-box-title').textContent=subject;
+   button.setAttribute('aria-label','Ouvrir la boîte '+subject);
+   button.addEventListener('click',()=>{
+    panels.forEach(item=>item.hidden=true);
+    menu.hidden=true;
+    parentPanel.hidden=false;
+    subjectFolder.open=true;
+    let back=parentPanel.querySelector(':scope > .taha-folder-box-back');
+    if(!back){
+     back=document.createElement('button');back.type='button';back.className='taha-folder-box-back';back.textContent='← Retour aux boîtes';
+     back.addEventListener('click',()=>{parentPanel.hidden=true;menu.hidden=false;menu.scrollIntoView({behavior:'smooth',block:'start'});});
+     parentPanel.insertBefore(back,parentPanel.firstChild);
+    }
+    subjectFolder.scrollIntoView({behavior:'smooth',block:'center'});
+   });
+   menuGrid.appendChild(button);
+  });
+  if(panels.length||nestedSubjectFolders.length){folderGrid.insertBefore(menu,folderGrid.firstChild);menu.hidden=false;}
  }
 
 
