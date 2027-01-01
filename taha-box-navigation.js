@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  if (window.__tahaBoxNavigationV6) return;
+  if (window.__tahaBoxNavigationV7) return;
   window.__tahaBoxNavigationV6 = true;
 
   const pageIds = ['renseignements','fondateur','alphabet','cours','debutants','quran','vie-spirituelle','emploi-temps','grand-groupe','assistant-ia','espace-eleves','tahaMessenger'];
@@ -80,8 +80,8 @@
   }
 
   function install() {
-    if (document.documentElement.dataset.tahaBoxNavigationInstalled === 'v5') return;
-    document.documentElement.dataset.tahaBoxNavigationInstalled = 'v5';
+    if (document.documentElement.dataset.tahaBoxNavigationInstalled === 'v7') return;
+    document.documentElement.dataset.tahaBoxNavigationInstalled = 'v7';
 
     pageIds.forEach(id => {
       const section = byId(id);
@@ -95,27 +95,30 @@
       section.insertBefore(back, section.firstChild);
     });
 
+    // Navigation centralisée : chaque lien ou carte interne ouvre sa véritable boîte.
+    // Capture phase so that nested card contents and other delegated handlers cannot swallow navigation.
     document.addEventListener('click', event => {
       const origin = event.target instanceof Element ? event.target : null;
-      const link = origin?.closest('a[href^="#"]');
-      if (!link) return;
-      const hash = link.getAttribute('href');
-      if (!hash) return;
-      let id;
-      try { id = decodeURIComponent(hash.slice(1)); } catch (_) { id = hash.slice(1); }
-      const target = byId(id);
+      const trigger = origin?.closest('a[href^="#"], [data-taha-open], [data-taha-target]');
+      if (!trigger) return;
+      const rawTarget = trigger.getAttribute('data-taha-open') || trigger.getAttribute('data-taha-target') || trigger.getAttribute('href');
+      if (!rawTarget) return;
+      const id = rawTarget.startsWith('#') ? rawTarget.slice(1) : rawTarget;
+      let decoded;
+      try { decoded = decodeURIComponent(id); } catch (_) { decoded = id; }
+      const target = byId(decoded);
       const page = target ? pageFor(target) : null;
-      if (hash === '#' || id === 'accueil' || id === 'tahaHomeBoxes') {
+      if (decoded === '' || decoded === 'accueil' || decoded === 'tahaHomeBoxes') {
         event.preventDefault();
         showHome('push');
       } else if (page) {
         event.preventDefault();
-        showPage(page, id, 'push');
-      } else if (pageIds.includes(id) && byId(id)) {
+        showPage(page, decoded, 'push');
+      } else if (pageIds.includes(decoded) && byId(decoded)) {
         event.preventDefault();
-        showPage(id, null, 'push');
+        showPage(decoded, null, 'push');
       }
-    });
+    }, true);
 
     boxesButton()?.addEventListener('click', () => {
       boxesOpen = !boxesOpen;
