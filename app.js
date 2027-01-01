@@ -1174,9 +1174,31 @@ async function activateTahaBackgroundPush(statusNode){
   const result=await saved.json().catch(()=>({}));if(!saved.ok||!result.subscribed)throw new Error(result.error||'Impossible d’enregistrer cet appareil.');
   const refreshed=await fetch(edge,{method:'POST',headers,body:JSON.stringify({action:'refresh'})});
   const refreshResult=await refreshed.json().catch(()=>({}));if(!refreshed.ok||!refreshResult.ok)throw new Error(refreshResult.error||'Programmation des rappels impossible.');
-  const test=await fetch(edge,{method:'POST',headers,body:JSON.stringify({action:'test_push'})});
-  const testResult=await test.json().catch(()=>({}));if(!test.ok||!testResult.ok)throw new Error(testResult.error||'Le test de notification a échoué.');
-  setStatus((renewedSubscription?'Ancienne inscription renouvelée. ':'')+'Appareil enregistré. Le service push a accepté le test ('+testResult.accepted+' appareil(s)). Les demandes et rappels sont envoyés en arrière-plan lorsque les autorisations et la connexion du téléphone le permettent.');
+  const sendDeviceTest=async()=>{
+   const response=await fetch(edge,{method:'POST',headers,body:JSON.stringify({action:'test_push',endpoint:subscription.endpoint})});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok||!data.ok)throw new Error(data.error||'Le test de notification a échoué.');
+   return data;
+  };
+  let testResult=await sendDeviceTest();
+  if(Number(testResult.accepted||0)<1&&!renewedSubscription){
+   const removed=await fetch(edge,{method:'POST',headers,body:JSON.stringify({action:'unsubscribe',endpoint:subscription.endpoint})});
+   const removedResult=await removed.json().catch(()=>({}));
+   if(!removed.ok||!removedResult.ok)throw new Error(removedResult.error||'Impossible de renouveler cette inscription de notification.');
+   const unsubscribed=await subscription.unsubscribe();
+   if(!unsubscribed)throw new Error('Le téléphone n’a pas pu renouveler son inscription aux notifications.');
+   subscription=await ready.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});
+   const savedAgain=await fetch(edge,{method:'POST',headers,body:JSON.stringify({action:'subscribe',subscription:subscription.toJSON()})});
+   const savedAgainResult=await savedAgain.json().catch(()=>({}));
+   if(!savedAgain.ok||!savedAgainResult.subscribed)throw new Error(savedAgainResult.error||'La nouvelle inscription n’a pas pu être enregistrée.');
+   const refreshedAgain=await fetch(edge,{method:'POST',headers,body:JSON.stringify({action:'refresh'})});
+   const refreshedAgainResult=await refreshedAgain.json().catch(()=>({}));
+   if(!refreshedAgain.ok||!refreshedAgainResult.ok)throw new Error(refreshedAgainResult.error||'Les rappels ne peuvent pas être reprogrammés.');
+   renewedSubscription=true;
+   testResult=await sendDeviceTest();
+  }
+  if(Number(testResult.accepted||0)<1)throw new Error('Le service Google Push refuse encore cet appareil. La boîte et les données TAHA sont conservées ; vérifiez les autorisations de notifications du téléphone puis réessayez.');
+  setStatus((renewedSubscription?'Inscription de notifications renouvelée. ':'')+'Appareil enregistré. Le service push a accepté le test ('+testResult.accepted+' appareil(s)). Les demandes et rappels sont envoyés en arrière-plan lorsque les autorisations et la connexion du téléphone le permettent.');
   const a=$('adminReminderStatus'),i=$('courseInquiryNotificationStatus');
   if(a&&statusNode!==a)a.textContent='Notifications push activées. Rappels de cours programmés côté serveur.';
   if(i&&statusNode!==i)i.textContent='Notifications push activées sur cet appareil.';
