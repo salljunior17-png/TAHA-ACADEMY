@@ -1,7 +1,7 @@
 (() => {
   'use strict';
-  if (window.__tahaBoxNavigationV7) return;
-  window.__tahaBoxNavigationV6 = true;
+  if (window.__tahaBoxNavigationV8) return;
+  window.__tahaBoxNavigationV8 = true;
 
   const pageIds = ['renseignements','fondateur','alphabet','cours','debutants','quran','vie-spirituelle','emploi-temps','grand-groupe','assistant-ia','espace-eleves','tahaMessenger'];
   const homeIds = ['accueil','tahaHomeBoxes'];
@@ -80,8 +80,8 @@
   }
 
   function install() {
-    if (document.documentElement.dataset.tahaBoxNavigationInstalled === 'v7') return;
-    document.documentElement.dataset.tahaBoxNavigationInstalled = 'v7';
+    if (document.documentElement.dataset.tahaBoxNavigationInstalled === 'v8') return;
+    document.documentElement.dataset.tahaBoxNavigationInstalled = 'v8';
 
     pageIds.forEach(id => {
       const section = byId(id);
@@ -101,7 +101,7 @@
       const origin = event.target instanceof Element ? event.target : null;
       const trigger = origin?.closest('a[href^="#"], [data-taha-open], [data-taha-target]');
       if (!trigger) return;
-      const rawTarget = trigger.getAttribute('data-taha-open') || trigger.getAttribute('data-taha-target') || trigger.getAttribute('href');
+      const rawTarget = trigger.getAttribute('href') || trigger.getAttribute('data-taha-open') || trigger.getAttribute('data-taha-target');
       if (!rawTarget) return;
       const id = rawTarget.startsWith('#') ? rawTarget.slice(1) : rawTarget;
       let decoded;
