@@ -14,10 +14,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="styles.css?v=233">
+  <link rel="stylesheet" href="styles.css?v=234">
     <script src="taha-online-calls.js?v=43" defer></script>
     <script src="app.js?v=361" defer></script>
-    <script src="taha-course-reminders.js?v=7" defer></script>
+    <script src="taha-course-reminders.js?v=8" defer></script>
     <script src="taha-admin-workspaces.js?v=1" defer></script>
     <script src="taha-profile-photos.js?v=5" defer></script>
     <script src="taha-box-navigation.js?v=9" defer></script>
@@ -64,6 +64,17 @@
     </div>
   </section>
 
+        <section class="taha-course-reminder-home course-alert-panel taha-course-alerts-workspace" id="courseAlerts"><div class="taha-dashboard-box-heading"><span class="eyebrow">ACCÈS RAPIDE · RAPPELS DES COURS</span><h3>🔔 Prochains cours à rappeler</h3><p>Les prochains cours apparaissent ici dès l’ouverture. Les noms, horaires personnels et rappels WhatsApp restent réservés à votre session administrateur.</p></div><div class="taha-course-reminder-dashboard-box" id="tahaCourseReminderHome" aria-labelledby="tahaCourseReminderTitle">
+      <div class="section-heading"><div><span class="eyebrow">TAHA ACADEMY · ORGANISATION</span><h2 id="tahaCourseReminderTitle">🔔 Rappels des cours</h2></div><p>Retrouvez ici les prochaines séances et préparez-vous à l’heure.</p></div>
+      <div class="taha-course-reminder-toolbar"><p id="tahaCourseReminderStatus" role="status" aria-live="polite">Chargement des prochains cours…</p><button type="button" class="secondary-btn" id="tahaCourseReminderRefresh">Actualiser</button></div>
+      <div id="tahaCourseReminderList" class="taha-course-reminder-list"><p>Vérification sécurisée de votre session administrateur…</p></div>
+      <p class="taha-course-reminder-note">Les coordonnées et les emplois du temps des élèves ne sont jamais affichés aux visiteurs non connectés. Les rappels WhatsApp sont préparés pour le bon élève depuis votre espace administrateur.</p>
+      <button type="button" class="primary-btn" id="tahaCourseReminderEnable">🔔 Activer les notifications de cours</button>
+      <p id="tahaCourseReminderPushStatus" role="status" aria-live="polite"></p>
+    </div></section>
+
+
+
     <section class="hero" id="accueil">
       <div class="hero-copy">
         <span class="eyebrow">PLATEFORME D’APPRENTISSAGE</span>
@@ -74,14 +85,7 @@
       <div class="hero-art" aria-label="Décoration islamique"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="book" role="img" aria-label="Illustration décorative d’un Mushaf du Noble Coran"><span class="book-ornament">۞</span><span class="book-title">الْقُرْآنُ<br><small>الْكَرِيمُ</small></span><span class="book-caption">مُصْحَفٌ شَرِيفٌ</span></div><span class="star star-one">✦</span><span class="star star-two">✧</span></div>
     </section>
 
-    <section class="taha-course-reminder-home course-alert-panel taha-course-alerts-workspace" id="courseAlerts"><div class="taha-dashboard-box-heading"><span class="eyebrow">TABLEAU DE BORD · RAPPELS INDIVIDUELS</span><h3>🔔 Prochains cours à rappeler</h3><p>Chaque séance affiche l’élève, la matière, la date et l’heure. Le bouton ouvre directement WhatsApp avec le rappel préparé.</p></div><div class="taha-course-reminder-dashboard-box" id="tahaCourseReminderHome" aria-labelledby="tahaCourseReminderTitle">
-      <div class="section-heading"><div><span class="eyebrow">TAHA ACADEMY · ORGANISATION</span><h2 id="tahaCourseReminderTitle">🔔 Rappels des cours</h2></div><p>Retrouvez ici les prochaines séances et préparez-vous à l’heure.</p></div>
-      <div class="taha-course-reminder-toolbar"><p id="tahaCourseReminderStatus" role="status" aria-live="polite">Chargement des prochains cours…</p><button type="button" class="secondary-btn" id="tahaCourseReminderRefresh">Actualiser</button></div>
-      <div id="tahaCourseReminderList" class="taha-course-reminder-list"><p>Connexion à votre espace pour afficher les cours.</p></div>
-      <p class="taha-course-reminder-note">Les rappels automatiques sont prévus 15 minutes avant le début. Activez les notifications sur votre appareil et autorisez TAHA ACADEMY à vous les envoyer.</p>
-      <button type="button" class="primary-btn" id="tahaCourseReminderEnable">🔔 Activer les notifications de cours</button>
-      <p id="tahaCourseReminderPushStatus" role="status" aria-live="polite"></p>
-    </div></section>
+
 
 
 
