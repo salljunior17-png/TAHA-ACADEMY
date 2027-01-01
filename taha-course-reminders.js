@@ -20,10 +20,10 @@
   const box=$('tahaCourseReminderList'),status=$('tahaCourseReminderStatus');
   if(!box)return;
   const client=window.tahaClient;
-  if(!client||!window.currentTahaUser||!window.currentTahaProfile){box.innerHTML='<p>Connectez-vous à votre compte TAHA pour consulter vos cours.</p>';return;}
+  if(!client||!client){box.innerHTML='<p>Connectez-vous à votre compte TAHA pour consulter vos cours.</p>';return;}
   status.textContent='Mise à jour des cours…';
   try{
-   const profile=window.currentTahaProfile,studentId=profile.student_id;
+   const {data:userData}=await client.auth.getUser();const uid=userData?.user?.id;if(!uid)throw new Error('Connectez-vous à votre compte TAHA.');const {data:profile,error:profileError}=await client.from('profiles').select('role,student_id').eq('user_id',uid).maybeSingle();if(profileError)throw profileError;if(!profile)throw new Error('Profil TAHA introuvable.');const studentId=profile.student_id;
    let personalQuery=client.from('student_schedules').select('id,student_id,title,start_at,class_date,lesson_day,reminder_minutes,is_recurring,recurrence_end_date,surah_name,meeting_url');
    if(!isAdmin())personalQuery=personalQuery.eq('student_id',studentId||'00000000-0000-0000-0000-000000000000');
    const [personal,general]=await Promise.all([
