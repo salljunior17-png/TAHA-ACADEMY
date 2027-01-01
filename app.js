@@ -1286,7 +1286,7 @@ async function loadTahaSession(){
  const {data,error:sessionError}=await tahaClient.auth.getSession();
  if(sessionError){
   await tahaClient.auth.signOut({scope:'local'}).catch(()=>{});
-  currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;
+  currentTahaUser=null;currentTahaProfile=null;window.currentTahaProfile=null;currentTahaStudent=null;
   $('authPanel').hidden=false;$('dashboardPanel').hidden=true;
   setAuthMessage('Votre ancienne session a expiré. Connectez-vous à nouveau avec vos identifiants habituels.');
   return;
@@ -1296,14 +1296,14 @@ async function loadTahaSession(){
  currentTahaUser=session.user;
  const {data:profile,error}=await tahaClient.from('profiles').select('user_id,email,role,student_id,photo_path').eq('user_id',session.user.id).maybeSingle();
  if(error||!profile){
-  currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;
+  currentTahaUser=null;currentTahaProfile=null;window.currentTahaProfile=null;currentTahaStudent=null;
   $('dashboardPanel').hidden=true;$('authPanel').hidden=false;
   setAuthMessage('Profil non trouvé. Contactez l’administrateur TAHA.');
   return;
  }
  // Une session élève déjà vérifiée est conservée de façon sécurisée par Supabase.
  // L'élève ne ressaisit son code qu'après une déconnexion volontaire ou l'expiration réelle de sa session.
- currentTahaProfile=profile;
+ currentTahaProfile=profile;window.currentTahaProfile=profile;
   await startTahaPresence(profile,session.user);
   // Fail closed: never let an unlinked student account open an unassigned or shared student folder.
   if(['student','parent'].includes(profile.role)&&!profile.student_id){
@@ -1534,7 +1534,7 @@ $('closeTahaBooks')?.addEventListener('click',()=>{
 });
 
 $('enableAdminCourseAlerts')?.addEventListener('click',()=>activateTahaBackgroundPush($('adminReminderStatus')));
-$('logoutBtn')?.addEventListener('click',async()=>{tahaStudentCodeVerifiedThisLoad=false;await stopTahaPresence();await tahaClient.auth.signOut();stopTahaStudentLessonAlerts();stopTahaLessonMasteryAdminAlerts();stopTahaAdminLessonReceiptAlerts();currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;document.body.classList.remove('taha-student-authenticated');$('dashboardPanel').hidden=true;$('authPanel').hidden=false;setAuthMessage('Vous êtes déconnecté.')});
+$('logoutBtn')?.addEventListener('click',async()=>{tahaStudentCodeVerifiedThisLoad=false;await stopTahaPresence();await tahaClient.auth.signOut();stopTahaStudentLessonAlerts();stopTahaLessonMasteryAdminAlerts();stopTahaAdminLessonReceiptAlerts();currentTahaUser=null;currentTahaProfile=null;window.currentTahaProfile=null;currentTahaStudent=null;document.body.classList.remove('taha-student-authenticated');$('dashboardPanel').hidden=true;$('authPanel').hidden=false;setAuthMessage('Vous êtes déconnecté.')});
 async function loadStudentDirectory(){
  const box=$('studentList');
  if(!box||!tahaClient)return;
@@ -3576,7 +3576,7 @@ $('studentForm')?.addEventListener('submit',async e=>{
 });
 tahaClient?.auth.onAuthStateChange((event,session)=>{
  if(!session){
-  currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;
+  currentTahaUser=null;currentTahaProfile=null;window.currentTahaProfile=null;currentTahaStudent=null;
   $('authPanel').hidden=false;$('dashboardPanel').hidden=true;
   return;
  }
@@ -3920,7 +3920,7 @@ document.addEventListener('click',async ev=>{
  function setLanguage(lang){if(!translations[lang])return;current=lang;localStorage.setItem('tahaLanguage',lang);translate()}
  const select=$('tahaLanguageSelect');if(select){select.value=current;select.addEventListener('change',()=>setLanguage(select.value))}
  const auth=$('headerAuthBtn');auth?.addEventListener('click',async()=>{
-  if(currentTahaUser){const {error}=await tahaClient.auth.signOut();if(error){alert('Impossible de fermer la session. Réessayez.');return}currentTahaUser=null;currentTahaProfile=null;currentTahaStudent=null;$('dashboardPanel').hidden=true;$('authPanel').hidden=false;setAuthMessage('Vous êtes déconnecté.');updateHeaderAuth()}
+  if(currentTahaUser){const {error}=await tahaClient.auth.signOut();if(error){alert('Impossible de fermer la session. Réessayez.');return}currentTahaUser=null;currentTahaProfile=null;window.currentTahaProfile=null;currentTahaStudent=null;$('dashboardPanel').hidden=true;$('authPanel').hidden=false;setAuthMessage('Vous êtes déconnecté.');updateHeaderAuth()}
   else{$('espace-eleves').scrollIntoView({behavior:'smooth'});$('loginEmail')?.focus({preventScroll:true})}
  });
  document.addEventListener('click',ev=>{if(ev.target.closest('#logoutBtn'))setTimeout(updateHeaderAuth,0)});
