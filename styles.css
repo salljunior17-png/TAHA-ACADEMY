@@ -3307,3 +3307,118 @@ body.taha-student-authenticated #loginForm{display:none!important;}
 .taha-google-meet-missing{padding:10px 12px;border-radius:10px;background:#fff8e9;color:#795b20!important}
 .taha-google-meet-admin-card .secondary-btn{align-self:flex-start}
 @media(max-width:560px){.taha-google-meet-student-card,.taha-google-meet-admin-card{padding:14px;border-radius:15px}.taha-google-meet-join{width:100%;text-align:center}}
+
+
+/* TAHA ACADEMY — finition définitive des boîtes pédagogiques carrées */
+.taha-student-box-menu{
+  width:100%!important;max-width:100%!important;box-sizing:border-box!important;
+  margin:18px 0 24px!important;padding:clamp(14px,2.2vw,24px)!important;
+  border:1px solid #dce8df!important;border-radius:22px!important;
+  background:linear-gradient(145deg,#f5faf6 0%,#fffdf8 100%)!important;
+  box-shadow:0 12px 30px rgba(7,61,50,.075)!important;
+}
+.taha-student-box-menu-heading{margin:0 0 20px!important}
+.taha-student-box-menu-heading .eyebrow{color:#ad8b45!important;letter-spacing:.16em!important;font-weight:800!important}
+.taha-student-box-menu-heading h4{color:#073d32!important;font-weight:800!important}
+.taha-student-box-menu-heading p{color:#64766b!important}
+.taha-student-box-menu-grid,
+#studentFolder .taha-student-box-menu-grid{
+  display:grid!important;width:100%!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:clamp(10px,1.4vw,16px)!important;
+  align-items:stretch!important;justify-items:stretch!important;
+}
+.taha-student-box-menu-card,
+#studentFolder .taha-student-box-menu-card{
+  position:relative!important;isolation:isolate!important;
+  display:flex!important;width:100%!important;min-width:0!important;
+  min-height:0!important;height:auto!important;aspect-ratio:1 / 1!important;
+  box-sizing:border-box!important;padding:clamp(10px,1.4vw,16px)!important;
+  flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:clamp(8px,1.1vw,12px)!important;overflow:hidden!important;
+  border:1px solid #d7e5da!important;border-radius:19px!important;
+  background:linear-gradient(155deg,#ffffff 0%,#f6faf6 100%)!important;
+  color:#123f33!important;text-align:center!important;white-space:normal!important;
+  box-shadow:0 5px 16px rgba(7,61,50,.065),inset 0 1px 0 rgba(255,255,255,.9)!important;
+  font:inherit!important;cursor:pointer!important;
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease,background .2s ease!important;
+}
+.taha-student-box-menu-card:before,
+#studentFolder .taha-student-box-menu-card:before{
+  content:"";position:absolute;inset:0 0 auto;height:4px;z-index:-1;
+  background:linear-gradient(90deg,#0c604c,#c5a45c);opacity:.9;
+}
+.taha-student-box-menu-card:hover,
+.taha-student-box-menu-card:focus-visible,
+#studentFolder .taha-student-box-menu-card:hover,
+#studentFolder .taha-student-box-menu-card:focus-visible{
+  transform:translateY(-3px)!important;border-color:#b89a58!important;
+  background:linear-gradient(155deg,#ffffff 0%,#eff7f0 100%)!important;
+  box-shadow:0 12px 26px rgba(7,61,50,.13)!important;
+  outline:2px solid rgba(201,164,92,.45)!important;outline-offset:2px!important;
+}
+.taha-student-box-menu-card:active{transform:scale(.985)!important}
+.taha-student-box-menu-icon,
+#studentFolder .taha-student-box-menu-icon{
+  display:grid!important;place-items:center!important;
+  width:clamp(38px,4.2vw,52px)!important;height:clamp(38px,4.2vw,52px)!important;
+  flex:0 0 auto!important;border:1px solid #e2eadf!important;border-radius:16px!important;
+  background:linear-gradient(145deg,#edf6ee,#fff9e9)!important;
+  color:#0c604c!important;font-size:clamp(21px,2.3vw,28px)!important;
+  box-shadow:0 3px 9px rgba(7,61,50,.055)!important;
+}
+.taha-student-box-menu-copy,
+#studentFolder .taha-student-box-menu-copy{
+  display:flex!important;width:100%!important;min-width:0!important;
+  flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:7px!important;text-align:center!important;
+}
+.taha-student-box-menu-copy b,
+#studentFolder .taha-student-box-menu-copy b{
+  display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:3!important;
+  width:100%!important;max-width:100%!important;overflow:hidden!important;
+  overflow-wrap:anywhere!important;color:#123f33!important;
+  font-size:clamp(11px,1.12vw,14px)!important;font-weight:800!important;
+  line-height:1.32!important;text-align:center!important;
+}
+.taha-student-box-menu-copy small,
+#studentFolder .taha-student-box-menu-copy small{
+  color:#9a7838!important;font-size:clamp(8px,.78vw,10px)!important;
+  font-weight:800!important;letter-spacing:.08em!important;line-height:1.2!important;
+}
+.taha-student-box-back{
+  min-height:44px!important;margin:0 0 16px!important;padding:10px 16px!important;
+  border:1px solid #d7e5da!important;border-radius:12px!important;
+  background:#f2f8f3!important;color:#174638!important;font-weight:800!important;
+}
+#studentFolder .student-box-section[hidden]{display:none!important}
+.taha-student-box-menu[hidden]{display:none!important}
+@media(max-width:900px){
+  .taha-student-box-menu-grid,#studentFolder .taha-student-box-menu-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important
+  }
+}
+@media(max-width:560px){
+  .taha-student-box-menu{padding:12px!important;margin:12px 0 18px!important;border-radius:17px!important}
+  .taha-student-box-menu-heading{margin-bottom:14px!important}
+  .taha-student-box-menu-grid,#studentFolder .taha-student-box-menu-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important
+  }
+  .taha-student-box-menu-card,#studentFolder .taha-student-box-menu-card{
+    aspect-ratio:1 / 1!important;min-height:0!important;padding:9px!important;
+    gap:8px!important;border-radius:15px!important
+  }
+  .taha-student-box-menu-icon,#studentFolder .taha-student-box-menu-icon{
+    width:38px!important;height:38px!important;border-radius:12px!important;font-size:21px!important
+  }
+  .taha-student-box-menu-copy b,#studentFolder .taha-student-box-menu-copy b{font-size:12px!important}
+  .taha-student-box-menu-copy small,#studentFolder .taha-student-box-menu-copy small{font-size:8px!important}
+}
+@media(max-width:340px){
+  .taha-student-box-menu-grid,#studentFolder .taha-student-box-menu-grid{gap:7px!important}
+  .taha-student-box-menu-card,#studentFolder .taha-student-box-menu-card{padding:7px!important}
+  .taha-student-box-menu-copy b,#studentFolder .taha-student-box-menu-copy b{font-size:11px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .taha-student-box-menu-card{transition:none!important}
+}
