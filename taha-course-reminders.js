@@ -83,7 +83,7 @@
     results.forEach(result=>{if(result.error)throw result.error;});
     const personal=(results[0].data||[]).map(row=>({...row,kind:'personal'}));
     const general=(admin?(results[1]?.data||[]):[]).map(row=>({...row,kind:'general'}));
-    const rows=[...personal,...general].map(row=>({...row,next:nextDate(row)})).filter(row=>row.next).sort((a,b)=>a.next-b.next).slice(0,16);
+    const rows=[...personal,...general].map(row=>({...row,next:nextDate(row)})).filter(row=>row.next).sort((a,b)=>a.next-b.next);
     const ids=[...new Set(rows.filter(row=>row.kind==='personal').map(row=>row.student_id).filter(Boolean))];
     const studentsById=new Map();
     if(ids.length){
