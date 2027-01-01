@@ -127,4 +127,50 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install, {once:true});
   else install();
+
+  // Keep the exercise cards in their own independent box. The folder builder
+  // initially places them inside subject details and then clears the exercise
+  // section; move the existing live nodes back without recreating or deleting data.
+  function restoreIndependentExerciseBox() {
+    const root = byId('studentFolder');
+    if (!root) return;
+    const exerciseBox = root.querySelector('.student-box-exercises');
+    if (!exerciseBox || exerciseBox.dataset.tahaExerciseBoxRestored === 'yes') return;
+    const cards = [...root.querySelectorAll('[data-exercise-card]')];
+    if (!cards.length) {
+      exerciseBox.dataset.tahaExerciseBoxRestored = 'yes';
+      return;
+    }
+    let list = exerciseBox.querySelector('.student-box-record-list');
+    if (!list) {
+      list = document.createElement('div');
+      list.className = 'student-box-record-list';
+      exerciseBox.appendChild(list);
+    }
+    cards.forEach(card => list.appendChild(card));
+    root.querySelectorAll('.student-subject-exercise-folder').forEach(folder => {
+      if (!folder.querySelector('[data-exercise-card]')) folder.remove();
+    });
+    const note = exerciseBox.querySelector('p');
+    if (note) note.textContent = 'Tous vos exercices et évaluations sont réunis ici, indépendamment des boîtes Coran et Fiqh.';
+    exerciseBox.dataset.tahaExerciseBoxRestored = 'yes';
+  }
+
+  function watchStudentFolder() {
+    const root = byId('studentFolder');
+    if (!root || root.dataset.tahaExerciseObserver === 'yes') return;
+    root.dataset.tahaExerciseObserver = 'yes';
+    const observer = new MutationObserver(() => {
+      if (root.querySelector('.student-box-exercises')) restoreIndependentExerciseBox();
+    });
+    observer.observe(root, {childList:true, subtree:true});
+    restoreIndependentExerciseBox();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', watchStudentFolder, {once:true});
+  } else {
+    watchStudentFolder();
+  }
+
 })();
