@@ -3584,3 +3584,13 @@ button.taha-student-box-menu-card{
 .taha-course-reminder-info small,.taha-course-no-phone{font-size:.75rem;font-weight:600}
 .taha-course-whatsapp{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap;padding:8px 12px;font-size:.85rem;min-height:36px}
 @media(max-width:620px){.taha-course-reminder-home{padding:12px;margin:12px auto}.taha-course-reminder-card{gap:8px;padding:10px}.taha-course-reminder-date{min-width:100%;display:flex;justify-content:space-between;align-items:center}.taha-course-reminder-card .taha-course-whatsapp{width:100%;text-align:center}}
+
+
+/* TAHA — boîte unifiée et lisible des lecteurs du Coran */
+.quran-reader-audio-box{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,340px);gap:12px 18px;align-items:center;margin:14px 0 18px;padding:16px;border:1px solid #d7e5dc;border-radius:16px;background:linear-gradient(135deg,#f4faf6,#fff);box-shadow:0 4px 16px rgba(17,72,48,.06)}
+.quran-reader-audio-box h3{margin:3px 0 5px;color:#145b3c;font-size:1.1rem}
+.quran-reader-audio-box p{margin:0;color:#52665c;font-size:.92rem;line-height:1.5}
+.quran-reader-audio-box label{display:grid;gap:7px;font-weight:700;color:#174b36}
+.quran-reader-audio-box select{width:100%;min-height:46px;padding:9px 12px;border:1px solid #b8cfc0;border-radius:10px;background:#fff;color:#173d2e;font:inherit}
+.quran-reader-audio-box small{grid-column:1/-1;color:#486657;line-height:1.45}
+@media(max-width:640px){.quran-reader-audio-box{grid-template-columns:minmax(0,1fr);padding:13px}.quran-reader-audio-box small{grid-column:auto}}
