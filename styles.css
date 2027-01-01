@@ -3290,3 +3290,20 @@ body.taha-student-authenticated #loginForm{display:none!important;}
   .taha-student-box-menu-card{padding:7px!important}
   .taha-student-box-menu-copy b{font-size:11px!important}
 }
+
+
+/* Google Meet course links — per-student scheduling and launch */
+.taha-google-meet-student-card,.taha-google-meet-admin-card{
+  display:flex;flex-direction:column;gap:14px;padding:18px;
+  border:1px solid #d9e7dc;border-radius:18px;
+  background:linear-gradient(145deg,#fbfdfb,#f1f7f2);
+  color:#194b3c;box-shadow:0 6px 20px rgba(18,65,46,.06);
+}
+.taha-google-meet-student-card h4,.taha-google-meet-admin-card h4{margin:5px 0;font-size:1.12rem}
+.taha-google-meet-student-card p,.taha-google-meet-admin-card p{margin:4px 0;color:#66766d;line-height:1.55}
+.taha-google-meet-student-details{display:flex;flex-direction:column;gap:7px}
+.taha-google-meet-student-details>span{color:#607369}
+.taha-google-meet-join{align-self:flex-start;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.taha-google-meet-missing{padding:10px 12px;border-radius:10px;background:#fff8e9;color:#795b20!important}
+.taha-google-meet-admin-card .secondary-btn{align-self:flex-start}
+@media(max-width:560px){.taha-google-meet-student-card,.taha-google-meet-admin-card{padding:14px;border-radius:15px}.taha-google-meet-join{width:100%;text-align:center}}
