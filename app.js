@@ -2113,11 +2113,6 @@ async function loadStudentFolder(studentId,adminView=false){
    const label=kind==='photo'?'Photos':kind==='audio'?'Audios':'Vidéos';
    const empty=kind==='photo'?'photo':kind==='audio'?'audio':'vidéo';
    return '<section class="student-subject-media-group"><h6>'+label+' ('+items.length+')</h6>'+(items.length?'<div class="student-subject-media-list">'+items.map(({x,index},i)=>{
-    const renderQuranTrackingLetters=(value,startIndex)=>{
-    const chars=Array.from(String(value||'')),out=[];let index=Number(startIndex)||0;
-    for(const ch of chars){const cp=ch.codePointAt(0);if(/\s/u.test(ch)||cp===0x0640||(cp>=0x0610&&cp<=0x061A)||(cp>=0x064B&&cp<=0x065F)||cp===0x0670||(cp>=0x06D6&&cp<=0x06ED)||(cp>=0x06DD&&cp<=0x06DF)){if(out.length&&((cp>=0x0610&&cp<=0x061A)||(cp>=0x064B&&cp<=0x065F)||cp===0x0670))out[out.length-1].text+=ch;continue;}out.push({index:index++,text:ch});}
-    return '<span aria-hidden="true" style="display:none!important">'+out.map(item=>'<span data-quran-letter="'+item.index+'">'+escapeTaha(item.text)+'</span>').join('')+'</span>';
-   };
    const receipt=lessonReceipts.get(String(x.id));
     const listenControl=adminView?'<p class="lesson-listen-status '+(receipt?'lesson-listen-alert':'')+'">'+(receipt?'❗ Élève a confirmé l’écoute le '+safeDate(receipt.listened_at):'En attente de confirmation d’écoute.')+'</p>':(receipt?'<p class="lesson-listen-status">✓ Vous avez confirmé avoir écouté cette leçon.</p>':'<div class="lesson-listen-control"><button type="button" class="secondary-btn" data-confirm-lesson-listened="'+escapeTaha(x.id)+'">J’ai écouté cette leçon</button><small class="lesson-listen-feedback" role="status"></small></div>');
     const signedAudio=kind==='audio'?(linkedLessonUrls.get(String(x.id))?.audioUrl||''):'';return '<article id="student-lesson-'+escapeTaha(x.id)+'-'+kind+'" class="student-subject-media-item"><b><span class="student-item-number">'+String(i+1).padStart(2,'0')+'.</span> '+escapeTaha(x.lesson_title||label)+'</b><small>'+mediaDateTime(x.created_at||x.lesson_date)+'</small>'+(signedAudio?'<audio controls preload="metadata" playsinline style="display:block;width:100%;margin:10px 0" src="'+escapeTaha(signedAudio)+'">Votre navigateur ne prend pas en charge la lecture audio.</audio>':'')+'<div class="student-subject-media-actions"><button type="button" class="secondary-btn" data-media-kind="'+kind+'" data-open-subject-media="'+index+'">Ouvrir '+(kind==='photo'?'la photo':kind==='audio'?'l’audio':'la vidéo')+'</button>'+(adminView?'<button type="button" class="secondary-btn" data-share-lesson="'+escapeTaha(x.id)+'">↗ Partager</button><button type="button" class="secondary-btn student-media-delete" data-delete-media-kind="'+kind+'" data-delete-subject-media="'+index+'" aria-label="Supprimer ce média">⋮ Supprimer</button>':'')+'</div>'+listenControl+renderMasteryControl(x)+'</article>';
@@ -2156,6 +2151,11 @@ async function loadStudentFolder(studentId,adminView=false){
     const raw=String(value||'');
     for(const ch of Array.from(raw)){const cp=ch.codePointAt(0);if(/\s/u.test(ch)||cp===0x0640||(cp>=0x0610&&cp<=0x061A)||(cp>=0x064B&&cp<=0x065F)||cp===0x0670||(cp>=0x06D6&&cp<=0x06ED)||(cp>=0x06DD&&cp<=0x06DF))continue;quranLetterIndex++;}
     return escapeTaha(raw);
+   };
+   const renderQuranTrackingLetters=(value,startIndex)=>{
+    const chars=Array.from(String(value||'')),out=[];let index=Number(startIndex)||0;
+    for(const ch of chars){const cp=ch.codePointAt(0);if(/\s/u.test(ch)||cp===0x0640||(cp>=0x0610&&cp<=0x061A)||(cp>=0x064B&&cp<=0x065F)||cp===0x0670||(cp>=0x06D6&&cp<=0x06ED)||(cp>=0x06DD&&cp<=0x06DF)){if(out.length&&((cp>=0x0610&&cp<=0x061A)||(cp>=0x064B&&cp<=0x065F)||cp===0x0670))out[out.length-1].text+=ch;continue;}out.push({index:index++,text:ch});}
+    return '<span aria-hidden="true" style="display:none!important">'+out.map(item=>'<span data-quran-letter="'+item.index+'">'+escapeTaha(item.text)+'</span>').join('')+'</span>';
    };
    const receipt=lessonReceipts.get(String(x.id));
    const photoMarkup=linked.photoUrl?'<img class="student-lesson-inline-photo" style="display:block;width:100%;max-width:100%;max-height:420px;object-fit:contain;border-radius:12px;margin:10px 0;background:#f4f4f4" src="'+escapeTaha(linked.photoUrl)+'" alt="Photo de la leçon '+escapeTaha(x.lesson_title||'')+'" loading="lazy">':'';
