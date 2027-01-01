@@ -36,11 +36,11 @@
     const {data:profile,error:profileError}=await client.from('profiles').select('role,student_id').eq('user_id',uid).maybeSingle();
     if(profileError)throw profileError;if(!profile)throw new Error('Profil TAHA introuvable.');
     const admin=['admin','director'].includes(profile.role),studentId=profile.student_id;
-    let personalQuery=client.from('student_schedules').select('id,student_id,title,start_at,end_at,class_date,lesson_day,reminder_minutes,is_recurring,recurrence_end_date,surah_name,meeting_url').order('class_date',{ascending:true,nullsFirst:true}).order('start_at',{ascending:true}).limit(120);
+    let personalQuery=client.from('student_schedules').select('id,student_id,title,start_at,end_at,class_date,lesson_day,reminder_minutes,is_recurring,recurrence_end_date,surah_name,meeting_url').order('class_date',{ascending:true,nullsFirst:true}).order('start_at',{ascending:true}).limit(40);
     if(!admin)personalQuery=personalQuery.eq('student_id',studentId||'00000000-0000-0000-0000-000000000000');
     const [personal,general]=await Promise.all([
      personalQuery,
-     client.from('schedules').select('id,title,class_name,subject,lesson_day,start_time,end_time,reminder_minutes,is_recurring,recurrence_end_date,meeting_url').is('archived_at',null).order('lesson_day',{ascending:true}).order('start_time',{ascending:true}).limit(60)
+     client.from('schedules').select('id,title,class_name,subject,lesson_day,start_time,end_time,reminder_minutes,is_recurring,recurrence_end_date,meeting_url').is('archived_at',null).order('lesson_day',{ascending:true}).order('start_time',{ascending:true}).limit(25)
     ]);
     if(personal.error)throw personal.error;if(general.error)throw general.error;
     const rows=[...(personal.data||[]).map(r=>({...r,kind:'personal'})),...(general.data||[]).map(r=>({...r,kind:'general'}))]
