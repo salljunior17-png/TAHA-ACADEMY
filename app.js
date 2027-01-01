@@ -101,13 +101,13 @@ function buildTahaStudentAccessUrl(studentCode){
   const label=$('loginIdentifierLabel');
   if(label){const labelText=Array.from(label.childNodes).find(node=>node.nodeType===Node.TEXT_NODE);if(labelText)labelText.nodeValue='Code élève ';else label.insertBefore(document.createTextNode('Code élève '),label.firstChild);label.setAttribute('aria-label','Code élève');}
   const field=$('loginEmail');
-  if(field){field.value='';field.placeholder='Code secret à 6 chiffres';field.autocomplete='one-time-code';field.inputMode='text';field.maxLength=13;field.removeAttribute('pattern');field.setAttribute('aria-label','Code secret à 6 chiffres');}
+  if(field){field.value='';field.placeholder='Code TAHA-XXXXXXXX ou code secret à 6 chiffres';field.autocomplete='one-time-code';field.inputMode='text';field.maxLength=13;field.removeAttribute('pattern');field.setAttribute('aria-label','Code secret à 6 chiffres');}
   const password=$('loginPassword');
   if(password){password.required=false;password.disabled=true;password.closest('label')?.setAttribute('hidden','');}
   const submit=$('loginForm')?.querySelector('button[type="submit"]');
   if(submit)submit.textContent='Vérifier le code et accéder';
   const form=$('loginForm');
-  if(form&&!$('studentCodeOnlyNote')){const note=document.createElement('p');note.id='studentCodeOnlyNote';note.className='student-code-only-note';note.textContent='Saisissez votre code secret à 6 chiffres. Vous pouvez aussi le coller directement depuis WhatsApp. Après validation, votre boîte personnelle s’ouvre.';form.insertBefore(note,submit);}
+  if(form&&!$('studentCodeOnlyNote')){const note=document.createElement('p');note.id='studentCodeOnlyNote';note.className='student-code-only-note';note.textContent='Saisissez le code TAHA-XXXXXXXX qui vous a été remis, ou votre code secret à 6 chiffres si vous en avez reçu un. Vous pouvez le coller depuis WhatsApp. Après validation, votre boîte personnelle s’ouvre.';form.insertBefore(note,submit);}
   if(form&&field&&!$('studentCodePasteBtn')){
    const paste=document.createElement('button');paste.type='button';paste.id='studentCodePasteBtn';paste.className='secondary-btn';paste.textContent='📋 Coller mon code élève';
    paste.addEventListener('click',async()=>{
@@ -1526,7 +1526,30 @@ async function loadStudentDirectory(){
     const {data:student,error:studentError}=await tahaClient.from('students').select('*').eq('id',id).maybeSingle();
     if(studentError)throw studentError;
     if(!student)throw new Error('Fiche élève introuvable ou accès refusé.');
-    folder.innerHTML='<div class="folder-header"><div class="folder-student-identity"><div class="folder-student-photo"><span>'+safe((student.full_name||'É').trim().split(/\s+/).map(part=>part.charAt(0)).slice(0,2).join('').toUpperCase())+'</span></div><div><span class="eyebrow">BOÎTE PÉDAGOGIQUE · MODE ADMINISTRATEUR</span><h3>'+safe(student.full_name)+'</h3><p>Fiche élève ouverte · '+safe(student.class_level||'TAHA ACADEMY')+'</p></div></div></div><section class="folder-query-warning" role="status"><b>La fiche élève est accessible.</b><p>Une rubrique avancée a rencontré une erreur pendant son affichage. Les données enregistrées ne sont pas supprimées. Détail technique : '+safe(err?.message||'Erreur de chargement')+'</p><button type="button" class="secondary-btn" id="retryStudentBox">Réessayer le chargement complet</button></section><div class="folder-grid"><article><h4>Informations de l’élève</h4><p>Nom : '+safe(student.full_name)+'</p><p>Classe : '+safe(student.class_level)+'</p><p>Code élève : '+safe(student.student_code)+'</p><p>Téléphone : '+safe(student.phone)+'</p><p>Parent : '+safe(student.guardian_name)+'</p><p>Téléphone parent : '+safe(student.guardian_phone)+'</p><p>Adresse de connexion : '+safe(student.login_email)+'</p><p>Inscription : '+safe(student.start_date)+'</p><p>Statut : '+safe(student.status)+'</p></article></div>';
+    const {data:legacyLessons=[],error:legacyLessonError}=await tahaClient.from('student_lesson_records').select('id,lesson_date,lesson_title,subject,lesson_notes,created_at').eq('student_id',id).order('lesson_date',{ascending:false}).limit(100);
+    const renderFallbackLessons=rows=>(rows||[]).map(row=>'<li><b>'+safe(row.lesson_title||'Leçon sans titre')+'</b><small> · '+safe(row.subject||'Matière non précisée')+' · '+safe(row.lesson_date||'Date non renseignée')+'</small>'+(row.lesson_notes?'<p>'+safe(row.lesson_notes)+'</p>':'')+'</li>').join('');
+    folder.innerHTML='<div class="folder-header"><div class="folder-student-identity"><div class="folder-student-photo"><span>'+safe((student.full_name||'É').trim().split(/\\s+/).map(part=>part.charAt(0)).slice(0,2).join('').toUpperCase())+'</span></div><div><span class="eyebrow">BOÎTE PÉDAGOGIQUE · MODE ADMINISTRATEUR</span><h3>'+safe(student.full_name)+'</h3><p>Fiche élève ouverte · '+safe(student.class_level||'TAHA ACADEMY')+'</p></div></div></div><section class="folder-query-warning" role="status"><b>Une rubrique avancée n’a pas pu s’afficher.</b><p>La fiche et les données de cet élève sont conservées. Détail du chargement : '+safe(err?.message||'Erreur inconnue')+'</p><button type="button" class="secondary-btn" id="retryStudentBox">Réessayer l’affichage complet</button></section><section class="student-box-manager"><h4>Ajouter une leçon à cette boîte</h4><form id="tahaFallbackLessonForm" class="student-box-form"><label>Date de la leçon<input name="lesson_date" type="date" required></label><label>Titre de la leçon<input name="lesson_title" maxlength="180" required placeholder="Ex. Lecture de la sourate Al-Fātiḥa"></label><label>Matière<input name="subject" required list="tahaFallbackSubjects" placeholder="Coran, Fiqh, Laayantè biir"></label><datalist id="tahaFallbackSubjects"><option value="Coran"><option value="Fiqh"><option value="Laayantè biir"></datalist><label>Contenu / consignes<textarea name="lesson_notes" rows="4" placeholder="Écrivez la leçon ou les consignes pour l’élève…"></textarea></label><button class="primary-btn" type="submit">Enregistrer et publier la leçon</button><p id="tahaFallbackLessonStatus" role="status" aria-live="polite"></p></form><h4>Leçons déjà enregistrées</h4><p id="tahaFallbackLessonReadError">'+(legacyLessonError?'Lecture des leçons impossible : '+safe(legacyLessonError.message):'')+'</p><ul id="tahaFallbackLessonList">'+renderFallbackLessons(legacyLessons)+'</ul></section><div class="folder-grid"><article><h4>Informations de l’élève</h4><p>Nom : '+safe(student.full_name)+'</p><p>Classe : '+safe(student.class_level)+'</p><p>Code élève : '+safe(student.student_code)+'</p><p>Adresse de connexion : '+safe(student.login_email)+'</p><p>Statut : '+safe(student.status)+'</p></article></div>';
+    const fallbackForm=folder.querySelector('#tahaFallbackLessonForm');
+    const fallbackDate=fallbackForm?.elements.lesson_date;
+    if(fallbackDate)fallbackDate.value=new Date().toISOString().slice(0,10);
+    fallbackForm?.addEventListener('submit',async event=>{
+     event.preventDefault();
+     const submit=fallbackForm.querySelector('[type="submit"]'),status=folder.querySelector('#tahaFallbackLessonStatus');
+     const values=new FormData(fallbackForm);
+     const title=String(values.get('lesson_title')||'').trim(),subject=String(values.get('subject')||'').trim();
+     if(!title||!subject){status.textContent='Le titre et la matière sont obligatoires.';return;}
+     submit.disabled=true;status.textContent='Enregistrement de la leçon…';
+     try{
+      const {error:saveError}=await tahaClient.from('student_lesson_records').insert({student_id:id,lesson_date:values.get('lesson_date'),lesson_title:title,subject,lesson_notes:String(values.get('lesson_notes')||'').trim(),attendance_status:'present',progress_percent:0,created_by:currentTahaUser?.id||null});
+      if(saveError)throw saveError;
+      const {data:updated,error:readError}=await tahaClient.from('student_lesson_records').select('id,lesson_date,lesson_title,subject,lesson_notes,created_at').eq('student_id',id).order('lesson_date',{ascending:false}).limit(100);
+      if(readError)throw readError;
+      const list=folder.querySelector('#tahaFallbackLessonList');if(list)list.innerHTML=renderFallbackLessons(updated);
+      fallbackForm.reset();if(fallbackDate)fallbackDate.value=new Date().toISOString().slice(0,10);
+      status.textContent='✓ Leçon enregistrée dans le dossier de '+student.full_name+'. Elle est maintenant visible dans la liste ci-dessus.';
+     }catch(saveError){status.textContent='Enregistrement refusé : '+(saveError?.message||'erreur inconnue');}
+     finally{submit.disabled=false;}
+    });
     folder.querySelector('#retryStudentBox')?.addEventListener('click',()=>openStudentBox(id,section));
    }catch(fallbackError){
     folder.innerHTML='<div class="folder-error" role="alert"><b>Impossible d’ouvrir cette boîte.</b><p>'+safe(fallbackError?.message||err?.message||'Erreur de chargement')+'</p><button type="button" class="secondary-btn" id="retryStudentBox">Réessayer</button></div>';
@@ -1565,7 +1588,7 @@ async function loadStudentDirectory(){
   const s=students.find(x=>String(x.id)===String(btn.dataset.shareStudent));if(!s)return;
   const link=buildTahaStudentAccessUrl(s.student_code);
   const code=s.student_code||'À attribuer';
-  const message='Bonjour '+(s.first_name||s.full_name||'')+', voici votre lien personnel TAHA ACADEMY.\\n\\nOuvrez simplement ce lien : '+link+'\\nVotre code sera déjà renseigné et la connexion ouvrira votre propre boîte pédagogique. Ne transférez pas ce lien à une autre personne.';
+  const message='Bonjour '+(s.first_name||s.full_name||'')+', voici votre accès personnel TAHA ACADEMY.\\n\\nLien : '+link+'\\nCode élève : '+code+'\\nSaisissez ce code dans le champ de connexion. Les anciens codes TAHA-XXXXXXXX restent acceptés. Ce code est personnel : ne le partagez pas.';
   const phone=tahaWhatsAppNumber(s.phone||s.guardian_phone||'');
   if(!s.student_code){alert('Aucun code élève n’est attribué à cet élève. Attribuez d’abord son code dans sa fiche.');return;}
   if(phone)window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank','noopener');
@@ -2019,7 +2042,7 @@ async function loadStudentFolder(studentId,adminView=false){
   const access=document.createElement('section');access.className='student-access-admin-card';
   const accessUrl=buildTahaStudentAccessUrl(s.student_code);
   const accessPhone=tahaWhatsAppNumber(s.guardian_phone||s.phone||'');
-  access.innerHTML='<span class="eyebrow">ACCÈS INDIVIDUEL · ADMINISTRATEUR</span><h4>Lien personnel de cet élève</h4><p>Adresse de connexion : <b>'+escapeTaha(s.login_email||s.email||'Non renseignée')+'</b></p><p>Code élève : <b>'+escapeTaha(s.student_code||'Non attribué')+'</b></p><p>Ce lien préremplit le code. Le mot de passe doit être remis séparément à l’élève ou à son parent.</p><div class="student-access-admin-actions"><a class="primary-btn" href="'+escapeTaha(accessUrl)+'" target="_blank" rel="noreferrer">Ouvrir son lien individuel</a><button type="button" class="secondary-btn" data-copy-student-access>Copier le lien personnel</button><button type="button" class="secondary-btn" data-copy-student-code>Copier le code élève</button>'+(accessPhone?'<button type="button" class="secondary-btn" data-whatsapp-student-access>Envoyer le lien sur WhatsApp</button>':'<span class="student-access-no-phone">Numéro WhatsApp de l’élève ou du parent à renseigner.</span>')+'</div>';
+  access.innerHTML='<span class="eyebrow">ACCÈS INDIVIDUEL · ADMINISTRATEUR</span><h4>Lien personnel de cet élève</h4><p>Adresse de connexion : <b>'+escapeTaha(s.login_email||s.email||'Non renseignée')+'</b></p><p>Code élève : <b>'+escapeTaha(s.student_code||'Non attribué')+'</b></p><p>Le code élève doit être transmis séparément et saisi sur l’écran de connexion. Ne partagez jamais un code avec une autre personne.</p><div class="student-access-admin-actions"><a class="primary-btn" href="'+escapeTaha(accessUrl)+'" target="_blank" rel="noreferrer">Ouvrir son lien individuel</a><button type="button" class="secondary-btn" data-copy-student-access>Copier le lien personnel</button><button type="button" class="secondary-btn" data-copy-student-code>Copier le code élève</button>'+(accessPhone?'<button type="button" class="secondary-btn" data-whatsapp-student-access>Envoyer le lien sur WhatsApp</button>':'<span class="student-access-no-phone">Numéro WhatsApp de l’élève ou du parent à renseigner.</span>')+'</div>';
   folderGrid.prepend(access);
   access.querySelector('[data-copy-student-access]')?.addEventListener('click',async()=>{
    try{await navigator.clipboard.writeText(accessUrl);alert('Lien individuel copié.');}catch{prompt('Copiez le lien individuel :',accessUrl);}
