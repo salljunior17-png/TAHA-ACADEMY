@@ -4207,10 +4207,20 @@ async function loadTahaStudentStudioMedia(studentId){
  // exactement le même chemin, sans concurrence entre plusieurs gestionnaires.
  try{if(typeof loadStudentFolder==="function")window.loadStudentFolder=loadStudentFolder;}catch(_){}
  let openingId=null;
+ let pendingOpenRequest=null;
  async function openBox(id,section){
   id=String(id||"").trim();
   section=String(section||"info").trim()||"info";
   if(!id)return;
+  // Une seule boîte peut modifier #studentFolder à la fois. Les clics
+  // pendant un chargement sont mis en file au lieu de lancer deux rendus concurrents.
+  if(openingId){
+   pendingOpenRequest={id,section};
+   const activeFolder=document.getElementById("studentFolder");
+   const activeStatus=activeFolder?.querySelector('[role="status"]');
+   if(activeStatus)activeStatus.textContent="Demande reçue : la boîte sélectionnée s’ouvrira juste après le chargement actuel.";
+   return;
+  }
   // Résoudre le chargeur depuis la portée globale classique OU depuis window.
   // Selon le mode de chargement du script, une déclaration de fonction peut être
   // accessible lexicalement sans être exposée comme propriété window.
@@ -4271,7 +4281,14 @@ async function loadTahaStudentStudioMedia(studentId){
     }
     folder.scrollIntoView({behavior:"smooth",block:"start"});
    }
-  }finally{openingId=null;}
+  }finally{
+   openingId=null;
+   const next=pendingOpenRequest;
+   pendingOpenRequest=null;
+   if(next&&(next.id!==id||next.section!==section)){
+    setTimeout(()=>void openBox(next.id,next.section),0);
+   }
+  }
  }
  document.addEventListener("click",event=>{
   const trigger=event.target.closest("#studentList button[data-student][data-student-section], #studentList button.student-open-full[data-student]");
