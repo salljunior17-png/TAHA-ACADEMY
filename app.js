@@ -2061,7 +2061,7 @@ async function loadStudentFolder(studentId,adminView=false){
  folderRoot.querySelector('#tahaStudentBoxRequestAudioCall')?.addEventListener('click',event=>window.requestTahaTeacherCall?.('audio',event.currentTarget));
  folderRoot.querySelectorAll('[data-folder-call]').forEach(btn=>btn.addEventListener('click',()=>window.createTahaStudentCallInvite?.(s,btn.dataset.folderCall)));
  if(adminView&&folderGrid){
-  const access=document.createElement('section');access.className='student-access-admin-card';
+  const access=document.createElement('section');access.className='student-access-admin-card student-box-section student-box-info';access.id='student-box-info';
   const accessUrl=buildTahaStudentAccessUrl(s.student_code);
   const accessPhone=tahaWhatsAppNumber(s.guardian_phone||s.phone||'');
   access.innerHTML='<span class="eyebrow">ACCÈS INDIVIDUEL · ADMINISTRATEUR</span><h4>Lien personnel de cet élève</h4><p>Adresse de connexion : <b>'+escapeTaha(s.login_email||s.email||'Non renseignée')+'</b></p><p>Code élève : <b>'+escapeTaha(s.student_code||'Non attribué')+'</b></p><p>Le code élève doit être transmis séparément et saisi sur l’écran de connexion. Ne partagez jamais un code avec une autre personne.</p><div class="student-access-admin-actions"><a class="primary-btn" href="'+escapeTaha(accessUrl)+'" target="_blank" rel="noreferrer">Ouvrir son lien individuel</a><button type="button" class="secondary-btn" data-copy-student-access>Copier le lien personnel</button><button type="button" class="secondary-btn" data-copy-student-code>Copier le code élève</button>'+(accessPhone?'<button type="button" class="secondary-btn" data-whatsapp-student-access>Envoyer le lien sur WhatsApp</button>':'<span class="student-access-no-phone">Numéro WhatsApp de l’élève ou du parent à renseigner.</span>')+'</div>';
@@ -2688,6 +2688,7 @@ async function loadStudentFolder(studentId,adminView=false){
     });
    }
    // Un menu de boîtes indépendantes : chaque rubrique s’ouvre seule et possède son retour.
+   folderRoot.querySelector('.taha-student-box-menu')?.remove();
    const boxMenu=document.createElement('section');
    boxMenu.className='taha-student-box-menu';
    boxMenu.setAttribute('aria-label','Mes boîtes pédagogiques');
@@ -2712,7 +2713,7 @@ async function loadStudentFolder(studentId,adminView=false){
    // étaient oubliées car elles n'avaient pas la classe student-box-section.
    const usedBoxIds=new Set([...folderGrid.children].map(el=>el.id).filter(Boolean));
    [...folderGrid.children].forEach((panel,index)=>{
-    if(panel.tagName==='ARTICLE'&&!panel.classList.contains('student-box-section')){
+    if((panel.tagName==='ARTICLE'||panel.classList.contains('student-access-admin-card'))&&!panel.classList.contains('student-box-section')){
      panel.classList.add('student-box-section');
     }
     if(panel.classList.contains('student-box-section')&&!panel.id){
