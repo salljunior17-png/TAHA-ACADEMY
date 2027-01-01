@@ -1558,7 +1558,7 @@ body.taha-student-entry:has(#authPanel:not([hidden])) #loginForm{width:100%;marg
 body.taha-page-mode main>.hero,body.taha-page-mode main>.taha-home-boxes{display:none!important}
 body.taha-page-mode main>.callout{display:none!important}
 body.taha-home-mode main>.hero,body.taha-home-mode main>.taha-home-boxes{display:block}
-body.taha-home-mode main>section:not(.hero):not(.taha-home-boxes){display:none!important}
+body.taha-home-mode main>section:not(.hero):not(.taha-home-boxes):not(.taha-course-reminder-home){display:none!important}
 body.taha-home-mode main>.callout{display:none!important}
 @media(max-width:1000px){.taha-home-box-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:720px){.taha-home-box-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.taha-home-box{min-height:190px;padding:15px;border-radius:16px}.taha-home-box-icon{width:41px;height:41px;margin-bottom:11px}.taha-home-box h3{font-size:15px}.taha-home-box p{font-size:11px}}
@@ -3723,3 +3723,7 @@ button.taha-student-box-menu-card{
 @media(max-width:390px){
  .dashboard-quicklinks,.dashboard-action-launcher{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Les prochains cours sont visibles sur l’accueil, et restent masqués dans les pages internes */
+body.taha-home-mode main>.taha-course-reminder-home{display:block!important}
+body.taha-page-mode main>.taha-course-reminder-home{display:none!important}
