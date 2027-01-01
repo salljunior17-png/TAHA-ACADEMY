@@ -695,7 +695,7 @@ async function loadTahaQuranPageReciters(){
   select.value=String(preferred.id);tahaQuranPageRecitersLoaded=true;
   const status=$('quranPageReciterStatus');if(status)status.textContent=reciters.length+' récitateurs disponibles. Le choix s’applique à la lecture du Mushaf.';
  }catch(error){
-  select.innerHTML='<option value="7">Mahmoud Khalil Al-Husary · Murattal</option>';
+  select.innerHTML='<option value="6">Mahmoud Khalil Al-Husary · Murattal</option>';
   const status=$('quranPageReciterStatus');if(status)status.textContent='Catalogue momentanément indisponible. Le lecteur Al-Husary reste disponible. '+(error.message||'');
  }
 }
@@ -713,7 +713,7 @@ async function fetchTahaQuranChapterTrack(chapter,reciterId){
 }
 async function prepareTahaQuranFollowPage(page){
  const verses=await fetchTahaQuranFollowPage(page);
- const reciterId=Number($('quranPageReciter')?.value||7);
+ const reciterId=Number($('quranPageReciter')?.value||6);
  renderTahaQuranFollowWords(verses);
  const tracks=new Map(),sequence=[];
  for(const verse of verses){
