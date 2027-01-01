@@ -36,9 +36,9 @@
    const studentIds=[...new Set(rows.filter(r=>r.kind==='personal').map(r=>r.student_id).filter(Boolean))];
    const studentNames=new Map();
    if(studentIds.length){
-    const {data:students,error:studentsError}=await client.from('students').select('*').in('id',studentIds);
+    const {data:students,error:studentsError}=await client.from('students').select('id,full_name,phone,guardian_phone,emergency_contact_phone,whatsapp_link').in('id',studentIds);
     if(studentsError)throw studentsError;
-    (students||[]).forEach(st=>studentNames.set(st.id,{name:st.full_name,phone:st.phone||st.phone_number||st.telephone||st.whatsapp||st.mobile||st.contact_phone||''}));
+    (students||[]).forEach(st=>studentNames.set(st.id,{name:st.full_name,phone:st.phone||st.guardian_phone||st.emergency_contact_phone||st.whatsapp_link||''}));
    }
    if(!rows.length){box.innerHTML='<p>Aucun cours programmé pour les prochains jours. Les nouveaux cours apparaîtront ici automatiquement.</p>';status.textContent='Aucun cours à venir.';return;}
    box.innerHTML=rows.map(r=>{
@@ -47,7 +47,7 @@
     const title=r.title||r.subject||'Cours TAHA ACADEMY';
     const studentRecord=r.kind==='personal'?studentNames.get(r.student_id):null;
     const studentName=studentRecord?.name|| (r.kind==='personal'?'Élève non identifié':'');
-    let studentPhone=String(studentRecord?.phone||'').replace(/[^0-9+]/g,'');
+    let studentPhone=String(studentRecord?.phone||'');\n    if(/^https?:\\/\\//i.test(studentPhone)){try{studentPhone=new URL(studentPhone).pathname.split('/').filter(Boolean).pop()||'';}catch{studentPhone='';}}\n    studentPhone=studentPhone.replace(/[^0-9+]/g,'');
     if(studentPhone.startsWith('00'))studentPhone=studentPhone.slice(2);
     if(/^7[0-9]{8}$/.test(studentPhone))studentPhone='221'+studentPhone;
     studentPhone=studentPhone.replace(/\D/g,'');
