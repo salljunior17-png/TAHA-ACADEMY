@@ -3594,3 +3594,59 @@ button.taha-student-box-menu-card{
 .quran-reader-audio-box select{width:100%;min-height:46px;padding:9px 12px;border:1px solid #b8cfc0;border-radius:10px;background:#fff;color:#173d2e;font:inherit}
 .quran-reader-audio-box small{grid-column:1/-1;color:#486657;line-height:1.45}
 @media(max-width:640px){.quran-reader-audio-box{grid-template-columns:minmax(0,1fr);padding:13px}.quran-reader-audio-box small{grid-column:auto}}
+
+
+/* Organisation des trois espaces pédagogiques — cartes distinctes et sans débordement */
+.dashboard-quicklinks{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));
+  align-items:stretch;
+  gap:9px;
+  min-width:0;
+}
+.dashboard-quicklinks>b{grid-column:1/-1}
+.dashboard-quicklinks>a{
+  display:flex;align-items:center;min-width:0;min-height:42px;
+  line-height:1.4;overflow-wrap:anywhere;white-space:normal;
+}
+#tahaMasterclassBox,#tahaCallModule,#studentDirectory,#studentList{
+  box-sizing:border-box;max-width:100%;min-width:0;
+}
+.taha-masterclass-box,.taha-call-module{
+  width:100%;min-width:0;overflow:hidden;
+}
+.taha-masterclass-box>*,
+.taha-call-module>*,
+.taha-call-admin-panel>*,
+.taha-call-student-panel>*{min-width:0;max-width:100%}
+.taha-masterclass-box h3,.taha-masterclass-box p,
+.taha-call-module h3,.taha-call-module p,
+.student-directory-heading h3,.student-directory-heading p{
+  overflow-wrap:anywhere;
+}
+.taha-masterclass-actions>*,
+.taha-call-module button,
+.taha-call-module a{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.taha-call-create-form,
+.taha-call-admin-columns,
+.taha-call-invite-actions,
+.taha-call-stage{min-width:0;max-width:100%}
+.taha-call-admin-columns>div,
+.taha-call-stage>*{min-width:0;max-width:100%}
+#studentDirectory{
+  padding:20px;margin-top:26px;border:1px solid #dce8df;
+  border-radius:18px;background:linear-gradient(135deg,#f7fbf7,#fff);
+}
+#studentList{grid-template-columns:repeat(2,minmax(0,1fr))}
+#studentList>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+@media(max-width:760px){
+  .dashboard-quicklinks{grid-template-columns:repeat(2,minmax(0,1fr));padding:11px}
+  .dashboard-quicklinks>a{font-size:11px;padding:9px}
+  #studentDirectory{padding:14px}
+  #studentList{grid-template-columns:minmax(0,1fr)}
+  .taha-call-create-form,.taha-call-admin-columns,.taha-call-invite-actions{grid-template-columns:minmax(0,1fr)}
+  .taha-call-heading,.taha-call-subheading{align-items:flex-start;flex-wrap:wrap}
+}
+@media(max-width:380px){
+  .dashboard-quicklinks{grid-template-columns:minmax(0,1fr)}
+}
