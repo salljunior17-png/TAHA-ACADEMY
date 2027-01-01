@@ -1,9 +1,9 @@
 (() => {
   'use strict';
-  if (window.__tahaBoxNavigationV4) return;
-  window.__tahaBoxNavigationV4 = true;
+  if (window.__tahaBoxNavigationV5) return;
+  window.__tahaBoxNavigationV5 = true;
 
-  const pageIds = ['renseignements','fondateur','alphabet','cours','debutants','quran','vie-spirituelle','emploi-temps','grand-groupe','assistant-ia','espace-eleves'];
+  const pageIds = ['renseignements','fondateur','alphabet','cours','debutants','quran','vie-spirituelle','emploi-temps','grand-groupe','assistant-ia','espace-eleves','tahaMessenger'];
   const homeIds = ['accueil','tahaHomeBoxes'];
   let boxesOpen = false;
   const boxesButton = () => byId('tahaOpenAllBoxes');
@@ -77,12 +77,12 @@
   }
 
   function install() {
-    if (document.documentElement.dataset.tahaBoxNavigationInstalled === 'v4') return;
-    document.documentElement.dataset.tahaBoxNavigationInstalled = 'v4';
+    if (document.documentElement.dataset.tahaBoxNavigationInstalled === 'v5') return;
+    document.documentElement.dataset.tahaBoxNavigationInstalled = 'v5';
 
     pageIds.forEach(id => {
       const section = byId(id);
-      if (!section || id === 'espace-eleves' || section.querySelector(':scope > .taha-section-back')) return;
+      if (!section || id === 'espace-eleves' || id === 'tahaMessenger' || section.querySelector(':scope > .taha-section-back')) return;
       const back = document.createElement('button');
       back.type = 'button';
       back.className = 'taha-section-back secondary-btn';
@@ -120,6 +120,8 @@
       const button = boxesButton(); if (button) { button.setAttribute('aria-expanded', String(boxesOpen)); button.textContent = boxesOpen ? 'Masquer les espaces' : 'Ouvrir toutes les boîtes'; }
       if (boxesOpen) grid?.scrollIntoView({behavior:'smooth',block:'start'});
     });
+
+    byId('tahaMessengerBack')?.addEventListener('click', () => { boxesOpen = true; showHome('push'); });
 
     document.querySelector('.brand[href="#"], .brand[href="#accueil"]')?.addEventListener('click', event => {
       event.preventDefault();
