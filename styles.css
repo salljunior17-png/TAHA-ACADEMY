@@ -3791,3 +3791,17 @@ label{color:#72551f}
 @media(prefers-reduced-motion:no-preference){
  .taha-home-box{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
 }
+
+/* TAHA admin dashboard: one focused workspace at a time */
+.taha-admin-workspace-launcher{margin:16px 0 22px;padding:20px;border:1px solid #dfd2ad;border-radius:20px;background:linear-gradient(145deg,#fffefa,#f3f7ef);box-shadow:0 10px 28px rgba(10,49,39,.06)}
+.taha-admin-workspace-launcher .taha-dashboard-box-heading h3{margin:5px 0;color:var(--deep)}
+.taha-admin-workspace-launcher .taha-dashboard-box-heading p{max-width:760px;color:var(--muted);font-size:13px;line-height:1.65}
+.taha-admin-workspace-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-top:16px}
+.taha-admin-workspace-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:145px;padding:15px;border:1px solid #e4d8b9;border-radius:15px;background:#fff;color:var(--deep);text-align:left;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}
+.taha-admin-workspace-card:hover{transform:translateY(-2px);border-color:#bd9b55;box-shadow:0 8px 20px rgba(10,49,39,.08)}
+.taha-admin-workspace-card>span{font-size:24px}.taha-admin-workspace-card>b{font-size:13px}.taha-admin-workspace-card>small{color:var(--muted);font-size:11px;line-height:1.5}.taha-admin-workspace-card>strong{margin-top:auto;color:#8a682b;font-size:11px}
+.taha-admin-workspace-status{margin:12px 0 0;color:#6b5a35;font-size:12px}
+.taha-admin-workspace-back{margin:0 0 15px}
+.taha-admin-workspace-launcher[hidden]{display:none!important}
+@media(max-width:900px){.taha-admin-workspace-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){.taha-admin-workspace-grid{grid-template-columns:1fr}.taha-admin-workspace-card{min-height:112px}}
