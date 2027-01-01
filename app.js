@@ -89,7 +89,7 @@ $('loginForm')?.addEventListener('submit',async e=>{
  }finally{if(button)button.disabled=false}
 });
 
-function tahaWhatsAppNumber(value){let n=String(value||'').replace(/[^0-9]/g,'');if(n.startsWith('00'))n=n.slice(2);if(n.length===9&&/^[37]/.test(n))n='221'+n;return n.length>=11&&n.startsWith('221')?n:n;}
+function tahaWhatsAppNumber(value){let n=String(value||'').replace(/[^0-9]/g,'');if(n.startsWith('00'))n=n.slice(2);if(n.length===9&&/^[37]/.test(n))n='221'+n;return /^221[37]\d{8}$/.test(n)?n:'';}
 function buildTahaStudentAccessUrl(studentCode){
  // Toujours pointer vers le domaine qui sert réellement l'application, y compris après un changement d'alias Vercel.
  // Le code n'est jamais placé dans l'URL : l'élève le saisit dans le formulaire sécurisé.
@@ -1558,7 +1558,7 @@ async function loadStudentDirectory(){
   return '<article class="student-row-card student-profile-card" data-student-card="'+escapeTaha(s.id)+'">'+
    '<div class="student-card-photo"><img data-student-photo="'+escapeTaha(s.id)+'" alt="Photo de '+escapeTaha(s.full_name)+'" hidden><span class="student-avatar-fallback">'+escapeTaha(initials)+'</span><span class="student-profile-status '+(s.status==='active'?'is-active':'is-inactive')+'">'+(s.status==='active'?'Actif':'Archivé')+'</span><span class="student-online-indicator is-offline" data-student-online>Hors ligne</span></div>'+
    '<div class="student-profile-identity"><span class="student-profile-kicker">BOÎTE PÉDAGOGIQUE INDIVIDUELLE</span><h4>'+escapeTaha(s.full_name)+'</h4><p>'+escapeTaha(s.class_level||'Classe à renseigner')+' · '+escapeTaha(s.age?s.age+' ans':'Âge à renseigner')+'</p></div>'+
-   '<div class="student-profile-details"><span>Parent : '+escapeTaha(s.guardian_name||'À renseigner')+'</span><span>Contact élève : '+escapeTaha(s.student_phone||s.phone||'Non renseigné')+'</span><span>Code : '+escapeTaha(s.student_code||'Non attribué')+'</span></div>'+
+   '<div class="student-profile-details"><span>Parent : '+escapeTaha(s.guardian_name||'À renseigner')+'</span><span>WhatsApp élève : '+(wa?'<a href="https://wa.me/'+wa+'" target="_blank" rel="noopener noreferrer">'+escapeTaha(s.phone||s.student_phone||s.guardian_phone)+'</a>':'Numéro à renseigner')+'</span><span>Code : '+escapeTaha(s.student_code||'Non attribué')+'</span></div>'+
    '<div class="student-access-share"><a class="secondary-btn" href="'+escapeTaha(buildTahaStudentAccessUrl(s.student_code))+'" target="_blank" rel="noreferrer">Lien individuel →</a><button type="button" class="secondary-btn" data-share-student="'+escapeTaha(s.id)+'">Envoyer sur WhatsApp</button></div>'+
    '<div class="student-dashboard-reminders" aria-label="Rappels WhatsApp pour '+escapeTaha(studentName)+'">'+(wa?'<a class="primary-btn student-payment-reminder" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(paymentText)+'">💳 Rappeler le paiement</a><a class="secondary-btn student-course-reminder" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(courseText)+'">📚 Rappeler le cours</a>':'<span class="student-reminder-unavailable">Ajoutez le numéro WhatsApp personnel de l’élève pour activer les rappels.</span>')+'</div>'+
 
