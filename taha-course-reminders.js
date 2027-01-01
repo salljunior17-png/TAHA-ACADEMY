@@ -59,18 +59,20 @@
    const box=$('tahaCourseReminderList'),status=$('tahaCourseReminderStatus');
    if(!box||!status)return;
    const client=window.tahaClient;
-   if(!client){status.textContent='Connexion à TAHA requise.';box.innerHTML='<p>Connectez-vous à votre compte pour afficher les cours.</p>';return;}
+   if(!client){status.textContent='Préparation des rappels…';box.innerHTML='<p>Les prochains cours seront chargés dès que votre session TAHA sera prête.</p>';return;}
    status.textContent='Chargement des prochains cours…';
    box.innerHTML='<p>Recherche des séances à venir…</p>';
    try{
     const {data:userData,error:userError}=await client.auth.getUser();
     if(userError)throw userError;
     const uid=userData?.user?.id;
-    if(!uid){status.textContent='Connectez-vous à votre compte TAHA.';box.innerHTML='<p>Les prochains cours apparaîtront après connexion.</p>';return;}
+    if(!uid){status.textContent='Connectez-vous à votre espace administrateur pour afficher les rappels nominatifs.';box.innerHTML='<p>Les rappels nominatifs et les numéros WhatsApp restent privés. Connectez-vous une fois comme administrateur : ils apparaîtront ici, sans que les élèves aient besoin d’ouvrir leur espace.</p>';return;}
     const {data:profile,error:profileError}=await client.from('profiles').select('role,student_id').eq('user_id',uid).maybeSingle();
     if(profileError)throw profileError;
     if(!profile)throw new Error('Profil TAHA introuvable.');
     const admin=['admin','director'].includes(String(profile.role||'').toLowerCase());
+    const reminderHeading=$('courseAlerts');
+    if(reminderHeading)reminderHeading.dataset.tahaReminderAudience=admin?'admin':'student';
     let personalQuery=client.from('student_schedules')
       .select('id,student_id,title,start_at,end_at,class_date,lesson_day,is_recurring,recurrence_end_date,surah_name,meeting_url')
       .order('class_date',{ascending:true,nullsFirst:false}).order('start_at',{ascending:true}).limit(200);
@@ -137,6 +139,16 @@
  window.addEventListener('taha-schedule-updated',()=>load(true));
  window.addEventListener('taha-dashboard-ready',()=>load(true));
  window.addEventListener('taha-auth-ready',()=>load(true));
+ // Supabase restaure parfois la session après l'initialisation de la page : recharger aussitôt.
+ const authClient=window.tahaClient;
+ authClient?.auth.onAuthStateChange((event,session)=>{
+  if(session){setTimeout(()=>load(true),250);}
+  else if(event==='SIGNED_OUT'){
+   const status=$('tahaCourseReminderStatus'),box=$('tahaCourseReminderList');
+   if(status)status.textContent='Session fermée.';
+   if(box)box.innerHTML='<p>Les rappels nominatifs sont réservés à l’espace administrateur connecté.</p>';
+  }
+ });
  document.addEventListener('DOMContentLoaded',()=>{
   setTimeout(()=>load(true),500);
   const dashboard=$('dashboardPanel');
