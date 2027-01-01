@@ -3755,3 +3755,10 @@ main>section.taha-course-reminder-home{display:block;width:calc(100% - clamp(28p
 .taha-course-reminder-home .taha-course-reminder-actions .taha-course-whatsapp{background:#0c8b55;color:white;border-radius:12px;padding:12px 15px;font-weight:800}
 .taha-course-reminder-home .taha-course-no-phone{display:block;color:#9a5b22;background:#fff7e9;padding:10px;border-radius:10px}
 @media(max-width:620px){main>section.taha-course-reminder-home{width:calc(100% - 24px);margin:14px auto;padding:14px}.taha-course-reminder-home .taha-course-reminder-card{min-height:0}}
+
+
+/* Visibilité garantie du tableau des prochains cours sur l'accueil */
+body.taha-home-mode main>#courseAlerts{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:1!important}
+body.taha-page-mode main>#courseAlerts{display:none!important}
+.taha-reminder-jump{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-left:8px;border:1px solid #c9d9cc;border-radius:12px;padding:11px 15px;background:#fff;color:#0c604c;font-weight:800}
+@media(max-width:620px){.taha-reminder-jump{margin:10px 0 0;width:100%}}
