@@ -5,6 +5,8 @@
 
   const pageIds = ['renseignements','fondateur','alphabet','cours','debutants','quran','vie-spirituelle','emploi-temps','grand-groupe','assistant-ia','espace-eleves'];
   const homeIds = ['accueil','tahaHomeBoxes'];
+  let boxesOpen = false;
+  const boxesButton = () => byId('tahaOpenAllBoxes');
   const byId = id => document.getElementById(id);
   let activePage = 'home';
   let navigating = false;
@@ -32,7 +34,8 @@
   function showHome(updateHistory = 'push') {
     activePage = 'home';
     pageIds.forEach(id => { const el = byId(id); if (el) el.hidden = true; });
-    homeIds.forEach(id => { const el = byId(id); if (el) el.hidden = false; });
+    homeIds.forEach(id => { const el = byId(id); if (el) el.hidden = id === 'tahaHomeBoxes' ? !boxesOpen : false; });
+    const openButton = boxesButton(); if (openButton) { openButton.setAttribute('aria-expanded', String(boxesOpen)); openButton.textContent = boxesOpen ? 'Masquer les espaces' : 'Ouvrir toutes les boîtes'; }
     document.querySelectorAll('.taha-section-back').forEach(el => { el.hidden = true; });
     document.querySelector('.callout')?.setAttribute('hidden', '');
     document.body.classList.add('taha-home-mode');
@@ -44,6 +47,7 @@
   function showPage(id, targetId = null, updateHistory = 'push') {
     if (!pageIds.includes(id) || !byId(id)) return showHome(updateHistory);
     activePage = id;
+    boxesOpen = false;
     homeIds.forEach(key => { const el = byId(key); if (el) el.hidden = true; });
     pageIds.forEach(key => { const el = byId(key); if (el) el.hidden = key !== id; });
     document.querySelectorAll('.taha-section-back').forEach(el => {
@@ -108,6 +112,13 @@
         event.preventDefault();
         showPage(id, null, 'push');
       }
+    });
+
+    boxesButton()?.addEventListener('click', () => {
+      boxesOpen = !boxesOpen;
+      const grid = byId('tahaHomeBoxes'); if (grid) grid.hidden = !boxesOpen;
+      const button = boxesButton(); if (button) { button.setAttribute('aria-expanded', String(boxesOpen)); button.textContent = boxesOpen ? 'Masquer les espaces' : 'Ouvrir toutes les boîtes'; }
+      if (boxesOpen) grid?.scrollIntoView({behavior:'smooth',block:'start'});
     });
 
     document.querySelector('.brand[href="#"], .brand[href="#accueil"]')?.addEventListener('click', event => {

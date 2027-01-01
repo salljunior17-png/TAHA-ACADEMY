@@ -3535,3 +3535,23 @@ button.taha-student-box-menu-card{
   .student-inner-boxes>.student-inner-box{border-radius:12px!important;padding:7px!important;gap:6px!important}
   .student-inner-boxes>.student-inner-box>span{width:29px!important;height:29px!important}
 }
+
+
+/* TAHA home redesign: clean presentation first, spaces behind one clear action. */
+#mainNav{display:none!important}
+.topbar .menu-toggle{display:inline-flex!important;align-items:center;justify-content:center}
+#mainNav.open,#mainNav.active{display:flex!important}
+.taha-home-boxes[hidden]{display:none!important}
+.taha-home-box-grid{margin-top:20px}
+.taha-home-heading{max-width:760px;margin:0 auto 20px;text-align:center}
+.taha-home-heading h2{font-size:clamp(24px,4vw,36px);margin:8px 0;color:var(--deep)}
+.taha-home-heading p{color:var(--muted)}
+.taha-open-all-boxes{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;margin-top:12px;padding:14px 24px;border:0;border-radius:14px;background:linear-gradient(135deg,#0c604c,#073d32);color:#fff;font-size:15px;font-weight:900;box-shadow:0 12px 28px rgba(7,61,50,.18);cursor:pointer}
+.taha-open-all-boxes:focus-visible{outline:3px solid #c9a75b;outline-offset:3px}
+.hero-actions .taha-open-all-boxes{flex:0 1 auto}
+.taha-home-box-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.taha-home-box{min-width:0;min-height:190px;padding:20px;border-radius:18px}
+.taha-home-box h3{font-size:18px;line-height:1.35}
+@media(max-width:1050px){.taha-home-box-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.taha-home-box-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.taha-home-box{min-height:165px;padding:14px}.taha-home-box h3{font-size:15px}.taha-home-box p{font-size:12px}.taha-open-all-boxes{width:100%;min-height:52px}}
+@media(max-width:390px){.taha-home-box-grid{gap:8px}.taha-home-box{padding:11px}}
