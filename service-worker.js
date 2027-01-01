@@ -1,4 +1,4 @@
-const CACHE_NAME = "taha-academy-shell-v38";
+const CACHE_NAME = "taha-academy-shell-v39";
 const CORE = ["/", "/index.html", "/manifest.webmanifest", "/icons/taha-192.png", "/icons/taha-512.png"];
 self.addEventListener("message", event => { if (event.data && event.data.type === "TAHA_SKIP_WAITING") self.skipWaiting(); });
 self.addEventListener("install", event => {
