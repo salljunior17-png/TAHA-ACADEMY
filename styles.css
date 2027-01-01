@@ -3422,3 +3422,15 @@ body.taha-student-authenticated #loginForm{display:none!important;}
 @media(prefers-reduced-motion:reduce){
   .taha-student-box-menu-card{transition:none!important}
 }
+
+
+/* Force square layout on actual generated pedagogical buttons */
+button.taha-student-box-menu-card{
+  appearance:none!important;-webkit-appearance:none!important;
+  width:100%!important;height:auto!important;min-height:0!important;
+  aspect-ratio:1 / 1!important;box-sizing:border-box!important;
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+  white-space:normal!important;
+}
+.taha-student-box-menu-grid{display:grid!important;width:100%!important}
