@@ -1,77 +1,126 @@
-/* TAHA ACADEMY — rappels rapides des prochains cours */
+/* TAHA ACADEMY — prochains cours individuels et rappels WhatsApp */
 (()=>{
  'use strict';
  const $=id=>document.getElementById(id);
  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const days=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+ const DAYS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+ const TZ='Africa/Dakar';
  let inFlight=null,lastLoaded=0;
+
+ function dakarParts(date=new Date()){
+  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(date);
+  const out={};parts.forEach(p=>{if(p.type!=='literal')out[p.type]=Number(p.value)});
+  return out;
+ }
+ function dateKey(y,m,d){return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
+ function normalizeDay(value){return String(value||'').trim().toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
  function nextDate(row){
-  const now=new Date(new Date().toLocaleString('en-US',{timeZone:'Africa/Dakar'}));
-  const time=String(row.start_at||row.start_time||'09:00').slice(0,5),[h,m]=time.split(':').map(Number);
-  for(let i=0;i<8;i++){
-   const d=new Date(now);d.setDate(d.getDate()+i);
-   if(row.class_date&&!row.is_recurring&&d.toLocaleDateString('en-CA')!==String(row.class_date).slice(0,10))continue;
-   if(row.lesson_day&&days[d.getDay()]!==String(row.lesson_day).toLocaleLowerCase('fr'))continue;
-   d.setHours(h||0,m||0,0,0);
-   if(row.is_recurring&&row.recurrence_end_date&&d.toLocaleDateString('en-CA')>String(row.recurrence_end_date).slice(0,10))continue;
-   if(d>now)return d;
+  const now=dakarParts(),nowStamp=Date.UTC(now.year,now.month-1,now.day,now.hour,now.minute,now.second);
+  const time=String(row.start_at||row.start_time||'').slice(0,5);
+  const match=time.match(/^(\d{1,2}):(\d{2})$/);
+  if(!match)return null;
+  const hour=Number(match[1]),minute=Number(match[2]);
+  if(hour>23||minute>59)return null;
+  const recurring=row.is_recurring===true;
+  const startDate=String(row.class_date||'').slice(0,10);
+  const endDate=String(row.recurrence_end_date||'').slice(0,10);
+  const day=normalizeDay(row.lesson_day);
+  for(let offset=0;offset<=14;offset++){
+   const candidate=new Date(Date.UTC(now.year,now.month-1,now.day+offset));
+   const y=candidate.getUTCFullYear(),m=candidate.getUTCMonth()+1,d=candidate.getUTCDate();
+   const key=dateKey(y,m,d),weekday=DAYS[candidate.getUTCDay()];
+   if(startDate&&key<startDate)continue;
+   if(!recurring&&startDate&&key!==startDate)continue;
+   if(day&&normalizeDay(weekday)!==day)continue;
+   if(endDate&&key>endDate)continue;
+   const stamp=Date.UTC(y,m-1,d,hour,minute,0);
+   if(stamp>nowStamp)return new Date(stamp);
   }
   return null;
  }
- function phoneNumber(value){
-  let n=String(value||'').replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);
-  if(/^7\d{8}$/.test(n))n='221'+n;
-  return /^221[37]\d{8}$/.test(n)?n:'';
+ function phoneNumber(...values){
+  for(const value of values){
+   let n=String(value||'').replace(/\D/g,'');
+   if(n.startsWith('00'))n=n.slice(2);
+   if(/^7\d{8}$/.test(n)||/^3\d{8}$/.test(n))n='221'+n;
+   if(/^221[37]\d{8}$/.test(n))return n;
+  }
+  return '';
  }
+ function formatDate(date){
+  return new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:TZ}).format(date);
+ }
+ function formatTime(value){return String(value||'').slice(0,5)||'Heure à préciser'}
+
  async function load(force=false){
   if(inFlight)return inFlight;
-  if(!force&&Date.now()-lastLoaded<25000)return;
+  if(!force&&Date.now()-lastLoaded<20000)return;
   inFlight=(async()=>{
-   const box=$('tahaCourseReminderList'),status=$('tahaCourseReminderStatus');if(!box)return;
-   const client=window.tahaClient;if(!client){box.innerHTML='<p>Connectez-vous à votre compte TAHA pour consulter vos cours.</p>';return;}
-   status.textContent='Recherche des prochains cours…';
+   const box=$('tahaCourseReminderList'),status=$('tahaCourseReminderStatus');
+   if(!box||!status)return;
+   const client=window.tahaClient;
+   if(!client){status.textContent='Connexion à TAHA requise.';box.innerHTML='<p>Connectez-vous à votre compte pour afficher les cours.</p>';return;}
+   status.textContent='Chargement des prochains cours…';
+   box.innerHTML='<p>Recherche des séances à venir…</p>';
    try{
-    const {data:userData,error:userError}=await client.auth.getUser();if(userError)throw userError;
-    const uid=userData?.user?.id;if(!uid)throw new Error('Connectez-vous à votre compte TAHA.');
+    const {data:userData,error:userError}=await client.auth.getUser();
+    if(userError)throw userError;
+    const uid=userData?.user?.id;
+    if(!uid){status.textContent='Connectez-vous à votre compte TAHA.';box.innerHTML='<p>Les prochains cours apparaîtront après connexion.</p>';return;}
     const {data:profile,error:profileError}=await client.from('profiles').select('role,student_id').eq('user_id',uid).maybeSingle();
-    if(profileError)throw profileError;if(!profile)throw new Error('Profil TAHA introuvable.');
-    const admin=['admin','director'].includes(profile.role),studentId=profile.student_id;
-    let personalQuery=client.from('student_schedules').select('id,student_id,title,start_at,end_at,class_date,lesson_day,reminder_minutes,is_recurring,recurrence_end_date,surah_name,meeting_url').order('class_date',{ascending:true,nullsFirst:true}).order('start_at',{ascending:true}).limit(40);
-    if(!admin)personalQuery=personalQuery.eq('student_id',studentId||'00000000-0000-0000-0000-000000000000');
-    const [personal,general]=await Promise.all([
-     personalQuery,
-     client.from('schedules').select('id,title,class_name,subject,lesson_day,start_time,end_time,reminder_minutes,is_recurring,recurrence_end_date,meeting_url').is('archived_at',null).order('lesson_day',{ascending:true}).order('start_time',{ascending:true}).limit(25)
-    ]);
-    if(personal.error)throw personal.error;if(general.error)throw general.error;
-    const rows=[...(personal.data||[]).map(r=>({...r,kind:'personal'})),...(general.data||[]).map(r=>({...r,kind:'general'}))]
-     .map(r=>({...r,next:nextDate(r)})).filter(r=>r.next).sort((a,b)=>a.next-b.next).slice(0,10);
-    const studentIds=[...new Set(rows.filter(r=>r.kind==='personal').map(r=>r.student_id).filter(Boolean))];
-    const studentNames=new Map();
-    if(studentIds.length){
-     const {data:students,error}=await client.from('students').select('id,full_name,phone,guardian_phone,emergency_contact_phone,whatsapp_link').in('id',studentIds);
+    if(profileError)throw profileError;
+    if(!profile)throw new Error('Profil TAHA introuvable.');
+    const admin=['admin','director'].includes(String(profile.role||'').toLowerCase());
+    let personalQuery=client.from('student_schedules')
+      .select('id,student_id,title,start_at,end_at,class_date,lesson_day,is_recurring,recurrence_end_date,surah_name,meeting_url')
+      .order('class_date',{ascending:true,nullsFirst:false}).order('start_at',{ascending:true}).limit(200);
+    if(!admin)personalQuery=personalQuery.eq('student_id',profile.student_id||'00000000-0000-0000-0000-000000000000');
+    const requests=[personalQuery];
+    if(admin)requests.push(client.from('schedules')
+      .select('id,title,class_name,subject,lesson_day,start_time,end_time,is_recurring,recurrence_end_date,meeting_url')
+      .is('archived_at',null).order('lesson_day',{ascending:true}).order('start_time',{ascending:true}).limit(100));
+    const results=await Promise.all(requests);
+    results.forEach(result=>{if(result.error)throw result.error;});
+    const personal=(results[0].data||[]).map(row=>({...row,kind:'personal'}));
+    const general=(admin?(results[1]?.data||[]):[]).map(row=>({...row,kind:'general'}));
+    const rows=[...personal,...general].map(row=>({...row,next:nextDate(row)})).filter(row=>row.next).sort((a,b)=>a.next-b.next).slice(0,16);
+    const ids=[...new Set(rows.filter(row=>row.kind==='personal').map(row=>row.student_id).filter(Boolean))];
+    const studentsById=new Map();
+    if(ids.length){
+     const {data:students,error}=await client.from('students')
+      .select('id,full_name,phone,guardian_phone,emergency_contact_phone,whatsapp_link')
+      .in('id',ids);
      if(error)throw error;
-     (students||[]).forEach(st=>{
-      let n=String(st.phone||st.guardian_phone||st.emergency_contact_phone||st.whatsapp_link||'').replace(/\D/g,'');
-      if(n.startsWith('00'))n=n.slice(2);if(/^7\d{8}$/.test(n))n='221'+n;
-      studentNames.set(String(st.id),{name:st.full_name||'Élève',phone:/^221[37]\d{8}$/.test(n)?n:''});
-     });
+     (students||[]).forEach(student=>studentsById.set(String(student.id),{
+      name:student.full_name||'Élève sans nom',
+      phone:phoneNumber(student.phone,student.guardian_phone,student.emergency_contact_phone,student.whatsapp_link)
+     }));
     }
-    if(!rows.length){box.innerHTML='<p>Aucun cours proche n’est programmé. Les prochains cours apparaîtront ici dès leur enregistrement.</p>';status.textContent='Aucun cours à venir dans les 7 prochains jours.';lastLoaded=Date.now();return;}
-    box.innerHTML=rows.map(r=>{
-     const date=new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'Africa/Dakar'}).format(r.next);
-     const time=String(r.start_at||r.start_time||'').slice(0,5),end=String(r.end_at||r.end_time||'').slice(0,5);
-     const title=r.title||r.subject||'Cours TAHA ACADEMY';
-     const student=r.kind==='personal'?studentNames.get(String(r.student_id)):null;
-     const studentName=student?.name||(r.kind==='personal'?'Élève non identifié':'Cours collectif');
-     const subject=r.surah_name||r.subject||r.class_name||title;
-     const message='Bonjour '+studentName+', petit rappel : votre cours de '+subject+' commence le '+date+' à '+(time||'l’heure prévue')+'. Merci de vous préparer. — TAHA ACADEMY';
-     const wa=student?.phone?'<a class="primary-btn taha-course-whatsapp" href="https://wa.me/'+esc(student.phone)+'?text='+encodeURIComponent(message)+'" target="_blank" rel="noopener noreferrer">💬 Rappeler sur WhatsApp</a>':(admin&&r.kind==='personal'?'<small class="taha-course-no-phone">Numéro WhatsApp à renseigner dans la fiche de l’élève</small>':'');
-     const meet=r.meeting_url&&/^https:\/\//i.test(r.meeting_url)?'<a class="secondary-btn" href="'+esc(r.meeting_url)+'" target="_blank" rel="noopener noreferrer">Ouvrir le cours</a>':'';
-     return '<article class="taha-course-reminder-card"><div class="taha-course-reminder-date"><b>'+esc(date)+'</b><strong>'+esc(time)+(end?' – '+esc(end):'')+'</strong></div><div class="taha-course-reminder-info"><p class="taha-course-student-name"><strong>Élève : </strong>'+esc(studentName)+'</p><h3>'+esc(title)+'</h3><p><strong>Matière : </strong>'+esc(subject)+'</p><small>Heure du cours : '+esc(time||'à préciser')+'</small></div><div class="taha-course-reminder-actions">'+wa+meet+'</div></article>';
+    if(!rows.length){
+     box.innerHTML='<p>Aucun cours à venir dans les 14 prochains jours. Vérifiez les dates, jours et heures dans les emplois du temps.</p>';
+     status.textContent='Aucune séance future trouvée.';
+     lastLoaded=Date.now();return;
+    }
+    box.innerHTML=rows.map(row=>{
+     const date=formatDate(row.next),start=formatTime(row.start_at||row.start_time),end=formatTime(row.end_at||row.end_time);
+     const student=row.kind==='personal'?studentsById.get(String(row.student_id)):null;
+     const studentName=student?.name||(row.kind==='personal'?'Élève à identifier':'Cours collectif');
+     const subject=row.kind==='personal'?(row.title||'Cours individuel'):(row.subject||row.class_name||row.title||'Cours collectif');
+     const topic=row.kind==='personal'&&row.surah_name&&row.surah_name!==subject?'<small class="taha-course-topic">Contenu : '+esc(row.surah_name)+'</small>':'';
+     const message='Bonjour '+studentName+', rappel de votre cours de '+subject+' prévu '+date+' à '+start+'. Merci de vous préparer. — TAHA ACADEMY';
+     const whatsapp=student?.phone
+      ?'<a class="primary-btn taha-course-whatsapp" href="https://wa.me/'+esc(student.phone)+'?text='+encodeURIComponent(message)+'" target="_blank" rel="noopener noreferrer">💬 Rappeler sur WhatsApp</a>'
+      :(row.kind==='personal'?'<small class="taha-course-no-phone">Ajoutez un numéro WhatsApp dans la fiche de cet élève.</small>':'');
+     const meeting=row.meeting_url&&/^https:\/\//i.test(row.meeting_url)?'<a class="secondary-btn" href="'+esc(row.meeting_url)+'" target="_blank" rel="noopener noreferrer">Ouvrir le cours</a>':'';
+     return '<article class="taha-course-reminder-card"><div class="taha-course-reminder-date"><b>'+esc(date)+'</b><strong>'+esc(start)+(end&&end!=='Heure à préciser'?' – '+esc(end):'')+'</strong></div><div class="taha-course-reminder-info"><p class="taha-course-student-name"><strong>Élève : </strong>'+esc(studentName)+'</p><h3>'+esc(row.title||subject)+'</h3><p><strong>Matière : </strong>'+esc(subject)+'</p>'+topic+'<small>Heure du cours : '+esc(start)+'</small></div><div class="taha-course-reminder-actions">'+whatsapp+meeting+'</div></article>';
     }).join('');
-    status.textContent=rows.length+' prochain(s) cours affiché(s), du plus proche au plus éloigné.';
+    status.textContent=rows.length+' séance(s) à venir affichée(s), par ordre de proximité.';
     lastLoaded=Date.now();
-   }catch(e){status.textContent='Impossible de charger les cours : '+(e.message||'erreur');box.innerHTML='<p>Vérifiez votre connexion puis actualisez.</p>';}
+   }catch(error){
+    console.error('TAHA course reminders:',error);
+    status.textContent='Erreur de chargement : '+(error?.message||'connexion indisponible');
+    box.innerHTML='<p>Impossible de récupérer les cours. Vérifiez la connexion et appuyez sur Actualiser.</p>';
+   }
   })();
   try{return await inFlight;}finally{inFlight=null;}
  }
@@ -79,11 +128,17 @@
  $('tahaCourseReminderEnable')?.addEventListener('click',async()=>{
   const status=$('tahaCourseReminderPushStatus');
   if(typeof activateTahaBackgroundPush==='function'){await activateTahaBackgroundPush(status);return;}
-  status.textContent='Connectez-vous puis réessayez depuis votre espace TAHA.';
+  if(status)status.textContent='Connectez-vous puis réessayez depuis votre espace TAHA.';
  });
+ window.tahaRefreshCourseReminders=()=>load(true);
  window.addEventListener('taha-dashboard-ready',()=>load(true));
  window.addEventListener('taha-auth-ready',()=>load(true));
- document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>load(true),400));
- const observer=new MutationObserver(()=>{if($('dashboardPanel')&&!$('dashboardPanel').hidden)load(true);});
- document.addEventListener('DOMContentLoaded',()=>{const d=$('dashboardPanel');if(d)observer.observe(d,{attributes:true,attributeFilter:['hidden']});});
+ document.addEventListener('DOMContentLoaded',()=>{
+  setTimeout(()=>load(true),500);
+  const dashboard=$('dashboardPanel');
+  if(dashboard){
+   const observer=new MutationObserver(()=>{if(!dashboard.hidden)load(true);});
+   observer.observe(dashboard,{attributes:true,attributeFilter:['hidden']});
+  }
+ });
 })();
