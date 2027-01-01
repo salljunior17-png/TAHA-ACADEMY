@@ -3688,3 +3688,38 @@ button.taha-student-box-menu-card{
  .taha-home-box{min-height:0}
  .taha-home-group-title{grid-column:1}
 }
+
+
+/* Tableau de bord : une boîte indépendante pour chaque fonction administrative */
+.dashboard-quicklinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));align-items:stretch}
+.dashboard-quicklinks b{grid-column:1/-1}
+.dashboard-quicklinks a{display:flex;align-items:center;min-height:48px;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.dashboard-action-launcher{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));align-items:stretch}
+.dashboard-action-card{min-height:154px;overflow-wrap:anywhere}
+.taha-course-reminder-home{max-width:1240px;border:1px solid #dce8dc;background:linear-gradient(145deg,#f7fbf7,#fffefa);box-shadow:0 10px 28px rgba(10,49,39,.06)}
+.taha-course-reminder-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px}
+.taha-course-reminder-card{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:9px;min-width:0;padding:15px;border:1px solid #dbe7dc;border-radius:15px;background:#fff;box-shadow:0 5px 15px rgba(10,49,39,.045)}
+.taha-course-reminder-date{display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0;padding-bottom:8px;border-bottom:1px solid #edf1eb}
+.taha-course-reminder-date b{font-size:12px;color:#52665c}
+.taha-course-reminder-date strong{font-size:18px;color:#0c604c}
+.taha-course-reminder-info{min-width:0}
+.taha-course-reminder-info h3{font-size:16px;color:#174b39;overflow-wrap:anywhere}
+.taha-course-student-name{margin:0 0 4px!important;color:#174b39!important;font-size:13px!important}
+.taha-course-reminder-info p{overflow-wrap:anywhere}
+.taha-course-reminder-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.taha-course-reminder-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;flex:1 1 180px;text-align:center;text-decoration:none}
+.taha-course-no-phone{display:block;color:#98642b}
+@media(max-width:620px){
+ .dashboard-quicklinks{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dashboard-quicklinks a{min-width:0;font-size:11px}
+ .dashboard-action-launcher{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dashboard-action-card{min-height:145px;padding:13px}
+ .dashboard-action-card>b{font-size:14px}
+ .dashboard-action-card>small{font-size:11px}
+ .taha-course-reminder-list{grid-template-columns:minmax(0,1fr)}
+ .taha-course-reminder-card{padding:12px}
+ .taha-course-reminder-actions{display:grid;grid-template-columns:1fr}
+}
+@media(max-width:390px){
+ .dashboard-quicklinks,.dashboard-action-launcher{grid-template-columns:minmax(0,1fr)}
+}
