@@ -2724,13 +2724,47 @@ async function loadStudentFolder(studentId,adminView=false){
     }
    });
    const independentBoxes=[...folderGrid.children].filter(el=>el.classList.contains('student-box-section'));
-   independentBoxes.forEach((panel,index)=>{
+   const boxOrder=[
+    'Informations','Emploi du temps','Coran','Fiqh','Sīrah du Prophète','Sourates et progression',
+    'Leçons à maîtriser','Récitations','Exercices et évaluations','Leçons déjà maîtrisées',
+    'Audio, photos et vidéos','Leçons et observations','Suivi mensuel des études','Paiements','Documents','Messages TAHA ACADEMY'
+   ];
+   const independentBoxItems=independentBoxes.map((panel,index)=>{
     if(!panel.id)panel.id='student-box-independent-'+index;
-    const title=boxTitle(panel);
-    const key=panel.id.replace('student-box-','').split('-')[0];
+    return {panel,index,title:boxTitle(panel)};
+   });
+   const orderKey=value=>String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+   independentBoxItems.sort((a,b)=>{
+    const ai=boxOrder.findIndex(x=>orderKey(x)===orderKey(a.title));
+    const bi=boxOrder.findIndex(x=>orderKey(x)===orderKey(b.title));
+    return (ai<0?999:ai)-(bi<0?999:bi)||a.index-b.index;
+   });
+   const iconForBox=(panel,title)=>{
+    const value=(panel.id+' '+title).normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+    if(/schedule|emploi du temps/.test(value))return '🗓️';
+    if(/quran|coran/.test(value))return '📖';
+    if(/fiqh/.test(value))return '⚖️';
+    if(/sirah|prophete/.test(value))return '🌙';
+    if(/mastered|deja maitrise/.test(value))return '🏅';
+    if(/recitation/.test(value))return '🎙️';
+    if(/exercise|evaluation/.test(value))return '✍️';
+    if(/payment|paiement/.test(value))return '💳';
+    if(/information|profil/.test(value))return '👤';
+    if(/progression|sourate|suivi/.test(value))return '📊';
+    if(/media|audio|photo|video/.test(value))return '🎧';
+    if(/message|messagerie/.test(value))return '💬';
+    if(/document/.test(value))return '📁';
+    if(/lesson|lecon|observation/.test(value))return '📚';
+    return '📦';
+   };
+   independentBoxItems.forEach(({panel,title})=>{
     const card=document.createElement('button');card.type='button';card.className='taha-student-box-menu-card';
-    card.innerHTML='<span class="taha-student-box-menu-icon" aria-hidden="true">'+(boxIcons[key]||'📦')+'</span><span class="taha-student-box-menu-copy"><b></b><small>Ouvrir cette boîte →</small></span>';
-    card.querySelector('b').textContent=title;
+    card.setAttribute('aria-label','Ouvrir la boîte '+title);
+    const icon=document.createElement('span');icon.className='taha-student-box-menu-icon';icon.setAttribute('aria-hidden','true');icon.textContent=iconForBox(panel,title);
+    const copy=document.createElement('span');copy.className='taha-student-box-menu-copy';
+    const name=document.createElement('b');name.textContent=title;
+    const action=document.createElement('small');action.textContent='OUVRIR LA BOÎTE';
+    copy.append(name,action);card.append(icon,copy);
     card.addEventListener('click',()=>{
      boxMenu.hidden=true;
      independentBoxes.forEach(item=>{item.hidden=item!==panel;});
@@ -2738,7 +2772,7 @@ async function loadStudentFolder(studentId,adminView=false){
      panel.scrollIntoView({behavior:'smooth',block:'start'});
     });
     boxMenuGrid.appendChild(card);
-    const back=document.createElement('button');back.type='button';back.className='secondary-btn taha-student-box-back';back.textContent='← Retour à toutes mes boîtes';
+    const back=document.createElement('button');back.type='button';back.className='secondary-btn taha-student-box-back';back.textContent='← Retour aux boîtes';
     back.addEventListener('click',()=>{
      independentBoxes.forEach(item=>{item.hidden=true;});
      boxMenu.hidden=false;
