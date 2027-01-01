@@ -3762,3 +3762,32 @@ body.taha-home-mode main>#courseAlerts{display:block!important;visibility:visibl
 body.taha-page-mode main>#courseAlerts{display:none!important}
 .taha-reminder-jump{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-left:8px;border:1px solid #c9d9cc;border-radius:12px;padding:11px 15px;background:#fff;color:#0c604c;font-weight:800}
 @media(max-width:620px){.taha-reminder-jump{margin:10px 0 0;width:100%}}
+
+/* TAHA ACADEMY — champs clairs, accents or lisibles et cohérents */
+:root{--taha-gold:#b58a36;--taha-gold-deep:#795719;--taha-gold-soft:#f7f0df}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+textarea,select{
+  color:var(--taha-gold-deep)!important;
+  background-color:#fffdf7!important;
+  border:1.5px solid #d9bd7c!important;
+  border-radius:12px;
+  caret-color:#987021;
+}
+input::placeholder,textarea::placeholder{color:#a18a5e!important;opacity:1}
+input:focus,textarea:focus,select:focus{
+  outline:3px solid rgba(181,138,54,.17)!important;
+  border-color:#a77b24!important;
+  box-shadow:0 0 0 1px rgba(181,138,54,.18)!important;
+}
+label{color:#72551f}
+.taha-home-box{border-color:#e1d2ad}
+.taha-home-box:hover{border-color:#bd984d;box-shadow:0 14px 30px rgba(126,94,32,.13)}
+.taha-home-box h3,.taha-dashboard-box-heading h3{color:#76571e}
+.taha-home-box-icon{background:#f7f0df!important;color:#9a742c!important;border:1px solid #ead9b0}
+.taha-home-box .eyebrow{color:#92702e}
+.taha-home-box>b{color:#8a6827}
+.taha-home-group-title b{color:#77591f}
+.taha-home-group-title>span{color:#a27a2b}
+@media(prefers-reduced-motion:no-preference){
+ .taha-home-box{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+}
