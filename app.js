@@ -408,7 +408,29 @@ async function ensureTahaClient(){
 let tahaReminderTimers=[];
 let tahaAlarmAudioContext=null;
 let tahaServiceWorkerRegistration=null;
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').then(r=>{tahaServiceWorkerRegistration=r}).catch(()=>{}))}
+if('serviceWorker' in navigator){
+ window.addEventListener('load',async()=>{
+  try{
+   const registration=await navigator.serviceWorker.register('/service-worker.js',{updateViaCache:'none'});
+   tahaServiceWorkerRegistration=registration;
+   // Vérifier immédiatement les mises à jour au lancement, y compris depuis l'icône installée.
+   try{await registration.update()}catch(updateError){console.warn('Mise à jour TAHA différée:',updateError)}
+   registration.addEventListener('updatefound',()=>{
+    const installing=registration.installing;
+    if(installing)installing.addEventListener('statechange',()=>{
+     if(installing.state==='installed'&&navigator.serviceWorker.controller){
+      try{installing.postMessage({type:'TAHA_SKIP_WAITING'})}catch(e){}
+     }
+    });
+   });
+  }catch(error){console.warn('Service worker TAHA indisponible:',error)}
+ });
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(window.__tahaSwControllerReloaded)return;
+  window.__tahaSwControllerReloaded=true;
+  window.location.reload();
+ });
+}
 function tahaNextClass(item){
  const now=new Date(),dayNames=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
  const parseDay=v=>{if(!v)return -1;const z=String(v).toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'');return dayNames.findIndex(d=>d===z)};
