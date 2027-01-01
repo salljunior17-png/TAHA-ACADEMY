@@ -3650,3 +3650,41 @@ button.taha-student-box-menu-card{
 @media(max-width:380px){
   .dashboard-quicklinks{grid-template-columns:minmax(0,1fr)}
 }
+
+
+/* Accueil TAHA — catégories claires, cartes dédiées et mise en page adaptative */
+.taha-home-boxes{padding:clamp(22px,4vw,46px) clamp(14px,3vw,34px) 54px}
+.taha-home-box-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.taha-home-group-title{
+  grid-column:1/-1;display:flex;align-items:center;gap:12px;
+  min-width:0;margin:12px 0 0;padding:12px 15px;
+  border:1px solid #e0e9df;border-radius:13px;
+  background:linear-gradient(100deg,#edf5ee,#fffefa);
+}
+.taha-home-group-title>span{
+  display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;
+  border-radius:10px;background:#0c604c;color:#f4dfa8;font-size:12px;font-weight:900;
+}
+.taha-home-group-title>div{display:grid;gap:2px;min-width:0}
+.taha-home-group-title b{color:#174b39;font-size:13px}
+.taha-home-group-title small{color:#6b786f;font-size:11px;line-height:1.4}
+.taha-home-box{min-height:180px;overflow-wrap:anywhere}
+.taha-home-box h3,.taha-home-box p,.taha-home-box>b{max-width:100%;overflow-wrap:anywhere}
+.taha-home-box:nth-child(4){border-color:#dce6d9;background:#fffefa}
+.taha-home-box.taha-dashboard-home-box{border-color:rgba(201,164,92,.65);background:linear-gradient(145deg,#fffefa,#edf5ef)}
+#mainNav{gap:clamp(8px,1.3vw,18px)}
+#mainNav a{white-space:nowrap}
+@media(max-width:1000px){.taha-home-box-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){
+ .taha-home-boxes{padding:20px 12px 36px}
+ .taha-home-box-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .taha-home-group-title{padding:10px 12px;margin-top:8px}
+ .taha-home-box{min-height:170px;padding:14px}
+ .taha-home-box h3{font-size:14px}
+ .taha-home-box p{font-size:11px}
+}
+@media(max-width:420px){
+ .taha-home-box-grid{grid-template-columns:minmax(0,1fr)}
+ .taha-home-box{min-height:0}
+ .taha-home-group-title{grid-column:1}
+}
