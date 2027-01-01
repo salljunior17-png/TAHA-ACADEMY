@@ -46,6 +46,13 @@
    node=parent;
   }
   launcher.hidden=false;
+  if(id==='studentDirectory'){
+   [...target.children].forEach(child=>{
+    const keep=child.id==='studentList'||child.classList.contains('student-directory-heading');
+    if(!keep)child.hidden=true;
+   });
+   $('studentList')?.removeAttribute('hidden');
+  }
   const status=$('tahaAdminWorkspaceStatus');
   const info=targets.find(item=>item[0]===id);
   if(status)status.textContent='Boîte ouverte : '+(info?.[1]||id)+'. Utilisez « Retour aux espaces » pour choisir une autre activité.';
