@@ -3455,3 +3455,11 @@ button.taha-student-box-menu-card{
 }
 .student-reminder-unavailable{grid-column:1/-1;color:#916c30;font-size:12px;padding:8px}
 @media(max-width:430px){.student-dashboard-reminders{grid-template-columns:1fr}}
+
+/* Refined student-direct reminder actions */
+.student-dashboard-reminders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 6px}
+.student-dashboard-reminders a{min-height:48px;border-radius:14px;font-weight:800;letter-spacing:.01em;box-shadow:0 4px 12px rgba(12,64,48,.07);transition:transform .16s ease,box-shadow .16s ease}
+.student-dashboard-reminders a:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(12,64,48,.12)}
+.student-dashboard-reminders .student-payment-reminder{background:linear-gradient(135deg,#0b5a45,#16775b);color:#fff;border:1px solid #0b5a45}
+.student-dashboard-reminders .student-course-reminder{background:linear-gradient(135deg,#fff,#f1f7f2);color:#174638;border:1px solid #cbded0}
+@media(max-width:430px){.student-dashboard-reminders{grid-template-columns:1fr}}
