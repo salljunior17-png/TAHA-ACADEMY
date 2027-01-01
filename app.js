@@ -1488,7 +1488,7 @@ async function loadStudentDirectory(){
  if(scheduleTarget){const selected=scheduleTarget.value;scheduleTarget.innerHTML='<option value="all">Tous les élèves actifs</option>'+students.filter(x=>x.status==='active').map(x=>'<option value="'+x.id+'">'+escapeTaha(x.full_name)+'</option>').join('');if([...scheduleTarget.options].some(o=>o.value===selected))scheduleTarget.value=selected;}
  const shortFr='Bonjour, je vous contacte au sujet du suivi pédagogique de votre enfant à TAHA ACADEMY.';
  box.innerHTML=students.map(s=>{
-  const wa=tahaWhatsAppNumber(s.student_phone||s.phone||'');
+  const wa=tahaWhatsAppNumber(s.student_phone||'');
   const studentName=s.full_name||s.first_name||'élève';
   const paymentText='Bonjour '+studentName+', nous vous rappelons que le paiement de votre mensualité TAHA ACADEMY est attendu. Merci de procéder au règlement. — TAHA ACADEMY';
   const courseText='Bonjour '+studentName+', petit rappel concernant votre cours à TAHA ACADEMY. Merci d’être ponctuel(le) et prêt(e) pour la séance. À très bientôt !';
@@ -1993,7 +1993,7 @@ async function loadStudentFolder(studentId,adminView=false){
   console.warn('TAHA dossier: certaines rubriques sont indisponibles',folderQueryErrors.map(result=>result.error.message));
  }
  const folderQueryWarning=folderQueryErrors.length?'<div class="folder-query-warning" role="status"><b>Chargement partiel du dossier.</b> Certaines rubriques n’ont pas répondu : '+escapeTaha(folderQueryErrors.map(result=>result.error.message).join(' · '))+'</div>':'';
- const wa=(s.guardian_phone||s.phone||'').replace(/[^0-9]/g,'');
+ const wa=tahaWhatsAppNumber(s.student_phone||'');
  const nextSchedule=(schedules.data||[]).slice().sort((a,b)=>(tahaNextClass(a)?.getTime()??Infinity)-(tahaNextClass(b)?.getTime()??Infinity))[0];
  const courseLink=nextSchedule?.meeting_url&&tahaValidCallInviteUrl(nextSchedule.meeting_url)?nextSchedule.meeting_url:'';
  const studentPortal=window.location.origin+'/#espace-eleves';
