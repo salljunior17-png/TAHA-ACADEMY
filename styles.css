@@ -3727,3 +3727,16 @@ button.taha-student-box-menu-card{
 /* Les prochains cours sont visibles sur l’accueil, et restent masqués dans les pages internes */
 body.taha-home-mode main>.taha-course-reminder-home{display:block!important}
 body.taha-page-mode main>.taha-course-reminder-home{display:none!important}
+
+/* Boîtes dédiées du tableau de bord — rappels et paiements */
+.taha-course-alerts-workspace,.taha-admin-payment-overview{display:block;min-width:0;margin:22px 0;padding:clamp(18px,3vw,28px);border:1px solid #dce7dd;border-radius:22px;background:#fffefa;box-shadow:0 12px 34px rgba(10,49,39,.07);scroll-margin-top:100px}
+.taha-dashboard-box-heading{margin-bottom:18px}
+.taha-dashboard-box-heading h3{margin:6px 0;color:#073d32;font-size:clamp(21px,2.5vw,29px)}
+.taha-dashboard-box-heading p,.taha-course-push-box p{margin:6px 0;color:#65766f;font-size:13px}
+.taha-course-reminder-dashboard-box{margin:0;padding:0;border:0;background:transparent}
+.taha-course-reminder-dashboard-box .section-heading{margin-bottom:14px}
+.taha-course-push-box{margin-top:20px;padding:16px;border-radius:16px;background:#f1f6f0;border:1px solid #dce7dd}
+.taha-course-push-box h4{margin:0;color:#073d32}
+#paymentOverview .payment-overview-loading{color:#65766f;font-size:13px}
+#paymentOverview:has(.payment-overview-loading){min-height:130px}
+@media(max-width:640px){.taha-course-alerts-workspace,.taha-admin-payment-overview{padding:15px;border-radius:17px}.taha-course-reminder-dashboard-box .section-heading{display:block}}
