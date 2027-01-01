@@ -33,12 +33,22 @@
    if(personal.error)throw personal.error;if(general.error)throw general.error;
    const rows=[...(personal.data||[]).map(r=>({...r,kind:'personal'})),...(general.data||[]).map(r=>({...r,kind:'general'}))]
     .map(r=>({...r,next:nextDate(r)})).filter(r=>r.next).sort((a,b)=>a.next-b.next).slice(0,12);
+   const studentIds=[...new Set(rows.filter(r=>r.kind==='personal').map(r=>r.student_id).filter(Boolean))];
+   const studentNames=new Map();
+   if(studentIds.length){
+    const {data:students,error:studentsError}=await client.from('students').select('id,full_name').in('id',studentIds);
+    if(studentsError)throw studentsError;
+    (students||[]).forEach(st=>studentNames.set(st.id,st.full_name));
+   }
    if(!rows.length){box.innerHTML='<p>Aucun cours programmé pour les prochains jours. Les nouveaux cours apparaîtront ici automatiquement.</p>';status.textContent='Aucun cours à venir.';return;}
    box.innerHTML=rows.map(r=>{
     const date=new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'Africa/Dakar'}).format(r.next);
     const time=String(r.start_at||r.start_time||'').slice(0,5),end=String(r.end_at||r.end_time||'').slice(0,5);
     const title=r.title||r.subject||'Cours TAHA ACADEMY';
-    return '<article class="taha-course-reminder-card"><div class="taha-course-reminder-date"><b>'+esc(date)+'</b><strong>'+esc(time)+(end?' – '+esc(end):'')+'</strong></div><div class="taha-course-reminder-info"><h3>'+esc(title)+'</h3><p>'+esc(r.surah_name||r.subject||r.class_name||(r.kind==='personal'?'Cours individuel':'Cours collectif'))+'</p><small>Rappel automatique : 15 minutes avant</small></div>'+(r.meeting_url&&/^https:\/\//i.test(r.meeting_url)?'<a class="secondary-btn" href="'+esc(r.meeting_url)+'" target="_blank" rel="noopener">Ouvrir le cours</a>':'')+(isAdmin()&&r.kind==='personal'?'<button type="button" class="primary-btn" data-course-remind-now="'+esc(r.id)+'">Envoyer le rappel maintenant à l’élève</button>':'')+(isAdmin()?'<button type="button" class="secondary-btn" data-course-remind-refresh>Actualiser les rappels</button>':'')+'</article>';
+    const studentName=r.kind==='personal'?(studentNames.get(r.student_id)||'Élève non identifié'):'';
+    const subject=r.surah_name||r.subject||r.class_name||title;
+    const preview=studentName?'Bonjour '+studentName+', rappel : votre cours de '+subject+' commence à '+(time||'l’heure prévue')+'.':'Rappel : '+subject+' à '+(time||'l’heure prévue')+'.';
+    return '<article class="taha-course-reminder-card"><div class="taha-course-reminder-date"><b>'+esc(date)+'</b><strong>'+esc(time)+(end?' – '+esc(end):'')+'</strong></div><div class="taha-course-reminder-info">'+(studentName?'<p class="taha-course-student-name"><strong>Élève : </strong>'+esc(studentName)+'</p>':'')+'<h3>'+esc(title)+'</h3><p>'+esc(subject)+'</p>'+(isAdmin()&&r.kind==='personal'?'<small class="taha-course-message-preview">Message préparé : '+esc(preview)+'</small>':'<small>Rappel automatique : 15 minutes avant</small>')+'</div>'+(r.meeting_url&&/^https:\/\//i.test(r.meeting_url)?'<a class="secondary-btn" href="'+esc(r.meeting_url)+'" target="_blank" rel="noopener">Ouvrir le cours</a>':'')+(isAdmin()&&r.kind==='personal'?'<button type="button" class="primary-btn" data-course-remind-now="'+esc(r.id)+'">↗ Envoyer le rappel à '+esc(studentName)+'</button>':'')+(isAdmin()?'<button type="button" class="secondary-btn" data-course-remind-refresh>Actualiser les rappels</button>':'')+'</article>';
    }).join('');
    status.textContent=rows.length+' prochain(s) cours affiché(s).';
    box.querySelectorAll('[data-course-remind-now]').forEach(btn=>btn.addEventListener('click',async()=>{
@@ -48,7 +58,7 @@
      if(error)throw error;
      if(!result?.ok)throw new Error(result?.error||'Envoi non confirmé.');
      btn.textContent=result.delivered>0?'Notification envoyée':'Aucun téléphone activé';
-     status.textContent=result.delivered>0?'Rappel transmis à '+result.delivered+' appareil(s) du dossier de '+(result.student||'l’élève')+'.':(result.reason||'Aucun appareil de cet élève ou parent n’a activé les notifications push.');
+     status.textContent=result.delivered>0?'Rappel envoyé à '+(result.student||'l’élève')+' : '+result.message+'. Notification reçue par '+result.delivered+' appareil(s).':(result.reason||'Aucun appareil de cet élève ou parent n’a activé les notifications push.');
     }catch(e){btn.textContent=old;status.textContent='Envoi impossible : '+(e.message||'erreur');}
     finally{btn.disabled=false;}
    }));
