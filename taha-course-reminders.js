@@ -43,7 +43,8 @@
    let n=String(value||'').replace(/\D/g,'');
    if(n.startsWith('00'))n=n.slice(2);
    if(/^7\d{8}$/.test(n)||/^3\d{8}$/.test(n))n='221'+n;
-   if(/^221[37]\d{8}$/.test(n))return n;
+   // Accepter aussi les numéros internationaux déjà enregistrés (France, etc.).
+   if(n.length>=8&&n.length<=15)return n;
   }
   return '';
  }
