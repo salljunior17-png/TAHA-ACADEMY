@@ -1150,18 +1150,33 @@ async function activateTahaBackgroundPush(statusNode){
   const keyData=await keyResponse.json();if(!keyResponse.ok||!keyData.publicKey)throw new Error('Clé de notification indisponible.');
   const b64=keyData.publicKey,pad='='.repeat((4-b64.length%4)%4),raw=atob(b64.replace(/-/g,'+').replace(/_/g,'/')+pad);
   const applicationServerKey=Uint8Array.from(raw,c=>raw.charCodeAt(0));
-  let subscription=await ready.pushManager.getSubscription();
-  if(!subscription)subscription=await ready.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});
   const session=await tahaClient.auth.getSession(),token=session.data?.session?.access_token;
   if(!token)throw new Error('Session TAHA expirée. Reconnectez-vous.');
   const headers={'Content-Type':'application/json','apikey':TAHA_SUPABASE_KEY,'Authorization':'Bearer '+token};
+  let subscription=await ready.pushManager.getSubscription();
+  let renewedSubscription=false;
+  if(subscription){
+   const currentKey=subscription.options?.applicationServerKey;
+   const currentBytes=currentKey?new Uint8Array(currentKey):null;
+   const keyMatches=!!currentBytes&&currentBytes.length===applicationServerKey.length&&currentBytes.every((byte,index)=>byte===applicationServerKey[index]);
+   if(!keyMatches){
+    const removed=await fetch(edge,{method:'POST',headers,body:JSON.stringify({action:'unsubscribe',endpoint:subscription.endpoint})});
+    const removedResult=await removed.json().catch(()=>({}));
+    if(!removed.ok||!removedResult.ok)throw new Error(removedResult.error||'Impossible de renouveler l’ancienne inscription aux notifications.');
+    const unsubscribed=await subscription.unsubscribe();
+    if(!unsubscribed)throw new Error('Impossible de renouveler cette inscription. Réessayez.');
+    subscription=null;
+    renewedSubscription=true;
+   }
+  }
+  if(!subscription)subscription=await ready.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});
   const saved=await fetch(edge,{method:'POST',headers,body:JSON.stringify({action:'subscribe',subscription:subscription.toJSON()})});
   const result=await saved.json().catch(()=>({}));if(!saved.ok||!result.subscribed)throw new Error(result.error||'Impossible d’enregistrer cet appareil.');
   const refreshed=await fetch(edge,{method:'POST',headers,body:JSON.stringify({action:'refresh'})});
   const refreshResult=await refreshed.json().catch(()=>({}));if(!refreshed.ok||!refreshResult.ok)throw new Error(refreshResult.error||'Programmation des rappels impossible.');
   const test=await fetch(edge,{method:'POST',headers,body:JSON.stringify({action:'test_push'})});
   const testResult=await test.json().catch(()=>({}));if(!test.ok||!testResult.ok)throw new Error(testResult.error||'Le test de notification a échoué.');
-  setStatus('Appareil enregistré. Le service push a accepté le test ('+testResult.accepted+' appareil(s)). Les demandes et rappels sont envoyés en arrière-plan lorsque les autorisations et la connexion du téléphone le permettent.');
+  setStatus((renewedSubscription?'Ancienne inscription renouvelée. ':'')+'Appareil enregistré. Le service push a accepté le test ('+testResult.accepted+' appareil(s)). Les demandes et rappels sont envoyés en arrière-plan lorsque les autorisations et la connexion du téléphone le permettent.');
   const a=$('adminReminderStatus'),i=$('courseInquiryNotificationStatus');
   if(a&&statusNode!==a)a.textContent='Notifications push activées. Rappels de cours programmés côté serveur.';
   if(i&&statusNode!==i)i.textContent='Notifications push activées sur cet appareil.';
