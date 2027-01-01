@@ -2692,9 +2692,13 @@ async function loadStudentFolder(studentId,adminView=false){
    folderRoot.querySelector('.taha-student-box-menu')?.remove();
    const boxMenu=document.createElement('section');
    boxMenu.className='taha-student-box-menu';
+   boxMenu.style.cssText='width:100%;box-sizing:border-box;margin:18px 0 24px;padding:18px;border:1px solid #dce8df;border-radius:22px;background:linear-gradient(145deg,#f5faf6,#fffdf8);box-shadow:0 12px 30px rgba(7,61,50,.075)';
    boxMenu.setAttribute('aria-label','Mes boîtes pédagogiques');
    boxMenu.innerHTML='<div class="taha-student-box-menu-heading"><span class="eyebrow">TAHA ACADEMY · ESPACE PERSONNEL</span><h4>Mes boîtes pédagogiques</h4><p>Choisissez une boîte. Chaque rubrique s’ouvre séparément.</p></div><div class="taha-student-box-menu-grid"></div>';
    const boxMenuGrid=boxMenu.querySelector('.taha-student-box-menu-grid');
+   const setPedagogicalGridColumns=()=>{boxMenuGrid.style.display='grid';boxMenuGrid.style.width='100%';boxMenuGrid.style.gridTemplateColumns=window.innerWidth<=560?'repeat(2,minmax(0,1fr))':window.innerWidth<=900?'repeat(3,minmax(0,1fr))':'repeat(4,minmax(0,1fr))';boxMenuGrid.style.gap=window.innerWidth<=560?'10px':'14px';boxMenuGrid.style.alignItems='stretch';};
+   setPedagogicalGridColumns();
+   window.addEventListener('resize',setPedagogicalGridColumns,{passive:true});
    const boxIcons={info:'👤',schedule:'🗓️',lessons:'📖',recitation:'🎙️',mastered:'🏅',exercises:'✍️',media:'🎧',payments:'💳',courses:'📈',documents:'📁'};
    const boxTitle=el=>{
     const h=el.querySelector('h4,h3,h5');
@@ -2761,11 +2765,12 @@ async function loadStudentFolder(studentId,adminView=false){
    };
    independentBoxItems.forEach(({panel,title})=>{
     const card=document.createElement('button');card.type='button';card.className='taha-student-box-menu-card';
+    card.style.cssText='appearance:none;-webkit-appearance:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;min-width:0;min-height:0;height:auto;aspect-ratio:1 / 1;box-sizing:border-box;padding:12px;overflow:hidden;white-space:normal;text-align:center;border:1px solid #d7e5da;border-radius:19px;background:linear-gradient(155deg,#fff,#f6faf6);color:#123f33;box-shadow:0 5px 16px rgba(7,61,50,.065);font:inherit;cursor:pointer';
     card.setAttribute('aria-label','Ouvrir la boîte '+title);
-    const icon=document.createElement('span');icon.className='taha-student-box-menu-icon';icon.setAttribute('aria-hidden','true');icon.textContent=iconForBox(panel,title);
-    const copy=document.createElement('span');copy.className='taha-student-box-menu-copy';
-    const name=document.createElement('b');name.textContent=title;
-    const action=document.createElement('small');action.textContent='OUVRIR LA BOÎTE';
+    const icon=document.createElement('span');icon.className='taha-student-box-menu-icon';icon.style.cssText='display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border:1px solid #e2eadf;border-radius:14px;background:linear-gradient(145deg,#edf6ee,#fff9e9);font-size:23px;color:#0c604c';icon.setAttribute('aria-hidden','true');icon.textContent=iconForBox(panel,title);
+    const copy=document.createElement('span');copy.className='taha-student-box-menu-copy';copy.style.cssText='display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;width:100%;min-width:0;text-align:center';
+    const name=document.createElement('b');name.textContent=title;name.style.cssText='display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;width:100%;overflow:hidden;overflow-wrap:anywhere;color:#123f33;font-size:13px;font-weight:800;line-height:1.32;text-align:center';
+    const action=document.createElement('small');action.textContent='OUVRIR LA BOÎTE';action.style.cssText='color:#9a7838;font-size:9px;font-weight:800;letter-spacing:.08em;line-height:1.2';
     copy.append(name,action);card.append(icon,copy);
     card.addEventListener('click',()=>{
      boxMenu.hidden=true;
