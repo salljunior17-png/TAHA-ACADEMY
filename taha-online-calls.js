@@ -798,30 +798,61 @@
       const b64 = keyData.publicKey, pad = '='.repeat((4 - b64.length % 4) % 4);
       const raw = atob(b64.replace(/-/g,'+').replace(/_/g,'/') + pad);
       const applicationServerKey = Uint8Array.from(raw, c => c.charCodeAt(0));
-      let subscription = await ready.pushManager.getSubscription();
-      if (!subscription) subscription = await ready.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});
       const session = await ctx.client.auth.getSession();
       const token = session.data?.session?.access_token;
       if (!token) throw new Error('Session TAHA expirée. Reconnectez-vous.');
+      const headers = {'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+token};
+      let subscription = await ready.pushManager.getSubscription();
+      let renewedSubscription = false;
+      if (subscription) {
+        const currentKey = subscription.options?.applicationServerKey;
+        const currentBytes = currentKey ? new Uint8Array(currentKey) : null;
+        const keyMatches = !!currentBytes && currentBytes.length === applicationServerKey.length && currentBytes.every((byte,index)=>byte===applicationServerKey[index]);
+        if (!keyMatches) {
+          const removed = await fetch(SUPABASE_URL+'/functions/v1/taha-spiritual-push',{method:'POST',headers,body:JSON.stringify({action:'unsubscribe',endpoint:subscription.endpoint})});
+          const removedData = await removed.json().catch(()=>({}));
+          if (!removed.ok || !removedData.ok) throw new Error(removedData.error||'Impossible de renouveler l’ancienne inscription aux appels.');
+          if (!await subscription.unsubscribe()) throw new Error('Impossible de renouveler cette inscription aux notifications.');
+          subscription = null;
+          renewedSubscription = true;
+        }
+      }
+      if (!subscription) subscription = await ready.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});
       const saved = await fetch(SUPABASE_URL + '/functions/v1/taha-spiritual-push', {
         method:'POST',
-        headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+token},
+        headers,
         body:JSON.stringify({action:'subscribe',subscription:subscription.toJSON()})
       });
       const savedData = await saved.json().catch(() => ({}));
       if (!saved.ok || !savedData.subscribed) throw new Error(savedData.error || 'Impossible d’enregistrer ce téléphone pour les appels.');
-      const test = await fetch(SUPABASE_URL + '/functions/v1/taha-spiritual-push', {
-        method:'POST',
-        headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+token},
-        body:JSON.stringify({action:'test_push'})
-      });
-      const testData = await test.json().catch(() => ({}));
-      if (!test.ok || !testData.ok || Number(testData.accepted) < 1) {
-        throw new Error(testData.error || 'Le téléphone est enregistré, mais le serveur n’a pas confirmé la notification de test. Vérifiez les autorisations push.');
+      const sendDeviceTest = async () => {
+        const response = await fetch(SUPABASE_URL + '/functions/v1/taha-spiritual-push', {
+          method:'POST',headers,body:JSON.stringify({action:'test_push',endpoint:subscription.endpoint})
+        });
+        const data = await response.json().catch(()=>({}));
+        if (!response.ok || !data.ok) throw new Error(data.error||'Le test de notification a échoué.');
+        return data;
+      };
+      let testData = await sendDeviceTest();
+      if (Number(testData.accepted||0)<1 && !renewedSubscription) {
+        const removed = await fetch(SUPABASE_URL+'/functions/v1/taha-spiritual-push',{method:'POST',headers,body:JSON.stringify({action:'unsubscribe',endpoint:subscription.endpoint})});
+        const removedData = await removed.json().catch(()=>({}));
+        if (!removed.ok || !removedData.ok) throw new Error(removedData.error||'Impossible de renouveler cette inscription.');
+        if (!await subscription.unsubscribe()) throw new Error('Le téléphone n’a pas pu renouveler son inscription.');
+        subscription = await ready.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});
+        const savedAgain = await fetch(SUPABASE_URL+'/functions/v1/taha-spiritual-push',{method:'POST',headers,body:JSON.stringify({action:'subscribe',subscription:subscription.toJSON()})});
+        const savedAgainData = await savedAgain.json().catch(()=>({}));
+        if (!savedAgain.ok || !savedAgainData.subscribed) throw new Error(savedAgainData.error||'La nouvelle inscription n’a pas pu être enregistrée.');
+        const refresh = await fetch(SUPABASE_URL+'/functions/v1/taha-spiritual-push',{method:'POST',headers,body:JSON.stringify({action:'refresh'})});
+        const refreshData = await refresh.json().catch(()=>({}));
+        if (!refresh.ok || !refreshData.ok) throw new Error(refreshData.error||'Les rappels ne peuvent pas être reprogrammés.');
+        renewedSubscription = true;
+        testData = await sendDeviceTest();
       }
+      if (!Number(testData.accepted||0)) throw new Error('Le service push refuse encore cet appareil. Vérifiez les autorisations de notifications du téléphone puis réessayez.');
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (AudioContextClass) { callAudioContext = callAudioContext || new AudioContextClass(); await callAudioContext.resume(); }
-      say('Notifications d’appel enregistrées. Test push accepté ('+testData.accepted+'). Les alertes peuvent arriver écran verrouillé si Internet et les autorisations du téléphone restent actifs.');
+      say((renewedSubscription?'Inscription renouvelée. ':'')+'Notifications d’appel enregistrées. Test push accepté ('+testData.accepted+'). Les alertes peuvent arriver écran verrouillé si Internet et les autorisations du téléphone restent actifs.');
       playCallAlert();
     } catch (error) {
       say(error.message || 'Impossible d’activer les notifications d’appel sur cet appareil.');
