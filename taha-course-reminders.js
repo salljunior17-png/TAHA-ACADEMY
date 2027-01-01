@@ -36,32 +36,26 @@
    const studentIds=[...new Set(rows.filter(r=>r.kind==='personal').map(r=>r.student_id).filter(Boolean))];
    const studentNames=new Map();
    if(studentIds.length){
-    const {data:students,error:studentsError}=await client.from('students').select('id,full_name').in('id',studentIds);
+    const {data:students,error:studentsError}=await client.from('students').select('*').in('id',studentIds);
     if(studentsError)throw studentsError;
-    (students||[]).forEach(st=>studentNames.set(st.id,st.full_name));
+    (students||[]).forEach(st=>studentNames.set(st.id,{name:st.full_name,phone:st.phone||st.phone_number||st.telephone||st.whatsapp||st.mobile||st.contact_phone||''}));
    }
    if(!rows.length){box.innerHTML='<p>Aucun cours programmé pour les prochains jours. Les nouveaux cours apparaîtront ici automatiquement.</p>';status.textContent='Aucun cours à venir.';return;}
    box.innerHTML=rows.map(r=>{
     const date=new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'Africa/Dakar'}).format(r.next);
     const time=String(r.start_at||r.start_time||'').slice(0,5),end=String(r.end_at||r.end_time||'').slice(0,5);
     const title=r.title||r.subject||'Cours TAHA ACADEMY';
-    const studentName=r.kind==='personal'?(studentNames.get(r.student_id)||'Élève non identifié'):'';
+    const studentRecord=r.kind==='personal'?studentNames.get(r.student_id):null;
+    const studentName=studentRecord?.name|| (r.kind==='personal'?'Élève non identifié':'');
+    let studentPhone=String(studentRecord?.phone||'').replace(/[^0-9+]/g,'');
+    if(studentPhone.startsWith('00'))studentPhone=studentPhone.slice(2);
+    if(/^7[0-9]{8}$/.test(studentPhone))studentPhone='221'+studentPhone;
+    studentPhone=studentPhone.replace(/\D/g,'');
     const subject=r.surah_name||r.subject||r.class_name||title;
     const preview=studentName?'Bonjour '+studentName+', rappel : votre cours de '+subject+' commence à '+(time||'l’heure prévue')+'.':'Rappel : '+subject+' à '+(time||'l’heure prévue')+'.';
-    return '<article class="taha-course-reminder-card"><div class="taha-course-reminder-date"><b>'+esc(date)+'</b><strong>'+esc(time)+(end?' – '+esc(end):'')+'</strong></div><div class="taha-course-reminder-info">'+(studentName?'<p class="taha-course-student-name"><strong>Élève : </strong>'+esc(studentName)+'</p>':'')+'<h3>'+esc(title)+'</h3><p>'+esc(subject)+'</p>'+(isAdmin()&&r.kind==='personal'?'<small class="taha-course-message-preview">Message préparé : '+esc(preview)+'</small>':'<small>Rappel automatique : 15 minutes avant</small>')+'</div>'+(r.meeting_url&&/^https:\/\//i.test(r.meeting_url)?'<a class="secondary-btn" href="'+esc(r.meeting_url)+'" target="_blank" rel="noopener">Ouvrir le cours</a>':'')+(isAdmin()&&r.kind==='personal'?'<button type="button" class="primary-btn" data-course-remind-now="'+esc(r.id)+'">↗ Envoyer le rappel à '+esc(studentName)+'</button>':'')+(isAdmin()?'<button type="button" class="secondary-btn" data-course-remind-refresh>Actualiser les rappels</button>':'')+'</article>';
+    return '<article class="taha-course-reminder-card"><div class="taha-course-reminder-date"><b>'+esc(date)+'</b><strong>'+esc(time)+(end?' – '+esc(end):'')+'</strong></div><div class="taha-course-reminder-info">'+(studentName?'<p class="taha-course-student-name"><strong>Élève : </strong>'+esc(studentName)+'</p>':'')+'<h3>'+esc(title)+'</h3><p>'+esc(subject)+'</p>'+(isAdmin()&&r.kind==='personal'?'<small class="taha-course-message-preview">Rappel : cours bientôt, préparez-vous.</small>':'<small>Rappel automatique : 15 min avant</small>')+'</div>'+(r.meeting_url&&/^https:\/\//i.test(r.meeting_url)?'<a class="secondary-btn" href="'+esc(r.meeting_url)+'" target="_blank" rel="noopener">Ouvrir le cours</a>':'')+(isAdmin()&&r.kind==='personal'&&studentPhone?'<a class="primary-btn taha-course-whatsapp" href="https://wa.me/'+esc(studentPhone)+'?text='+encodeURIComponent('Bonjour '+studentName+', votre cours de '+subject+' est très proche. Préparez-vous, s’il vous plaît.')+'" target="_blank" rel="noopener">Rappeler sur WhatsApp</a>':(isAdmin()&&r.kind==='personal'?'<small class="taha-course-no-phone">Numéro de téléphone non renseigné</small>':''))+(isAdmin()?'<button type="button" class="secondary-btn" data-course-remind-refresh>Actualiser les rappels</button>':'')+'</article>';
    }).join('');
    status.textContent=rows.length+' prochain(s) cours affiché(s).';
-   box.querySelectorAll('[data-course-remind-now]').forEach(btn=>btn.addEventListener('click',async()=>{
-    btn.disabled=true;const old=btn.textContent;btn.textContent='Envoi en cours…';
-    try{
-     const {data:result,error}=await client.functions.invoke('taha-spiritual-push',{body:{action:'course_reminder_now',schedule_id:btn.dataset.courseRemindNow}});
-     if(error)throw error;
-     if(!result?.ok)throw new Error(result?.error||'Envoi non confirmé.');
-     btn.textContent=result.delivered>0?'Notification envoyée':'Aucun téléphone activé';
-     status.textContent=result.delivered>0?'Rappel envoyé à '+(result.student||'l’élève')+' : '+result.message+'. Notification reçue par '+result.delivered+' appareil(s).':(result.reason||'Aucun appareil de cet élève ou parent n’a activé les notifications push.');
-    }catch(e){btn.textContent=old;status.textContent='Envoi impossible : '+(e.message||'erreur');}
-    finally{btn.disabled=false;}
-   }));
    box.querySelectorAll('[data-course-remind-refresh]').forEach(btn=>btn.addEventListener('click',async()=>{
     btn.disabled=true;const old=btn.textContent;btn.textContent='Actualisation…';
     try{if(typeof refreshTahaCourseReminderJobs!=='function')throw new Error('Service de rappel indisponible.');const result=await refreshTahaCourseReminderJobs();btn.textContent='Rappels actualisés';status.textContent='Programmation des notifications actualisée côté serveur.';}
