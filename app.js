@@ -3873,7 +3873,7 @@ $id("saveSpiritualSettings")?.addEventListener("click",async()=>{try{if(await sa
 for (const [name, init] of [['alphabet',renderLetters],['quiz',renderQuiz],['formes',renderShapeQuiz],['leçons',renderLessonList],['leçon initiale',()=>selectLesson(0)],['tajwid',renderTajweed]]) {
   try { init(); } catch (error) { console.error('TAHA initialisation '+name, error); }
 }
-
+}
 
 /* TAHA Studio vidéo — bibliothèque privée et partage strictement individuel. */
 const tahaStudioEsc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
