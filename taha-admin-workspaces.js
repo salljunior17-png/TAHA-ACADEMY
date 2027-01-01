@@ -28,7 +28,7 @@
  }
  function hideSiblings(parent,keep){
   [...parent.children].forEach(child=>{
-   if(child===keep||child===launcher||child.classList.contains('dashboard-action-launcher'))return;
+   if(child===keep||child===launcher)return;
    child.hidden=true;
   });
  }
@@ -61,7 +61,7 @@
  function closeBox(){
   if(!admin)return;
   [...admin.children].forEach(child=>{
-   if(child===launcher||child.classList.contains('dashboard-action-launcher'))child.hidden=false;
+   if(child===launcher)child.hidden=false;
    else child.hidden=true;
   });
   launcher.hidden=false;
@@ -76,7 +76,7 @@
   const observer=new MutationObserver(()=>{
    if(!admin.hidden&&!active){
     [...admin.children].forEach(child=>{
-     if(child!==launcher&&!child.classList.contains('dashboard-action-launcher'))child.hidden=true;
+     if(child!==launcher)child.hidden=true;
     });
    }
   });
