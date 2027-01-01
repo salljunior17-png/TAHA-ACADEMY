@@ -38,17 +38,14 @@
     const date=new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'Africa/Dakar'}).format(r.next);
     const time=String(r.start_at||r.start_time||'').slice(0,5),end=String(r.end_at||r.end_time||'').slice(0,5);
     const title=r.title||r.subject||'Cours TAHA ACADEMY';
-    return '<article class="taha-course-reminder-card"><div class="taha-course-reminder-date"><b>'+esc(date)+'</b><strong>'+esc(time)+(end?' – '+esc(end):'')+'</strong></div><div class="taha-course-reminder-info"><h3>'+esc(title)+'</h3><p>'+esc(r.surah_name||r.subject||r.class_name||(r.kind==='personal'?'Cours individuel':'Cours collectif'))+'</p><small>Rappel automatique : 15 minutes avant</small></div>'+(r.meeting_url&&/^https:\/\//i.test(r.meeting_url)?'<a class="secondary-btn" href="'+esc(r.meeting_url)+'" target="_blank" rel="noopener">Ouvrir le cours</a>':'')+(isAdmin()?'<button type="button" class="primary-btn" data-course-remind="'+esc(r.id)+'" data-course-kind="'+r.kind+'">Rappeler maintenant</button>':'')+'</article>';
+    return '<article class="taha-course-reminder-card"><div class="taha-course-reminder-date"><b>'+esc(date)+'</b><strong>'+esc(time)+(end?' – '+esc(end):'')+'</strong></div><div class="taha-course-reminder-info"><h3>'+esc(title)+'</h3><p>'+esc(r.surah_name||r.subject||r.class_name||(r.kind==='personal'?'Cours individuel':'Cours collectif'))+'</p><small>Rappel automatique : 15 minutes avant</small></div>'+(r.meeting_url&&/^https:\/\//i.test(r.meeting_url)?'<a class="secondary-btn" href="'+esc(r.meeting_url)+'" target="_blank" rel="noopener">Ouvrir le cours</a>':'')+(isAdmin()?'<button type="button" class="primary-btn" data-course-remind-refresh>Actualiser les rappels</button>':'')+'</article>';
    }).join('');
    status.textContent=rows.length+' prochain(s) cours affiché(s).';
-   box.querySelectorAll('[data-course-remind]').forEach(btn=>btn.addEventListener('click',async()=>{
-    btn.disabled=true;const old=btn.textContent;btn.textContent='Envoi…';
-    try{
-     const {data:{session}}=await client.auth.getSession();if(!session?.access_token)throw new Error('Reconnectez-vous.');
-     const response=await fetch('https://wtxuzsycptlhzezfdulr.supabase.co/functions/v1/taha-spiritual-push',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable__H6smlWB3TYFqg1pAAxUMg_zUmTOYY0','Authorization':'Bearer '+session.access_token},body:JSON.stringify({action:'course_reminder_now',course_id:btn.dataset.courseRemind,source:btn.dataset.courseKind})});
-     const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||'Le rappel n’a pas été confirmé.');
-     btn.textContent='Rappel envoyé';status.textContent='Notification envoyée à '+(result.delivered||0)+' appareil(s) élève(s).';
-    }catch(e){btn.disabled=false;btn.textContent=old;status.textContent='Envoi impossible : '+e.message;}
+   box.querySelectorAll('[data-course-remind-refresh]').forEach(btn=>btn.addEventListener('click',async()=>{
+    btn.disabled=true;const old=btn.textContent;btn.textContent='Actualisation…';
+    try{if(typeof refreshTahaCourseReminderJobs!=='function')throw new Error('Service de rappel indisponible.');const result=await refreshTahaCourseReminderJobs();btn.textContent='Rappels actualisés';status.textContent='Programmation des notifications actualisée côté serveur.';}
+    catch(e){btn.textContent=old;status.textContent='Actualisation impossible : '+e.message;}
+    finally{btn.disabled=false;}
    }));
   }catch(e){status.textContent='Impossible de charger les cours : '+(e.message||'erreur');box.innerHTML='<p>Vérifiez votre connexion puis actualisez.</p>';}
  }
