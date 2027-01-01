@@ -109,8 +109,8 @@
      const topic=row.kind==='personal'&&row.surah_name&&row.surah_name!==subject?'<small class="taha-course-topic">Contenu : '+esc(row.surah_name)+'</small>':'';
      const message='Bonjour '+studentName+', rappel de votre cours de '+subject+' prévu '+date+' à '+start+'. Merci de vous préparer. — TAHA ACADEMY';
      const whatsapp=student?.phone
-      ?'<a class="primary-btn taha-course-whatsapp" href="https://wa.me/'+esc(student.phone)+'?text='+encodeURIComponent(message)+'" target="_blank" rel="noopener noreferrer">💬 Rappeler sur WhatsApp</a>'
-      :(row.kind==='personal'?'<small class="taha-course-no-phone">Ajoutez un numéro WhatsApp dans la fiche de cet élève.</small>':'');
+      ?'<a class="primary-btn taha-course-whatsapp" href="https://wa.me/'+esc(student.phone)+'?text='+encodeURIComponent(message)+'" target="_blank" rel="noopener noreferrer">💬 Envoyer le rappel WhatsApp</a>'
+      :(row.kind==='personal'?'<small class="taha-course-no-phone">Ajoutez un numéro WhatsApp dans la fiche de cet élève.</small>':'<a class="primary-btn taha-course-whatsapp" href="https://wa.me/?text='+encodeURIComponent(message)+'" target="_blank" rel="noopener noreferrer">💬 Préparer le rappel WhatsApp</a>');
      const meeting=row.meeting_url&&/^https:\/\//i.test(row.meeting_url)?'<a class="secondary-btn" href="'+esc(row.meeting_url)+'" target="_blank" rel="noopener noreferrer">Ouvrir le cours</a>':'';
      return '<article class="taha-course-reminder-card"><div class="taha-course-reminder-date"><b>'+esc(date)+'</b><strong>'+esc(start)+(end&&end!=='Heure à préciser'?' – '+esc(end):'')+'</strong></div><div class="taha-course-reminder-info"><p class="taha-course-student-name"><strong>Élève : </strong>'+esc(studentName)+'</p><h3>'+esc(row.title||subject)+'</h3><p><strong>Matière : </strong>'+esc(subject)+'</p>'+topic+'<small>Heure du cours : '+esc(start)+'</small></div><div class="taha-course-reminder-actions">'+whatsapp+meeting+'</div></article>';
     }).join('');
@@ -131,6 +131,10 @@
   if(status)status.textContent='Connectez-vous puis réessayez depuis votre espace TAHA.';
  });
  window.tahaRefreshCourseReminders=()=>load(true);
+ // Relecture périodique : les nouveaux cours apparaissent sans devoir actualiser la page.
+ setInterval(()=>{if(document.visibilityState==='visible')load(true);},60000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load(true);});
+ window.addEventListener('taha-schedule-updated',()=>load(true));
  window.addEventListener('taha-dashboard-ready',()=>load(true));
  window.addEventListener('taha-auth-ready',()=>load(true));
  document.addEventListener('DOMContentLoaded',()=>{
