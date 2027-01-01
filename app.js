@@ -680,24 +680,46 @@ async function fetchTahaQuranFollowPage(page){
  if(!verses.length)throw new Error('Aucun mot synchronisable n’a été reçu pour cette page.');
  return verses;
 }
-async function fetchTahaQuranChapterTrack(chapter){
- const url='https://api.quran.com/api/v4/chapter_recitations/7/'+chapter+'?segments=true';
+let tahaQuranPageRecitersLoaded=false;
+async function loadTahaQuranPageReciters(){
+ const select=$('quranPageReciter');if(!select||tahaQuranPageRecitersLoaded)return;
+ try{
+  const response=await fetch('https://api.quran.com/api/v4/resources/recitations',{headers:{Accept:'application/json'}});
+  if(!response.ok)throw new Error('Catalogue indisponible ('+response.status+').');
+  const payload=await response.json();
+  const items=payload?.recitations||payload?.data?.recitations||payload?.data||[];
+  const reciters=items.filter(item=>Number.isFinite(Number(item.id))&&(item.reciter_name||item.name));
+  if(!reciters.length)throw new Error('Aucun récitateur disponible.');
+  select.innerHTML=reciters.map(item=>'<option value="'+Number(item.id)+'">'+escapeTaha(item.reciter_name||item.name)+(item.style?' · '+escapeTaha(item.style):'')+'</option>').join('');
+  const preferred=reciters.find(item=>Number(item.id)===7)||reciters.find(item=>/husary|husari|الحصري/i.test([item.reciter_name,item.name].join(' ')))||reciters[0];
+  select.value=String(preferred.id);tahaQuranPageRecitersLoaded=true;
+  const status=$('quranPageReciterStatus');if(status)status.textContent=reciters.length+' récitateurs disponibles. Le choix s’applique à la lecture du Mushaf.';
+ }catch(error){
+  select.innerHTML='<option value="7">Mahmoud Khalil Al-Husary · Murattal</option>';
+  const status=$('quranPageReciterStatus');if(status)status.textContent='Catalogue momentanément indisponible. Le lecteur Al-Husary reste disponible. '+(error.message||'');
+ }
+}
+void loadTahaQuranPageReciters();
+async function fetchTahaQuranChapterTrack(chapter,reciterId){
+ const id=Number(reciterId||$('quranPageReciter')?.value||7);
+ const url='https://api.quran.com/api/v4/chapter_recitations/'+id+'/'+chapter+'?segments=true';
  const response=await fetch(url,{headers:{Accept:'application/json'}});
- if(!response.ok)throw new Error('La piste audio du récitateur est indisponible pour la sourate '+chapter+' ('+response.status+').');
+ if(!response.ok)throw new Error('La piste audio du récitateur sélectionné est indisponible pour la sourate '+chapter+' ('+response.status+'). Choisissez un autre récitateur.');
  const payload=await response.json();
  const file=payload?.audio_file||payload?.audio_files?.[0]||payload?.audioFile;
  const audioUrl=file?.audio_url||file?.url;
- if(!audioUrl)throw new Error('Aucune adresse audio valide pour la sourate '+chapter+'.');
- return {chapter,audioUrl,timestamps:file.timestamps||payload.timestamps||[]};
+ if(!audioUrl)throw new Error('Aucune adresse audio valide pour la sourate '+chapter+'. Essayez un autre récitateur.');
+ return {chapter,reciterId:id,audioUrl,timestamps:file.timestamps||payload.timestamps||[]};
 }
 async function prepareTahaQuranFollowPage(page){
  const verses=await fetchTahaQuranFollowPage(page);
+ const reciterId=Number($('quranPageReciter')?.value||7);
  renderTahaQuranFollowWords(verses);
  const tracks=new Map(),sequence=[];
  for(const verse of verses){
   const chapter=Number(verse.chapter_id||String(verse.verse_key).split(':')[0]);
   const verseKey=String(verse.verse_key||chapter+':'+verse.verse_number);
-  if(!tracks.has(chapter))tracks.set(chapter,await fetchTahaQuranChapterTrack(chapter));
+  if(!tracks.has(chapter))tracks.set(chapter,await fetchTahaQuranChapterTrack(chapter,reciterId));
   const track=tracks.get(chapter);
   const timing=(track.timestamps||[]).find(item=>String(item.verse_key)===verseKey);
   if(!timing||!Number.isFinite(Number(timing.timestamp_from))||!Number.isFinite(Number(timing.timestamp_to)))throw new Error('Les repères audio du verset '+verseKey+' sont indisponibles.');
@@ -936,6 +958,9 @@ if(tahaQuranMicAudio){
  tahaQuranMicAudio.addEventListener('loadedmetadata',()=>{tahaQuranMicAudio.currentTime=0;sync();});
 }
 
+$('quranPageReciter')?.addEventListener('change',()=>{
+ if(tahaQuranFollowActive||tahaQuranFollowAudio?.src){tahaQuranFollowActive=false;tahaQuranFollowCompleting=false;tahaQuranFollowAudio?.pause();tahaQuranFollowPrepared=false;if($('quranFollowPlay'))$('quranFollowPlay').disabled=false;if($('quranFollowStop'))$('quranFollowStop').disabled=true;setTahaQuranFollowStatus('Récitant changé. Appuyez sur Écouter pour charger sa piste audio.');}
+});
 $('quranFollowStop')?.addEventListener('click',()=>{
  tahaQuranFollowActive=false;tahaQuranFollowCompleting=false;if(tahaQuranFollowAudio)tahaQuranFollowAudio.pause();
  if($('quranFollowPlay'))$('quranFollowPlay').disabled=false;
