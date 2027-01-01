@@ -1,10 +1,11 @@
 (() => {
   'use strict';
-  if (window.__tahaBoxNavigationV5) return;
-  window.__tahaBoxNavigationV5 = true;
+  if (window.__tahaBoxNavigationV6) return;
+  window.__tahaBoxNavigationV6 = true;
 
   const pageIds = ['renseignements','fondateur','alphabet','cours','debutants','quran','vie-spirituelle','emploi-temps','grand-groupe','assistant-ia','espace-eleves','tahaMessenger'];
   const homeIds = ['accueil','tahaHomeBoxes'];
+  const reminderBox = () => byId('courseAlerts');
   let boxesOpen = false;
   const boxesButton = () => byId('tahaOpenAllBoxes');
   const byId = id => document.getElementById(id);
@@ -33,6 +34,7 @@
 
   function showHome(updateHistory = 'push') {
     activePage = 'home';
+    const reminders = reminderBox(); if (reminders) reminders.hidden = false;
     pageIds.forEach(id => { const el = byId(id); if (el) el.hidden = true; });
     homeIds.forEach(id => { const el = byId(id); if (el) el.hidden = id === 'tahaHomeBoxes' ? !boxesOpen : false; });
     const openButton = boxesButton(); if (openButton) { openButton.setAttribute('aria-expanded', String(boxesOpen)); openButton.textContent = boxesOpen ? 'Masquer les espaces' : 'Ouvrir toutes les boîtes'; }
@@ -47,6 +49,7 @@
   function showPage(id, targetId = null, updateHistory = 'push') {
     if (!pageIds.includes(id) || !byId(id)) return showHome(updateHistory);
     activePage = id;
+    const reminders = reminderBox(); if (reminders) reminders.hidden = true;
     boxesOpen = false;
     homeIds.forEach(key => { const el = byId(key); if (el) el.hidden = true; });
     pageIds.forEach(key => { const el = byId(key); if (el) el.hidden = key !== id; });
