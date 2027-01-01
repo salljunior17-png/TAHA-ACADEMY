@@ -691,7 +691,7 @@ async function loadTahaQuranPageReciters(){
   const reciters=items.filter(item=>Number.isFinite(Number(item.id))&&(item.reciter_name||item.name));
   if(!reciters.length)throw new Error('Aucun récitateur disponible.');
   select.innerHTML=reciters.map(item=>'<option value="'+Number(item.id)+'">'+escapeTaha(item.reciter_name||item.name)+(item.style?' · '+escapeTaha(item.style):'')+'</option>').join('');
-  const preferred=reciters.find(item=>Number(item.id)===7)||reciters.find(item=>/husary|husari|الحصري/i.test([item.reciter_name,item.name].join(' ')))||reciters[0];
+  const preferred=reciters.find(item=>Number(item.id)===6)||reciters.find(item=>/husary|husari|الحصري/i.test([item.reciter_name,item.name].join(' ')))||reciters[0];
   select.value=String(preferred.id);tahaQuranPageRecitersLoaded=true;
   const status=$('quranPageReciterStatus');if(status)status.textContent=reciters.length+' récitateurs disponibles. Le choix s’applique à la lecture du Mushaf.';
  }catch(error){
@@ -701,7 +701,7 @@ async function loadTahaQuranPageReciters(){
 }
 void loadTahaQuranPageReciters();
 async function fetchTahaQuranChapterTrack(chapter,reciterId){
- const id=Number(reciterId||$('quranPageReciter')?.value||7);
+ const id=Number(reciterId||$('quranPageReciter')?.value||6);
  const url='https://api.quran.com/api/v4/chapter_recitations/'+id+'/'+chapter+'?segments=true';
  const response=await fetch(url,{headers:{Accept:'application/json'}});
  if(!response.ok)throw new Error('La piste audio du récitateur sélectionné est indisponible pour la sourate '+chapter+' ('+response.status+'). Choisissez un autre récitateur.');
