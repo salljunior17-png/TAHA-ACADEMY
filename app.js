@@ -2668,6 +2668,7 @@ async function loadStudentFolder(studentId,adminView=false){
      el.hidden=false;
    });
    const nav=folderRoot.querySelector('.folder-section-nav');
+   if(nav){nav.hidden=true;nav.setAttribute('aria-hidden','true');}
    nav?.querySelectorAll('a').forEach(link=>{const key=link.getAttribute('href')?.replace('#student-box-','');if(key==='courses'||key==='exercises'||key==='media'||key==='payments')link.href='#student-box-'+key;});
    // Toutes les rubriques restent visibles dans la même boîte pédagogique.
    [...folderGrid.children].forEach(el=>{el.hidden=false;});
@@ -2713,7 +2714,7 @@ async function loadStudentFolder(studentId,adminView=false){
    // étaient oubliées car elles n'avaient pas la classe student-box-section.
    const usedBoxIds=new Set([...folderGrid.children].map(el=>el.id).filter(Boolean));
    [...folderGrid.children].forEach((panel,index)=>{
-    if((panel.tagName==='ARTICLE'||panel.classList.contains('student-access-admin-card'))&&!panel.classList.contains('student-box-section')){
+    if(!panel.classList.contains('student-box-section')&&(panel.tagName==='ARTICLE'||panel.tagName==='SECTION'||panel.tagName==='DIV'||panel.classList.contains('student-access-admin-card'))&&panel.querySelector(':scope > h4,:scope > h3,:scope > h5')){
      panel.classList.add('student-box-section');
     }
     if(panel.classList.contains('student-box-section')&&!panel.id){
