@@ -2704,6 +2704,68 @@ async function loadStudentFolder(studentId,adminView=false){
    // Toutes les rubriques restent visibles dans la même boîte pédagogique.
    [...folderGrid.children].forEach(el=>{el.hidden=false;});
    lessonSection.id='student-box-lessons';exerciseSection.id='student-box-exercises';mediaSection.id='student-box-media';
+   // Sépare les matières en véritables boîtes indépendantes, sans recréer ni supprimer
+   // leurs lignes : les détails existants (leçons, médias et exercices) sont simplement déplacés.
+   const subjectContainer=lessonSection.querySelector('.student-subject-folders');
+   if(subjectContainer){
+    [...subjectContainer.querySelectorAll(':scope > details[data-subject-folder]')].forEach(subjectDetails=>{
+     const subjectName=String(subjectDetails.dataset.subjectFolder||'Matière').trim();
+     const subjectBox=document.createElement('article');
+     subjectBox.className='student-box-section taha-independent-subject-box';
+     subjectBox.id='student-box-subject-'+subjectName.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-');
+     const heading=document.createElement('h4');heading.textContent='📚 '+subjectName;
+     const description=document.createElement('p');description.textContent='Leçons, supports et exercices de cette matière uniquement.';
+     subjectBox.append(heading,description,subjectDetails);
+     folderGrid.insertBefore(subjectBox,lessonSection.nextSibling);
+    });
+   }
+   // Un menu de boîtes indépendantes : chaque rubrique s’ouvre seule et possède son retour.
+   const boxMenu=document.createElement('section');
+   boxMenu.className='taha-student-box-menu';
+   boxMenu.setAttribute('aria-label','Mes boîtes pédagogiques');
+   boxMenu.innerHTML='<div class="taha-student-box-menu-heading"><span class="eyebrow">TAHA ACADEMY · ESPACE PERSONNEL</span><h4>Mes boîtes pédagogiques</h4><p>Choisissez une boîte. Chaque rubrique s’ouvre séparément.</p></div><div class="taha-student-box-menu-grid"></div>';
+   const boxMenuGrid=boxMenu.querySelector('.taha-student-box-menu-grid');
+   const boxIcons={info:'👤',schedule:'🗓️',lessons:'📖',recitation:'🎙️',mastered:'🏅',exercises:'✍️',media:'🎧',payments:'💳',courses:'📈',documents:'📁'};
+   const boxTitle=el=>{
+    const h=el.querySelector('h4,h3,h5');
+    let value=(h?.textContent||el.getAttribute('aria-label')||'Autre rubrique').trim();
+    if(el.id==='student-box-lessons')value='Leçons à maîtriser';
+    if(el.id==='student-box-recitation')value='Récitations';
+    if(el.id==='student-box-mastered-lessons')value='Leçons déjà maîtrisées';
+    if(el.id==='student-box-exercises')value='Exercices et évaluations';
+    if(el.id==='student-box-media')value='Audio, photos et vidéos';
+    if(el.id==='student-box-payments'||/paiement/i.test(value))value='Paiements';
+    if(el.id==='student-box-info'||/information/i.test(value))value='Informations';
+    if(el.id==='student-box-schedule'||/emploi du temps/i.test(value))value='Emploi du temps';
+    return value;
+   };
+   const independentBoxes=[...folderGrid.children].filter(el=>el.classList.contains('student-box-section'));
+   independentBoxes.forEach((panel,index)=>{
+    if(!panel.id)panel.id='student-box-independent-'+index;
+    const title=boxTitle(panel);
+    const key=panel.id.replace('student-box-','').split('-')[0];
+    const card=document.createElement('button');card.type='button';card.className='taha-student-box-menu-card';
+    card.innerHTML='<span class="taha-student-box-menu-icon" aria-hidden="true">'+(boxIcons[key]||'📦')+'</span><span class="taha-student-box-menu-copy"><b></b><small>Ouvrir cette boîte →</small></span>';
+    card.querySelector('b').textContent=title;
+    card.addEventListener('click',()=>{
+     boxMenu.hidden=true;
+     independentBoxes.forEach(item=>{item.hidden=item!==panel;});
+     panel.hidden=false;
+     panel.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+    boxMenuGrid.appendChild(card);
+    const back=document.createElement('button');back.type='button';back.className='secondary-btn taha-student-box-back';back.textContent='← Retour à toutes mes boîtes';
+    back.addEventListener('click',()=>{
+     independentBoxes.forEach(item=>{item.hidden=true;});
+     boxMenu.hidden=false;
+     boxMenu.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+    panel.insertBefore(back,panel.firstChild);
+    panel.hidden=true;
+   });
+   folderRoot.insertBefore(boxMenu,folderGrid);
+   boxMenu.hidden=false;
+
      const showStudentMedia=(url,type,title)=>{
    const previous=document.getElementById('tahaStudentMediaViewer');previous?.remove();
    const overlay=document.createElement('div');overlay.id='tahaStudentMediaViewer';overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:16px;';
