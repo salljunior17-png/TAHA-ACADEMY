@@ -1,7 +1,7 @@
 (() => {
   'use strict';
-  if (window.__tahaBoxNavigationV9) return;
-  window.__tahaBoxNavigationV8 = true;
+  if (window.__tahaBoxNavigationV10) return;
+  window.__tahaBoxNavigationV10 = true;
 
   const pageIds = ['renseignements','fondateur','alphabet','cours','debutants','quran','vie-spirituelle','emploi-temps','grand-groupe','assistant-ia','espace-eleves','tahaMessenger'];
   const homeIds = ['accueil','tahaHomeBoxes'];
@@ -60,7 +60,7 @@
     document.body.classList.remove('taha-home-mode');
     document.body.classList.add('taha-page-mode');
     setHash('#' + (targetId || id), updateHistory);
-    window.scrollTo({top:0, behavior:'smooth'});
+    window.scrollTo({top:0, behavior:'instant'});
   }
 
   function openHash(hash, updateHistory = null) {

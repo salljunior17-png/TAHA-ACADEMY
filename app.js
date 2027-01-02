@@ -2055,6 +2055,7 @@ async function loadStudentFolder(studentId,adminView=false){
  }
  const sameStudentView=String(window.tahaCurrentStudentId||'')===String(studentId||'');
  const previousPanelKey=sameStudentView?document.querySelector('#studentFolder .taha-student-content-panel:not([hidden])')?.dataset.studentPanel||'':'';
+ const previousScrollY=sameStudentView?window.scrollY:0;
  if(!studentId){$('studentFolder').innerHTML='<p>Votre compte n’est pas encore associé à un dossier élève. Contactez le professeur.</p>';return}
  window.__tahaFolderLoadPhase='lecture de la fiche élève';
  const {data:s,error}=await tahaClient.from('students').select('*').eq('id',studentId).maybeSingle();
@@ -2872,6 +2873,8 @@ async function loadStudentFolder(studentId,adminView=false){
     const name=document.createElement('b');name.textContent=title;name.style.cssText='display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;width:100%;overflow:hidden;overflow-wrap:anywhere;color:#123f33;font-size:13px;font-weight:800;line-height:1.32;text-align:center';
     const action=document.createElement('small');action.textContent='OUVRIR LA BOÎTE';action.style.cssText='color:#9a7838;font-size:9px;font-weight:800;letter-spacing:.08em;line-height:1.2';
     copy.append(name,action);card.append(icon,copy);
+    panel.classList.add('taha-student-content-panel');
+    panel.dataset.studentPanel=panel.id;
     card.addEventListener('click',()=>{
      boxMenu.hidden=true;
      independentBoxes.forEach(item=>{item.hidden=item!==panel;});
@@ -2890,7 +2893,18 @@ async function loadStudentFolder(studentId,adminView=false){
     panel.hidden=true;
    });
    folderRoot.insertBefore(boxMenu,folderGrid);
-   boxMenu.hidden=false;
+   const restoredPanel=previousPanelKey?independentBoxes.find(item=>item.id===previousPanelKey):null;
+   if(restoredPanel){
+    boxMenu.hidden=true;
+    independentBoxes.forEach(item=>{item.hidden=item!==restoredPanel;});
+    restoredPanel.hidden=false;
+   }else{
+    independentBoxes.forEach(item=>{item.hidden=true;});
+    boxMenu.hidden=false;
+   }
+   if(sameStudentView){
+    requestAnimationFrame(()=>window.scrollTo({top:previousScrollY,behavior:'instant'}));
+   }
 
      const showStudentMedia=(url,type,title)=>{
    const previous=document.getElementById('tahaStudentMediaViewer');previous?.remove();
