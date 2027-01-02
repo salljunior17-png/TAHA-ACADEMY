@@ -14,9 +14,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="styles.css?v=236">
+  <link rel="stylesheet" href="styles.css?v=237">
     <script src="taha-online-calls.js?v=43" defer></script>
-    <script src="app.js?v=363" defer></script>
+    <script src="app.js?v=364" defer></script>
     <script src="taha-course-reminders.js?v=10" defer></script>
     <script src="taha-admin-workspaces.js?v=2" defer></script>
     <script src="taha-profile-photos.js?v=5" defer></script>
@@ -34,58 +34,39 @@
   </style>
   <script>
   (() => {
-    const VERSION = 'TAHA-2027.01.02.2';
-    let reg = null, reloading = false;
-    const refresh = async () => {
-      const button = document.querySelector('#taha-live-update button');
-      if (button) { button.disabled = true; button.textContent = 'Vérification…'; }
-      try {
-        if ('serviceWorker' in navigator) {
-          reg = reg || await navigator.serviceWorker.register('/service-worker.js', {updateViaCache:'none'});
-          await reg.update();
-          if (reg.waiting) reg.waiting.postMessage({type:'TAHA_SKIP_WAITING'});
-          else if (reg.installing) {
-            reg.installing.addEventListener('statechange', () => {
-              if (reg.installing && reg.installing.state === 'installed' && navigator.serviceWorker.controller) reg.waiting?.postMessage({type:'TAHA_SKIP_WAITING'});
-            });
-          } else {
-            location.reload();
-          }
-        } else {
-          location.reload();
-        }
-      } catch (e) {
-        if (button) { button.disabled = false; button.textContent = 'Réessayer'; }
-      }
-    };
-    const boot = async () => {
+    const boot = () => {
+      if (document.getElementById('taha-live-update')) return;
       const bar = document.createElement('div');
       bar.id = 'taha-live-update';
-      bar.innerHTML = '<span>TAHA ACADEMY · version récente</span><button type="button">Actualiser</button>';
+      bar.innerHTML = '<span>TAHA ACADEMY · mise à jour</span><button type="button">Vérifier</button>';
       document.body.appendChild(bar);
-      bar.querySelector('button').addEventListener('click', refresh);
-      if (!('serviceWorker' in navigator)) return;
-      try {
-        reg = await navigator.serviceWorker.register('/service-worker.js', {updateViaCache:'none'});
-        reg.addEventListener('updatefound', () => {
-          const worker = reg.installing;
-          if (worker) worker.addEventListener('statechange', () => {
-            if (worker.state === 'installed' && navigator.serviceWorker.controller) reg.waiting?.postMessage({type:'TAHA_SKIP_WAITING'});
-          });
-        });
-        await reg.update();
-        if (reg.waiting) reg.waiting.postMessage({type:'TAHA_SKIP_WAITING'});
-      } catch (e) { console.warn('Actualisation TAHA:', e); }
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (reloading) return;
-        reloading = true;
-        location.reload();
+      bar.querySelector('button').addEventListener('click', async () => {
+        const button = bar.querySelector('button');
+        button.disabled = true;
+        button.textContent = 'Vérification…';
+        try {
+          // app.js owns the single service-worker registration and reload lifecycle.
+          const reg = await navigator.serviceWorker.getRegistration('/');
+          if (!reg) throw new Error('Enregistrement de mise à jour introuvable');
+          await reg.update();
+          if (reg.waiting) {
+            reg.waiting.postMessage({type:'TAHA_SKIP_WAITING'});
+            button.textContent = 'Installation…';
+          } else {
+            button.textContent = 'Application à jour';
+            setTimeout(() => { button.disabled = false; button.textContent = 'Vérifier'; }, 2500);
+          }
+        } catch (error) {
+          console.warn('Vérification TAHA impossible:', error);
+          button.disabled = false;
+          button.textContent = 'Réessayer';
+        }
       });
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, {once:true});
     else boot();
   })();
-  </script>
+  </script>t>
 </head>
 <body>
   <div class="founder-cinematic" id="founderCinematic" role="dialog" aria-modal="true" aria-label="Présentation du fondateur de TAHA ACADEMY">
