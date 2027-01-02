@@ -2875,32 +2875,44 @@ async function loadStudentFolder(studentId,adminView=false){
     copy.append(name,action);card.append(icon,copy);
     panel.classList.add('taha-student-content-panel');
     panel.dataset.studentPanel=panel.id;
+    const setStudentBoxVisible=(element,visible)=>{
+     if(!element)return;
+     element.hidden=!visible;
+     element.setAttribute('aria-hidden',String(!visible));
+     if(visible)element.style.removeProperty('display');
+     else element.style.setProperty('display','none','important');
+    };
     card.addEventListener('click',()=>{
-     boxMenu.hidden=true;
-     independentBoxes.forEach(item=>{item.hidden=item!==panel;});
-     panel.hidden=false;
-     // Garder la position de lecture stable : l'ouverture d'une sous-boîte ne
-     // doit pas déclencher un défilement animé qui donne l'impression que la page saute.
+     setStudentBoxVisible(boxMenu,false);
+     independentBoxes.forEach(item=>setStudentBoxVisible(item,item===panel));
+     // Une règle CSS de mise en page ne peut plus annuler l'état masqué.
+     // Aucun scroll ni rechargement n'est déclenché lors de l'ouverture.
     });
     boxMenuGrid.appendChild(card);
     const back=document.createElement('button');back.type='button';back.className='secondary-btn taha-student-box-back';back.textContent='← Retour aux boîtes';
     back.addEventListener('click',()=>{
-     independentBoxes.forEach(item=>{item.hidden=true;});
-     boxMenu.hidden=false;
+     independentBoxes.forEach(item=>setStudentBoxVisible(item,false));
+     setStudentBoxVisible(boxMenu,true);
      // Le menu réapparaît à sa place, sans déplacement automatique de la page.
     });
     panel.insertBefore(back,panel.firstChild);
-    panel.hidden=true;
+    setStudentBoxVisible(panel,false);
    });
    folderRoot.insertBefore(boxMenu,folderGrid);
    const restoredPanel=previousPanelKey?independentBoxes.find(item=>item.id===previousPanelKey):null;
+   const setRestoredBoxVisible=(element,visible)=>{
+    if(!element)return;
+    element.hidden=!visible;
+    element.setAttribute('aria-hidden',String(!visible));
+    if(visible)element.style.removeProperty('display');
+    else element.style.setProperty('display','none','important');
+   };
    if(restoredPanel){
-    boxMenu.hidden=true;
-    independentBoxes.forEach(item=>{item.hidden=item!==restoredPanel;});
-    restoredPanel.hidden=false;
+    setRestoredBoxVisible(boxMenu,false);
+    independentBoxes.forEach(item=>setRestoredBoxVisible(item,item===restoredPanel));
    }else{
-    independentBoxes.forEach(item=>{item.hidden=true;});
-    boxMenu.hidden=false;
+    independentBoxes.forEach(item=>setRestoredBoxVisible(item,false));
+    setRestoredBoxVisible(boxMenu,true);
    }
    if(sameStudentView){
     requestAnimationFrame(()=>window.scrollTo({top:previousScrollY,behavior:'instant'}));
