@@ -1604,7 +1604,7 @@ async function loadStudentDirectory(){
    '</div>'+
    '<div class="student-profile-stats"><div><b data-stat="progress">—</b><small>Progression</small></div><div><b data-stat="attendance">—</b><small>Présence</small></div><div><b data-stat="lessons">—</b><small>Leçons</small></div><div><b data-stat="payments">—</b><small>Paiements</small></div></div>'+
    '<div class="student-profile-contact">'+(wa?'<a class="student-wa" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(shortFr)+'">Contacter le parent sur WhatsApp</a>':'<small>WhatsApp parent non renseigné</small>')+'</div>'+
-   '<button type="button" class="primary-btn student-open-full" data-student="'+escapeTaha(s.id)+'" data-student-section="info">Ouvrir le dossier complet →</button>'+
+   '<button type="button" class="primary-btn student-open-full" data-student="'+escapeTaha(s.id)+'" data-student-section="menu">Ouvrir le dossier complet →</button>'+
    '<details class="student-card-menu"><summary aria-label="Gérer la boîte de '+escapeTaha(s.full_name)+'" title="Gérer cette boîte">⋮</summary><div class="student-card-menu-panel"><button type="button" data-student-menu-edit="'+escapeTaha(s.id)+'">Modifier la boîte</button><button type="button" data-student-menu-add="'+escapeTaha(s.id)+'">Ajouter une leçon</button><button type="button" data-student-menu-pin="'+escapeTaha(s.id)+'">Épingler</button><button type="button" class="is-danger" data-student-menu-archive="'+escapeTaha(s.id)+'">Archiver la boîte</button></div></details></article>';
  }).join('')||'<p class="empty-state">Aucun élève enregistré. Utilisez « Ajouter un élève » pour créer sa boîte pédagogique.</p>';
  updateTahaOnlineCards();
