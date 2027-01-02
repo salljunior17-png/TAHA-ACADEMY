@@ -127,7 +127,6 @@ function buildTahaStudentAccessUrl(studentCode){
    field.parentElement.insertAdjacentElement('afterend',paste);
   }
   if(form&&submit&&!$('studentInstallAppBtn')){const install=document.createElement('button');install.type='button';install.id='studentInstallAppBtn';install.className='secondary-btn';install.textContent='Installer l’application TAHA';install.addEventListener('click',()=>window.installTahaApp?.());form.insertBefore(install,submit);}
-  if(form)form.scrollIntoView({block:'center'});
   // Aucune connexion automatique : le code doit être saisi et validé par l'élève.
  }
 })();
@@ -1281,7 +1280,7 @@ async function stopTahaPresence(){
  tahaPresenceChannel=null;window.tahaOnlineUserIds=new Set();updateTahaOnlineCards();
 }
 
-async function loadTahaSession(){
+async function loadTahaSessionInternal(){
  if(!tahaClient)return;
  const {data,error:sessionError}=await tahaClient.auth.getSession();
  if(sessionError){
@@ -1326,7 +1325,6 @@ async function loadTahaSession(){
    startTahaExerciseAlerts(profile);startTahaLessonMasteryAdminAlerts(profile);
   $('adminTools').hidden=false;$('studentFolder').hidden=true;$('studentPortalQuicklinks').hidden=true;
   try{await loadStudentDirectory()}catch(err){const list=$('studentList');if(list)list.innerHTML='<div class="folder-error" role="alert"><b>Le tableau de bord des élèves n’a pas pu se charger.</b><p>'+escapeTaha(err?.message||'Erreur inconnue')+'</p><button type="button" class="secondary-btn" onclick="location.reload()">Recharger le tableau de bord</button></div>';}
-  if(!new URLSearchParams(window.location.search).has('student')) requestAnimationFrame(()=> $('studentDirectory')?.scrollIntoView({behavior:'smooth',block:'start'}));
   try{await loadTahaAdminStudentInbox()}catch(err){const list=$('tahaAdminStudentInboxItems');if(list)list.textContent='Boîte indisponible : '+(err?.message||'');}
   try{await loadCourseInquiries();subscribeCourseInquiryRealtime()}catch(err){const inbox=$('courseInquiryList');if(inbox)inbox.textContent='La boîte de réception est temporairement indisponible : '+(err?.message||'');}try{await initTahaVideoStudioAdmin()}catch(err){console.warn('TAHA Studio vidéo admin:',err);}
   const requestedStudent=new URLSearchParams(window.location.search).get('student');
@@ -1349,6 +1347,37 @@ async function loadTahaSession(){
   window.tahaCallContext=tahaSessionContext;
   window.tahaMessengerSetContext?.(tahaSessionContext);
   window.initTahaOnlineCalls?.(tahaSessionContext);
+}
+
+/* Anti-boucle de session : un rafraîchissement OAuth/Supabase ne reconstruit jamais le tableau de bord.
+   Une ouverture complète est exécutée une seule fois par compte et par vraie connexion. */
+let tahaSessionLoadPromise=null;
+let tahaSessionInitializedUserId=null;
+async function loadTahaSession(){
+ if(!tahaClient)return;
+ const {data,error}=await tahaClient.auth.getSession();
+ const userId=!error&&data?.session?.user?.id?String(data.session.user.id):null;
+ if(userId&&userId===tahaSessionInitializedUserId&&currentTahaProfile&&String(currentTahaProfile.user_id)===userId&&!$('dashboardPanel')?.hidden){
+  currentTahaUser=data.session.user;
+  return;
+ }
+ if(tahaSessionLoadPromise){
+  await tahaSessionLoadPromise.catch(()=>{});
+  const latest=await tahaClient.auth.getSession();
+  const latestId=latest.data?.session?.user?.id?String(latest.data.session.user.id):null;
+  if(latestId&&latestId===tahaSessionInitializedUserId&&currentTahaProfile&&!$('dashboardPanel')?.hidden)return;
+ }
+ const task=loadTahaSessionInternal();
+ tahaSessionLoadPromise=task;
+ try{
+  await task;
+  const latest=await tahaClient.auth.getSession();
+  const latestId=latest.data?.session?.user?.id?String(latest.data.session.user.id):null;
+  if(latestId&&latestId===userId&&currentTahaProfile&&String(currentTahaProfile.user_id)===userId&&!$('dashboardPanel')?.hidden)tahaSessionInitializedUserId=userId;
+  else if(!latestId)tahaSessionInitializedUserId=null;
+ }finally{
+  if(tahaSessionLoadPromise===task)tahaSessionLoadPromise=null;
+ }
 }
 
 /* Bibliothèque TAHA — livres et documents PDF partagés avec les comptes connectés. */
@@ -1602,12 +1631,9 @@ async function loadStudentDirectory(){
   // Affiche immédiatement une vraie fiche d'identité pendant le chargement des
   // rubriques détaillées: l'administrateur voit bien que sa boîte s'est ouverte.
   folder.innerHTML='<div class="folder-header"><div class="folder-student-identity"><div class="folder-student-photo"><span>'+safe((selectedStudent?.full_name||'É').trim().split(/\s+/).map(part=>part.charAt(0)).slice(0,2).join('').toUpperCase())+'</span></div><div><span class="eyebrow">BOÎTE PÉDAGOGIQUE · MODE ADMINISTRATEUR</span><h3>'+safe(selectedStudent?.full_name||'Dossier élève')+'</h3><p>'+(selectedStudent?safe(selectedStudent.class_level||'TAHA ACADEMY')+' · ': '')+'Chargement des leçons, paiements et documents…</p></div></div></div><p class="folder-loading" data-folder-opening-status role="status">Ouverture de la boîte pédagogique…</p>';
-  folder.scrollIntoView({behavior:'smooth',block:'start'});
   try{
    await loadStudentFolder(id,true);
    const target=folder.querySelector('#student-box-'+section);
-   if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
-   else folder.scrollIntoView({behavior:'smooth',block:'start'});
   }catch(err){
    console.error('TAHA student folder full render failed; loading safe admin fallback:',id,err,err?.stack);
    try{
@@ -1911,7 +1937,7 @@ async function renderTahaStudentMessages(folderRoot,studentId,adminView){
 function bindTahaAdminRecitationNoticeButtons(items){
  items.querySelectorAll('[data-admin-open-recitation]').forEach(btn=>btn.addEventListener('click',async()=>{
   const id=btn.dataset.adminOpenRecitation,lessonId=btn.dataset.recitationLesson,folder=$('studentFolder');
-  if(!id||!folder)return;folder.hidden=false;folder.innerHTML='<div class="folder-loading">Ouverture de la récitation…</div>';folder.scrollIntoView({behavior:'smooth',block:'start'});
+  if(!id||!folder)return;folder.hidden=false;folder.innerHTML='<div class="folder-loading">Ouverture de la récitation…</div>';
   try{await folderLoader(id,true);const target=folder.querySelector('[data-subject-recitation-lesson="'+CSS.escape(String(lessonId))+'"]');const subject=target?.closest('[data-subject-recitation]');if(subject)subject.open=true;if(target){target.open=true;target.scrollIntoView({behavior:'smooth',block:'center'});}else folder.querySelector('#student-box-recitation')?.scrollIntoView({behavior:'smooth',block:'start'});}
   catch(err){folder.innerHTML='<div class="folder-error">Ouverture impossible : '+escapeTaha(err?.message||'Erreur')+'</div>';}
  }));
@@ -1941,8 +1967,8 @@ async function loadTahaAdminStudentInbox(){
  items.innerHTML=recitationCards+rows.map(m=>'<article class="taha-admin-message-row" data-admin-message-row="'+escapeTaha(m.id)+'"><div class="taha-admin-message-meta"><b>'+escapeTaha(names.get(String(m.student_id))||'Élève non identifié')+'</b><small>'+escapeTaha(tahaFormatInquiryDate(m.created_at))+'</small></div><strong>'+escapeTaha(m.subject||'Message')+'</strong><p>'+escapeTaha(m.body||'')+'</p><div class="taha-admin-message-actions"><span class="'+(m.status==='new'&&m.sender_role==='student'?'taha-message-unread':'')+'">'+(m.status==='new'&&m.sender_role==='student'?'Nouveau':'Message')+'</span><button type="button" class="secondary-btn" data-admin-open-student-message="'+escapeTaha(m.student_id)+'">Ouvrir la conversation →</button><button type="button" class="secondary-btn" data-admin-delete-student-message="'+escapeTaha(m.id)+'">Supprimer</button></div><form class="taha-admin-inbox-reply" data-admin-reply-form="'+escapeTaha(m.id)+'"><label>Répondre à '+escapeTaha(names.get(String(m.student_id))||'cet élève')+'<textarea name="reply" rows="2" maxlength="4000" required placeholder="Écrivez votre réponse…"></textarea></label><button type="submit" class="primary-btn">Envoyer la réponse</button><small class="taha-admin-reply-status" role="status"></small></form></article>').join('');
  items.querySelectorAll('[data-admin-open-student-message]').forEach(btn=>btn.addEventListener('click',async()=>{
   const id=btn.dataset.adminOpenStudentMessage,folder=$('studentFolder');
-  if(!id)return;folder.hidden=false;folder.innerHTML='<div class="folder-loading">Ouverture de la conversation…</div>';folder.scrollIntoView({behavior:'smooth',block:'start'});
-  try{await loadStudentFolder(id,true);const target=folder.querySelector('#student-box-messages');if(target)target.scrollIntoView({behavior:'smooth',block:'start'});}
+  if(!id)return;folder.hidden=false;folder.innerHTML='<div class="folder-loading">Ouverture de la conversation…</div>';
+  try{await loadStudentFolder(id,true);}
   catch(err){folder.innerHTML='<div class="folder-error">Ouverture impossible : '+escapeTaha(err?.message||'Erreur')+'</div>';}
  }));
  items.querySelectorAll('[data-admin-reply-form]').forEach(form=>form.addEventListener('submit',async ev=>{
@@ -2029,7 +2055,6 @@ async function loadStudentFolder(studentId,adminView=false){
  }
  const sameStudentView=String(window.tahaCurrentStudentId||'')===String(studentId||'');
  const previousPanelKey=sameStudentView?document.querySelector('#studentFolder .taha-student-content-panel:not([hidden])')?.dataset.studentPanel||'':'';
- const previousScrollY=sameStudentView?window.scrollY:0;
  if(!studentId){$('studentFolder').innerHTML='<p>Votre compte n’est pas encore associé à un dossier élève. Contactez le professeur.</p>';return}
  window.__tahaFolderLoadPhase='lecture de la fiche élève';
  const {data:s,error}=await tahaClient.from('students').select('*').eq('id',studentId).maybeSingle();
@@ -3540,10 +3565,6 @@ async function loadStudentFolder(studentId,adminView=false){
  // Retour au fonctionnement classique : les rubriques pédagogiques restent visibles
  // dans le dossier, comme avant l'ajout du menu qui masquait les panneaux.
  if(folderGrid){folderGrid.hidden=false;folderGrid.removeAttribute('hidden');folderGrid.style.removeProperty('display');}
- if(sameStudentView){
-  // Le rendu reconstruit les cartes, mais l'élève garde exactement sa position.
-  window.scrollTo({top:previousScrollY,left:0,behavior:'auto'});
- }
  window.__tahaFolderLoadPhase='chargement terminé';
 
 function listTaha(rows,fn){return rows?.length?'<ul>'+rows.map(x=>'<li>'+escapeTaha(fn(x))+'</li>').join('')+'</ul>':'<p class="empty-state">Aucune information enregistrée pour le moment.</p>'}
@@ -3590,7 +3611,8 @@ $('studentForm')?.addEventListener('submit',async e=>{
 });
 tahaClient?.auth.onAuthStateChange((event,session)=>{
  if(!session){
-  currentTahaUser=null;currentTahaProfile=null;window.currentTahaProfile=null;currentTahaStudent=null;
+   tahaSessionInitializedUserId=null;
+   currentTahaUser=null;currentTahaProfile=null;window.currentTahaProfile=null;currentTahaStudent=null;
   $('authPanel').hidden=false;$('dashboardPanel').hidden=true;
   return;
  }
@@ -4258,7 +4280,7 @@ async function loadTahaStudentStudioMedia(studentId){
    const panels=[...folder.querySelectorAll('.taha-student-content-panel')];
    const active=panels.find(p=>!p.hidden);
    if(active){active.hidden=true;const home=folder.querySelector('.taha-student-home');if(home)home.hidden=false;folder.querySelector('.taha-student-folder-grid')?.setAttribute('hidden','');}
-   folder.scrollIntoView({behavior:'smooth',block:'start'});return;
+   return;
   }
   if(view?.kind==='dashboard'){
    const target=document.querySelector(view.selector)||document.getElementById('dashboardOverview')||document.getElementById('dashboardPanel');
