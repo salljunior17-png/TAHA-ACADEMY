@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  if (window.__tahaBoxNavigationV8) return;
+  if (window.__tahaBoxNavigationV9) return;
   window.__tahaBoxNavigationV8 = true;
 
   const pageIds = ['renseignements','fondateur','alphabet','cours','debutants','quran','vie-spirituelle','emploi-temps','grand-groupe','assistant-ia','espace-eleves','tahaMessenger'];
@@ -43,7 +43,7 @@
     document.body.classList.add('taha-home-mode');
     document.body.classList.remove('taha-page-mode');
     setHash('#accueil', updateHistory);
-    window.scrollTo({top:0, behavior:'smooth'});
+    window.scrollTo({top:0, behavior:'instant'});
   }
 
   function showPage(id, targetId = null, updateHistory = 'push') {
@@ -61,9 +61,6 @@
     document.body.classList.add('taha-page-mode');
     setHash('#' + (targetId || id), updateHistory);
     window.scrollTo({top:0, behavior:'smooth'});
-    if (targetId && targetId !== id) {
-      requestAnimationFrame(() => byId(targetId)?.scrollIntoView({behavior:'smooth', block:'start'}));
-    }
   }
 
   function openHash(hash, updateHistory = null) {
@@ -80,8 +77,8 @@
   }
 
   function install() {
-    if (document.documentElement.dataset.tahaBoxNavigationInstalled === 'v8') return;
-    document.documentElement.dataset.tahaBoxNavigationInstalled = 'v8';
+    if (document.documentElement.dataset.tahaBoxNavigationInstalled === 'v9') return;
+    document.documentElement.dataset.tahaBoxNavigationInstalled = 'v9';
 
     pageIds.forEach(id => {
       const section = byId(id);
@@ -124,7 +121,7 @@
       boxesOpen = !boxesOpen;
       const grid = byId('tahaHomeBoxes'); if (grid) grid.hidden = !boxesOpen;
       const button = boxesButton(); if (button) { button.setAttribute('aria-expanded', String(boxesOpen)); button.textContent = boxesOpen ? 'Masquer les espaces' : 'Ouvrir toutes les boîtes'; }
-      if (boxesOpen) grid?.scrollIntoView({behavior:'smooth',block:'start'});
+
     });
 
     byId('tahaMessengerBack')?.addEventListener('click', () => { boxesOpen = true; showHome('push'); });
