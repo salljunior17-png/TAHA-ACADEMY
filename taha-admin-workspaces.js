@@ -10,7 +10,7 @@
   ['courseInquiryInbox','Demandes de renseignements','Messages et inscriptions reçus','✉'],
   ['tahaAdminStudentInbox','Messages des élèves','Messagerie privée et récitations reçues','💬'],
   ['studentJourney','Progression des élèves','Parcours et classement pédagogique','📈'],
-  ['tahaVideoStudio','TAHA Studio','Vidéos et ressources pédagogiques','🎬']
+  ['tahaStudioLaunchCard','TAHA Studio','Enregistrer, monter et partager les vidéos et audios','🎬']
  ];
  let admin,launcher,active=null;
  function makeLauncher(){
@@ -35,6 +35,13 @@
  function openBox(id){
   const target=$(id);
   if(!admin||!target)return;
+  if(id==='tahaStudioLaunchCard'){
+   target.hidden=false;
+   target.click();
+   const status=$('tahaAdminWorkspaceStatus');
+   if(status)status.textContent='TAHA Studio est ouvert. Vous pouvez enregistrer une vidéo ou consulter votre bibliothèque.';
+   return;
+  }
   active=id;
   let node=target;
   node.hidden=false;
