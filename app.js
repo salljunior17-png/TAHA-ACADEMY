@@ -2012,6 +2012,13 @@ function findExactArabicLetterRun(expectedLetters,spokenUnits,cursor=0,searchAhe
 let tahaStudentLessonInboxChannel=null;
 async function loadStudentFolder(studentId,adminView=false){
  window.loadStudentFolder=loadStudentFolder;
+ // Un seul rendu peut devenir propriétaire de la boîte partagée. Si un autre
+ // chargement démarre entre-temps, l'ancien résultat ne doit jamais remplacer
+ // la boîte de l'élève actuellement sélectionné.
+ const folderRequestId=(Number(window.__tahaFolderRequestId)||0)+1;
+ window.__tahaFolderRequestId=folderRequestId;
+ const isCurrentFolderRequest=()=>folderRequestId===window.__tahaFolderRequestId;
+
  window.__tahaFolderLoadPhase='début du chargement';
  window.__tahaFolderLoadError=null;
  const quranSyncStyleId='taha-quran-sync-visual-styles';
@@ -2050,6 +2057,7 @@ async function loadStudentFolder(studentId,adminView=false){
  const {data:subjectReadRows=[],error:subjectReadError}=await tahaClient.from('student_subject_inbox_reads').select('subject,read_at').eq('student_id',studentId);
  const subjectReadMap=new Map((subjectReadRows||[]).map(row=>[row.subject,row]));
  if(subjectReadError)console.warn('TAHA matières: état des notifications indisponible',subjectReadError.message);
+ if(!isCurrentFolderRequest())return;
  const folderQueryErrors=[progress,notes,docs,payments,schedules,attendance,monthlyRecords,lessonRecords,lessonMasteryRequests,exerciseAssignments,exerciseSubmissions,quranSurahProgress].filter(result=>result?.error);
  if(folderQueryErrors.length){
   console.warn('TAHA dossier: certaines rubriques sont indisponibles',folderQueryErrors.map(result=>result.error.message));
@@ -2193,6 +2201,7 @@ async function loadStudentFolder(studentId,adminView=false){
  window.__tahaFolderLoadPhase='chargement des leçons, médias et récitations';
  if(folderGrid){
   const {data:lessonReceiptRows}=await tahaClient.from('student_lesson_receipts').select('lesson_id,listened_at').eq('student_id',studentId);
+  if(!isCurrentFolderRequest())return;
   const lessonRows=lessonRecords.data||[],masteryRequestRows=lessonMasteryRequests.data||[],masteryRequests=new Map(masteryRequestRows.map(r=>[String(r.lesson_id),r])),masteredLessonRows=lessonRows.filter(row=>masteryRequests.get(String(row.id))?.status==='approved'),activeLessonRows=lessonRows.filter(row=>masteryRequests.get(String(row.id))?.status!=='approved'),assignmentRows=exerciseAssignments.data||[],submissionRows=exerciseSubmissions.data||[];const lessonReceipts=new Map((lessonReceiptRows||[]).map(r=>[String(r.lesson_id),r]));
   const safeDate=v=>v?escapeTaha(String(v).slice(0,10)):'—';
   const mediaDateTime=v=>{if(!v)return 'Date non renseignée';const d=new Date(v);if(Number.isNaN(d.getTime()))return safeDate(v);return new Intl.DateTimeFormat('fr-FR',{timeZone:'Africa/Dakar',dateStyle:'short',timeStyle:'short'}).format(d)};
