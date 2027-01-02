@@ -112,7 +112,7 @@
     results.forEach(result=>{if(result.error)throw result.error;});
     const personal=(results[0].data||[]).map(row=>({...row,kind:'personal'}));
     const general=(admin?(results[1]?.data||[]):[]).map(row=>({...row,kind:'general'}));
-    const rows=[...personal,...general].map(row=>({...row,occurrence:nextDate(row)})).filter(row=>row.occurrence).sort((a,b)=>a.occurrence.date-b.occurrence.date);
+    const rows=[...personal,...general].map(row=>({...row,occurrence:nextDate(row)})).filter(row=>row.occurrence).sort((a,b)=>a.occurrence.date-b.occurrence.date).slice(0,2);
     const ids=[...new Set(rows.filter(row=>row.kind==='personal').map(row=>row.student_id).filter(Boolean))];
     const studentsById=new Map();
     if(ids.length){
@@ -126,7 +126,7 @@
      }));
     }
     if(!rows.length){
-     setList('<p>Aucun cours en cours ou à venir dans les 14 prochains jours. Vérifiez les dates, jours et heures dans les emplois du temps.</p>');
+     setList('<p>Aucun des deux prochains cours n’est actuellement en cours ou à venir. Vérifiez les dates, jours et heures dans les emplois du temps.</p>');
      setStatus('Aucune séance en cours ou future trouvée.');
      lastLoaded=Date.now();return;
     }
@@ -144,7 +144,7 @@
      return '<article class="taha-course-reminder-card '+(row.occurrence.started?'taha-course-is-live':'')+'"><div class="taha-course-reminder-date"><b>'+esc(date)+'</b><strong>'+esc(start)+(end&&end!=='Heure à préciser'?' – '+esc(end):'')+'</strong></div><div class="taha-course-reminder-info"><p class="taha-course-student-name"><strong>Élève : </strong>'+esc(studentName)+'</p><h3>'+esc(row.title||subject)+'</h3><p><strong>Matière : </strong>'+esc(subject)+'</p>'+topic+'<small>Heure du cours : '+esc(start)+'</small><p><strong>État : </strong>'+(row.occurrence.started?'Cours déjà commencé — rappeler maintenant':'Cours à venir — rappel à préparer')+'</p></div><div class="taha-course-reminder-actions">'+whatsapp+meeting+'</div></article>';
     }).join('');
     setList(rendered);
-    setStatus(rows.length+' séance(s) en cours ou à venir affichée(s), par ordre de proximité.');
+    setStatus(rows.length+' / 2 prochain(s) cours affiché(s), par ordre de proximité.');
     lastLoaded=Date.now();
    }catch(error){
     console.error('TAHA course reminders:',error);
