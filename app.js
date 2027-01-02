@@ -4384,7 +4384,7 @@ async function loadTahaStudentStudioMedia(studentId){
  let pendingOpenRequest=null;
  async function openBox(id,section){
   id=String(id||"").trim();
-  section=String(section||"info").trim()||"info";
+  section=String(section||"menu").trim()||"menu";
   if(!id)return;
   // Une seule boîte peut modifier #studentFolder à la fois. Les clics
   // pendant un chargement sont mis en file au lieu de lancer deux rendus concurrents.
@@ -4500,7 +4500,7 @@ async function loadTahaStudentStudioMedia(studentId){
   const trigger=event.target.closest("#studentList button[data-student][data-student-section], #studentList button.student-open-full[data-student]");
   if(!trigger)return;
   event.preventDefault();event.stopImmediatePropagation();
-  void openBox(trigger.dataset.student,trigger.dataset.studentSection||"info");
+  void openBox(trigger.dataset.student,trigger.dataset.studentSection||"menu");
  },true);
  window.tahaOpenStudentBox=openBox;
 })();
