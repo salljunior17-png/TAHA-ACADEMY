@@ -2885,15 +2885,15 @@ async function loadStudentFolder(studentId,adminView=false){
     card.addEventListener('click',()=>{
      setStudentBoxVisible(boxMenu,false);
      independentBoxes.forEach(item=>setStudentBoxVisible(item,item===panel));
-     // Une règle CSS de mise en page ne peut plus annuler l'état masqué.
-     // Aucun scroll ni rechargement n'est déclenché lors de l'ouverture.
+     // Un seul déplacement immédiat rend la rubrique visible sans animation ni boucle.
+     requestAnimationFrame(()=>panel.scrollIntoView({behavior:'instant',block:'start'}));
     });
     boxMenuGrid.appendChild(card);
     const back=document.createElement('button');back.type='button';back.className='secondary-btn taha-student-box-back';back.textContent='← Retour aux boîtes';
     back.addEventListener('click',()=>{
      independentBoxes.forEach(item=>setStudentBoxVisible(item,false));
      setStudentBoxVisible(boxMenu,true);
-     // Le menu réapparaît à sa place, sans déplacement automatique de la page.
+     requestAnimationFrame(()=>boxMenu.scrollIntoView({behavior:'instant',block:'start'}));
     });
     panel.insertBefore(back,panel.firstChild);
     setStudentBoxVisible(panel,false);
@@ -4431,6 +4431,19 @@ async function loadTahaStudentStudioMedia(studentId){
     try{target=folder.querySelector("#"+CSS.escape(targetId));}catch(_){}
     const menu=folder.querySelector(".taha-student-box-menu");
     const panels=[...folder.querySelectorAll(".taha-student-content-panel")];
+    if(!target){
+     const patterns={
+      info:/information|profil|inscription/,
+      schedule:/emploi du temps|planning|horaire/,
+      lessons:/lecon|cours|lesson/,
+      exercises:/exercice|evaluation/,
+      payments:/paiement|mensualite|payment/,
+      media:/audio|video|photo|media/,
+      messages:/message|messagerie/
+     };
+     const pattern=patterns[section];
+     if(pattern)target=panels.find(panel=>pattern.test((panel.id+" "+(panel.querySelector("h3,h4,h5")?.textContent||"")).normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase()))||null;
+    }
     const setVisible=(element,visible)=>{
      if(!element)return;
      element.hidden=!visible;
@@ -4445,7 +4458,9 @@ async function loadTahaStudentStudioMedia(studentId){
      panels.forEach(panel=>setVisible(panel,false));
      setVisible(menu,true);
     }
-    // Ouvrir la rubrique demandée sans animation ni déplacement automatique.
+    // Rendre le dossier chargé visible une seule fois. Pas de défilement en boucle.
+    const visibleTarget=target?.classList.contains("taha-student-content-panel")?target:(menu||folder);
+    requestAnimationFrame(()=>visibleTarget?.scrollIntoView({behavior:"instant",block:"start"}));
    }
   }catch(error){
    window.__tahaFolderLoadError={studentId:id,phase:window.__tahaFolderLoadPhase||"étape inconnue",name:error?.name||"Error",message:error?.message||String(error),stack:error?.stack||""};
