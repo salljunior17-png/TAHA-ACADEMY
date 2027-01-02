@@ -3880,3 +3880,18 @@ label{color:#72551f}
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* TAHA — navigation des dossiers élèves sans sauts verticaux sur mobile */
+#studentFolder,
+#studentFolder .folder-grid,
+#studentFolder .taha-student-box-menu,
+#studentFolder .student-box-section {
+  scroll-behavior: auto !important;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+}
+#studentFolder [hidden] { display: none !important; }
+#studentFolder { min-width: 0; width: 100%; max-width: 100%; }
+#studentFolder .folder-grid,
+#studentFolder .taha-student-box-menu-grid,
+#studentFolder .taha-student-box-menu-card { min-width: 0; }
