@@ -2851,14 +2851,15 @@ async function loadStudentFolder(studentId,adminView=false){
      boxMenu.hidden=true;
      independentBoxes.forEach(item=>{item.hidden=item!==panel;});
      panel.hidden=false;
-     panel.scrollIntoView({behavior:'smooth',block:'start'});
+     // Garder la position de lecture stable : l'ouverture d'une sous-boîte ne
+     // doit pas déclencher un défilement animé qui donne l'impression que la page saute.
     });
     boxMenuGrid.appendChild(card);
     const back=document.createElement('button');back.type='button';back.className='secondary-btn taha-student-box-back';back.textContent='← Retour aux boîtes';
     back.addEventListener('click',()=>{
      independentBoxes.forEach(item=>{item.hidden=true;});
      boxMenu.hidden=false;
-     boxMenu.scrollIntoView({behavior:'smooth',block:'start'});
+     // Le menu réapparaît à sa place, sans déplacement automatique de la page.
     });
     panel.insertBefore(back,panel.firstChild);
     panel.hidden=true;
@@ -3539,6 +3540,10 @@ async function loadStudentFolder(studentId,adminView=false){
  // Retour au fonctionnement classique : les rubriques pédagogiques restent visibles
  // dans le dossier, comme avant l'ajout du menu qui masquait les panneaux.
  if(folderGrid){folderGrid.hidden=false;folderGrid.removeAttribute('hidden');folderGrid.style.removeProperty('display');}
+ if(sameStudentView){
+  // Le rendu reconstruit les cartes, mais l'élève garde exactement sa position.
+  window.scrollTo({top:previousScrollY,left:0,behavior:'auto'});
+ }
  window.__tahaFolderLoadPhase='chargement terminé';
 
 function listTaha(rows,fn){return rows?.length?'<ul>'+rows.map(x=>'<li>'+escapeTaha(fn(x))+'</li>').join('')+'</ul>':'<p class="empty-state">Aucune information enregistrée pour le moment.</p>'}
@@ -4362,8 +4367,9 @@ async function loadTahaStudentStudioMedia(studentId){
    folder.style.setProperty("display","block","important");
    folder.style.setProperty("visibility","visible","important");
    folder.setAttribute("aria-busy","true");
-   folder.innerHTML='<div class="folder-loading" role="status">Ouverture de la boîte pédagogique…</div>';
-   folder.scrollIntoView({behavior:"smooth",block:"start"});
+   // Garder le contenu actuellement affiché pendant le chargement suivant.
+   // Le remplacement par un écran vide provoquait un saut vertical visible.
+   // Ne pas déplacer la page pendant le chargement de la boîte.
   }
   try{
    await folderLoader(id,true);
@@ -4374,8 +4380,8 @@ async function loadTahaStudentStudioMedia(studentId){
     folder.removeAttribute("aria-busy");
     let target=null;
     try{target=folder.querySelector("#student-box-"+CSS.escape(section));}catch(_){}
-    if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
-    else folder.scrollIntoView({behavior:"smooth",block:"start"});
+    // Laisser l'élève à la position actuelle. Les sauts de défilement répétés
+    // pendant l'ouverture rendaient la boîte instable sur mobile.
    }
   }catch(error){
    window.__tahaFolderLoadError={studentId:id,phase:window.__tahaFolderLoadPhase||"étape inconnue",name:error?.name||"Error",message:error?.message||String(error),stack:error?.stack||""};
@@ -4400,7 +4406,7 @@ async function loadTahaStudentStudioMedia(studentId){
      folder.querySelector(".folder-error p").textContent=error?.message||"Erreur de chargement. Vérifiez la connexion et réessayez.";
      folder.querySelector("[data-taha-retry-box]")?.addEventListener("click",()=>openBox(id,section),{once:true});
     }
-    folder.scrollIntoView({behavior:"smooth",block:"start"});
+    // Conserver la position courante même en cas d'erreur secondaire.
    }
   }finally{
    openingId=null;
